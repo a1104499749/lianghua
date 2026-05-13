@@ -35,12 +35,14 @@ class DataCache:
             CREATE TABLE IF NOT EXISTS kline_cache (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 code TEXT NOT NULL,
+                name TEXT,
                 kline_type TEXT NOT NULL,
-                time TEXT NOT NULL,
+                time_key TEXT NOT NULL,
                 open REAL, high REAL, low REAL, close REAL,
+                pe_ratio REAL, turnover_rate REAL,
                 volume INTEGER, turnover REAL,
-                turnover_rate REAL, change_rate REAL, last_close REAL,
-                UNIQUE(code, kline_type, time)
+                change_rate REAL, last_close REAL,
+                UNIQUE(code, kline_type, time_key)
             )
         """)
 
@@ -50,11 +52,11 @@ class DataCache:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 code TEXT NOT NULL,
                 period_type TEXT NOT NULL,
-                time TEXT NOT NULL,
+                capital_flow_item_time TEXT NOT NULL,
                 in_flow REAL, main_in_flow REAL,
                 super_in_flow REAL, big_in_flow REAL,
                 mid_in_flow REAL, sml_in_flow REAL,
-                UNIQUE(code, period_type, time)
+                UNIQUE(code, period_type, capital_flow_item_time)
             )
         """)
 
@@ -107,7 +109,7 @@ class DataCache:
 
         # 索引
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_kline_code_type ON kline_cache(code, kline_type)")
-        cursor.execute("CREATE INDEX IF NOT EXISTS idx_kline_time ON kline_cache(time)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_kline_time ON kline_cache(time_key)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_capital_code ON capital_flow_cache(code)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_anomaly_code ON anomaly_events(code)")
 

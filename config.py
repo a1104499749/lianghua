@@ -64,5 +64,5 @@ DEBUG = True
 
 # ===== 数据缓存 =====
 import os
-DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
+DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 DB_PATH = os.path.join(DATA_DIR, "quant_cache.db")

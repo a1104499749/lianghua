@@ -6,6 +6,7 @@ import os
 import sys
 import json
 import logging
+import numpy as np
 from datetime import datetime, timedelta
 from flask import Flask, render_template, jsonify, request
 
@@ -21,6 +22,46 @@ from detectors.anomaly_detector import AnomalyDetector
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 logger = logging.getLogger(__name__)
+
+
+class NumpyEncoder(json.JSONEncoder):
+    """处理 numpy 类型的 JSON 编码器"""
+    def default(self, obj):
+        if isinstance(obj, np.bool_):
+            return bool(obj)
+        elif isinstance(obj, (np.integer,)):
+            return int(obj)
+        elif isinstance(obj, (np.floating,)):
+            return float(obj)
+        elif isinstance(obj, np.ndarray):
+            return obj.tolist()
+        return super().default(obj)
+
+
+def to_json_safe(obj):
+    """递归转换 numpy 类型为 Python 原生类型"""
+    if isinstance(obj, dict):
+        return {k: to_json_safe(v) for k, v in obj.items()}
+    elif isinstance(obj, (list, tuple)):
+        return [to_json_safe(i) for i in obj]
+    elif isinstance(obj, (np.bool_,)):
+        return bool(obj)
+    elif isinstance(obj, (np.integer,)):
+        return int(obj)
+    elif isinstance(obj, (np.floating,)):
+        return float(obj)
+    elif isinstance(obj, np.ndarray):
+        return obj.tolist()
+    return obj
+
+
+app.json_provider_class = type('NumpyJSONProvider', (app.json_provider_class,), {
+    'default': staticmethod(lambda obj: int(obj) if isinstance(obj, np.integer) else float(obj) if isinstance(obj, np.floating) else obj.tolist() if isinstance(obj, np.ndarray) else None)
+})
+
+# 覆盖 jsonify 以支持 numpy 类型 - 使用自定义 encoder
+import flask.json.provider as _jp
+_jp.DefaultJSONProvider.dumps = lambda self, obj, **kwargs: json.dumps(obj, cls=NumpyEncoder, **kwargs)
 
 # 全局实例
 futu_client = None
@@ -162,7 +203,7 @@ def api_backtest(code):
         result = backtest_ma_strategy(df, fast, slow, ma_type)
     elif strategy == 'multi_ma':
         results = multi_period_ma_backtest(df, ma_type=ma_type)
-        return jsonify({"strategy": "multi_ma", "code": code, "results": results})
+        return jsonify(to_json_safe({"strategy": "multi_ma", "code": code, "results": results}))
     else:
         return jsonify({"error": f"Unknown strategy: {strategy}"})
 
@@ -179,7 +220,7 @@ def api_backtest(code):
         params=json.dumps({"fast": fast, "slow": slow, "ma_type": ma_type})
     )
 
-    return jsonify(result)
+    return jsonify(to_json_safe(result))
 
 
 @app.route('/api/anomaly/<code>')
