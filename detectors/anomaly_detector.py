@@ -114,17 +114,18 @@ class AnomalyDetector:
             close = df.iloc[i].get('close', 0)
             time_val = df.iloc[i].get('time_key', df.iloc[i].get('time', ''))
 
-            # 涨跌幅异常
-            if abs(change_rate) >= self.price_change_threshold:
-                direction = "大涨" if change_rate > 0 else "大跌"
-                severity = "HIGH" if abs(change_rate) >= 0.095 else "MEDIUM"
+            # 涨跌幅异常 (Futu返回百分比值，如5.0表示5%)
+            change_rate_dec = change_rate / 100.0  # 转为小数
+            if abs(change_rate_dec) >= self.price_change_threshold:
+                direction = "大涨" if change_rate_dec > 0 else "大跌"
+                severity = "HIGH" if abs(change_rate_dec) >= 0.095 else "MEDIUM"
                 anomalies.append({
                     "time": str(time_val),
                     "type": "PRICE_CHANGE",
                     "severity": severity,
-                    "value": float(change_rate),
+                    "value": float(change_rate_dec),
                     "threshold": self.price_change_threshold,
-                    "description": f"{direction} {change_rate*100:.2f}% | 收盘{close:.2f}",
+                    "description": f"{direction} {change_rate:.2f}% | 收盘{close:.2f}",
                     "close": float(close),
                 })
 
