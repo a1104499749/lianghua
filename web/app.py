@@ -192,8 +192,8 @@ def api_backtest(code):
     ktype = kl_map.get(kline_type, "K_DAY")
 
     cache = get_cache()
-    start = (datetime.now() - timedelta(days=365)).strftime('%Y-%m-%d')
-    end = datetime.now().strftime('%Y-%m-%d')
+    start = request.args.get('start', '2020-01-01')
+    end = request.args.get('end', datetime.now().strftime('%Y-%m-%d'))
     df = cache.get_cached_kline(code, ktype, start, end)
 
     if df.empty:

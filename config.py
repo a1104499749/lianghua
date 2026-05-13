@@ -58,8 +58,8 @@ BACKTEST_CONFIG = {
 }
 
 # ===== Web 配置 =====
-WEB_HOST = "0.0.0.0"
-WEB_PORT = 8888
+WEB_HOST = "127.0.0.1"
+WEB_PORT = 5022
 DEBUG = True
 
 # ===== 数据缓存 =====
