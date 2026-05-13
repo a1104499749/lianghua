@@ -2,10 +2,13 @@ venv/
 __pycache__/
 *.pyc
 *.pyo
-data/*.db
+data/
+*.db
 .env
 *.egg-info/
 dist/
 build/
 .idea/
 .vscode/
+*.log
+.DS_Store
