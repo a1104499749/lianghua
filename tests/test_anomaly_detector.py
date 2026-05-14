@@ -11,6 +11,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__)))
 
 from detectors.anomaly_detector import AnomalyDetector
 from conftest import (

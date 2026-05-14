@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__)))
 
 from detectors.industry_analyzer import IndustryAnalyzer
 from conftest import make_kline_df

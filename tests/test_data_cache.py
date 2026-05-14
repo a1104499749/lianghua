@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__)))
 
 from core.data_cache import DataCache
 from conftest import make_kline_df, make_capital_flow_df
