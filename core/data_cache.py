@@ -198,7 +198,7 @@ class DataCache:
             try:
                 conn.execute("""
                     INSERT OR REPLACE INTO capital_flow_cache
-                    (code, period_type, time_key, in_flow, main_in_flow,
+                    (code, period_type, capital_flow_item_time, in_flow, main_in_flow,
                      super_in_flow, big_in_flow, mid_in_flow, sml_in_flow)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
@@ -229,13 +229,13 @@ class DataCache:
         params = [code, period_type]
 
         if start:
-            query += " AND time_key >= ?"
+            query += " AND capital_flow_item_time >= ?"
             params.append(start)
         if end:
-            query += " AND time_key <= ?"
+            query += " AND capital_flow_item_time <= ?"
             params.append(end)
 
-        query += " ORDER BY time_key ASC"
+        query += " ORDER BY capital_flow_item_time ASC"
         df = pd.read_sql_query(query, conn, params=params)
         conn.close()
         return df
@@ -267,6 +267,96 @@ class DataCache:
         )
         conn.close()
         return df
+
+    # ===== 板块成分股缓存 =====
+
+    def save_plate_stock_list(self, plate_code: str, stock_df: pd.DataFrame):
+        """缓存板块成分股列表"""
+        if stock_df.empty:
+            return 0
+        conn = self._get_conn()
+        # 先创建表（如果不存在）
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS plate_stock_list (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                plate_code TEXT NOT NULL,
+                stock_code TEXT NOT NULL,
+                stock_name TEXT,
+                updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(plate_code, stock_code)
+            )
+        """)
+        count = 0
+        for _, row in stock_df.iterrows():
+            try:
+                conn.execute("""
+                    INSERT OR REPLACE INTO plate_stock_list (plate_code, stock_code, stock_name)
+                    VALUES (?, ?, ?)
+                """, (
+                    plate_code,
+                    str(row.get('code', row.get('stock_code', ''))),
+                    str(row.get('name', row.get('stock_name', '')))
+                ))
+                count += 1
+            except Exception as e:
+                logger.warning(f"Save plate stock error: {e}")
+        conn.commit()
+        conn.close()
+        return count
+
+    def get_plate_stock_list(self, plate_code: str) -> pd.DataFrame:
+        """获取缓存的板块成分股"""
+        conn = self._get_conn()
+        try:
+            df = pd.read_sql_query(
+                "SELECT * FROM plate_stock_list WHERE plate_code=?",
+                conn, params=[plate_code]
+            )
+        except Exception:
+            df = pd.DataFrame()
+        conn.close()
+        return df
+
+    # ===== 行业分析结果缓存 =====
+
+    def save_industry_analysis(self, code: str, plate_code: str, analysis_json: str):
+        """保存行业分析结果"""
+        conn = self._get_conn()
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS industry_analysis_cache (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                code TEXT NOT NULL,
+                plate_code TEXT NOT NULL,
+                analysis_json TEXT,
+                run_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(code, plate_code)
+            )
+        """)
+        conn.execute("""
+            INSERT OR REPLACE INTO industry_analysis_cache (code, plate_code, analysis_json)
+            VALUES (?, ?, ?)
+        """, (code, plate_code, analysis_json))
+        conn.commit()
+        conn.close()
+
+    def get_industry_analysis(self, code: str) -> Optional[dict]:
+        """获取缓存的行业分析结果"""
+        conn = self._get_conn()
+        try:
+            cursor = conn.execute(
+                "SELECT analysis_json, run_at FROM industry_analysis_cache WHERE code=? ORDER BY run_at DESC LIMIT 1",
+                (code,)
+            )
+            row = cursor.fetchone()
+            if row:
+                import json
+                result = json.loads(row[0])
+                result['cached_at'] = row[1]
+                return result
+        except Exception:
+            pass
+        conn.close()
+        return None
 
     # ===== 异常事件 =====
 

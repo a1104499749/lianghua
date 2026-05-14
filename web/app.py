@@ -19,6 +19,7 @@ from core.data_cache import DataCache
 from core.backtest_engine import BacktestEngine
 from strategies.ma_strategy import backtest_ma_strategy, multi_period_ma_backtest, add_ma_columns
 from detectors.anomaly_detector import AnomalyDetector
+from detectors.industry_analyzer import IndustryAnalyzer
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 logger = logging.getLogger(__name__)
@@ -330,6 +331,305 @@ def api_backtest_results():
     cache = get_cache()
     df = cache.get_backtest_results(strategy, code)
     return jsonify({"results": df.to_dict('records') if not df.empty else []})
+
+
+# ===== 行业联动分析 API =====
+
+@app.route('/api/industry/<code>')
+def api_industry_analysis(code):
+    """获取股票的行业板块信息和龙头/跟随分析"""
+    cache = get_cache()
+
+    # 1. 获取股票所属板块
+    try:
+        client = get_client()
+        ok, plate_df = client.get_owner_plate([code])
+        if ok and not plate_df.empty:
+            cache.save_plate_info(code, plate_df)
+    except Exception as e:
+        logger.warning(f"Get owner plate error: {e}")
+        plate_df = cache.get_stock_plates(code)
+    else:
+        plate_df = cache.get_stock_plates(code)
+
+    if plate_df.empty:
+        return jsonify({"code": code, "plates": [], "error": "未找到板块信息"})
+
+    plates = plate_df.to_dict('records')
+
+    # 2. 获取板块成分股（第一个板块）
+    plate_code = plates[0].get('plate_code', '')
+    plate_name = plates[0].get('plate_name', '')
+
+    try:
+        ok, stock_df = client.get_plate_stock(plate_code)
+        if ok and not stock_df.empty:
+            cache.save_plate_stock_list(plate_code, stock_df)
+    except Exception as e:
+        logger.warning(f"Get plate stock error: {e}")
+        stock_df = cache.get_plate_stock_list(plate_code)
+    else:
+        stock_df = cache.get_plate_stock_list(plate_code)
+
+    stock_list = stock_df.to_dict('records') if not stock_df.empty else []
+
+    return jsonify(to_json_safe({
+        "code": code,
+        "plates": plates,
+        "plate_code": plate_code,
+        "plate_name": plate_name,
+        "stock_count": len(stock_list),
+        "stocks": stock_list[:20],  # 只返回前20只
+    }))
+
+
+@app.route('/api/industry/<code>/analysis')
+def api_industry_leader_analysis(code):
+    """运行龙头/跟随分析和板块放量对比"""
+    cache = get_cache()
+
+    # 获取板块信息
+    plate_df = cache.get_stock_plates(code)
+    if plate_df.empty:
+        try:
+            client = get_client()
+            ok, plate_df = client.get_owner_plate([code])
+            if ok and not plate_df.empty:
+                cache.save_plate_info(code, plate_df)
+        except Exception:
+            pass
+        plate_df = cache.get_stock_plates(code)
+
+    if plate_df.empty:
+        return jsonify({"error": "未找到板块信息，请先获取板块数据"})
+
+    plate_code = plate_df.iloc[0]['plate_code']
+
+    # 获取成分股列表
+    stock_list_df = cache.get_plate_stock_list(plate_code)
+    if stock_list_df.empty:
+        try:
+            client = get_client()
+            ok, stock_list_df = client.get_plate_stock(plate_code)
+            if ok and not stock_list_df.empty:
+                cache.save_plate_stock_list(plate_code, stock_list_df)
+        except Exception:
+            pass
+        stock_list_df = cache.get_plate_stock_list(plate_code)
+
+    if stock_list_df.empty:
+        return jsonify({"error": "无法获取板块成分股"})
+
+    # 获取目标股票K线
+    target_kline = cache.get_cached_kline(code, "K_DAY")
+    if target_kline.empty:
+        return jsonify({"error": "目标股票无K线数据，请先获取数据"})
+
+    # 获取目标股票资金流
+    target_capital = cache.get_cached_capital_flow(code, "DAY")
+
+    # 获取成分股K线（取前5只）
+    industry_klines = {}
+    industry_capitals = {}
+    stock_col = 'stock_code' if 'stock_code' in stock_list_df.columns else 'code'
+    member_codes = stock_list_df[stock_col].head(5).tolist()
+
+    for member_code in member_codes:
+        if member_code == code:
+            continue
+        member_kline = cache.get_cached_kline(member_code, "K_DAY")
+        if not member_kline.empty:
+            industry_klines[member_code] = member_kline
+        member_capital = cache.get_cached_capital_flow(member_code, "DAY")
+        if not member_capital.empty:
+            industry_capitals[member_code] = member_capital
+
+    if not industry_klines:
+        return jsonify({
+            "code": code,
+            "plate_code": plate_code,
+            "error": "成分股无K线数据，请先批量获取数据",
+            "member_codes": member_codes,
+        })
+
+    # 运行分析
+    analyzer = IndustryAnalyzer()
+    leader_result = analyzer.analyze_leader_follower(
+        target_kline, industry_klines, target_capital, industry_capitals
+    )
+    volume_result = analyzer.get_industry_volume_comparison(target_kline, industry_klines)
+
+    result = {
+        "code": code,
+        "plate_code": plate_code,
+        "plate_name": plate_df.iloc[0].get('plate_name', ''),
+        "leader_analysis": leader_result,
+        "volume_comparison": volume_result,
+        "analyzed_members": list(industry_klines.keys()),
+    }
+
+    # 缓存结果
+    cache.save_industry_analysis(code, plate_code, json.dumps(result, default=str))
+
+    return jsonify(to_json_safe(result))
+
+
+@app.route('/api/industry/<code>/volume')
+def api_industry_volume(code):
+    """板块放量对比（快速接口）"""
+    cache = get_cache()
+
+    plate_df = cache.get_stock_plates(code)
+    if plate_df.empty:
+        return jsonify({"error": "无板块数据"})
+
+    plate_code = plate_df.iloc[0]['plate_code']
+    stock_list_df = cache.get_plate_stock_list(plate_code)
+
+    target_kline = cache.get_cached_kline(code, "K_DAY")
+    if target_kline.empty:
+        return jsonify({"error": "无K线数据"})
+
+    industry_klines = {}
+    stock_col = 'stock_code' if 'stock_code' in stock_list_df.columns else 'code'
+    for member_code in stock_list_df[stock_col].head(10).tolist():
+        if member_code == code:
+            continue
+        kline = cache.get_cached_kline(member_code, "K_DAY")
+        if not kline.empty:
+            industry_klines[member_code] = kline
+
+    analyzer = IndustryAnalyzer()
+    result = analyzer.get_industry_volume_comparison(target_kline, industry_klines)
+    return jsonify(to_json_safe(result))
+
+
+# ===== 多周期联合分析 API =====
+
+@app.route('/api/multi_period/<code>')
+def api_multi_period(code):
+    """多周期联合分析"""
+    cache = get_cache()
+
+    try:
+        from core.multi_period import MultiPeriodAnalyzer
+        analyzer = MultiPeriodAnalyzer(cache)
+        result = analyzer.analyze(code)
+        return jsonify(to_json_safe(result))
+    except ImportError:
+        return jsonify({"error": "multi_period module not available yet"})
+    except Exception as e:
+        logger.error(f"Multi period analysis error: {e}")
+        return jsonify({"error": str(e)})
+
+
+# ===== 策略优化 API =====
+
+@app.route('/api/optimize/<code>')
+def api_optimize(code):
+    """策略参数优化"""
+    strategy = request.args.get('strategy', 'ma_cross')
+    kline_type = request.args.get('type', 'day')
+    metric = request.args.get('metric', 'custom')
+
+    kl_map = {
+        "1m": "K_1M", "5m": "K_5M", "15m": "K_15M", "30m": "K_30M",
+        "60m": "K_60M", "day": "K_DAY", "week": "K_WEEK", "month": "K_MON"
+    }
+    ktype = kl_map.get(kline_type, "K_DAY")
+
+    cache = get_cache()
+    start = request.args.get('start', '2020-01-01')
+    end = request.args.get('end', datetime.now().strftime('%Y-%m-%d'))
+    df = cache.get_cached_kline(code, ktype, start, end)
+
+    if df.empty:
+        return jsonify({"error": "No data available. Please fetch kline data first."})
+
+    try:
+        from strategies.strategy_optimizer import StrategyOptimizer
+        optimizer = StrategyOptimizer(BacktestEngine())
+
+        if strategy == 'ma_cross':
+            result = optimizer.optimize_ma_cross(df, metric=metric)
+        elif strategy == 'volume':
+            result = optimizer.optimize_volume_strategy(df, metric=metric)
+        else:
+            return jsonify({"error": f"Unknown strategy: {strategy}"})
+
+        # 保存最优结果
+        best = result.get('best_result', {})
+        if best:
+            cache.save_backtest_result(
+                strategy=f"OPT_{strategy}",
+                code=code, kline_type=kline_type,
+                total_trades=best.get('total_trades', 0),
+                win_trades=best.get('win_trades', 0),
+                win_rate=best.get('win_rate', 0),
+                total_return=best.get('total_return', 0),
+                max_drawdown=best.get('max_drawdown', 0),
+                sharpe_ratio=best.get('sharpe_ratio', 0),
+                params=json.dumps(result.get('best_params', {}))
+            )
+
+        return jsonify(to_json_safe(result))
+    except ImportError:
+        return jsonify({"error": "strategy_optimizer module not available yet"})
+    except Exception as e:
+        logger.error(f"Optimization error: {e}")
+        return jsonify({"error": str(e)})
+
+
+# ===== 批量数据获取 API =====
+
+@app.route('/api/fetch_all')
+def api_fetch_all():
+    """批量获取所有股票的K线和资金流数据"""
+    kline_type = request.args.get('type', 'day')
+    start = request.args.get('start', (datetime.now() - timedelta(days=365)).strftime('%Y-%m-%d'))
+    end = request.args.get('end', datetime.now().strftime('%Y-%m-%d'))
+
+    kl_map = {
+        "day": "K_DAY", "week": "K_WEEK", "month": "K_MON"
+    }
+    ktype = kl_map.get(kline_type, "K_DAY")
+
+    cache = get_cache()
+    results = {}
+
+    for name, info in STOCKS.items():
+        code = info['a_share']
+        try:
+            # K线
+            cached = cache.get_cached_kline(code, ktype, start, end)
+            if cached.empty:
+                client = get_client()
+                ok, df = client.get_history_kline(code, start=start, end=end, ktype=ktype)
+                if ok and not df.empty:
+                    cache.save_kline(code, ktype, df)
+                    results[code] = {"kline": len(df), "source": "api"}
+                else:
+                    results[code] = {"kline": 0, "error": "api failed"}
+            else:
+                results[code] = {"kline": len(cached), "source": "cache"}
+
+            # 资金流
+            cap_cached = cache.get_cached_capital_flow(code, "DAY", start, end)
+            if cap_cached.empty:
+                try:
+                    client = get_client()
+                    ok, cap_df = client.get_capital_flow(code, period_type="DAY", start=start, end=end)
+                    if ok and not cap_df.empty:
+                        cache.save_capital_flow(code, "DAY", cap_df)
+                        results[code]["capital_flow"] = len(cap_df)
+                except Exception:
+                    results[code]["capital_flow"] = 0
+            else:
+                results[code]["capital_flow"] = len(cap_cached)
+        except Exception as e:
+            results[code] = {"error": str(e)}
+
+    return jsonify(to_json_safe({"results": results}))
 
 
 def create_app():
