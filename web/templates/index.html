@@ -294,8 +294,9 @@
             <h1>📊 富途量化分析系统</h1>
             <div class="subtitle">多周期K线 · 资金流分析 · 均线策略回测 · 异常检测 · 行业联动</div>
         </div>
-        <div style="font-size: 13px; color: #64748b;">
+        <div style="font-size: 13px; color: #64748b; display: flex; align-items: center; gap: 12px;">
             牛牛号: 7320091 | v1.0
+            <span id="wsStatus" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#64748b;" title="WebSocket 连接中..."></span>
         </div>
     </div>
 
@@ -341,6 +342,15 @@
             <div class="control-group">
                 <label>慢线周期</label>
                 <input type="number" id="slowPeriod" value="30" min="5" max="250">
+            </div>
+            <div class="control-group">
+                <label>策略类型</label>
+                <select id="strategyType">
+                    <option value="ma_cross">均线交叉</option>
+                    <option value="macd">MACD</option>
+                    <option value="rsi">RSI</option>
+                    <option value="volume_breakout">成交量突破</option>
+                </select>
             </div>
             <div class="control-group">
                 <label>操作</label>
@@ -426,6 +436,17 @@
                         <div class="loading">点击"检测异常"按钮开始分析</div>
                     </div>
                 </div>
+
+                <div class="chart-card">
+                    <h3>策略对比</h3>
+                    <div style="margin-bottom:16px;">
+                        <button onclick="runStrategyComparison()" class="btn-secondary" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)">🔄 运行策略对比</button>
+                        <span style="color:#64748b;margin-left:12px;">对比多组均线参数组合的回测表现</span>
+                    </div>
+                    <div id="strategyComparisonResult">
+                        <div class="loading">点击按钮开始策略对比</div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -508,6 +529,115 @@
     </div>
 
     <script>
+        // WebSocket 实时连接
+        let ws = null;
+        let wsReconnectTimer = null;
+
+        function connectWS() {
+            const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(`${protocol}//${location.host}/ws`);
+
+            ws.onopen = () => {
+                console.log('WebSocket connected');
+                showWSStatus(true);
+            };
+
+            ws.onmessage = (event) => {
+                const msg = JSON.parse(event.data);
+                handleWSMessage(msg);
+            };
+
+            ws.onclose = () => {
+                console.log('WebSocket disconnected');
+                showWSStatus(false);
+                // 自动重连
+                wsReconnectTimer = setTimeout(connectWS, 3000);
+            };
+
+            ws.onerror = (err) => {
+                console.error('WebSocket error', err);
+            };
+        }
+
+        function handleWSMessage(msg) {
+            if (msg.type === 'progress') {
+                updateTaskProgress(msg);
+            } else if (msg.type === 'anomaly') {
+                showAnomalyAlert(msg);
+            } else if (msg.type === 'backtest_result') {
+                showBacktestNotification(msg);
+            } else if (msg.type === 'pong') {
+                // 心跳响应
+            }
+        }
+
+        function showWSStatus(connected) {
+            // 在 header 显示连接状态指示灯
+            let indicator = document.getElementById('wsStatus');
+            if (!indicator) {
+                indicator = document.createElement('span');
+                indicator.id = 'wsStatus';
+                document.querySelector('.header').appendChild(indicator);
+            }
+            indicator.style.cssText = 'display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:12px;';
+            indicator.style.background = connected ? '#22c55e' : '#ef4444';
+            indicator.title = connected ? 'WebSocket 已连接' : 'WebSocket 未连接';
+        }
+
+        function updateTaskProgress(msg) {
+            // 显示任务进度条
+            let bar = document.getElementById('taskProgressBar');
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = 'taskProgressBar';
+                bar.style.cssText = 'position:fixed;top:60px;left:50%;transform:translateX(-50%);width:400px;background:rgba(30,41,59,0.95);border-radius:8px;padding:12px;z-index:1000;border:1px solid rgba(59,130,246,0.3);';
+                document.body.appendChild(bar);
+            }
+            const color = msg.progress >= 100 ? '#22c55e' : '#3b82f6';
+            bar.innerHTML = `
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                    <span style="font-size:13px;color:#94a3b8;">${msg.task_id}</span>
+                    <span style="font-size:13px;color:#60a5fa;">${msg.progress}%</span>
+                </div>
+                <div style="height:4px;background:rgba(59,130,246,0.2);border-radius:2px;">
+                    <div style="height:100%;width:${msg.progress}%;background:${color};border-radius:2px;transition:width 0.3s;"></div>
+                </div>
+                ${msg.detail ? `<div style="font-size:12px;color:#64748b;margin-top:4px;">${msg.detail}</div>` : ''}
+            `;
+            if (msg.progress >= 100) {
+                setTimeout(() => bar.remove(), 3000);
+            }
+        }
+
+        function showAnomalyAlert(msg) {
+            // 浏览器通知（如果允许）
+            if (Notification.permission === 'granted') {
+                new Notification(`异常告警 - ${msg.code}`, {
+                    body: msg.data?.description || '检测到新的异常事件',
+                    icon: '📊'
+                });
+            }
+        }
+
+        function showBacktestNotification(msg) {
+            console.log('Backtest result received:', msg);
+        }
+
+        // 请求通知权限
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
+        // 页面加载时连接 WebSocket
+        connectWS();
+
+        // 心跳保活
+        setInterval(() => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({type: 'ping'}));
+            }
+        }, 25000);
+
         let currentData = null;
         let klineChart, volumeChart, capitalChart, equityChart;
         let correlationChart, radarChart, heatmapChart, volCompChart;
@@ -669,9 +799,22 @@
             const fast = document.getElementById('fastPeriod').value;
             const slow = document.getElementById('slowPeriod').value;
             const maType = document.getElementById('maType').value;
+            const strategy = document.getElementById('strategyType').value;
+
+            // 根据策略类型构建不同的请求参数
+            let url = `/api/backtest/${code}?strategy=${strategy}&type=${type}`;
+            if (strategy === 'ma_cross') {
+                url += `&fast=${fast}&slow=${slow}&ma_type=${maType}`;
+            } else if (strategy === 'macd') {
+                url += `&fast=${fast}&slow=${slow}&signal=${document.getElementById('maPeriods').value || '9'}`;
+            } else if (strategy === 'rsi') {
+                url += `&period=${fast}&overbought=${document.getElementById('slowPeriod').value || '70'}&oversold=30`;
+            } else if (strategy === 'volume_breakout') {
+                url += `&vol_mult=${document.getElementById('maPeriods').value || '2'}&hold_days=${slow}`;
+            }
 
             try {
-                const resp = await fetch(`/api/backtest/${code}?strategy=ma_cross&type=${type}&fast=${fast}&slow=${slow}&ma_type=${maType}`);
+                const resp = await fetch(url);
                 const result = await resp.json();
 
                 if (result.error) {
@@ -712,6 +855,67 @@
                 }
             } catch (e) {
                 alert('回测失败: ' + e.message);
+            }
+        }
+
+        // ===== 策略对比 =====
+        async function runStrategyComparison() {
+            const code = document.getElementById('stockSelect').value;
+            const type = document.getElementById('klineType').value;
+            const maType = document.getElementById('maType').value;
+
+            document.getElementById('strategyComparisonResult').innerHTML = '<div class="loading"><div class="spinner"></div>对比分析中...</div>';
+
+            try {
+                const resp = await fetch(`/api/backtest/${code}?strategy=multi_ma&type=${type}&ma_type=${maType}`);
+                const data = await resp.json();
+
+                if (data.error) {
+                    document.getElementById('strategyComparisonResult').innerHTML = `<div class="loading">${data.error}</div>`;
+                    return;
+                }
+
+                const results = data.results || [];
+                if (results.length === 0) {
+                    document.getElementById('strategyComparisonResult').innerHTML = '<div class="loading">无对比数据</div>';
+                    return;
+                }
+
+                // 找出最优参数
+                const best = results.reduce((a, b) => (a.score || 0) > (b.score || 0) ? a : b, results[0]);
+
+                let html = `<div class="opt-best" style="margin-bottom:16px;">
+                    <div style="color:#94a3b8;">最优参数组合</div>
+                    <div class="best-params">${maType}(${best.fast}×${best.slow})</div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:12px;">
+                        <div><span style="color:#64748b;">胜率</span><br><strong style="color:${(best.win_rate||0)>0.5?'#22c55e':'#ef4444'};font-size:18px;">${((best.win_rate||0)*100).toFixed(1)}%</strong></div>
+                        <div><span style="color:#64748b;">收益率</span><br><strong style="color:${(best.total_return||0)>0?'#22c55e':'#ef4444'};font-size:18px;">${((best.total_return||0)*100).toFixed(2)}%</strong></div>
+                        <div><span style="color:#64748b;">最大回撤</span><br><strong style="color:#ef4444;font-size:18px;">${((best.max_drawdown||0)*100).toFixed(2)}%</strong></div>
+                    </div>
+                </div>`;
+
+                // 对比表格
+                html += '<table class="anomaly-table"><thead><tr><th>快线</th><th>慢线</th><th>胜率</th><th>收益率</th><th>最大回撤</th><th>交易次数</th><th>盈利</th><th>亏损</th></tr></thead><tbody>';
+                results.forEach(r => {
+                    const isBest = r === best;
+                    const rowStyle = isBest ? 'background:rgba(34,197,94,0.08);' : '';
+                    html += `<tr style="${rowStyle}">
+                        <td>${r.fast}</td>
+                        <td>${r.slow}</td>
+                        <td style="color:${(r.win_rate||0)>0.5?'#22c55e':'#ef4444'}">${((r.win_rate||0)*100).toFixed(1)}%</td>
+                        <td style="color:${(r.total_return||0)>0?'#22c55e':'#ef4444'}">${((r.total_return||0)*100).toFixed(2)}%</td>
+                        <td style="color:#ef4444">${((r.max_drawdown||0)*100).toFixed(2)}%</td>
+                        <td>${r.total_trades||0}</td>
+                        <td style="color:#22c55e">${r.win_trades||0}</td>
+                        <td style="color:#ef4444">${r.lose_trades||0}</td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+
+                document.getElementById('strategyComparisonResult').innerHTML = html;
+
+            } catch(e) {
+                document.getElementById('strategyComparisonResult').innerHTML = `<div class="loading">对比失败: ${e.message}</div>`;
             }
         }
 

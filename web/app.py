@@ -17,9 +17,11 @@ from config import STOCKS, FUTU_HOST, FUTU_PORT, WEB_HOST, WEB_PORT, DB_PATH
 from core.futu_client import FutuClient
 from core.data_cache import DataCache
 from core.backtest_engine import BacktestEngine
+from core.scheduler import scheduler
 from strategies.ma_strategy import backtest_ma_strategy, multi_period_ma_backtest, add_ma_columns
 from detectors.anomaly_detector import AnomalyDetector
 from detectors.industry_analyzer import IndustryAnalyzer
+from web.ws import init_websocket, broadcast_progress, broadcast_anomaly, broadcast_backtest_result, get_client_count
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 logger = logging.getLogger(__name__)
@@ -221,6 +223,9 @@ def api_backtest(code):
         params=json.dumps({"fast": fast, "slow": slow, "ma_type": ma_type})
     )
 
+    # 实时推送回测结果
+    broadcast_backtest_result(code, result)
+
     return jsonify(to_json_safe(result))
 
 
@@ -250,6 +255,10 @@ def api_anomaly(code):
         price_change_threshold=price_thresh
     )
     anomalies = detector.detect_all(df, kline_type=ktype, code=code)
+
+    # 实时推送异常事件
+    for anomaly in anomalies:
+        broadcast_anomaly(code, anomaly)
 
     return jsonify({
         "code": code,
@@ -632,11 +641,162 @@ def api_fetch_all():
     return jsonify(to_json_safe({"results": results}))
 
 
+# ===== WebSocket & 调度器 API =====
+
+@app.route('/api/ws/status')
+def api_ws_status():
+    """WebSocket 连接状态"""
+    return jsonify({"connected_clients": get_client_count()})
+
+
+@app.route('/api/scheduler/tasks')
+def api_scheduler_tasks():
+    """列出所有调度任务"""
+    return jsonify({"tasks": scheduler.list_tasks()})
+
+
+@app.route('/api/scheduler/start', methods=['POST'])
+def api_scheduler_start():
+    """启动调度器"""
+    scheduler.start()
+    return jsonify({"status": "started"})
+
+
+@app.route('/api/scheduler/stop', methods=['POST'])
+def api_scheduler_stop():
+    """停止调度器"""
+    scheduler.stop()
+    return jsonify({"status": "stopped"})
+
+
+@app.route('/api/scheduler/task', methods=['POST'])
+def api_scheduler_add_task():
+    """添加定时任务"""
+    data = request.get_json(silent=True) or {}
+    task_id = data.get('task_id')
+    task_type = data.get('task_type', 'interval')
+
+    if not task_id:
+        return jsonify({"error": "task_id is required"}), 400
+
+    # 根据任务类型映射执行函数
+    task_func_map = {
+        'data_sync': _task_data_sync,
+        'anomaly_detect': _task_anomaly_detect,
+        'backtest': _task_backtest,
+    }
+
+    func_name = data.get('func', task_id)
+    func = task_func_map.get(func_name)
+    if not func:
+        return jsonify({"error": f"Unknown task function: {func_name}"}), 400
+
+    if task_type == 'interval':
+        interval = data.get('interval_seconds', 3600)
+        scheduler.add_interval_task(task_id, func, interval)
+    elif task_type == 'daily':
+        hour = data.get('hour', 9)
+        minute = data.get('minute', 30)
+        scheduler.add_daily_task(task_id, func, hour, minute)
+    else:
+        return jsonify({"error": f"Unknown task_type: {task_type}"}), 400
+
+    return jsonify({"status": "added", "task_id": task_id})
+
+
+@app.route('/api/scheduler/task/<task_id>', methods=['DELETE'])
+def api_scheduler_remove_task(task_id):
+    """删除调度任务"""
+    ok = scheduler.remove_task(task_id)
+    if ok:
+        return jsonify({"status": "removed", "task_id": task_id})
+    return jsonify({"error": "task not found"}), 404
+
+
+# ===== 内置调度任务函数 =====
+
+def _task_data_sync():
+    """定时数据同步任务"""
+    from config import STOCKS
+    cache = get_cache()
+    now = datetime.now()
+    start = (now - timedelta(days=90)).strftime('%Y-%m-%d')
+    end = now.strftime('%Y-%m-%d')
+
+    for name, info in STOCKS.items():
+        code = info['a_share']
+        try:
+            client = get_client()
+            ok, df = client.get_history_kline(code, start=start, end=end, ktype="K_DAY")
+            if ok and not df.empty:
+                cache.save_kline(code, "K_DAY", df)
+                broadcast_progress("data_sync", 0, "running", f"Synced {code}: {len(df)} bars")
+        except Exception as e:
+            logger.error(f"Data sync error for {code}: {e}")
+            broadcast_progress("data_sync", 0, "error", f"Sync failed {code}: {e}")
+
+    broadcast_progress("data_sync", 100, "done", "Data sync completed")
+
+
+def _task_anomaly_detect():
+    """定时异常检测任务"""
+    from config import STOCKS
+    from detectors.anomaly_detector import AnomalyDetector
+    cache = get_cache()
+    now = datetime.now()
+    start = (now - timedelta(days=30)).strftime('%Y-%m-%d')
+    end = now.strftime('%Y-%m-%d')
+
+    detector = AnomalyDetector()
+    for name, info in STOCKS.items():
+        code = info['a_share']
+        df = cache.get_cached_kline(code, "K_DAY", start, end)
+        if df.empty:
+            continue
+        anomalies = detector.detect_all(df, kline_type="K_DAY", code=code)
+        for a in anomalies:
+            broadcast_anomaly(code, a)
+
+    broadcast_progress("anomaly_detect", 100, "done", "Anomaly detection completed")
+
+
+def _task_backtest():
+    """定时策略回测任务"""
+    from config import STOCKS
+    from strategies.ma_strategy import backtest_ma_strategy
+    cache = get_cache()
+
+    for name, info in STOCKS.items():
+        code = info['a_share']
+        df = cache.get_cached_kline(code, "K_DAY")
+        if df.empty:
+            continue
+        try:
+            result = backtest_ma_strategy(df, 10, 30, 'EMA')
+            broadcast_backtest_result(code, result)
+            cache.save_backtest_result(
+                strategy=result.get('strategy', ''),
+                code=code, kline_type='K_DAY',
+                total_trades=result.get('total_trades', 0),
+                win_trades=result.get('win_trades', 0),
+                win_rate=result.get('win_rate', 0),
+                total_return=result.get('total_return', 0),
+                max_drawdown=result.get('max_drawdown', 0),
+                sharpe_ratio=result.get('sharpe_ratio', 0),
+                params='{"fast":10,"slow":30,"ma_type":"EMA"}'
+            )
+        except Exception as e:
+            logger.error(f"Backtest error for {code}: {e}")
+
+
 def create_app():
-    """创建 Flask 应用"""
+    """创建 Flask 应用（初始化 WebSocket 和调度器）"""
+    init_websocket(app)
     return app
 
 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO)
+    init_websocket(app)
+    scheduler.start()
     app.run(host=WEB_HOST, port=WEB_PORT, debug=True)
