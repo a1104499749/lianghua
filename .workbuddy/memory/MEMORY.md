@@ -1,0 +1,136 @@
+# 项目长期记忆
+
+## 个人回测平台 (lianghua)
+- 技术栈: Python Flask + flask-sock + SQLite + pandas/numpy/scipy
+- 前端: 原生JS + TradingView Lightweight Charts v4 + Chart.js v4 + CSS3 Variables 深色主题
+- 入口: `run.py` → Flask Web (端口 5023)
+- 数据库: `data/quant_cache.db`
+- 预警引擎: `alerts/` 模块，轮询间隔 60 秒
+- 蓝图架构: `web/api/indicators.py`, `web/api/alerts.py`, `web/api/data_ops.py`
+- 依赖安装: 需要 `pip install apscheduler>=3.10.0`
+- 股票搜索: `/api/search_stocks?q=关键词` (完全依赖富途API，不写死股票列表)
+- Futu模块: `futu_api` 包，需在运行Flask的Python环境中安装 (Python 3.11)
+- 搜索脚本: `scripts/search_stocks.py` - 独立Python脚本，可从命令行调用
+
+## 技术指标体系 (2026-06-09 完成)
+- **支持指标数量**: 17个
+- **叠加指标**: MA, EMA, BOLL, SAR, VWAP
+- **独立指标**: MACD, RSI, KDJ, ATR, OBV, WR, CCI, DMI, BIAS, TRIX, DMA, ROC
+- **参数配置**: 在 `AppState.indicatorParams` 中统一管理
+- **渲染方式**: 
+  - 叠加指标: `renderOverlayIndicators()` 函数
+  - 独立指标: `renderIndependentIndicators()` 函数，使用统一辅助方法
+    - `renderSingleLineIndicator()`: ATR, OBV, WR, CCI, BIAS
+    - `renderDualLineIndicator()`: TRIX, DMA, ROC
+    - `renderDMI()`: DMI (三线)
+
+## UI布局 (2026-06-09 重构)
+- **三栏布局**: 左栏(股票列表) + 中栏(K线+详情多Tab) + 右栏(分析面板)
+- **左栏宽度**: 240px，支持折叠
+- **右栏宽度**: 320px，支持折叠
+- **中栏**: 自适应宽度，包含多个Tab
+  - K线分析、公告、基本信息、回测、预警、仪表盘、统计分析
+- **右栏Tab**: 快捷操作(默认)、回测结果、策略分析、用户笔记、指标参数配置
+- **快捷操作Tab**: 一键获取数据、一键回测、统计分析、策略库、数据状态显示
+
+## 进度推送系统 (2026-06-09 完成)
+- **数据获取进度**: 浮动进度条，显示当前/总数、百分比、详细信息
+- **回测进度**: 内嵌进度条，显示百分比和当前操作状态
+- **一键回测进度**: 支持批量回测的实时进度显示
+- **WebSocket推送**: 使用 `broadcast_progress()` 函数，支持新格式数据
+
+## 数据获取优先级 (2026-06-09 优化)
+- **优先级顺序**: K_DAY → K_WEEK → K_MON → K_QUARTER → K_YEAR → K_60M → K_30M → K_15M → K_10M → K_5M → K_3M → K_1M
+- **配置位置**: `config.py` 的 `KLINE_TYPE_PRIORITY` 列表
+- **获取策略**: 按K线类型优先级遍历（先获取所有股票的日线，再获取周线...）
+- **API返回**: `/api/kline_types` 返回 `priority_types` 字段
+
+## 开发路线图 (2026-06-09 制定)
+- **详细文档**: `docs/DEVELOPMENT_ROADMAP.md`
+- **Phase 1** ✅ A股回测规则: T+1、涨跌停、复权、交易成本、基准对比 (2026-06-09 完成)
+- **Phase 2** ✅ 风控模块: 止损/止盈/仓位管理/回撤熔断/集中度控制/风险指标 (2026-06-09 完成)
+- **Phase 3** ✅ 因子框架: 18个技术因子+8个基本面因子(占位)/IC分析/分层回测/多因子选股 (2026-06-09 完成)
+- **Phase 4** 🟡 基本面数据: 财务报表/估值指标/事件数据/数据质量
+- **Phase 5** 🟢 自动报告: 每日/每周报告自动生成和推送
+- **依赖关系**: Phase1→Phase2→Phase5, Phase4→Phase3(基本面因子), Phase1+Phase4可并行
+
+## Bug修复记录 (2026-06-09)
+- `/api/fetch_all` POST/GET 不匹配 → 后端改为 GET+POST
+- `/api/backtest_all` 路由缺失 → 新增批量回测路由
+- `indicators.py` 循环依赖 → 改为 `set_cache()` 注入模式
+- `client` 变量可能未定义 → 提前初始化
+- KLineManager 初始化时序 → 加入自动检查
+- RSI 连续上涨返回 50 → 用 mask 修正为 100/0
+- `kline.js` resize 监听器泄漏 → 实例属性存储引用
+- JSON Provider 兼容性 → 正式 NumpyJSONProvider 子类
+
+## 风控模块 (2026-06-09 Phase 2 完成)
+- **模块位置**: `risk/` 目录
+- **核心文件**:
+  - `risk_manager.py`: RiskManager 主管理类，RiskConfig 配置类
+  - `stop_loss.py`: 止损策略 (Fixed/Trailing/ATR/Time)
+  - `take_profit.py`: 止盈策略 (Fixed/Trailing/Partial/Dynamic)
+  - `position_sizer.py`: 仓位管理 (Fixed/Kelly/Volatility/RiskParity)
+  - `drawdown_control.py`: 回撤熔断控制
+  - `concentration.py`: 集中度控制
+  - `metrics.py`: 风险指标计算 (VaR/CVaR/Sharpe/Sortino/Calmar等)
+- **集成方式**: `strategies/base.py` 的 `backtest()` 方法中集成 RiskManager
+- **API**: `web/api/risk.py` 风控配置API，支持预设方案(保守/均衡/激进/ATR自适应)
+- **前端**: `web/static/js/risk.js` 风控设置面板，右栏新增"风控设置"Tab
+- **测试**: `tests/test_risk.py` 全模块测试
+
+## 因子框架 (2026-06-09 Phase 3 完成)
+- **模块位置**: `factors/` 目录
+- **核心文件**:
+  - `base.py`: BaseFactor 抽象基类，接口: calculate/get_name/get_category
+  - `technical.py`: 10个技术因子类 (Momentum/Reverse/Volatility/ATR/Turnover/Volume/RSI/MACD/KDJ/Bollinger)
+  - `fundamental.py`: 8个基本面因子占位类 (PE/PB/PS/ROE/ROA/RevenueGrowth/ProfitGrowth/DividendYield)
+  - `analyzer.py`: FactorAnalyzer 因子分析工具 (IC/IC_IR/分层回测/因子衰减/相关性矩阵)
+  - `stock_picker.py`: MultiFactorPicker 多因子选股器 (因子合成/打分/选股/截面选股)
+  - `__init__.py`: 因子注册表 FACTOR_REGISTRY (26个因子) + get_factor_by_name/list_available_factors
+- **API**: `web/api/factors.py` 因子API (因子列表/计算/IC分析/分层回测/多因子选股)
+- **前端**: `web/static/js/factor.js` 因子分析面板，中栏新增"因子分析"Tab
+- **测试**: `tests/test_factors.py` 33个测试用例全部通过
+
+## 数据流架构 (2026-06-09 分析)
+- **三层缓存**: L1前端内存(JS变量) → L2后端SQLite(quant_cache.db) → L3富途OpenD API
+- **获取模式**: Cache-Aside (先查缓存→缓存无则调外部API→写缓存→返回)
+- **前端存储**: JavaScript内存变量，无localStorage/sessionStorage，页面刷新丢失
+- **后端存储**: SQLite持久化，15个数据表(kline_cache/capital_flow_cache/alert_rules/factor_results/trade_records/holding_records等)
+- **WebSocket推送**: 进度更新、回测结果、预警通知、异常检测
+- **关键API**: /api/kline(带缓存穿透处理)、/api/indicator(基于缓存计算)、/api/fetch_all(批量获取)
+
+## 交易记录模块 (2026-06-09 完成)
+- **数据来源**: `data/BalanceStatement/` 目录下的PDF交割单
+- **处理脚本**: `process_pdf_statement.py`，支持JSON+SQLite双写
+- **同步命令**: `python data/BalanceStatement/process_pdf_statement.py --sync`
+- **当前数据**: 6064条交易记录、11条持仓记录
+- **业务类型**: 基金红股、普通买入/卖出、基金赎回/申购、股息个税、融券回购等30+类型
+- **API端点**:
+  - `GET /api/trades` — 交易记录列表
+  - `GET /api/trades/summary` — 摘要统计
+  - `GET /api/trades/stock/<code>` — 单股票交易
+  - `GET /api/trades/holdings` — 持仓记录
+  - `GET /api/trades/kline_markers/<code>` — K线标记数据
+  - `POST /api/trades/sync` — JSON同步到SQLite
+- **K线标记格式**: 买入(红色/belowBar/arrowUp)、卖出(绿色/aboveBar/arrowDown)
+- **前端**: `web/static/js/trades.js` 交易记录面板，中栏"交易记录"Tab
+
+## 文件结构
+- `web/static/index.html`: 主页面，三栏布局
+- `web/static/css/style.css`: 样式文件，包含三栏布局CSS
+- `web/static/js/app.js`: 主应用逻辑，包含导航、股票选择、WebSocket管理
+- `web/static/js/indicator.js`: 指标渲染逻辑
+- `web/static/js/kline.js`: K线图管理
+- `web/static/js/risk.js`: 风控设置面板
+- `web/static/js/factor.js`: 因子分析面板
+- `web/static/js/trades.js`: 交易记录面板
+- `web/app.py`: Flask主应用，包含API路由
+- `web/api/data_ops.py`: 数据操作API，包含一键获取和一键回测
+- `web/api/indicators.py`: 指标计算API
+- `web/api/risk.py`: 风控配置API
+- `web/api/factors.py`: 因子API
+- `web/api/trade_records.py`: 交易记录API
+- `web/ws.py`: WebSocket管理，包含进度推送函数
+- `data/BalanceStatement/process_pdf_statement.py`: PDF交割单处理脚本
+- `docs/DATA_FLOW_ANALYSIS.md`: 数据流分析文档，包含完整架构图和缓存策略

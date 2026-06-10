@@ -27,20 +27,28 @@ class StrategyRegistry:
             cls._instance._strategies = {}
         return cls._instance
 
-    def register(self, strategy_cls: Type[BaseStrategy]):
+    def register(self, strategy_cls: Type[BaseStrategy], force=False):
         """
         注册策略类
 
         用法:
             registry = StrategyRegistry()
             registry.register(MACrossStrategy)
+
+        Args:
+            strategy_cls: 策略类
+            force: 是否强制覆盖已存在的策略
         """
         if not issubclass(strategy_cls, BaseStrategy):
             raise TypeError(f"{strategy_cls} 必须继承 BaseStrategy")
 
         name = strategy_cls.name
         if name in self._strategies:
-            logger.warning(f"策略 '{name}' 已存在，将被覆盖")
+            existing_cls = self._strategies[name]
+            if existing_cls.__name__ == strategy_cls.__name__ and existing_cls.version == strategy_cls.version:
+                return strategy_cls
+            if not force:
+                logger.warning(f"策略 '{name}' 已存在({existing_cls.__name__} v{existing_cls.version})，将被覆盖为 v{strategy_cls.version}")
 
         self._strategies[name] = strategy_cls
         logger.info(f"注册策略: {name} v{strategy_cls.version}")

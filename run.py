@@ -26,10 +26,13 @@ def main():
     registry.auto_discover()
     logger.info(f"策略注册中心: {registry}")
 
-    # 2. 启动 Web 服务
-    from web.app import app
+    # 2. 初始化 Flask 应用（包括依赖注入）
+    from web.app import app, create_app
+    create_app()
+
+    # 3. 启动 Web 服务
     logger.info(f"启动 Web 服务: http://{WEB_HOST}:{WEB_PORT}")
-    app.run(host=WEB_HOST, port=WEB_PORT, debug=True)
+    app.run(host=WEB_HOST, port=WEB_PORT, debug=False, use_reloader=False)
 
 
 if __name__ == "__main__":

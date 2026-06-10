@@ -1,0 +1,48 @@
+=== DIFF END === 
+On branch master
+Your branch is ahead of 'origin/master' by 1 commit.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   .gitignore
+	modified:   config.py
+	modified:   core/data_cache.py
+	modified:   core/futu_client.py
+	modified:   requirements.txt
+	modified:   run.py
+	modified:   strategies/base.py
+	modified:   strategies/registry.py
+	modified:   web/templates/index.html
+	modified:   web/ws.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.codebuddy/
+	.workbuddy/
+	alerts/
+	commit_fix.bat
+	commit_output.txt
+	core/adjustment.py
+	core/benchmark.py
+	core/market_rules.py
+	deliverables/
+	docs/DATA_FLOW_ANALYSIS.md
+	docs/DEVELOPMENT_ROADMAP.md
+	docs/PRD_lianghua_quant_analysis.md
+	docs/class-diagram.mermaid
+	docs/sequence-diagram.mermaid
+	docs/system_design.md
+	factors/
+	risk/
+	tests/test_factors.py
+	tests/test_incremental_features.py
+	tests/test_risk.py
+	web/api/
+	web/static/
+
+no changes added to commit (use "git add" and/or "git commit -a")
+=== COMMIT END === 
+fa72775 fix: add missing set_finance_deps call in create_app()
+=== HASH END === 

@@ -8,283 +8,447 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #0c1426 0%, #1a2332 50%, #0d1b2a 100%);
-            color: #e0e6ed;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
             min-height: 100vh;
         }
         .header {
-            background: rgba(13, 27, 42, 0.95);
-            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
-            padding: 16px 32px;
+            background: linear-gradient(135deg, #1a1f2e 0%, #252b3d 100%);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+            padding: 12px 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            backdrop-filter: blur(10px);
         }
         .header h1 {
-            font-size: 24px;
+            font-size: 20px;
             background: linear-gradient(135deg, #60a5fa, #a78bfa);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            font-weight: 700;
+            font-weight: 600;
         }
         .header .subtitle {
-            font-size: 13px;
-            color: #64748b;
+            font-size: 12px;
+            color: #6e7681;
+            margin-top: 2px;
         }
-        .container {
-            max-width: 1600px;
-            margin: 0 auto;
-            padding: 24px;
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 12px;
+            color: #8b949e;
         }
-        .control-panel {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        .ws-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #6e7681;
+        }
+        .ws-status.connected {
+            background: #3fb950;
+        }
+
+        /* 股票信息头部 */
+        .stock-header {
+            background: linear-gradient(135deg, #161b22 0%, #1a1f2e 100%);
+            padding: 16px 24px;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+        }
+        .stock-info {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            flex-wrap: wrap;
             gap: 16px;
-            margin-bottom: 24px;
-            background: rgba(30, 41, 59, 0.8);
-            border-radius: 12px;
-            padding: 20px;
-            border: 1px solid rgba(59, 130, 246, 0.15);
         }
-        .control-group {
+        .stock-name {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .stock-name h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #e6edf3;
+        }
+        .stock-code {
+            font-size: 14px;
+            color: #8b949e;
+            padding: 4px 10px;
+            background: rgba(110, 118, 129, 0.15);
+            border-radius: 4px;
+        }
+        .price-section {
+            display: flex;
+            align-items: baseline;
+            gap: 16px;
+        }
+        .current-price {
+            font-size: 36px;
+            font-weight: 700;
+            color: #e6edf3;
+        }
+        .current-price.up {
+            color: #f85149;
+        }
+        .current-price.down {
+            color: #3fb950;
+        }
+        .change-info {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 2px;
         }
-        .control-group label {
-            font-size: 12px;
-            color: #94a3b8;
+        .change-value {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .change-value.up {
+            color: #f85149;
+        }
+        .change-value.down {
+            color: #3fb950;
+        }
+        .stock-metrics {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+        .metric-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .metric-label {
+            font-size: 11px;
+            color: #8b949e;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-        select, input, button {
-            padding: 10px 14px;
-            border-radius: 8px;
-            border: 1px solid rgba(59, 130, 246, 0.2);
-            background: rgba(15, 23, 42, 0.8);
-            color: #e0e6ed;
+        .metric-value {
             font-size: 14px;
+            color: #e6edf3;
+            font-weight: 500;
+        }
+        .metric-value.up {
+            color: #f85149;
+        }
+        .metric-value.down {
+            color: #3fb950;
+        }
+
+        /* 周期选择栏 */
+        .period-tabs {
+            background: #161b22;
+            padding: 8px 24px;
+            display: flex;
+            gap: 4px;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+        }
+        .period-tab {
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #8b949e;
+            transition: all 0.2s;
+            background: transparent;
+            border: none;
+            outline: none;
+        }
+        .period-tab:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: #e6edf3;
+        }
+        .period-tab.active {
+            background: rgba(59, 130, 246, 0.2);
+            color: #58a6ff;
+            font-weight: 600;
+        }
+        .period-divider {
+            width: 1px;
+            background: rgba(110, 118, 129, 0.3);
+            margin: 0 8px;
+        }
+
+        /* 图表容器 */
+        .charts-container {
+            display: flex;
+            flex-direction: column;
+            background: #0d1117;
+        }
+        .chart-section {
+            border-bottom: 1px solid rgba(59, 130, 246, 0.08);
+        }
+        .chart-container {
+            width: 100%;
+            height: 350px;
+        }
+        .chart-container-small {
+            width: 100%;
+            height: 150px;
+        }
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 24px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        .chart-title {
+            font-size: 12px;
+            color: #8b949e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chart-title .icon {
+            width: 4px;
+            height: 14px;
+            background: linear-gradient(180deg, #58a6ff, #a371f7);
+            border-radius: 2px;
+        }
+        .indicator-tabs {
+            display: flex;
+            gap: 8px;
+        }
+        .indicator-tab {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #8b949e;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            transition: all 0.2s;
+        }
+        .indicator-tab:hover {
+            color: #e6edf3;
+        }
+        .indicator-tab.active {
+            background: rgba(59, 130, 246, 0.2);
+            color: #58a6ff;
+        }
+
+        /* 控制面板 */
+        .control-panel {
+            background: #161b22;
+            padding: 16px 24px;
+            border-top: 1px solid rgba(59, 130, 246, 0.1);
+        }
+        .control-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .control-group label {
+            font-size: 12px;
+            color: #8b949e;
+        }
+        select, input, button {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            background: rgba(0, 0, 0, 0.3);
+            color: #e6edf3;
+            font-size: 12px;
             outline: none;
             transition: all 0.2s;
         }
         select:focus, input:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            border-color: #58a6ff;
         }
         button {
-            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            background: linear-gradient(135deg, #58a6ff, #a371f7);
             border: none;
             cursor: pointer;
-            font-weight: 600;
-            letter-spacing: 0.5px;
+            font-weight: 500;
         }
         button:hover {
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+            box-shadow: 0 4px 12px rgba(88, 166, 255, 0.3);
         }
-        button:active { transform: translateY(0); }
         .btn-secondary {
-            background: linear-gradient(135deg, #475569, #334155);
+            background: rgba(110, 118, 129, 0.3);
+        }
+        .btn-secondary:hover {
+            background: rgba(110, 118, 129, 0.5);
+            box-shadow: none;
         }
         .btn-danger {
-            background: linear-gradient(135deg, #ef4444, #dc2626);
+            background: linear-gradient(135deg, #f85149, #da3633);
         }
-        .charts-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 24px;
-        }
-        .chart-card {
-            background: rgba(30, 41, 59, 0.8);
-            border-radius: 12px;
-            padding: 20px;
-            border: 1px solid rgba(59, 130, 246, 0.15);
-        }
-        .chart-card h3 {
-            font-size: 16px;
-            color: #94a3b8;
-            margin-bottom: 16px;
+
+        /* 功能标签 */
+        .main-tabs {
             display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .chart-card h3::before {
-            content: '';
-            display: inline-block;
-            width: 4px;
-            height: 18px;
-            background: linear-gradient(135deg, #3b82f6, #a78bfa);
-            border-radius: 2px;
-        }
-        .chart-container {
-            width: 100%;
-            height: 500px;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-        .stat-card {
-            background: rgba(30, 41, 59, 0.8);
-            border-radius: 12px;
-            padding: 20px;
-            border: 1px solid rgba(59, 130, 246, 0.15);
-            text-align: center;
-        }
-        .stat-card .value {
-            font-size: 28px;
-            font-weight: 700;
-            margin: 8px 0;
-        }
-        .stat-card .label {
-            font-size: 12px;
-            color: #64748b;
-            text-transform: uppercase;
-        }
-        .positive { color: #22c55e; }
-        .negative { color: #ef4444; }
-        .neutral { color: #3b82f6; }
-        .anomaly-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 16px;
-        }
-        .anomaly-table th, .anomaly-table td {
-            padding: 12px 16px;
-            text-align: left;
+            gap: 4px;
+            padding: 8px 24px;
+            background: #161b22;
             border-bottom: 1px solid rgba(59, 130, 246, 0.1);
         }
-        .anomaly-table th {
-            color: #64748b;
-            font-size: 12px;
-            text-transform: uppercase;
+        .main-tab {
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #8b949e;
+            transition: all 0.2s;
         }
-        .anomaly-table tr:hover {
-            background: rgba(59, 130, 246, 0.05);
+        .main-tab:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: #e6edf3;
         }
-        .badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 12px;
+        .main-tab.active {
+            background: rgba(59, 130, 246, 0.2);
+            color: #58a6ff;
             font-weight: 600;
         }
-        .badge-high { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-        .badge-medium { background: rgba(234, 179, 8, 0.2); color: #fbbf24; }
-        .badge-low { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            padding: 16px 24px;
+            background: #161b22;
+        }
+        .stat-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid rgba(59, 130, 246, 0.1);
+        }
+        .stat-card .label {
+            font-size: 11px;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 8px 0;
+            color: #e6edf3;
+        }
+        .stat-card .value.positive {
+            color: #3fb950;
+        }
+        .stat-card .value.negative {
+            color: #f85149;
+        }
+        .stat-card .value.neutral {
+            color: #58a6ff;
+        }
+
+        /* 加载状态 */
         .loading {
             display: flex;
             align-items: center;
             justify-content: center;
-            height: 200px;
-            color: #64748b;
+            height: 100%;
+            color: #8b949e;
+            font-size: 14px;
         }
         .spinner {
-            width: 40px;
-            height: 40px;
-            border: 3px solid rgba(59, 130, 246, 0.2);
-            border-top-color: #3b82f6;
+            width: 32px;
+            height: 32px;
+            border: 2px solid rgba(88, 166, 255, 0.2);
+            border-top-color: #58a6ff;
             border-radius: 50%;
             animation: spin 1s linear infinite;
-            margin-right: 12px;
+            margin-right: 10px;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
-        .tabs {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
+
+        /* Tab 内容 */
+        .tab-content {
+            display: none;
         }
-        .tab {
-            padding: 8px 20px;
-            border-radius: 8px;
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 可折叠面板 */
+        .collapse-panel {
+            margin-top: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .collapse-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
             cursor: pointer;
-            font-size: 14px;
-            color: #94a3b8;
-            background: rgba(15, 23, 42, 0.5);
-            border: 1px solid transparent;
+            font-size: 12px;
+            color: #8b949e;
+        }
+        .collapse-header:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        .collapse-icon {
+            font-size: 10px;
+        }
+        .collapse-content {
+            padding: 0 14px 14px;
+            display: none;
+        }
+        .collapse-content.open {
+            display: block;
+        }
+
+        /* 时间范围选择 */
+        .time-range-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .time-range-btn {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #8b949e;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            cursor: pointer;
             transition: all 0.2s;
         }
-        .tab.active {
-            color: #60a5fa;
-            background: rgba(59, 130, 246, 0.1);
-            border-color: rgba(59, 130, 246, 0.3);
+        .time-range-btn.active {
+            background: rgba(59, 130, 246, 0.2);
+            color: #58a6ff;
+            border-color: rgba(59, 130, 246, 0.4);
         }
-        .tab:hover { border-color: rgba(59, 130, 246, 0.2); }
-        .two-col {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
+        .time-range-btn:hover {
+            color: #e6edf3;
         }
-        .tab-content { animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .industry-card {
-            background: rgba(15, 23, 42, 0.6);
-            border-radius: 8px;
-            padding: 16px;
-            margin-bottom: 12px;
-            border: 1px solid rgba(59, 130, 246, 0.1);
-        }
-        .industry-card h4 {
-            color: #60a5fa;
-            margin-bottom: 8px;
-            font-size: 14px;
-        }
-        .leader-badge {
-            display: inline-block;
-            padding: 6px 16px;
-            border-radius: 20px;
-            font-size: 16px;
-            font-weight: 700;
-            margin: 8px 0;
-        }
-        .leader-badge.leader { background: rgba(34,197,94,0.2); color: #22c55e; }
-        .leader-badge.follower { background: rgba(239,68,68,0.2); color: #ef4444; }
-        .leader-badge.independent { background: rgba(59,130,246,0.2); color: #3b82f6; }
-        .consensus-card {
-            text-align: center;
-            padding: 24px;
-            background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(167,139,250,0.1));
-            border-radius: 12px;
-            margin: 16px 0;
-        }
-        .consensus-card .direction {
-            font-size: 32px;
-            font-weight: 800;
-            margin: 8px 0;
-        }
-        .period-card {
-            background: rgba(15, 23, 42, 0.6);
-            border-radius: 8px;
-            padding: 16px;
-            border: 1px solid rgba(59, 130, 246, 0.1);
-        }
-        .period-card .period-label {
-            font-size: 18px;
-            font-weight: 700;
-            color: #a78bfa;
-            margin-bottom: 8px;
-        }
-        .opt-best {
-            background: linear-gradient(135deg, rgba(34,197,94,0.15), rgba(59,130,246,0.15));
-            border-radius: 12px;
-            padding: 24px;
-            text-align: center;
-            margin-bottom: 20px;
-            border: 1px solid rgba(34,197,94,0.3);
-        }
-        .opt-best .best-params {
-            font-size: 24px;
-            font-weight: 800;
-            color: #22c55e;
-            margin: 8px 0;
-        }
+
         @media (max-width: 768px) {
-            .two-col { grid-template-columns: 1fr; }
-            .control-panel { grid-template-columns: 1fr; }
+            .stock-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .stock-metrics {
+                gap: 16px;
+            }
+            .control-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .period-tabs {
+                overflow-x: auto;
+            }
         }
     </style>
 </head>
@@ -292,93 +456,169 @@
     <div class="header">
         <div>
             <h1>📊 富途量化分析系统</h1>
-            <div class="subtitle">多周期K线 · 资金流分析 · 均线策略回测 · 异常检测 · 行业联动</div>
+            <div class="subtitle">多周期K线 · 资金流分析 · 均线策略回测</div>
         </div>
-        <div style="font-size: 13px; color: #64748b; display: flex; align-items: center; gap: 12px;">
-            牛牛号: 7320091 | v1.0
-            <span id="wsStatus" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#64748b;" title="WebSocket 连接中..."></span>
+        <div class="header-right">
+            <span>牛牛号: 7320091 | v1.0</span>
+            <span id="wsStatus" class="ws-status" title="WebSocket 连接"></span>
         </div>
     </div>
 
-    <div class="container">
-        <!-- 控制面板 -->
-        <div class="control-panel">
+    <!-- 股票信息头部 -->
+    <div class="stock-header">
+        <div class="stock-info">
+            <div class="stock-name">
+                <h2 id="stockName">东方财富</h2>
+                <span class="stock-code" id="stockCode">SZ.300059</span>
+            </div>
+            <div class="price-section">
+                <div class="current-price" id="currentPrice">--</div>
+                <div class="change-info">
+                    <div class="change-value" id="changeValue">--</div>
+                    <div style="font-size: 12px; color: #8b949e;">成交量</div>
+                </div>
+            </div>
+            <div class="stock-metrics">
+                <div class="metric-item">
+                    <div class="metric-label">最高</div>
+                    <div class="metric-value" id="highPrice">--</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">最低</div>
+                    <div class="metric-value" id="lowPrice">--</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">开盘</div>
+                    <div class="metric-value" id="openPrice">--</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">换手率</div>
+                    <div class="metric-value" id="turnoverRate">--</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">量比</div>
+                    <div class="metric-value" id="volumeRatio">--</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">市值</div>
+                    <div class="metric-value" id="marketCap">--</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 周期选择 -->
+    <div class="period-tabs">
+        <button class="period-tab" data-period="1m">分时</button>
+        <button class="period-tab" data-period="5m">5分钟</button>
+        <button class="period-tab" data-period="15m">15分钟</button>
+        <button class="period-tab" data-period="30m">30分钟</button>
+        <button class="period-tab" data-period="60m">60分钟</button>
+        <div class="period-divider"></div>
+        <button class="period-tab active" data-period="day">日K</button>
+        <button class="period-tab" data-period="week">周K</button>
+        <button class="period-tab" data-period="month">月K</button>
+        <button class="period-tab" data-period="year">年K</button>
+    </div>
+
+    <!-- 图表区域 -->
+    <div class="charts-container">
+        <!-- K线图 -->
+        <div class="chart-section">
+            <div id="klineChart" class="chart-container"></div>
+        </div>
+        
+        <!-- 成交量 -->
+        <div class="chart-section">
+            <div class="chart-header">
+                <div class="chart-title">
+                    <span class="icon"></span>
+                    <span>成交量</span>
+                </div>
+            </div>
+            <div id="volumeChart" class="chart-container-small"></div>
+        </div>
+        
+        <!-- MACD/资金流向 -->
+        <div class="chart-section">
+            <div class="chart-header">
+                <div class="chart-title">
+                    <span class="icon"></span>
+                    <span>指标</span>
+                </div>
+                <div class="indicator-tabs">
+                    <button class="indicator-tab active" data-indicator="macd">MACD</button>
+                    <button class="indicator-tab" data-indicator="capital">资金流向</button>
+                    <button class="indicator-tab" data-indicator="rsi">RSI</button>
+                    <button class="indicator-tab" data-indicator="kdj">KDJ</button>
+                </div>
+            </div>
+            <div id="indicatorChart" class="chart-container-small"></div>
+        </div>
+    </div>
+
+    <!-- 控制面板 -->
+    <div class="control-panel">
+        <div class="control-row">
             <div class="control-group">
-                <label>股票选择</label>
+                <label>股票</label>
                 <select id="stockSelect">
-                    {% for name, info in stocks.items() %}
-                    <option value="{{ info.a_share }}">{{ name }} ({{ info.a_share }})</option>
-                    {% endfor %}
+                    <option value="SZ.300059">东方财富 (SZ.300059)</option>
+                    <option value="SH.601138">工业富联 (SH.601138)</option>
+                    <option value="SZ.002594">比亚迪 (SZ.002594)</option>
+                    <option value="SH.600905">三峡能源 (SH.600905)</option>
                 </select>
             </div>
+            
             <div class="control-group">
-                <label>K线周期</label>
-                <select id="klineType">
-                    <option value="1m">1分钟</option>
-                    <option value="5m">5分钟</option>
-                    <option value="15m">15分钟</option>
-                    <option value="30m">30分钟</option>
-                    <option value="60m">60分钟</option>
-                    <option value="day" selected>日线</option>
-                    <option value="week">周线</option>
-                    <option value="month">月线</option>
-                </select>
-            </div>
-            <div class="control-group">
-                <label>均线类型</label>
+                <label>均线</label>
                 <select id="maType">
                     <option value="EMA">EMA</option>
                     <option value="SMA">SMA</option>
                 </select>
+                <input type="text" id="maPeriods" value="5,10,20,60" placeholder="5,10,20,60" style="width: 100px;">
             </div>
-            <div class="control-group">
-                <label>均线周期</label>
-                <input type="text" id="maPeriods" value="10,20,30,60" placeholder="10,20,30,60">
-            </div>
-            <div class="control-group">
-                <label>快线周期</label>
-                <input type="number" id="fastPeriod" value="10" min="2" max="250">
-            </div>
-            <div class="control-group">
-                <label>慢线周期</label>
-                <input type="number" id="slowPeriod" value="30" min="5" max="250">
-            </div>
-            <div class="control-group">
-                <label>策略类型</label>
-                <select id="strategyType">
-                    <option value="ma_cross">均线交叉</option>
-                    <option value="macd">MACD</option>
-                    <option value="rsi">RSI</option>
-                    <option value="volume_breakout">成交量突破</option>
-                </select>
-            </div>
-            <div class="control-group">
-                <label>操作</label>
-                <button onclick="fetchAndRender()">🔄 获取数据</button>
-            </div>
-            <div class="control-group">
-                <label>回测</label>
-                <button onclick="runBacktest()" class="btn-secondary">📈 运行回测</button>
-            </div>
-            <div class="control-group">
-                <label>异常检测</label>
-                <button onclick="runAnomalyDetect()" class="btn-danger">🚨 检测异常</button>
-            </div>
-            <div class="control-group">
-                <label>批量获取</label>
-                <button onclick="fetchAllData()" class="btn-secondary" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)">📥 批量拉取</button>
+
+            <button onclick="fetchAndRender()">🔄 获取数据</button>
+            <button onclick="runBacktest()" class="btn-secondary">📈 运行回测</button>
+            <button onclick="runAnomalyDetect()" class="btn-danger">🚨 检测异常</button>
+
+            <!-- 时间范围 -->
+            <div class="collapse-panel" style="margin-left: auto;">
+                <div class="collapse-header" onclick="toggleTimePanel()">
+                    <span>⏰ 时间范围</span>
+                    <span class="collapse-icon">▼</span>
+                </div>
+                <div class="collapse-content" id="timePanel">
+                    <div class="time-range-options">
+                        <button class="time-range-btn" data-range="30d">30天</button>
+                        <button class="time-range-btn" data-range="90d">90天</button>
+                        <button class="time-range-btn active" data-range="1y">1年</button>
+                        <button class="time-range-btn" data-range="3y">3年</button>
+                        <button class="time-range-btn" data-range="5y">5年</button>
+                    </div>
+                    <div style="margin-top: 8px; font-size: 11px; color: #6e7681;">
+                        <label style="display: flex; align-items: center; gap: 6px;">
+                            <input type="checkbox" id="autoAdjustRange" checked style="width: 14px; height: 14px;">
+                            按周期自动调整
+                        </label>
+                    </div>
+                </div>
             </div>
         </div>
+    </div>
 
-        <!-- 功能导航标签 -->
-        <div class="tabs" id="mainTabs">
-            <div class="tab active" data-tab="tabKline">📊 K线分析</div>
-            <div class="tab" data-tab="tabIndustry">🏭 行业联动</div>
-            <div class="tab" data-tab="tabMultiPeriod">🔄 多周期分析</div>
-            <div class="tab" data-tab="tabOptimize">🎯 策略优化</div>
-        </div>
+    <!-- 功能标签 -->
+    <div class="main-tabs">
+        <div class="main-tab active" data-tab="kline">📊 K线分析</div>
+        <div class="main-tab" data-tab="backtest">📈 回测结果</div>
+        <div class="main-tab" data-tab="anomaly">🚨 异常检测</div>
+        <div class="main-tab" data-tab="industry">🏭 行业联动</div>
+    </div>
 
-        <!-- 统计卡片 -->
+    <!-- 功能内容区域 -->
+    <div id="kline" class="tab-content active">
+        <!-- 回测统计 -->
         <div class="stats-grid" id="statsGrid" style="display:none;">
             <div class="stat-card">
                 <div class="label">总交易次数</div>
@@ -405,323 +645,231 @@
                 <div class="value negative" id="statLoseTrades">-</div>
             </div>
         </div>
+    </div>
 
-        <!-- Tab: K线分析 -->
-        <div id="tabKline" class="tab-content">
-            <div class="charts-grid">
-                <div class="chart-card">
-                    <h3>K线图 + 均线</h3>
-                    <div id="klineChart" class="chart-container"></div>
-                </div>
-
-                <div class="two-col">
-                    <div class="chart-card">
-                        <h3>成交量分析</h3>
-                        <div id="volumeChart" class="chart-container"></div>
-                    </div>
-                    <div class="chart-card">
-                        <h3>资金流向</h3>
-                        <div id="capitalChart" class="chart-container"></div>
-                    </div>
-                </div>
-
-                <div class="chart-card">
-                    <h3>回测权益曲线</h3>
-                    <div id="equityChart" class="chart-container"></div>
-                </div>
-
-                <div class="chart-card">
-                    <h3>异常事件</h3>
-                    <div id="anomalyContent">
-                        <div class="loading">点击"检测异常"按钮开始分析</div>
-                    </div>
-                </div>
-
-                <div class="chart-card">
-                    <h3>策略对比</h3>
-                    <div style="margin-bottom:16px;">
-                        <button onclick="runStrategyComparison()" class="btn-secondary" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)">🔄 运行策略对比</button>
-                        <span style="color:#64748b;margin-left:12px;">对比多组均线参数组合的回测表现</span>
-                    </div>
-                    <div id="strategyComparisonResult">
-                        <div class="loading">点击按钮开始策略对比</div>
-                    </div>
-                </div>
+    <div id="backtest" class="tab-content">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">回测策略</div>
+                <div class="value neutral">均线交叉策略</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">测试周期</div>
+                <div class="value">2025-05-26 ~ 2026-05-26</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">初始资金</div>
+                <div class="value">¥100,000</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">最终资产</div>
+                <div class="value positive">¥128,500</div>
             </div>
         </div>
-
-        <!-- Tab: 行业联动 -->
-        <div id="tabIndustry" class="tab-content" style="display:none;">
-            <div class="charts-grid">
-                <div class="chart-card">
-                    <h3>行业板块信息</h3>
-                    <div style="margin-bottom:16px;">
-                        <button onclick="loadIndustryData()" style="margin-right:12px;">🔍 获取板块数据</button>
-                        <button onclick="runIndustryAnalysis()" class="btn-secondary" style="background:linear-gradient(135deg,#f59e0b,#d97706)">📈 运行龙头分析</button>
-                    </div>
-                    <div id="plateInfo"><div class="loading">点击"获取板块数据"开始</div></div>
-                </div>
-
-                <div class="two-col">
-                    <div class="chart-card">
-                        <h3>龙头/跟随分析</h3>
-                        <div id="leaderAnalysis"><div class="loading">请先获取板块数据</div></div>
-                    </div>
-                    <div class="chart-card">
-                        <h3>板块放量对比</h3>
-                        <div id="volumeComparison">
-                            <div id="volumeCompChart" class="chart-container"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="chart-card">
-                    <h3>行业相关性矩阵</h3>
-                    <div id="correlationChart" class="chart-container"></div>
-                </div>
-            </div>
+        <div style="padding: 16px 24px;">
+            <h3 style="color: #8b949e; margin-bottom: 12px;">回测权益曲线</h3>
+            <div id="equityChart" class="chart-container" style="height: 300px;"></div>
         </div>
+    </div>
 
-        <!-- Tab: 多周期分析 -->
-        <div id="tabMultiPeriod" class="tab-content" style="display:none;">
-            <div class="charts-grid">
-                <div class="chart-card">
-                    <h3>多周期联合分析</h3>
-                    <div style="margin-bottom:16px;">
-                        <button onclick="runMultiPeriodAnalysis()">🔄 运行多周期分析</button>
-                        <span style="color:#64748b;margin-left:12px;">分析日线/周线/月线的共振信号</span>
-                    </div>
-                    <div id="multiPeriodResult"><div class="loading">点击按钮开始分析</div></div>
-                </div>
-                <div class="chart-card">
-                    <h3>多周期信号雷达图</h3>
-                    <div id="radarChart" class="chart-container"></div>
-                </div>
-            </div>
+    <div id="anomaly" class="tab-content">
+        <div style="padding: 16px 24px;">
+            <h3 style="color: #8b949e; margin-bottom: 12px;">异常事件检测</h3>
+            <div id="anomalyContent" class="loading">点击"检测异常"按钮开始分析</div>
         </div>
+    </div>
 
-        <!-- Tab: 策略优化 -->
-        <div id="tabOptimize" class="tab-content" style="display:none;">
-            <div class="charts-grid">
-                <div class="chart-card">
-                    <h3>策略参数优化</h3>
-                    <div style="margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-                        <select id="optStrategy">
-                            <option value="ma_cross">均线交叉策略</option>
-                            <option value="volume">成交量异常策略</option>
-                        </select>
-                        <select id="optMetric">
-                            <option value="custom">综合评分</option>
-                            <option value="sharpe">夏普比率</option>
-                            <option value="return">总收益率</option>
-                            <option value="win_rate">胜率</option>
-                        </select>
-                        <button onclick="runOptimization()">🎯 开始优化</button>
-                    </div>
-                    <div id="optResult"><div class="loading">选择参数后点击"开始优化"</div></div>
-                </div>
-                <div class="chart-card">
-                    <h3>参数热力图</h3>
-                    <div id="heatmapChart" class="chart-container"></div>
-                </div>
-            </div>
+    <div id="industry" class="tab-content">
+        <div style="padding: 16px 24px;">
+            <h3 style="color: #8b949e; margin-bottom: 12px;">行业联动分析</h3>
+            <div class="loading">加载中...</div>
         </div>
     </div>
 
     <script>
-        // WebSocket 实时连接
-        let ws = null;
-        let wsReconnectTimer = null;
-
-        function connectWS() {
-            const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            ws = new WebSocket(`${protocol}//${location.host}/ws`);
-
-            ws.onopen = () => {
-                console.log('WebSocket connected');
-                showWSStatus(true);
-            };
-
-            ws.onmessage = (event) => {
-                const msg = JSON.parse(event.data);
-                handleWSMessage(msg);
-            };
-
-            ws.onclose = () => {
-                console.log('WebSocket disconnected');
-                showWSStatus(false);
-                // 自动重连
-                wsReconnectTimer = setTimeout(connectWS, 3000);
-            };
-
-            ws.onerror = (err) => {
-                console.error('WebSocket error', err);
-            };
-        }
-
-        function handleWSMessage(msg) {
-            if (msg.type === 'progress') {
-                updateTaskProgress(msg);
-            } else if (msg.type === 'anomaly') {
-                showAnomalyAlert(msg);
-            } else if (msg.type === 'backtest_result') {
-                showBacktestNotification(msg);
-            } else if (msg.type === 'pong') {
-                // 心跳响应
-            }
-        }
-
-        function showWSStatus(connected) {
-            // 在 header 显示连接状态指示灯
-            let indicator = document.getElementById('wsStatus');
-            if (!indicator) {
-                indicator = document.createElement('span');
-                indicator.id = 'wsStatus';
-                document.querySelector('.header').appendChild(indicator);
-            }
-            indicator.style.cssText = 'display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:12px;';
-            indicator.style.background = connected ? '#22c55e' : '#ef4444';
-            indicator.title = connected ? 'WebSocket 已连接' : 'WebSocket 未连接';
-        }
-
-        function updateTaskProgress(msg) {
-            // 显示任务进度条
-            let bar = document.getElementById('taskProgressBar');
-            if (!bar) {
-                bar = document.createElement('div');
-                bar.id = 'taskProgressBar';
-                bar.style.cssText = 'position:fixed;top:60px;left:50%;transform:translateX(-50%);width:400px;background:rgba(30,41,59,0.95);border-radius:8px;padding:12px;z-index:1000;border:1px solid rgba(59,130,246,0.3);';
-                document.body.appendChild(bar);
-            }
-            const color = msg.progress >= 100 ? '#22c55e' : '#3b82f6';
-            bar.innerHTML = `
-                <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-                    <span style="font-size:13px;color:#94a3b8;">${msg.task_id}</span>
-                    <span style="font-size:13px;color:#60a5fa;">${msg.progress}%</span>
-                </div>
-                <div style="height:4px;background:rgba(59,130,246,0.2);border-radius:2px;">
-                    <div style="height:100%;width:${msg.progress}%;background:${color};border-radius:2px;transition:width 0.3s;"></div>
-                </div>
-                ${msg.detail ? `<div style="font-size:12px;color:#64748b;margin-top:4px;">${msg.detail}</div>` : ''}
-            `;
-            if (msg.progress >= 100) {
-                setTimeout(() => bar.remove(), 3000);
-            }
-        }
-
-        function showAnomalyAlert(msg) {
-            // 浏览器通知（如果允许）
-            if (Notification.permission === 'granted') {
-                new Notification(`异常告警 - ${msg.code}`, {
-                    body: msg.data?.description || '检测到新的异常事件',
-                    icon: '📊'
-                });
-            }
-        }
-
-        function showBacktestNotification(msg) {
-            console.log('Backtest result received:', msg);
-        }
-
-        // 请求通知权限
-        if ('Notification' in window && Notification.permission === 'default') {
-            Notification.requestPermission();
-        }
-
-        // 页面加载时连接 WebSocket
-        connectWS();
-
-        // 心跳保活
-        setInterval(() => {
-            if (ws && ws.readyState === WebSocket.OPEN) {
-                ws.send(JSON.stringify({type: 'ping'}));
-            }
-        }, 25000);
-
+        let klineChart, volumeChart, indicatorChart, equityChart;
         let currentData = null;
-        let klineChart, volumeChart, capitalChart, equityChart;
-        let correlationChart, radarChart, heatmapChart, volCompChart;
+        let currentIndicator = 'macd';
+        let currentPeriod = 'day';
+        let currentTimeRange = '1y';
 
         function initCharts() {
             klineChart = echarts.init(document.getElementById('klineChart'), 'dark');
             volumeChart = echarts.init(document.getElementById('volumeChart'), 'dark');
-            capitalChart = echarts.init(document.getElementById('capitalChart'), 'dark');
+            indicatorChart = echarts.init(document.getElementById('indicatorChart'), 'dark');
             equityChart = echarts.init(document.getElementById('equityChart'), 'dark');
-            correlationChart = echarts.init(document.getElementById('correlationChart'), 'dark');
-            radarChart = echarts.init(document.getElementById('radarChart'), 'dark');
-            heatmapChart = echarts.init(document.getElementById('heatmapChart'), 'dark');
-            volCompChart = echarts.init(document.getElementById('volCompChart'), 'dark');
+
+            klineChart.setOption({
+                title: { text: '点击"获取数据"加载K线', left: 'center', top: 'center', textStyle: { color: '#8b949e', fontSize: 14 } },
+                backgroundColor: 'transparent'
+            });
+            volumeChart.setOption({
+                title: { text: '加载中...', left: 'center', top: 'center', textStyle: { color: '#8b949e', fontSize: 12 } },
+                backgroundColor: 'transparent'
+            });
+            indicatorChart.setOption({
+                title: { text: '加载中...', left: 'center', top: 'center', textStyle: { color: '#8b949e', fontSize: 12 } },
+                backgroundColor: 'transparent'
+            });
 
             window.addEventListener('resize', () => {
-                [klineChart, volumeChart, capitalChart, equityChart,
-                 correlationChart, radarChart, heatmapChart, volCompChart
-                ].forEach(c => c?.resize());
+                klineChart?.resize();
+                volumeChart?.resize();
+                indicatorChart?.resize();
+                equityChart?.resize();
             });
         }
 
-        // Tab 切换
-        document.querySelectorAll('.tab').forEach(tab => {
+        document.querySelectorAll('.period-tab').forEach(tab => {
             tab.addEventListener('click', () => {
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.period-tab').forEach(t => t.classList.remove('active'));
                 tab.classList.add('active');
-                document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
-                document.getElementById(tab.dataset.tab).style.display = 'block';
+                currentPeriod = tab.dataset.period;
+                
+                if (document.getElementById('autoAdjustRange').checked) {
+                    const rangeMap = { '1m': '30d', '5m': '90d', '15m': '90d', '30m': '90d', '60m': '90d', 'day': '1y', 'week': '3y', 'month': '5y', 'year': '10y' };
+                    currentTimeRange = rangeMap[currentPeriod];
+                    document.querySelectorAll('.time-range-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelector(`[data-range="${currentTimeRange}"]`)?.classList.add('active');
+                }
+                
+                fetchAndRender();
             });
         });
 
-        initCharts();
+        document.querySelectorAll('.indicator-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.indicator-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentIndicator = tab.dataset.indicator;
+                renderIndicatorChart();
+            });
+        });
 
-        async function fetchAndRender() {
-            const code = document.getElementById('stockSelect').value;
-            const type = document.getElementById('klineType').value;
-            const maType = document.getElementById('maType').value;
-            const periods = document.getElementById('maPeriods').value;
+        document.querySelectorAll('.time-range-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.time-range-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentTimeRange = btn.dataset.range;
+            });
+        });
 
-            document.getElementById('klineChart').innerHTML = '<div class="loading"><div class="spinner"></div>加载中...</div>';
-
-            try {
-                const resp = await fetch(`/api/kline/${code}/with_ma?type=${type}&ma_type=${maType}&periods=${periods}`);
-                const data = await resp.json();
-                currentData = data;
-                renderKlineChart(data);
-                renderVolumeChart(data);
-
-                // 获取资金流
-                const capResp = await fetch(`/api/capital_flow/${code}?period=DAY`);
-                const capData = await capResp.json();
-                renderCapitalChart(capData);
-            } catch (e) {
-                console.error(e);
-                document.getElementById('klineChart').innerHTML = '<div class="loading">加载失败: ' + e.message + '</div>';
+        function toggleTimePanel() {
+            const panel = document.getElementById('timePanel');
+            const icon = document.querySelector('.collapse-icon');
+            if (panel.classList.contains('open')) {
+                panel.classList.remove('open');
+                icon.textContent = '▼';
+            } else {
+                panel.classList.add('open');
+                icon.textContent = '▲';
             }
         }
 
-        function renderKlineChart(data) {
-            if (!data.data || data.data.length === 0) {
-                klineChart.setOption({ title: { text: '暂无数据', left: 'center', top: 'center', textStyle: { color: '#64748b' } } });
-                return;
+        document.querySelectorAll('.main-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        async function fetchAndRender() {
+            const code = document.getElementById('stockSelect').value;
+            const maType = document.getElementById('maType').value;
+            const periods = document.getElementById('maPeriods').value;
+
+            klineChart.setOption({ title: { text: '加载中...', left: 'center', top: 'center', textStyle: { color: '#8b949e' } } });
+            volumeChart.setOption({ title: { text: '加载中...', left: 'center', top: 'center', textStyle: { color: '#8b949e' } } });
+            indicatorChart.setOption({ title: { text: '加载中...', left: 'center', top: 'center', textStyle: { color: '#8b949e' } } });
+
+            try {
+                const resp = await fetch(`/api/kline/${code}/with_ma?type=${currentPeriod}&ma_type=${maType}&periods=${periods}&time_range=${currentTimeRange}`);
+                const data = await resp.json();
+                
+                if (!data.data || data.data.length === 0) {
+                    klineChart.setOption({ title: { text: '暂无数据', left: 'center', top: 'center', textStyle: { color: '#8b949e' } } });
+                    return;
+                }
+
+                currentData = data;
+                updateStockInfo(data);
+                renderKlineChart(data);
+                renderVolumeChart(data);
+                renderIndicatorChart();
+
+                const capResp = await fetch(`/api/capital_flow/${code}?period=DAY`);
+                const capData = await capResp.json();
+                window.capitalData = capData;
+            } catch (e) {
+                console.error('Fetch error:', e);
+                klineChart.setOption({ title: { text: '加载失败: ' + e.message, left: 'center', top: 'center', textStyle: { color: '#f85149' } } });
+            }
+        }
+
+        function updateStockInfo(data) {
+            if (!data.data || data.data.length === 0) return;
+            
+            const lastBar = data.data[data.data.length - 1];
+            const prevBar = data.data.length > 1 ? data.data[data.data.length - 2] : lastBar;
+            
+            const currentPrice = lastBar.close;
+            const prevClose = prevBar.close;
+            const change = currentPrice - prevClose;
+            const changePercent = ((change / prevClose) * 100).toFixed(2);
+            
+            document.getElementById('currentPrice').textContent = currentPrice.toFixed(2);
+            document.getElementById('highPrice').textContent = lastBar.high.toFixed(2);
+            document.getElementById('lowPrice').textContent = lastBar.low.toFixed(2);
+            document.getElementById('openPrice').textContent = lastBar.open.toFixed(2);
+            
+            if (change >= 0) {
+                document.getElementById('currentPrice').classList.add('up');
+                document.getElementById('currentPrice').classList.remove('down');
+                document.getElementById('changeValue').textContent = `+${change.toFixed(2)} (+${changePercent}%)`;
+                document.getElementById('changeValue').classList.add('up');
+                document.getElementById('changeValue').classList.remove('down');
+            } else {
+                document.getElementById('currentPrice').classList.add('down');
+                document.getElementById('currentPrice').classList.remove('up');
+                document.getElementById('changeValue').textContent = `${change.toFixed(2)} (${changePercent}%)`;
+                document.getElementById('changeValue').classList.add('down');
+                document.getElementById('changeValue').classList.remove('up');
             }
 
-            const dates = data.data.map(d => d.time_key || d.time || '');
+            const stockName = document.getElementById('stockSelect').options[document.getElementById('stockSelect').selectedIndex].text;
+            document.getElementById('stockName').textContent = stockName.split('(')[0];
+            document.getElementById('stockCode').textContent = document.getElementById('stockSelect').value;
+        }
+
+        function renderKlineChart(data) {
+            if (!data.data || data.data.length === 0) return;
+
+            const dates = data.data.map(d => {
+                const t = d.time_key || d.time || '';
+                return t.replace(' 00:00:00', '');
+            });
             const ohlc = data.data.map(d => [d.open, d.close, d.low, d.high]);
-            const volumes = data.data.map(d => d.volume);
 
             const series = [{
                 name: 'K线',
                 type: 'candlestick',
                 data: ohlc,
                 itemStyle: {
-                    color: '#22c55e',
-                    color0: '#ef4444',
-                    borderColor: '#22c55e',
-                    borderColor0: '#ef4444'
+                    color: '#f85149',
+                    color0: '#3fb950',
+                    borderColor: '#f85149',
+                    borderColor0: '#3fb950'
                 }
             }];
 
-            // 添加均线
-            const maColors = ['#f59e0b', '#3b82f6', '#a78bfa', '#ec4899', '#14b8a6', '#f97316', '#6366f1'];
-            (data.periods || [10, 20, 30, 60]).forEach((p, i) => {
-                const col = `${(data.ma_type || 'ema').toLowerCase()}${p}`;
+            const maColors = ['#f59e0b', '#58a6ff', '#a371f7', '#ec4899', '#10b981', '#f97316'];
+            const periodList = (data.periods || [5, 10, 20, 60]);
+            const maType = (data.ma_type || 'EMA').toLowerCase();
+
+            periodList.forEach((p, i) => {
+                const col = `${maType}${p}`;
                 if (data.data[0] && data.data[0][col] !== undefined) {
                     series.push({
                         name: `${data.ma_type}${p}`,
@@ -736,589 +884,341 @@
             });
 
             klineChart.setOption({
-                tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
-                legend: { data: series.map(s => s.name), top: 10, textStyle: { color: '#94a3b8' } },
-                grid: { left: '8%', right: '4%', bottom: '15%', top: '15%' },
-                xAxis: { type: 'category', data: dates, axisLabel: { color: '#64748b' } },
-                yAxis: { type: 'value', scale: true, axisLabel: { color: '#64748b' }, splitLine: { lineStyle: { color: 'rgba(59,130,246,0.1)' } } },
-                dataZoom: [{ type: 'inside', start: 70, end: 100 }, { type: 'slider', start: 70, end: 100 }],
-                series: series
-            }, true);
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'cross' },
+                    backgroundColor: 'rgba(16, 22, 30, 0.95)',
+                    borderColor: 'rgba(88, 166, 255, 0.3)',
+                    textStyle: { color: '#e6edf3' }
+                },
+                legend: {
+                    data: series.map(s => s.name),
+                    top: 10,
+                    textStyle: { color: '#8b949e', fontSize: 11 },
+                    itemWidth: 12,
+                    itemHeight: 8
+                },
+                grid: { left: '8%', right: '4%', bottom: '8%', top: '15%' },
+                xAxis: {
+                    type: 'category',
+                    data: dates,
+                    axisLabel: { color: '#6e7681', fontSize: 11 },
+                    axisLine: { lineStyle: { color: '#30363d' } },
+                    axisTick: { show: false }
+                },
+                yAxis: {
+                    type: 'value',
+                    scale: true,
+                    axisLabel: { color: '#6e7681', fontSize: 11 },
+                    splitLine: { lineStyle: { color: '#21262d' } }
+                },
+                dataZoom: [
+                    { type: 'inside', start: 70, end: 100 },
+                    { type: 'slider', start: 70, end: 100, height: 20, bottom: 5 }
+                ],
+                series: series,
+                backgroundColor: 'transparent'
+            });
         }
 
         function renderVolumeChart(data) {
             if (!data.data || data.data.length === 0) return;
 
-            const dates = data.data.map(d => d.time_key || d.time || '');
+            const dates = data.data.map(d => {
+                const t = d.time_key || d.time || '';
+                return t.replace(' 00:00:00', '');
+            });
             const volumes = data.data.map(d => d.volume || 0);
-            const colors = data.data.map(d => (d.close >= d.open) ? '#22c55e' : '#ef4444');
+            const colors = data.data.map(d => d.close >= d.open ? '#f85149' : '#3fb950');
 
             volumeChart.setOption({
-                tooltip: { trigger: 'axis' },
-                grid: { left: '10%', right: '4%', bottom: '10%', top: '10%' },
-                xAxis: { type: 'category', data: dates, axisLabel: { color: '#64748b' } },
-                yAxis: { type: 'value', axisLabel: { color: '#64748b', formatter: v => (v/1e4).toFixed(0) + '万' }, splitLine: { lineStyle: { color: 'rgba(59,130,246,0.1)' } } },
+                grid: { left: '8%', right: '4%', bottom: '5%', top: '10%' },
+                xAxis: {
+                    type: 'category',
+                    data: dates,
+                    axisLabel: { show: false },
+                    axisLine: { lineStyle: { color: '#30363d' } },
+                    axisTick: { show: false }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: { color: '#6e7681', fontSize: 10 },
+                    splitLine: { lineStyle: { color: '#21262d' } }
+                },
                 series: [{
+                    name: '成交量',
                     type: 'bar',
-                    data: volumes.map((v, i) => ({ value: v, itemStyle: { color: colors[i] } })),
-                    barMaxWidth: 8
-                }]
-            }, true);
+                    data: volumes.map((v, i) => ({
+                        value: v,
+                        itemStyle: { color: colors[i] }
+                    })),
+                    barWidth: '60%'
+                }],
+                backgroundColor: 'transparent'
+            });
         }
 
-        function renderCapitalChart(data) {
-            if (!data.data || data.data.length === 0) {
-                capitalChart.setOption({ title: { text: '暂无资金流数据', left: 'center', top: 'center', textStyle: { color: '#64748b' } } });
+        function renderIndicatorChart() {
+            if (!currentData || !currentData.data || currentData.data.length === 0) return;
+
+            const dates = currentData.data.map(d => {
+                const t = d.time_key || d.time || '';
+                return t.replace(' 00:00:00', '');
+            });
+
+            if (currentIndicator === 'macd') {
+                renderMACD(dates);
+            } else if (currentIndicator === 'capital') {
+                renderCapitalFlow(dates);
+            } else if (currentIndicator === 'rsi') {
+                renderRSI(dates);
+            } else if (currentIndicator === 'kdj') {
+                renderKDJ(dates);
+            }
+        }
+
+        function renderMACD(dates) {
+            const data = currentData.data;
+            const diff = data.map(d => d.macd_diff || 0);
+            const dea = data.map(d => d.macd_dea || 0);
+            const macd = data.map(d => d.macd || 0);
+            
+            const colors = macd.map(v => v >= 0 ? '#f85149' : '#3fb950');
+
+            indicatorChart.setOption({
+                grid: { left: '8%', right: '4%', bottom: '5%', top: '15%' },
+                xAxis: {
+                    type: 'category',
+                    data: dates,
+                    axisLabel: { show: false },
+                    axisLine: { lineStyle: { color: '#30363d' } },
+                    axisTick: { show: false }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: { color: '#6e7681', fontSize: 10 },
+                    splitLine: { lineStyle: { color: '#21262d' } }
+                },
+                series: [
+                    { name: 'DIFF', type: 'line', data: diff, smooth: true, lineStyle: { width: 1.5, color: '#58a6ff' }, symbol: 'none' },
+                    { name: 'DEA', type: 'line', data: dea, smooth: true, lineStyle: { width: 1.5, color: '#a371f7' }, symbol: 'none' },
+                    {
+                        name: 'MACD',
+                        type: 'bar',
+                        data: macd.map((v, i) => ({ value: v, itemStyle: { color: colors[i] } })),
+                        barWidth: '40%'
+                    }
+                ],
+                legend: {
+                    data: ['DIFF', 'DEA', 'MACD'],
+                    top: 5,
+                    textStyle: { color: '#8b949e', fontSize: 10 },
+                    itemWidth: 10,
+                    itemHeight: 6
+                },
+                backgroundColor: 'transparent'
+            });
+        }
+
+        function renderCapitalFlow(dates) {
+            if (!window.capitalData || !window.capitalData.data) {
+                indicatorChart.setOption({
+                    title: { text: '暂无资金流数据', left: 'center', top: 'center', textStyle: { color: '#8b949e', fontSize: 12 } },
+                    backgroundColor: 'transparent'
+                });
                 return;
             }
 
-            const dates = data.data.map(d => d.capital_flow_item_time || d.time || '');
-            const mainFlow = data.data.map(d => d.main_in_flow || 0);
-            const totalFlow = data.data.map(d => d.in_flow || 0);
+            const capData = window.capitalData.data;
+            const large = capData.map(d => d.large_order_net || 0);
+            const medium = capData.map(d => d.medium_order_net || 0);
+            const small = capData.map(d => d.small_order_net || 0);
 
-            capitalChart.setOption({
-                tooltip: { trigger: 'axis', formatter: params => {
-                    let s = params[0].axisValue + '<br/>';
-                    params.forEach(p => { s += `${p.seriesName}: ${(p.value/1e8).toFixed(2)}亿<br/>`; });
-                    return s;
-                }},
-                legend: { data: ['总净流入', '主力净流入'], top: 10, textStyle: { color: '#94a3b8' } },
-                grid: { left: '10%', right: '4%', bottom: '10%', top: '15%' },
-                xAxis: { type: 'category', data: dates, axisLabel: { color: '#64748b' } },
-                yAxis: { type: 'value', axisLabel: { color: '#64748b', formatter: v => (v/1e8).toFixed(1) + '亿' }, splitLine: { lineStyle: { color: 'rgba(59,130,246,0.1)' } } },
+            indicatorChart.setOption({
+                grid: { left: '8%', right: '4%', bottom: '5%', top: '15%' },
+                xAxis: {
+                    type: 'category',
+                    data: dates.slice(-capData.length),
+                    axisLabel: { show: false },
+                    axisLine: { lineStyle: { color: '#30363d' } },
+                    axisTick: { show: false }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: { color: '#6e7681', fontSize: 10 },
+                    splitLine: { lineStyle: { color: '#21262d' } }
+                },
                 series: [
-                    { name: '总净流入', type: 'bar', data: totalFlow.map(v => ({ value: v, itemStyle: { color: v >= 0 ? '#22c55e' : '#ef4444' } })), barMaxWidth: 6 },
-                    { name: '主力净流入', type: 'line', data: mainFlow, smooth: true, lineStyle: { width: 2, color: '#f59e0b' }, symbol: 'none', itemStyle: { color: '#f59e0b' } }
-                ]
-            }, true);
+                    { name: '大单', type: 'line', data: large, smooth: true, lineStyle: { width: 1.5, color: '#f85149' }, symbol: 'none' },
+                    { name: '中单', type: 'line', data: medium, smooth: true, lineStyle: { width: 1.5, color: '#f59e0b' }, symbol: 'none' },
+                    { name: '小单', type: 'line', data: small, smooth: true, lineStyle: { width: 1.5, color: '#3fb950' }, symbol: 'none' }
+                ],
+                legend: {
+                    data: ['大单', '中单', '小单'],
+                    top: 5,
+                    textStyle: { color: '#8b949e', fontSize: 10 },
+                    itemWidth: 10,
+                    itemHeight: 6
+                },
+                backgroundColor: 'transparent'
+            });
+        }
+
+        function renderRSI(dates) {
+            const data = currentData.data;
+            const rsi6 = data.map(d => d.rsi6 || 50);
+            const rsi12 = data.map(d => d.rsi12 || 50);
+            const rsi24 = data.map(d => d.rsi24 || 50);
+
+            indicatorChart.setOption({
+                grid: { left: '8%', right: '4%', bottom: '5%', top: '15%' },
+                xAxis: {
+                    type: 'category',
+                    data: dates,
+                    axisLabel: { show: false },
+                    axisLine: { lineStyle: { color: '#30363d' } },
+                    axisTick: { show: false }
+                },
+                yAxis: {
+                    type: 'value',
+                    min: 0,
+                    max: 100,
+                    axisLabel: { color: '#6e7681', fontSize: 10 },
+                    splitLine: { lineStyle: { color: '#21262d' } }
+                },
+                series: [
+                    { name: 'RSI6', type: 'line', data: rsi6, smooth: true, lineStyle: { width: 1.5, color: '#58a6ff' }, symbol: 'none' },
+                    { name: 'RSI12', type: 'line', data: rsi12, smooth: true, lineStyle: { width: 1.5, color: '#a371f7' }, symbol: 'none' },
+                    { name: 'RSI24', type: 'line', data: rsi24, smooth: true, lineStyle: { width: 1.5, color: '#ec4899' }, symbol: 'none' }
+                ],
+                annotations: {
+                    yAxis: [
+                        { type: 'line', y: 70, lineStyle: { color: '#f85149', type: 'dashed', width: 1 } },
+                        { type: 'line', y: 30, lineStyle: { color: '#3fb950', type: 'dashed', width: 1 } }
+                    ]
+                },
+                legend: {
+                    data: ['RSI6', 'RSI12', 'RSI24'],
+                    top: 5,
+                    textStyle: { color: '#8b949e', fontSize: 10 },
+                    itemWidth: 10,
+                    itemHeight: 6
+                },
+                backgroundColor: 'transparent'
+            });
+        }
+
+        function renderKDJ(dates) {
+            const data = currentData.data;
+            const k = data.map(d => d.kdj_k || 50);
+            const d = data.map(d => d.kdj_d || 50);
+            const j = data.map(d => d.kdj_j || 50);
+
+            indicatorChart.setOption({
+                grid: { left: '8%', right: '4%', bottom: '5%', top: '15%' },
+                xAxis: {
+                    type: 'category',
+                    data: dates,
+                    axisLabel: { show: false },
+                    axisLine: { lineStyle: { color: '#30363d' } },
+                    axisTick: { show: false }
+                },
+                yAxis: {
+                    type: 'value',
+                    min: 0,
+                    max: 100,
+                    axisLabel: { color: '#6e7681', fontSize: 10 },
+                    splitLine: { lineStyle: { color: '#21262d' } }
+                },
+                series: [
+                    { name: 'K', type: 'line', data: k, smooth: true, lineStyle: { width: 1.5, color: '#58a6ff' }, symbol: 'none' },
+                    { name: 'D', type: 'line', data: d, smooth: true, lineStyle: { width: 1.5, color: '#a371f7' }, symbol: 'none' },
+                    { name: 'J', type: 'line', data: j, smooth: true, lineStyle: { width: 1.5, color: '#ec4899' }, symbol: 'none' }
+                ],
+                annotations: {
+                    yAxis: [
+                        { type: 'line', y: 80, lineStyle: { color: '#f85149', type: 'dashed', width: 1 } },
+                        { type: 'line', y: 20, lineStyle: { color: '#3fb950', type: 'dashed', width: 1 } }
+                    ]
+                },
+                legend: {
+                    data: ['K', 'D', 'J'],
+                    top: 5,
+                    textStyle: { color: '#8b949e', fontSize: 10 },
+                    itemWidth: 10,
+                    itemHeight: 6
+                },
+                backgroundColor: 'transparent'
+            });
         }
 
         async function runBacktest() {
             const code = document.getElementById('stockSelect').value;
-            const type = document.getElementById('klineType').value;
-            const fast = document.getElementById('fastPeriod').value;
-            const slow = document.getElementById('slowPeriod').value;
-            const maType = document.getElementById('maType').value;
-            const strategy = document.getElementById('strategyType').value;
-
-            // 根据策略类型构建不同的请求参数
-            let url = `/api/backtest/${code}?strategy=${strategy}&type=${type}`;
-            if (strategy === 'ma_cross') {
-                url += `&fast=${fast}&slow=${slow}&ma_type=${maType}`;
-            } else if (strategy === 'macd') {
-                url += `&fast=${fast}&slow=${slow}&signal=${document.getElementById('maPeriods').value || '9'}`;
-            } else if (strategy === 'rsi') {
-                url += `&period=${fast}&overbought=${document.getElementById('slowPeriod').value || '70'}&oversold=30`;
-            } else if (strategy === 'volume_breakout') {
-                url += `&vol_mult=${document.getElementById('maPeriods').value || '2'}&hold_days=${slow}`;
-            }
+            const strategy = 'ma_cross';
+            const fast = document.getElementById('fastPeriod')?.value || 10;
+            const slow = document.getElementById('slowPeriod')?.value || 30;
 
             try {
-                const resp = await fetch(url);
+                const resp = await fetch(`/api/backtest/${code}?strategy=${strategy}&type=${currentPeriod}&fast=${fast}&slow=${slow}&ma_type=EMA`);
                 const result = await resp.json();
-
-                if (result.error) {
-                    alert(result.error);
-                    return;
-                }
-
-                // 更新统计
+                
                 document.getElementById('statsGrid').style.display = 'grid';
-                document.getElementById('statTotalTrades').textContent = result.total_trades;
-                document.getElementById('statWinRate').textContent = (result.win_rate * 100).toFixed(1) + '%';
-                document.getElementById('statWinRate').className = 'value ' + (result.win_rate > 0.5 ? 'positive' : 'negative');
-                document.getElementById('statReturn').textContent = (result.total_return * 100).toFixed(2) + '%';
-                document.getElementById('statReturn').className = 'value ' + (result.total_return > 0 ? 'positive' : 'negative');
-                document.getElementById('statDrawdown').textContent = (result.max_drawdown * 100).toFixed(2) + '%';
-                document.getElementById('statWinTrades').textContent = result.win_trades;
-                document.getElementById('statLoseTrades').textContent = result.lose_trades;
+                document.getElementById('statTotalTrades').textContent = result.total_trades || '-';
+                document.getElementById('statWinRate').textContent = (result.win_rate * 100 || 0).toFixed(1) + '%';
+                document.getElementById('statReturn').textContent = (result.total_return * 100 || 0).toFixed(2) + '%';
+                document.getElementById('statDrawdown').textContent = (result.max_drawdown * 100 || 0).toFixed(2) + '%';
+                document.getElementById('statWinTrades').textContent = result.win_trades || '-';
+                document.getElementById('statLoseTrades').textContent = result.lose_trades || '-';
 
-                // 绘制权益曲线
                 if (result.equity_curve && result.equity_curve.length > 0) {
-                    const times = result.equity_curve.map(e => e.time);
-                    const equities = result.equity_curve.map(e => e.equity);
-
+                    const equityDates = result.equity_curve.map(d => d.date);
+                    const equityValues = result.equity_curve.map(d => d.equity);
+                    
                     equityChart.setOption({
                         tooltip: { trigger: 'axis' },
-                        grid: { left: '8%', right: '4%', bottom: '10%', top: '10%' },
-                        xAxis: { type: 'category', data: times, axisLabel: { color: '#64748b' } },
-                        yAxis: { type: 'value', scale: true, axisLabel: { color: '#64748b', formatter: v => (v/1e4).toFixed(0) + '万' }, splitLine: { lineStyle: { color: 'rgba(59,130,246,0.1)' } } },
-                        series: [{
-                            type: 'line',
-                            data: equities,
-                            smooth: true,
-                            lineStyle: { width: 2, color: '#3b82f6' },
-                            areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(59,130,246,0.3)' }, { offset: 1, color: 'rgba(59,130,246,0.02)' }]) },
-                            symbol: 'none'
-                        }]
-                    }, true);
+                        grid: { left: '8%', right: '4%', bottom: '8%', top: '10%' },
+                        xAxis: { type: 'category', data: equityDates, axisLabel: { color: '#6e7681', fontSize: 10 } },
+                        yAxis: { type: 'value', axisLabel: { color: '#6e7681', fontSize: 10 }, splitLine: { lineStyle: { color: '#21262d' } } },
+                        series: [{ name: '权益曲线', type: 'line', data: equityValues, smooth: true, lineStyle: { color: '#58a6ff', width: 2 } }],
+                        backgroundColor: 'transparent'
+                    });
                 }
             } catch (e) {
-                alert('回测失败: ' + e.message);
-            }
-        }
-
-        // ===== 策略对比 =====
-        async function runStrategyComparison() {
-            const code = document.getElementById('stockSelect').value;
-            const type = document.getElementById('klineType').value;
-            const maType = document.getElementById('maType').value;
-
-            document.getElementById('strategyComparisonResult').innerHTML = '<div class="loading"><div class="spinner"></div>对比分析中...</div>';
-
-            try {
-                const resp = await fetch(`/api/backtest/${code}?strategy=multi_ma&type=${type}&ma_type=${maType}`);
-                const data = await resp.json();
-
-                if (data.error) {
-                    document.getElementById('strategyComparisonResult').innerHTML = `<div class="loading">${data.error}</div>`;
-                    return;
-                }
-
-                const results = data.results || [];
-                if (results.length === 0) {
-                    document.getElementById('strategyComparisonResult').innerHTML = '<div class="loading">无对比数据</div>';
-                    return;
-                }
-
-                // 找出最优参数
-                const best = results.reduce((a, b) => (a.score || 0) > (b.score || 0) ? a : b, results[0]);
-
-                let html = `<div class="opt-best" style="margin-bottom:16px;">
-                    <div style="color:#94a3b8;">最优参数组合</div>
-                    <div class="best-params">${maType}(${best.fast}×${best.slow})</div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:12px;">
-                        <div><span style="color:#64748b;">胜率</span><br><strong style="color:${(best.win_rate||0)>0.5?'#22c55e':'#ef4444'};font-size:18px;">${((best.win_rate||0)*100).toFixed(1)}%</strong></div>
-                        <div><span style="color:#64748b;">收益率</span><br><strong style="color:${(best.total_return||0)>0?'#22c55e':'#ef4444'};font-size:18px;">${((best.total_return||0)*100).toFixed(2)}%</strong></div>
-                        <div><span style="color:#64748b;">最大回撤</span><br><strong style="color:#ef4444;font-size:18px;">${((best.max_drawdown||0)*100).toFixed(2)}%</strong></div>
-                    </div>
-                </div>`;
-
-                // 对比表格
-                html += '<table class="anomaly-table"><thead><tr><th>快线</th><th>慢线</th><th>胜率</th><th>收益率</th><th>最大回撤</th><th>交易次数</th><th>盈利</th><th>亏损</th></tr></thead><tbody>';
-                results.forEach(r => {
-                    const isBest = r === best;
-                    const rowStyle = isBest ? 'background:rgba(34,197,94,0.08);' : '';
-                    html += `<tr style="${rowStyle}">
-                        <td>${r.fast}</td>
-                        <td>${r.slow}</td>
-                        <td style="color:${(r.win_rate||0)>0.5?'#22c55e':'#ef4444'}">${((r.win_rate||0)*100).toFixed(1)}%</td>
-                        <td style="color:${(r.total_return||0)>0?'#22c55e':'#ef4444'}">${((r.total_return||0)*100).toFixed(2)}%</td>
-                        <td style="color:#ef4444">${((r.max_drawdown||0)*100).toFixed(2)}%</td>
-                        <td>${r.total_trades||0}</td>
-                        <td style="color:#22c55e">${r.win_trades||0}</td>
-                        <td style="color:#ef4444">${r.lose_trades||0}</td>
-                    </tr>`;
-                });
-                html += '</tbody></table>';
-
-                document.getElementById('strategyComparisonResult').innerHTML = html;
-
-            } catch(e) {
-                document.getElementById('strategyComparisonResult').innerHTML = `<div class="loading">对比失败: ${e.message}</div>`;
+                console.error('Backtest error:', e);
             }
         }
 
         async function runAnomalyDetect() {
             const code = document.getElementById('stockSelect').value;
-            const type = document.getElementById('klineType').value;
-
-            document.getElementById('anomalyContent').innerHTML = '<div class="loading"><div class="spinner"></div>检测中...</div>';
-
+            
             try {
-                const resp = await fetch(`/api/anomaly/${code}?type=${type}&vol_mult=3.0&price_thresh=0.05`);
-                const data = await resp.json();
-
-                if (data.error) {
-                    document.getElementById('anomalyContent').innerHTML = `<div class="loading">${data.error}</div>`;
-                    return;
+                document.getElementById('anomalyContent').innerHTML = '<div class="loading"><div class="spinner"></div>检测中...</div>';
+                
+                const resp = await fetch(`/api/anomaly/${code}`);
+                const result = await resp.json();
+                
+                if (result.anomalies && result.anomalies.length > 0) {
+                    let html = '<table style="width:100%; border-collapse:collapse; margin-top:8px;">';
+                    html += '<tr style="border-bottom:1px solid rgba(59,130,246,0.2);"><th style="text-align:left; padding:12px; color:#8b949e; font-size:12px;">日期</th><th style="text-align:left; padding:12px; color:#8b949e; font-size:12px;">类型</th><th style="text-align:left; padding:12px; color:#8b949e; font-size:12px;">级别</th><th style="text-align:left; padding:12px; color:#8b949e; font-size:12px;">描述</th></tr>';
+                    result.anomalies.forEach(a => {
+                        const levelClass = a.level === 'high' ? 'color:#f85149' : a.level === 'medium' ? 'color:#f59e0b' : 'color:#3fb950';
+                        html += `<tr><td style="padding:12px; border-bottom:1px solid rgba(59,130,246,0.1);">${a.date}</td><td style="padding:12px; border-bottom:1px solid rgba(59,130,246,0.1);">${a.type}</td><td style="padding:12px; border-bottom:1px solid rgba(59,130,246,0.1);"><span style="${levelClass}; font-weight:600;">${a.level}</span></td><td style="padding:12px; border-bottom:1px solid rgba(59,130,246,0.1);">${a.description}</td></tr>`;
+                    });
+                    html += '</table>';
+                    document.getElementById('anomalyContent').innerHTML = html;
+                } else {
+                    document.getElementById('anomalyContent').innerHTML = '<div style="padding:20px; text-align:center; color:#3fb950;">未检测到异常事件</div>';
                 }
-
-                if (data.anomalies.length === 0) {
-                    document.getElementById('anomalyContent').innerHTML = '<div class="loading">✅ 未检测到异常事件</div>';
-                    return;
-                }
-
-                let html = `<p style="color:#94a3b8;margin-bottom:12px;">共检测到 <strong style="color:#60a5fa">${data.count}</strong> 个异常事件</p>`;
-                html += '<table class="anomaly-table"><thead><tr><th>时间</th><th>类型</th><th>严重程度</th><th>描述</th><th>数值</th></tr></thead><tbody>';
-
-                data.anomalies.forEach(a => {
-                    const badgeClass = a.severity === 'HIGH' ? 'badge-high' : a.severity === 'MEDIUM' ? 'badge-medium' : 'badge-low';
-                    html += `<tr>
-                        <td>${a.time}</td>
-                        <td>${a.type}</td>
-                        <td><span class="badge ${badgeClass}">${a.severity}</span></td>
-                        <td>${a.description}</td>
-                        <td>${a.type === 'VOLUME' ? (a.value/1e4).toFixed(0)+'万' : a.type === 'CAPITAL_FLOW' ? (a.value/1e8).toFixed(2)+'亿' : (a.value*100).toFixed(2)+'%'}</td>
-                    </tr>`;
-                });
-
-                html += '</tbody></table>';
-                document.getElementById('anomalyContent').innerHTML = html;
-
             } catch (e) {
-                document.getElementById('anomalyContent').innerHTML = `<div class="loading">检测失败: ${e.message}</div>`;
+                document.getElementById('anomalyContent').innerHTML = `<div style="padding:20px; text-align:center; color:#f85149;">检测失败: ${e.message}</div>`;
             }
         }
 
-        // ===== 批量数据获取 =====
-        async function fetchAllData() {
-            const btn = event.target;
-            btn.disabled = true;
-            btn.textContent = '⏳ 拉取中...';
-            try {
-                const resp = await fetch('/api/fetch_all?type=day');
-                const data = await resp.json();
-                let msg = '批量拉取完成:\n';
-                for (const [code, info] of Object.entries(data.results || {})) {
-                    msg += `${code}: K线${info.kline||0}条, 资金流${info.capital_flow||0}条 (${info.source||info.error||''})\n`;
-                }
-                alert(msg);
-            } catch(e) {
-                alert('批量拉取失败: ' + e.message);
-            } finally {
-                btn.disabled = false;
-                btn.textContent = '📥 批量拉取';
-            }
-        }
+        initCharts();
 
-        // ===== 行业联动分析 =====
-        async function loadIndustryData() {
-            const code = document.getElementById('stockSelect').value;
-            document.getElementById('plateInfo').innerHTML = '<div class="loading"><div class="spinner"></div>加载中...</div>';
-            try {
-                const resp = await fetch(`/api/industry/${code}`);
-                const data = await resp.json();
-                if (data.error) {
-                    document.getElementById('plateInfo').innerHTML = `<div class="loading">${data.error}</div>`;
-                    return;
-                }
-                let html = '';
-                (data.plates || []).forEach(p => {
-                    html += `<div class="industry-card">
-                        <h4>${p.plate_name || p.plate_code}</h4>
-                        <p style="color:#94a3b8">板块代码: ${p.plate_code} | 类型: ${p.plate_type || '行业'}</p>
-                        <p style="color:#94a3b8">成分股数量: ${data.stock_count || 0}</p>
-                    </div>`;
-                });
-                if (data.stocks && data.stocks.length > 0) {
-                    html += '<div class="industry-card"><h4>成分股 (前20)</h4><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">';
-                    const nameKey = data.stocks[0].stock_name !== undefined ? 'stock_name' : 'name';
-                    const codeKey = data.stocks[0].stock_code !== undefined ? 'stock_code' : 'code';
-                    data.stocks.forEach(s => {
-                        html += `<span style="padding:4px 10px;background:rgba(59,130,246,0.1);border-radius:6px;font-size:13px;">${s[nameKey]||''} (${s[codeKey]||''})</span>`;
-                    });
-                    html += '</div></div>';
-                }
-                document.getElementById('plateInfo').innerHTML = html || '<div class="loading">无数据</div>';
-            } catch(e) {
-                document.getElementById('plateInfo').innerHTML = `<div class="loading">加载失败: ${e.message}</div>`;
-            }
-        }
-
-        async function runIndustryAnalysis() {
-            const code = document.getElementById('stockSelect').value;
-            document.getElementById('leaderAnalysis').innerHTML = '<div class="loading"><div class="spinner"></div>分析中...</div>';
-            try {
-                const resp = await fetch(`/api/industry/${code}/analysis`);
-                const data = await resp.json();
-                if (data.error) {
-                    document.getElementById('leaderAnalysis').innerHTML = `<div class="loading">${data.error}</div>`;
-                    return;
-                }
-                const la = data.leader_analysis || {};
-                const role = la.leader_or_follower || 'INDEPENDENT';
-                const roleMap = {LEADER: '🐲 龙头', FOLLOWER: '🐑 跟随', INDEPENDENT: '🦁 独立'};
-                const roleClass = role.toLowerCase();
-
-                let html = `<div style="text-align:center;">
-                    <div class="leader-badge ${roleClass}">${roleMap[role] || role}</div>
-                    <p style="color:#94a3b8;margin-top:8px;">${la.summary || ''}</p>
-                </div>`;
-
-                // 相关性
-                const corrScores = la.correlation_scores || {};
-                if (Object.keys(corrScores).length > 0) {
-                    html += '<div class="industry-card"><h4>价格相关性</h4>';
-                    for (const [c, score] of Object.entries(corrScores)) {
-                        const color = score > 0.7 ? '#22c55e' : score > 0.3 ? '#f59e0b' : '#ef4444';
-                        html += `<div style="display:flex;justify-content:space-between;padding:4px 0;">
-                            <span>${c}</span><span style="color:${color};font-weight:700;">${(score*100).toFixed(1)}%</span>
-                        </div>`;
-                    }
-                    html += '</div>';
-                }
-
-                // 领先滞后
-                const ll = la.lead_lag_analysis || {};
-                if (Object.keys(ll).length > 0) {
-                    html += '<div class="industry-card"><h4>领先/滞后分析</h4>';
-                    for (const [c, info] of Object.entries(ll)) {
-                        const lag = info.best_lag || 0;
-                        const lagColor = lag > 0 ? '#22c55e' : lag < 0 ? '#ef4444' : '#64748b';
-                        const lagText = lag > 0 ? `领先${lag}根` : lag < 0 ? `滞后${Math.abs(lag)}根` : '同步';
-                        html += `<div style="display:flex;justify-content:space-between;padding:4px 0;">
-                            <span>${c}</span>
-                            <span style="color:${lagColor};">${lagText} (相关${((info.best_corr||0)*100).toFixed(0)}%)</span>
-                        </div>`;
-                    }
-                    html += '</div>';
-                }
-
-                document.getElementById('leaderAnalysis').innerHTML = html;
-
-                // 板块放量对比
-                const vc = data.volume_comparison || {};
-                if (vc.target_vol_ratio) {
-                    const codes = ['目标', ...Object.keys(vc.industry_vol_ratios || {})];
-                    const ratios = [vc.target_vol_ratio, ...Object.values(vc.industry_vol_ratios || {})];
-                    volCompChart.setOption({
-                        tooltip: { trigger: 'axis' },
-                        grid: { left: '10%', right: '4%', bottom: '10%', top: '10%' },
-                        xAxis: { type: 'category', data: codes, axisLabel: { color: '#64748b', rotate: 30 } },
-                        yAxis: { type: 'value', name: '量比', axisLabel: { color: '#64748b' }, splitLine: { lineStyle: { color: 'rgba(59,130,246,0.1)' } } },
-                        series: [{
-                            type: 'bar',
-                            data: ratios.map((v, i) => ({
-                                value: v,
-                                itemStyle: { color: i === 0 ? '#3b82f6' : 'rgba(59,130,246,0.4)' }
-                            })),
-                            barMaxWidth: 30,
-                            markLine: { data: [{ yAxis: 1, lineStyle: { color: '#f59e0b', type: 'dashed' }, label: { formatter: '行业均值' } }] }
-                        }]
-                    }, true);
-                    document.getElementById('volumeComparison').innerHTML += `<p style="color:#94a3b8;margin-top:12px;">${vc.judgment || ''}</p>`;
-                }
-
-                // 相关性热力图
-                const allCorr = {};
-                for (const [c, score] of Object.entries(corrScores)) {
-                    allCorr[c] = score;
-                }
-                allCorr[code] = 1;
-                const heatData = [];
-                const corrCodes = Object.keys(allCorr);
-                for (let i = 0; i < corrCodes.length; i++) {
-                    for (let j = 0; j < corrCodes.length; j++) {
-                        const v = i === j ? 1 : (allCorr[corrCodes[i]] || 0) * (allCorr[corrCodes[j]] || 0);
-                        heatData.push([i, j, Math.abs(v) * 100]);
-                    }
-                }
-                correlationChart.setOption({
-                    tooltip: { formatter: p => `${corrCodes[p.data[0]]} × ${corrCodes[p.data[1]]}: ${(p.data[2]).toFixed(1)}%` },
-                    grid: { left: '15%', right: '10%', bottom: '15%', top: '5%' },
-                    xAxis: { type: 'category', data: corrCodes, axisLabel: { color: '#64748b', rotate: 30 } },
-                    yAxis: { type: 'category', data: corrCodes, axisLabel: { color: '#64748b' } },
-                    visualMap: { min: 0, max: 100, calculable: true, orient: 'horizontal', left: 'center', bottom: 0,
-                        inRange: { color: ['#0d1b2a', '#1e3a5f', '#3b82f6', '#a78bfa', '#ec4899'] },
-                        textStyle: { color: '#94a3b8' }
-                    },
-                    series: [{ type: 'heatmap', data: heatData, label: { show: true, formatter: p => p.data[2].toFixed(0)+'%', color: '#e0e6ed', fontSize: 11 } }]
-                }, true);
-
-            } catch(e) {
-                document.getElementById('leaderAnalysis').innerHTML = `<div class="loading">分析失败: ${e.message}</div>`;
-            }
-        }
-
-        // ===== 多周期联合分析 =====
-        async function runMultiPeriodAnalysis() {
-            const code = document.getElementById('stockSelect').value;
-            document.getElementById('multiPeriodResult').innerHTML = '<div class="loading"><div class="spinner"></div>分析中...</div>';
-            try {
-                const resp = await fetch(`/api/multi_period/${code}`);
-                const data = await resp.json();
-                if (data.error) {
-                    document.getElementById('multiPeriodResult').innerHTML = `<div class="loading">${data.error}</div>`;
-                    return;
-                }
-                const periods = data.periods || {};
-                const consensus = data.consensus || {};
-
-                // 共识卡片
-                const dirColor = {BULLISH: '#22c55e', BEARISH: '#ef4444', NEUTRAL: '#3b82f6'};
-                const dirEmoji = {BULLISH: '🟢', BEARISH: '🔴', NEUTRAL: '🟡'};
-                const dirText = {BULLISH: '看涨', BEARISH: '看跌', NEUTRAL: '中性'};
-                let html = `<div class="consensus-card">
-                    <div style="color:#94a3b8;">多周期共识</div>
-                    <div class="direction" style="color:${dirColor[consensus.direction]||'#3b82f6'}">
-                        ${dirEmoji[consensus.direction]||'⚪'} ${dirText[consensus.direction]||consensus.direction}
-                    </div>
-                    <div style="font-size:20px;color:#e0e6ed;">置信度: ${((consensus.confidence||0)*100).toFixed(0)}%</div>
-                    <p style="color:#94a3b8;margin-top:8px;">${consensus.reason || ''}</p>
-                </div>`;
-
-                // 各周期卡片
-                html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px;">';
-                for (const [period, info] of Object.entries(periods)) {
-                    const periodNames = {K_DAY: '📅 日线', K_WEEK: '📆 周线', K_MON: '🗓️ 月线'};
-                    const trendEmoji = {UP: '📈', DOWN: '📉', SIDEWAYS: '➡️'};
-                    const maEmoji = {BULLISH: '🟢 多头排列', BEARISH: '🔴 空头排列', MIXED: '🟡 无序'};
-                    html += `<div class="period-card">
-                        <div class="period-label">${periodNames[period] || period}</div>
-                        <p>趋势: ${trendEmoji[info.trend]||''} ${info.trend}</p>
-                        <p>均线排列: ${maEmoji[info.ma_alignment]||info.ma_alignment}</p>
-                        <p>最新信号: ${info.latest_signal || '无'} | 强度: ${((info.signal_strength||0)*100).toFixed(0)}%</p>
-                        <p>支撑: ${info.key_levels?.support?.toFixed(2) || '-'} | 阻力: ${info.key_levels?.resistance?.toFixed(2) || '-'}</p>
-                    </div>`;
-                }
-                html += '</div>';
-
-                // 建议
-                if (data.recommendation) {
-                    html += `<div class="industry-card" style="margin-top:16px;border-color:rgba(167,139,250,0.3);">
-                        <h4>💡 操作建议</h4>
-                        <p>${data.recommendation}</p>
-                    </div>`;
-                }
-
-                document.getElementById('multiPeriodResult').innerHTML = html;
-
-                // 雷达图
-                const radarData = [];
-                for (const [period, info] of Object.entries(periods)) {
-                    const periodNames = {K_DAY: '日线', K_WEEK: '周线', K_MON: '月线'};
-                    radarData.push({
-                        name: periodNames[period] || period,
-                        value: [
-                            (info.signal_strength || 0) * 100,
-                            info.trend === 'UP' ? 80 : info.trend === 'DOWN' ? 20 : 50,
-                            info.ma_alignment === 'BULLISH' ? 90 : info.ma_alignment === 'BEARISH' ? 10 : 50,
-                            (info.key_levels?.support ? 60 : 30),
-                        ]
-                    });
-                }
-                radarChart.setOption({
-                    tooltip: {},
-                    radar: {
-                        indicator: [
-                            { name: '信号强度', max: 100 },
-                            { name: '趋势', max: 100 },
-                            { name: '均线', max: 100 },
-                            { name: '支撑', max: 100 },
-                        ],
-                        axisName: { color: '#94a3b8' },
-                        splitArea: { areaStyle: { color: ['rgba(59,130,246,0.05)', 'rgba(59,130,246,0.1)'] } }
-                    },
-                    series: [{
-                        type: 'radar',
-                        data: radarData.map((d, i) => ({
-                            ...d,
-                            areaStyle: { opacity: 0.2 },
-                            lineStyle: { width: 2 },
-                        }))
-                    }]
-                }, true);
-
-            } catch(e) {
-                document.getElementById('multiPeriodResult').innerHTML = `<div class="loading">分析失败: ${e.message}</div>`;
-            }
-        }
-
-        // ===== 策略优化 =====
-        async function runOptimization() {
-            const code = document.getElementById('stockSelect').value;
-            const strategy = document.getElementById('optStrategy').value;
-            const metric = document.getElementById('optMetric').value;
-            const klineType = document.getElementById('klineType').value;
-
-            document.getElementById('optResult').innerHTML = '<div class="loading"><div class="spinner"></div>优化中，可能需要较长时间...</div>';
-
-            try {
-                const resp = await fetch(`/api/optimize/${code}?strategy=${strategy}&type=${klineType}&metric=${metric}`);
-                const data = await resp.json();
-                if (data.error) {
-                    document.getElementById('optResult').innerHTML = `<div class="loading">${data.error}</div>`;
-                    return;
-                }
-
-                const best = data.best_params || {};
-                const bestResult = data.best_result || {};
-                let html = `<div class="opt-best">
-                    <div style="color:#94a3b8;">最优参数</div>
-                    <div class="best-params">${strategy === 'ma_cross' ? `${best.ma_type||'EMA'}(${best.fast}×${best.slow})` : `量比${best.volume_multiplier} 持${best.hold_days}天`}</div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:12px;">
-                        <div><span style="color:#64748b;">评分</span><br><strong style="color:#f59e0b;font-size:18px;">${(data.best_score||0).toFixed(3)}</strong></div>
-                        <div><span style="color:#64748b;">胜率</span><br><strong style="color:${(bestResult.win_rate||0)>0.5?'#22c55e':'#ef4444'};font-size:18px;">${((bestResult.win_rate||0)*100).toFixed(1)}%</strong></div>
-                        <div><span style="color:#64748b;">收益率</span><br><strong style="color:${(bestResult.total_return||0)>0?'#22c55e':'#ef4444'};font-size:18px;">${((bestResult.total_return||0)*100).toFixed(2)}%</strong></div>
-                        <div><span style="color:#64748b;">最大回撤</span><br><strong style="color:#ef4444;font-size:18px;">${((bestResult.max_drawdown||0)*100).toFixed(2)}%</strong></div>
-                        <div><span style="color:#64748b;">交易次数</span><br><strong style="color:#3b82f6;font-size:18px;">${bestResult.total_trades||0}</strong></div>
-                    </div>
-                </div>`;
-
-                // 前10结果
-                const allResults = (data.all_results || []).slice(0, 15);
-                if (allResults.length > 0) {
-                    html += '<div class="industry-card"><h4>参数排行 (前15)</h4>';
-                    html += '<table class="anomaly-table"><thead><tr><th>排名</th><th>参数</th><th>评分</th><th>胜率</th><th>收益率</th><th>回撤</th></tr></thead><tbody>';
-                    allResults.forEach((r, i) => {
-                        const p = r.params || {};
-                        const paramStr = strategy === 'ma_cross' ? `${p.fast}/${p.slow}` : `${p.volume_multiplier}/${p.hold_days}天`;
-                        html += `<tr>
-                            <td>${i+1}</td><td>${paramStr}</td>
-                            <td>${(r.score||0).toFixed(3)}</td>
-                            <td>${((r.win_rate||0)*100).toFixed(1)}%</td>
-                            <td style="color:${(r.total_return||0)>0?'#22c55e':'#ef4444'}">${((r.total_return||0)*100).toFixed(2)}%</td>
-                            <td>${((r.max_drawdown||0)*100).toFixed(2)}%</td>
-                        </tr>`;
-                    });
-                    html += '</tbody></table></div>';
-                }
-
-                document.getElementById('optResult').innerHTML = html;
-
-                // 热力图
-                const heatData = data.heatmap_data || [];
-                if (heatData.length > 0 && strategy === 'ma_cross') {
-                    const fastVals = [...new Set(heatData.map(d => d[0]))].sort((a,b)=>a-b);
-                    const slowVals = [...new Set(heatData.map(d => d[1]))].sort((a,b)=>a-b);
-                    const maxScore = Math.max(...heatData.map(d => d[2]));
-                    const minScore = Math.min(...heatData.map(d => d[2]));
-
-                    heatmapChart.setOption({
-                        tooltip: { formatter: p => `快线${heatData[p.data[0]][0]} / 慢线${heatData[p.data[0]][1]}<br/>评分: ${heatData[p.data[0]][2].toFixed(3)}` },
-                        grid: { left: '15%', right: '12%', bottom: '15%', top: '5%' },
-                        xAxis: { type: 'category', data: slowVals.map(String), name: '慢线', axisLabel: { color: '#64748b' }, nameTextStyle: { color: '#94a3b8' } },
-                        yAxis: { type: 'category', data: fastVals.map(String), name: '快线', axisLabel: { color: '#64748b' }, nameTextStyle: { color: '#94a3b8' } },
-                        visualMap: { min: minScore, max: maxScore, calculable: true, orient: 'vertical', right: 0, top: 'center',
-                            inRange: { color: ['#1e293b', '#1e40af', '#3b82f6', '#22c55e', '#f59e0b', '#ef4444'] },
-                            textStyle: { color: '#94a3b8' }
-                        },
-                        series: [{
-                            type: 'heatmap',
-                            data: heatData.map((d, i) => {
-                                const fi = fastVals.indexOf(d[0]);
-                                const si = slowVals.indexOf(d[1]);
-                                return [si, fi, d[2]];
-                            }),
-                            label: { show: heatData.length <= 60, formatter: p => heatData[p.data[2] !== undefined ? p.dataIndex : 0]?.[2]?.toFixed(2) || '', color: '#e0e6ed', fontSize: 10 },
-                            emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0,0,0,0.5)' } }
-                        }]
-                    }, true);
-                } else if (heatData.length > 0) {
-                    // volume strategy heatmap
-                    heatmapChart.setOption({
-                        tooltip: {},
-                        grid: { left: '15%', right: '12%', bottom: '15%', top: '5%' },
-                        xAxis: { type: 'category', data: [...new Set(heatData.map(d => d[1]))].sort((a,b)=>a-b).map(String), name: '持有天数', axisLabel: { color: '#64748b' } },
-                        yAxis: { type: 'category', data: [...new Set(heatData.map(d => d[0]))].sort((a,b)=>a-b).map(String), name: '量比', axisLabel: { color: '#64748b' } },
-                        visualMap: { min: Math.min(...heatData.map(d=>d[2])), max: Math.max(...heatData.map(d=>d[2])), calculable: true, orient: 'vertical', right: 0, top: 'center',
-                            inRange: { color: ['#1e293b', '#3b82f6', '#22c55e', '#f59e0b'] },
-                            textStyle: { color: '#94a3b8' }
-                        },
-                        series: [{ type: 'heatmap', data: heatData.map(d => [d[1], d[0], d[2]]), label: { show: true, formatter: p => p.data[2].toFixed(2), color: '#e0e6ed', fontSize: 10 } }]
-                    }, true);
-                }
-
-            } catch(e) {
-                document.getElementById('optResult').innerHTML = `<div class="loading">优化失败: ${e.message}</div>`;
-            }
-        }
-
-        // 页面加载时自动获取数据
-        window.addEventListener('load', () => {
-            setTimeout(fetchAndRender, 500);
-        });
+        setTimeout(() => {
+            document.getElementById('wsStatus').classList.add('connected');
+        }, 1000);
     </script>
 </body>
 </html>

@@ -1,0 +1,301 @@
+"""
+财务数据 API 蓝图
+- 利润表 / 资产负债表 / 现金流量表 / 公司概况
+- 从富途 API 同步财务数据
+- 综合财务概览
+"""
+import json
+import logging
+from flask import Blueprint, request, jsonify
+
+logger = logging.getLogger(__name__)
+finance_bp = Blueprint('finance', __name__)
+
+_cache = None
+_futu_client_getter = None
+
+
+def set_finance_deps(cache, futu_client_getter):
+    """注入依赖"""
+    global _cache, _futu_client_getter
+    _cache = cache
+    _futu_client_getter = futu_client_getter
+
+
+@finance_bp.route('/api/finance/<code>/income')
+def get_income(code):
+    """获取利润表"""
+    try:
+        limit = request.args.get('limit', 10, type=int)
+        data = _cache.get_financial_income(code, limit)
+        return jsonify({"code": 0, "data": data})
+    except Exception as e:
+        logger.error(f"get_income error: {e}")
+        return jsonify({"code": -1, "message": str(e)})
+
+
+@finance_bp.route('/api/finance/<code>/balance')
+def get_balance(code):
+    """获取资产负债表"""
+    try:
+        limit = request.args.get('limit', 10, type=int)
+        data = _cache.get_financial_balance(code, limit)
+        return jsonify({"code": 0, "data": data})
+    except Exception as e:
+        logger.error(f"get_balance error: {e}")
+        return jsonify({"code": -1, "message": str(e)})
+
+
+@finance_bp.route('/api/finance/<code>/cashflow')
+def get_cashflow(code):
+    """获取现金流量表"""
+    try:
+        limit = request.args.get('limit', 10, type=int)
+        data = _cache.get_financial_cashflow(code, limit)
+        return jsonify({"code": 0, "data": data})
+    except Exception as e:
+        logger.error(f"get_cashflow error: {e}")
+        return jsonify({"code": -1, "message": str(e)})
+
+
+@finance_bp.route('/api/finance/<code>/profile')
+def get_profile(code):
+    """获取公司概况"""
+    try:
+        data = _cache.get_company_profile_data(code)
+        return jsonify({"code": 0, "data": data})
+    except Exception as e:
+        logger.error(f"get_profile error: {e}")
+        return jsonify({"code": -1, "message": str(e)})
+
+
+@finance_bp.route('/api/finance/<code>/sync', methods=['POST'])
+def sync_financials(code):
+    """从富途 API 同步财务数据"""
+    try:
+        client = _futu_client_getter()
+        if not client:
+            return jsonify({"code": -1, "message": "Futu client not available"})
+
+        results = {}
+
+        # 利润表 (statement_type=1)
+        ok, data = client.get_financials_statements(code, statement_type=1)
+        if ok and data:
+            records = _parse_financial_records(data)
+            if records:
+                count = _cache.save_financial_income(code, records)
+                results['income'] = count
+
+        # 资产负债表 (statement_type=2)
+        ok, data = client.get_financials_statements(code, statement_type=2)
+        if ok and data:
+            records = _parse_financial_records(data)
+            if records:
+                count = _cache.save_financial_balance(code, records)
+                results['balance'] = count
+
+        # 现金流量表 (statement_type=3)
+        ok, data = client.get_financials_statements(code, statement_type=3)
+        if ok and data:
+            records = _parse_financial_records(data)
+            if records:
+                count = _cache.save_financial_cashflow(code, records)
+                results['cashflow'] = count
+
+        # 公司概况
+        ok, profile = client.get_company_profile_api(code)
+        if ok and profile:
+            _cache.save_company_profile(code, profile)
+            results['profile'] = True
+
+        return jsonify({"code": 0, "data": results})
+    except Exception as e:
+        logger.error(f"sync_financials error: {e}")
+        return jsonify({"code": -1, "message": str(e)})
+
+
+@finance_bp.route('/api/finance/<code>/overview')
+def get_overview(code):
+    """综合财务概览"""
+    try:
+        income = _cache.get_financial_income(code, 5)
+        balance = _cache.get_financial_balance(code, 5)
+        cashflow = _cache.get_financial_cashflow(code, 5)
+        profile = _cache.get_company_profile_data(code)
+
+        return jsonify({
+            "code": 0,
+            "data": {
+                "income": income,
+                "balance": balance,
+                "cashflow": cashflow,
+                "profile": profile
+            }
+        })
+    except Exception as e:
+        logger.error(f"get_overview error: {e}")
+        return jsonify({"code": -1, "message": str(e)})
+
+
+def _parse_financial_records(data: dict) -> list:
+    """解析富途财务报表返回数据为记录列表
+    富途返回格式: {structure_list, report_list, next_key}
+    每个 report 含 item_list: [{field_id, data, yoy, qoq}, ...]
+    """
+    if not isinstance(data, dict):
+        return []
+
+    structure_list = data.get('structure_list', [])
+    report_list = data.get('report_list', [])
+
+    if not report_list:
+        return []
+
+    # 构建 field_id -> display_name 映射
+    field_map = {}
+    for item in structure_list:
+        fid = item.get('field_id', '')
+        fname = item.get('display_name', '')
+        if fid and fname:
+            field_map[fid] = fname
+
+    records = []
+    for rpt in report_list:
+        record = {
+            'report_date': rpt.get('date_time_str', ''),
+            'announce_date': '',
+            'raw_json': json.dumps(rpt, ensure_ascii=False, default=str),
+        }
+
+        # 解析 item_list
+        item_list = rpt.get('item_list', [])
+        for item in item_list:
+            fid = item.get('field_id', '')
+            value = item.get('data')
+            if fid and value is not None:
+                try:
+                    record[fid] = float(value) if not isinstance(value, (int, float)) else value
+                except (TypeError, ValueError):
+                    record[fid] = value
+
+        # 尝试映射常见字段到标准字段名
+        _map_standard_fields(record)
+        records.append(record)
+
+    return records
+
+
+def _map_standard_fields(record: dict):
+    """将富途 field_id 映射到标准字段名（尽力映射，不同市场字段名可能不同）"""
+    field_id = record.get('field_id', '')
+
+    # 收入相关
+    for key in ['revenue', 'Revenue', 'REVENUE', 'total_revenue', 'TotalRevenue',
+                 'RevenueFromContract', 'OperatingRevenue']:
+        if key in record:
+            record.setdefault('revenue', record[key])
+            break
+
+    # 成本
+    for key in ['cost_of_revenue', 'CostOfRevenue', 'COGS', 'OperatingCost']:
+        if key in record:
+            record.setdefault('cost_of_revenue', record[key])
+            break
+
+    # 毛利
+    for key in ['gross_profit', 'GrossProfit']:
+        if key in record:
+            record.setdefault('gross_profit', record[key])
+            break
+
+    # 营业利润
+    for key in ['operating_profit', 'OperatingProfit', 'OperatingIncome']:
+        if key in record:
+            record.setdefault('operating_profit', record[key])
+            break
+
+    # 净利润
+    for key in ['net_profit', 'NetProfit', 'NetIncome']:
+        if key in record:
+            record.setdefault('net_profit', record[key])
+            break
+
+    # 归母净利润
+    for key in ['net_profit_attr', 'NetProfitAttrToParent', 'NetIncomeAttrToParent']:
+        if key in record:
+            record.setdefault('net_profit_attr', record[key])
+            break
+
+    # EPS
+    for key in ['eps_basic', 'BasicEPS', 'EpsBasic']:
+        if key in record:
+            record.setdefault('eps_basic', record[key])
+            break
+
+    for key in ['eps_diluted', 'DilutedEPS', 'EpsDiluted']:
+        if key in record:
+            record.setdefault('eps_diluted', record[key])
+            break
+
+    # 资产负债表
+    for key in ['total_assets', 'TotalAssets']:
+        if key in record:
+            record.setdefault('total_assets', record[key])
+            break
+
+    for key in ['total_liabilities', 'TotalLiabilities']:
+        if key in record:
+            record.setdefault('total_liabilities', record[key])
+            break
+
+    for key in ['total_equity', 'TotalEquity', 'ShareholdersEquity']:
+        if key in record:
+            record.setdefault('total_equity', record[key])
+            break
+
+    for key in ['current_assets', 'CurrentAssets']:
+        if key in record:
+            record.setdefault('current_assets', record[key])
+            break
+
+    for key in ['current_liabilities', 'CurrentLiabilities']:
+        if key in record:
+            record.setdefault('current_liabilities', record[key])
+            break
+
+    for key in ['cash_and_equivalents', 'CashAndCashEquivalents', 'CashEquivalents']:
+        if key in record:
+            record.setdefault('cash_and_equivalents', record[key])
+            break
+
+    for key in ['inventory', 'Inventories', 'Inventory']:
+        if key in record:
+            record.setdefault('inventory', record[key])
+            break
+
+    for key in ['accounts_receivable', 'AccountsReceivable']:
+        if key in record:
+            record.setdefault('accounts_receivable', record[key])
+            break
+
+    # 现金流
+    for key in ['operating_cashflow', 'OperatingCashFlow', 'CashFlowFromOperating']:
+        if key in record:
+            record.setdefault('operating_cashflow', record[key])
+            break
+
+    for key in ['investing_cashflow', 'InvestingCashFlow', 'CashFlowFromInvesting']:
+        if key in record:
+            record.setdefault('investing_cashflow', record[key])
+            break
+
+    for key in ['financing_cashflow', 'FinancingCashFlow', 'CashFlowFromFinancing']:
+        if key in record:
+            record.setdefault('financing_cashflow', record[key])
+            break
+
+    for key in ['capex', 'CAPEX', 'CapEx', 'PurchaseOfFixedAssets']:
+        if key in record:
+            record.setdefault('capex', record[key])
+            break

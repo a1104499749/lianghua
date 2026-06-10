@@ -215,6 +215,138 @@ class FutuClient:
             logger.error(f"Failed to get plate stock for {plate_code}: {data}")
             return False, pd.DataFrame()
 
+    def get_market_snapshot(self, code_list: list) -> Tuple[bool, pd.DataFrame]:
+        """
+        获取市场快照（实时行情）
+
+        Args:
+            code_list: 股票代码列表，如 ["SH.601138", "SZ.002594"]
+        Returns:
+            (成功标志, DataFrame)
+        """
+        self._rate_limit()
+        ctx = self._get_ctx()
+        from futu import RET_OK
+
+        ret, data = ctx.get_market_snapshot(code_list)
+        if ret == RET_OK:
+            logger.info(f"Got market snapshot for {len(code_list)} stocks")
+            return True, data
+        else:
+            logger.error(f"Failed to get market snapshot: {data}")
+            return False, pd.DataFrame()
+
+    def search_stock(self, keyword: str) -> Tuple[bool, pd.DataFrame]:
+        """
+        搜索股票 - 通过生成可能的代码并查询快照来实现
+        参考 C# StockQueryService.QueryFromFutuApiAsync:
+        1. 生成可能的股票代码
+        2. 逐个查询 get_market_snapshot（避免一个无效代码导致整个请求失败）
+        3. 过滤掉无效结果（名称为空或与搜索词相同）
+
+        Args:
+            keyword: 搜索关键词（股票代码或名称的一部分）
+        Returns:
+            (成功标志, DataFrame 包含 code, name, last_price, market)
+        """
+        possible_codes = self._generate_possible_codes(keyword)
+        if not possible_codes:
+            logger.warning(f"No possible codes generated for keyword: {keyword}")
+            return False, pd.DataFrame()
+
+        try:
+            from futu import RET_OK
+
+            results = []
+            seen_codes = set()
+
+            # 逐个查询，避免一个无效代码导致整个请求失败
+            for code in possible_codes:
+                self._rate_limit()
+                ctx = self._get_ctx()
+                ret, snapshot = ctx.get_market_snapshot([code])
+                if ret != RET_OK:
+                    logger.debug(f"Failed to get snapshot for {code}: {snapshot}")
+                    continue
+
+                for _, row in snapshot.iterrows():
+                    name = str(row.get('name', '')).strip()
+                    actual_code = str(row.get('code', '')).strip()
+                    # 跳过无效结果
+                    if not name or name == keyword or not actual_code or actual_code in seen_codes:
+                        continue
+                    seen_codes.add(actual_code)
+                    market = self._parse_market(actual_code)
+                    results.append({
+                        'code': actual_code,
+                        'name': name,
+                    'last_price': float(row.get('last_price', 0)),
+                    'market': market,
+                    'change_rate': float(row.get('price_spread', 0)),
+                })
+
+            if results:
+                logger.info(f"Search '{keyword}': found {len(results)} results")
+            else:
+                logger.info(f"Search '{keyword}': no valid results from {len(possible_codes)} codes")
+            return bool(results), pd.DataFrame(results) if results else pd.DataFrame()
+
+        except ImportError:
+            logger.warning("futu module not installed, search_stock unavailable")
+            return False, pd.DataFrame()
+        except Exception as e:
+            logger.error(f"search_stock error for '{keyword}': {e}")
+            return False, pd.DataFrame()
+
+    def _parse_market(self, code: str) -> str:
+        """
+        从股票代码解析市场
+        参考 C# StockQueryService.ParseMarket
+        """
+        if code.startswith('SH.'):
+            return 'SH'
+        elif code.startswith('SZ.'):
+            return 'SZ'
+        elif code.startswith('HK.'):
+            return 'HK'
+        elif code.startswith('US.'):
+            return 'US'
+        return 'SH'
+
+    def _generate_possible_codes(self, input_str: str) -> list:
+        """
+        根据输入生成可能的股票代码列表
+        参考 C# StockQueryService.GeneratePossibleStockCodes:
+        - 带市场前缀: 直接返回
+        - 纯数字1-6位: SH/SZ，5位额外加HK
+        - 非纯数字: US
+        """
+        codes = []
+        input_str = input_str.strip()
+
+        if not input_str:
+            return codes
+
+        # 如果已经带市场前缀
+        if input_str.startswith(('SH.', 'SZ.', 'HK.', 'US.')):
+            codes.append(input_str.upper())
+            return codes
+
+        # 纯数字：A股/港股代码
+        if input_str.isdigit():
+            if len(input_str) >= 1 and len(input_str) <= 6:
+                # A股：沪市和深市
+                codes.append(f'SH.{input_str}')
+                codes.append(f'SZ.{input_str}')
+                # 5位数字可能是港股
+                if len(input_str) == 5:
+                    codes.append(f'HK.{input_str}')
+        else:
+            # 非纯数字：可能是美股代码（如 AAPL、TSLA）
+            codes.append(f'US.{input_str.upper()}')
+
+        return codes
+
     def get_stock_basicinfo(self, market: str, stock_type: str, code_list: list = None) -> Tuple[bool, pd.DataFrame]:
         """获取股票基本信息"""
         self._rate_limit()
@@ -232,3 +364,109 @@ class FutuClient:
             return True, data
         else:
             return False, pd.DataFrame()
+
+    def get_financials_statements(
+        self, code: str, statement_type: int = 1,
+        financial_type: int = None, currency_code: str = None,
+        num: int = 50
+    ) -> Tuple[bool, dict]:
+        """获取财务报表
+        Args:
+            code: 股票代码
+            statement_type: 1=利润表, 2=资产负债表, 3=现金流量表, 4=关键指标
+            financial_type: 财报类型（10=单季报+年报, 11=累计季报）
+            currency_code: 币种代码（CNY/USD/HKD），None=原始货币
+            num: 每页返回数量（1~50）
+        Returns:
+            (成功标志, 字典含 structure_list/report_list/next_key)
+        """
+        try:
+            self._rate_limit()
+            ctx = self._get_ctx()
+            from futu import RET_OK
+
+            kwargs = {
+                "statement_type": statement_type,
+                "num": num,
+            }
+            if financial_type is not None:
+                kwargs["financial_type"] = financial_type
+            if currency_code is not None:
+                kwargs["currency_code"] = currency_code
+
+            ret, data = ctx.get_financials_statements(code, **kwargs)
+            if ret == RET_OK:
+                logger.info(f"get_financials_statements OK for {code}, type={statement_type}")
+                return True, data
+            logger.error(f"get_financials_statements failed: {data}")
+            return False, {}
+        except Exception as e:
+            logger.error(f"get_financials_statements error: {e}")
+            return False, {}
+
+    def get_company_profile_api(self, code: str) -> Tuple[bool, dict]:
+        """获取公司概况
+        Args:
+            code: 股票代码
+        Returns:
+            (成功标志, 公司概况字典)
+        """
+        try:
+            self._rate_limit()
+            ctx = self._get_ctx()
+            from futu import RET_OK
+
+            ret, data = ctx.get_company_profile(code)
+            if ret == RET_OK and data is not None and not (hasattr(data, 'empty') and data.empty):
+                profile = {}
+                if hasattr(data, 'iterrows'):
+                    # data is a DataFrame with columns: name, value, field_type
+                    for _, row in data.iterrows():
+                        field_name = str(row.get('name', '')).strip()
+                        field_value = row.get('value', '')
+                        if field_name and field_value:
+                            profile[field_name] = str(field_value)
+                    profile['raw_json'] = data.to_json(orient='records', force_ascii=False)
+                elif isinstance(data, dict):
+                    profile = data
+                    profile['raw_json'] = str(data)
+
+                # 映射到标准字段
+                mapped = {
+                    'name': profile.get('公司名称', profile.get('name', '')),
+                    'market': profile.get('市场', profile.get('market', '')),
+                    'industry': profile.get('行业', profile.get('industry', '')),
+                    'sector': profile.get('板块', profile.get('sector', '')),
+                    'description': profile.get('公司简介', profile.get('description', '')),
+                    'website': profile.get('公司网站', profile.get('website', '')),
+                    'employees': None,
+                    'ipo_date': profile.get('上市日期', profile.get('ipo_date', '')),
+                    'market_cap': None,
+                    'shares_outstanding': None,
+                    'raw_json': profile.get('raw_json', ''),
+                }
+                # 尝试解析数字字段
+                try:
+                    emp_str = profile.get('员工人数', '')
+                    if emp_str:
+                        mapped['employees'] = int(float(str(emp_str).replace(',', '')))
+                except (ValueError, TypeError):
+                    pass
+                try:
+                    mc_str = profile.get('总市值', '')
+                    if mc_str:
+                        mapped['market_cap'] = float(str(mc_str).replace(',', ''))
+                except (ValueError, TypeError):
+                    pass
+                try:
+                    so_str = profile.get('总股本', '')
+                    if so_str:
+                        mapped['shares_outstanding'] = float(str(so_str).replace(',', ''))
+                except (ValueError, TypeError):
+                    pass
+                return True, mapped
+            logger.error(f"get_company_profile failed: {data}")
+            return False, {}
+        except Exception as e:
+            logger.error(f"get_company_profile error: {e}")
+            return False, {}
