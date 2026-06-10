@@ -13,7 +13,7 @@ from flask import Flask, render_template, jsonify, request
 # 添加项目根目录到路径
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from config import STOCKS, FUTU_HOST, FUTU_PORT, WEB_HOST, WEB_PORT, DB_PATH
+from config import STOCKS, FUTU_HOST, FUTU_PORT, WEB_HOST, WEB_PORT, DB_PATH, load_stocks
 from core.futu_client import FutuClient
 from core.data_cache import DataCache
 from core.backtest_engine import BacktestEngine
@@ -21,10 +21,28 @@ from core.scheduler import scheduler
 from strategies.ma_strategy import backtest_ma_strategy, multi_period_ma_backtest, add_ma_columns
 from detectors.anomaly_detector import AnomalyDetector
 from detectors.industry_analyzer import IndustryAnalyzer
-from web.ws import init_websocket, broadcast_progress, broadcast_anomaly, broadcast_backtest_result, get_client_count
+from web.ws import init_websocket, broadcast_progress, broadcast_anomaly, broadcast_backtest_result, broadcast_alert, get_client_count
 
-app = Flask(__name__, template_folder='templates', static_folder='static')
+app = Flask(__name__, template_folder='templates', static_folder='static', static_url_path='/static')
 logger = logging.getLogger(__name__)
+
+# 注册 API 蓝图
+from web.api.indicators import indicator_bp
+from web.api.alerts import alert_bp, set_alert_engine
+from web.api.stats import stats_bp, set_stats_deps
+from web.api.data_ops import data_ops_bp, set_data_ops_deps
+from web.api.risk import risk_bp
+from web.api.factors import factors_bp, set_factors_cache
+from web.api.trade_records import trade_records_bp, set_trade_cache
+from web.api.finance import finance_bp, set_finance_deps
+app.register_blueprint(indicator_bp)
+app.register_blueprint(alert_bp)
+app.register_blueprint(stats_bp)
+app.register_blueprint(data_ops_bp)
+app.register_blueprint(risk_bp)
+app.register_blueprint(factors_bp)
+app.register_blueprint(trade_records_bp)
+app.register_blueprint(finance_bp)
 
 
 class NumpyEncoder(json.JSONEncoder):
@@ -58,13 +76,29 @@ def to_json_safe(obj):
     return obj
 
 
-app.json_provider_class = type('NumpyJSONProvider', (app.json_provider_class,), {
-    'default': staticmethod(lambda obj: int(obj) if isinstance(obj, np.integer) else float(obj) if isinstance(obj, np.floating) else obj.tolist() if isinstance(obj, np.ndarray) else None)
-})
+# 使用标准JSON编码器处理numpy类型
+import json
+from flask.json.provider import DefaultJSONProvider
 
-# 覆盖 jsonify 以支持 numpy 类型 - 使用自定义 encoder
-import flask.json.provider as _jp
-_jp.DefaultJSONProvider.dumps = lambda self, obj, **kwargs: json.dumps(obj, cls=NumpyEncoder, **kwargs)
+class NumpyJSONProvider(DefaultJSONProvider):
+    def default(self, obj):
+        if isinstance(obj, np.integer):
+            return int(obj)
+        elif isinstance(obj, np.floating):
+            return float(obj)
+        elif isinstance(obj, np.ndarray):
+            return obj.tolist()
+        return super().default(obj)
+
+app.json_provider_class = NumpyJSONProvider
+app.json = NumpyJSONProvider(app)
+
+# 使用自定义 JSON 编码器处理 numpy 类型
+from flask import jsonify as flask_jsonify
+
+def jsonify(*args, **kwargs):
+    """自定义 jsonify，支持 numpy 类型"""
+    return flask_jsonify(*[to_json_safe(arg) for arg in args], **{k: to_json_safe(v) for k, v in kwargs.items()})
 
 # 全局实例
 futu_client = None
@@ -83,19 +117,27 @@ def get_cache():
     global data_cache
     if data_cache is None:
         data_cache = DataCache(DB_PATH)
+        # 设置indicators模块的缓存
+        from web.api.indicators import set_cache
+        set_cache(data_cache)
+        # 设置factors模块的缓存
+        set_factors_cache(data_cache)
+        # 设置trade_records模块的缓存
+        set_trade_cache(data_cache)
     return data_cache
 
 
 @app.route('/')
 def index():
     """主页"""
-    return render_template('index.html', stocks=STOCKS)
+    return app.send_static_file('index.html')
 
 
 @app.route('/api/stocks')
 def api_stocks():
-    """获取股票列表"""
-    return jsonify({"stocks": STOCKS})
+    """获取股票列表（动态加载）"""
+    stocks = load_stocks()
+    return jsonify({"stocks": stocks})
 
 
 @app.route('/api/kline/<code>')
@@ -140,9 +182,29 @@ def api_kline_with_ma(code):
     ma_type = request.args.get('ma_type', 'EMA')
     periods = request.args.get('periods', '10,20,30,60')
     period_list = [int(p) for p in periods.split(',')]
-
-    start = request.args.get('start', (datetime.now() - timedelta(days=365)).strftime('%Y-%m-%d'))
-    end = request.args.get('end', datetime.now().strftime('%Y-%m-%d'))
+    
+    # 处理时间范围参数
+    time_range = request.args.get('time_range', '1y')
+    start_date = request.args.get('start_date')
+    end_date = request.args.get('end_date')
+    
+    # 根据时间范围计算起始日期
+    range_map = {
+        '30d': 30,
+        '90d': 90,
+        '1y': 365,
+        '3y': 1095,
+        '5y': 1825,
+        '10y': 3650
+    }
+    
+    if start_date and end_date:
+        start = start_date
+        end = end_date
+    else:
+        days = range_map.get(time_range, 365)
+        start = (datetime.now() - timedelta(days=days)).strftime('%Y-%m-%d')
+        end = datetime.now().strftime('%Y-%m-%d')
 
     kl_map = {
         "1m": "K_1M", "5m": "K_5M", "15m": "K_15M", "30m": "K_30M",
@@ -197,17 +259,74 @@ def api_backtest(code):
     cache = get_cache()
     start = request.args.get('start', '2020-01-01')
     end = request.args.get('end', datetime.now().strftime('%Y-%m-%d'))
+    
+    # Start progress
+    broadcast_progress({
+        "task_id": "backtest",
+        "progress": 0,
+        "detail": f"准备回测 {code}...",
+        "status": "running"
+    })
+    
     df = cache.get_cached_kline(code, ktype, start, end)
 
     if df.empty:
+        broadcast_progress({
+            "task_id": "backtest",
+            "progress": 0,
+            "detail": "无数据，请先获取K线数据",
+            "status": "error"
+        })
         return jsonify({"error": "No data. Please fetch kline data first."})
 
+    # Progress: 20% - data loaded
+    broadcast_progress({
+        "task_id": "backtest",
+        "progress": 20,
+        "detail": f"数据加载完成，共 {len(df)} 条K线",
+        "status": "running"
+    })
+
     if strategy == 'ma_cross':
+        # Progress: 30% - starting strategy
+        broadcast_progress({
+            "task_id": "backtest",
+            "progress": 30,
+            "detail": "运行MA均线交叉策略...",
+            "status": "running"
+        })
         result = backtest_ma_strategy(df, fast, slow, ma_type)
+        
+        # Progress: 80% - strategy completed
+        broadcast_progress({
+            "task_id": "backtest",
+            "progress": 80,
+            "detail": "策略计算完成，正在保存结果...",
+            "status": "running"
+        })
     elif strategy == 'multi_ma':
+        broadcast_progress({
+            "task_id": "backtest",
+            "progress": 30,
+            "detail": "运行多周期MA策略...",
+            "status": "running"
+        })
         results = multi_period_ma_backtest(df, ma_type=ma_type)
+        
+        broadcast_progress({
+            "task_id": "backtest",
+            "progress": 100,
+            "detail": "多周期MA回测完成",
+            "status": "done"
+        })
         return jsonify(to_json_safe({"strategy": "multi_ma", "code": code, "results": results}))
     else:
+        broadcast_progress({
+            "task_id": "backtest",
+            "progress": 0,
+            "detail": f"未知策略: {strategy}",
+            "status": "error"
+        })
         return jsonify({"error": f"Unknown strategy: {strategy}"})
 
     # 保存结果
@@ -223,10 +342,106 @@ def api_backtest(code):
         params=json.dumps({"fast": fast, "slow": slow, "ma_type": ma_type})
     )
 
+    # Progress: 90% - saved
+    broadcast_progress({
+        "task_id": "backtest",
+        "progress": 90,
+        "detail": "结果已保存，正在推送...",
+        "status": "running"
+    })
+
     # 实时推送回测结果
     broadcast_backtest_result(code, result)
 
+    # Progress: 100% - done
+    broadcast_progress({
+        "task_id": "backtest",
+        "progress": 100,
+        "detail": "回测完成",
+        "status": "done"
+    })
+
     return jsonify(to_json_safe(result))
+
+
+@app.route('/api/backtest_all', methods=['POST'])
+def api_backtest_all():
+    """批量回测所有股票"""
+    data = request.get_json() or {}
+    strategy = data.get('strategy', 'ma_cross')
+    kline_type = data.get('kline_type', 'K_DAY')
+    params = data.get('params', {})
+    
+    kl_map = {
+        "K_1M": "K_1M", "K_5M": "K_5M", "K_15M": "K_15M", "K_30M": "K_30M",
+        "K_60M": "K_60M", "K_DAY": "K_DAY", "K_WEEK": "K_WEEK", "K_MON": "K_MON"
+    }
+    ktype = kl_map.get(kline_type, "K_DAY")
+    
+    cache = get_cache()
+    total_stocks = len(STOCKS)
+    current_count = 0
+    
+    # Start progress
+    broadcast_progress({
+        "task_id": "backtest_all",
+        "progress": 0,
+        "detail": f"开始批量回测，共 {total_stocks} 只股票...",
+        "status": "running"
+    })
+    
+    results = {}
+    for name, info in STOCKS.items():
+        code = info['code']
+        current_count += 1
+        progress = int(current_count / total_stocks * 100)
+        
+        broadcast_progress({
+            "task_id": "backtest_all",
+            "progress": progress,
+            "detail": f"回测 {name} ({code}) [{current_count}/{total_stocks}]",
+            "status": "running"
+        })
+        
+        try:
+            df = cache.get_cached_kline(code, ktype)
+            if df.empty:
+                results[code] = {"error": "无数据"}
+                continue
+            
+            if strategy == 'ma_cross':
+                short_window = params.get('short_window', 5)
+                long_window = params.get('long_window', 20)
+                result = backtest_ma_strategy(df, short_window, long_window, 'EMA')
+                results[code] = result
+                
+                # 保存结果
+                cache.save_backtest_result(
+                    code=code,
+                    strategy='ma_cross',
+                    params={'short_window': short_window, 'long_window': long_window},
+                    result=result
+                )
+                
+                # 实时推送单个结果
+                broadcast_backtest_result(code, result)
+                
+        except Exception as e:
+            results[code] = {"error": str(e)}
+    
+    # Complete
+    broadcast_progress({
+        "task_id": "backtest_all",
+        "progress": 100,
+        "detail": f"批量回测完成，共处理 {total_stocks} 只股票",
+        "status": "done"
+    })
+    
+    return jsonify({
+        "code": 0,
+        "total": total_stocks,
+        "results": to_json_safe(results)
+    })
 
 
 @app.route('/api/anomaly/<code>')
@@ -350,8 +565,8 @@ def api_industry_analysis(code):
     cache = get_cache()
 
     # 1. 获取股票所属板块
+    client = get_client()
     try:
-        client = get_client()
         ok, plate_df = client.get_owner_plate([code])
         if ok and not plate_df.empty:
             cache.save_plate_info(code, plate_df)
@@ -591,12 +806,18 @@ def api_optimize(code):
 
 # ===== 批量数据获取 API =====
 
-@app.route('/api/fetch_all')
+@app.route('/api/fetch_all', methods=['GET', 'POST'])
 def api_fetch_all():
     """批量获取所有股票的K线和资金流数据"""
-    kline_type = request.args.get('type', 'day')
-    start = request.args.get('start', (datetime.now() - timedelta(days=365)).strftime('%Y-%m-%d'))
-    end = request.args.get('end', datetime.now().strftime('%Y-%m-%d'))
+    if request.method == 'POST':
+        data = request.get_json() or {}
+        kline_type = data.get('kline_types', ['K_DAY'])[0].lower().replace('k_', '')
+        start = data.get('start', (datetime.now() - timedelta(days=365)).strftime('%Y-%m-%d'))
+        end = data.get('end', datetime.now().strftime('%Y-%m-%d'))
+    else:
+        kline_type = request.args.get('type', 'day')
+        start = request.args.get('start', (datetime.now() - timedelta(days=365)).strftime('%Y-%m-%d'))
+        end = request.args.get('end', datetime.now().strftime('%Y-%m-%d'))
 
     kl_map = {
         "day": "K_DAY", "week": "K_WEEK", "month": "K_MON"
@@ -605,9 +826,34 @@ def api_fetch_all():
 
     cache = get_cache()
     results = {}
+    total_stocks = len(STOCKS)
+    current_count = 0
+
+    # Start progress
+    broadcast_progress({
+        "task_id": "data_fetch",
+        "progress": 0,
+        "current": 0,
+        "total": total_stocks,
+        "detail": "开始获取数据...",
+        "status": "running"
+    })
 
     for name, info in STOCKS.items():
         code = info['a_share']
+        current_count += 1
+        progress = int((current_count / total_stocks) * 100)
+        
+        # Update progress
+        broadcast_progress({
+            "task_id": "data_fetch",
+            "progress": progress,
+            "current": current_count,
+            "total": total_stocks,
+            "detail": f"正在获取 {name} ({code})...",
+            "status": "running"
+        })
+        
         try:
             # K线
             cached = cache.get_cached_kline(code, ktype, start, end)
@@ -637,6 +883,16 @@ def api_fetch_all():
                 results[code]["capital_flow"] = len(cap_cached)
         except Exception as e:
             results[code] = {"error": str(e)}
+
+    # Complete progress
+    broadcast_progress({
+        "task_id": "data_fetch",
+        "progress": 100,
+        "current": total_stocks,
+        "total": total_stocks,
+        "detail": "数据获取完成",
+        "status": "done"
+    })
 
     return jsonify(to_json_safe({"results": results}))
 
@@ -722,20 +978,48 @@ def _task_data_sync():
     now = datetime.now()
     start = (now - timedelta(days=90)).strftime('%Y-%m-%d')
     end = now.strftime('%Y-%m-%d')
+    total_stocks = len(STOCKS)
+    current_count = 0
 
     for name, info in STOCKS.items():
         code = info['a_share']
+        current_count += 1
+        progress = int((current_count / total_stocks) * 100)
+        
+        # Update progress
+        broadcast_progress({
+            "task_id": "data_sync",
+            "progress": progress,
+            "current": current_count,
+            "total": total_stocks,
+            "detail": f"正在同步 {code}...",
+            "status": "running"
+        })
+        
         try:
             client = get_client()
             ok, df = client.get_history_kline(code, start=start, end=end, ktype="K_DAY")
             if ok and not df.empty:
                 cache.save_kline(code, "K_DAY", df)
-                broadcast_progress("data_sync", 0, "running", f"Synced {code}: {len(df)} bars")
         except Exception as e:
             logger.error(f"Data sync error for {code}: {e}")
-            broadcast_progress("data_sync", 0, "error", f"Sync failed {code}: {e}")
+            broadcast_progress({
+                "task_id": "data_sync",
+                "progress": progress,
+                "current": current_count,
+                "total": total_stocks,
+                "detail": f"同步失败 {code}: {e}",
+                "status": "error"
+            })
 
-    broadcast_progress("data_sync", 100, "done", "Data sync completed")
+    broadcast_progress({
+        "task_id": "data_sync",
+        "progress": 100,
+        "current": total_stocks,
+        "total": total_stocks,
+        "detail": "数据同步完成",
+        "status": "done"
+    })
 
 
 def _task_anomaly_detect():
@@ -746,10 +1030,25 @@ def _task_anomaly_detect():
     now = datetime.now()
     start = (now - timedelta(days=30)).strftime('%Y-%m-%d')
     end = now.strftime('%Y-%m-%d')
+    total_stocks = len(STOCKS)
+    current_count = 0
 
     detector = AnomalyDetector()
     for name, info in STOCKS.items():
         code = info['a_share']
+        current_count += 1
+        progress = int((current_count / total_stocks) * 100)
+        
+        # Update progress
+        broadcast_progress({
+            "task_id": "anomaly_detect",
+            "progress": progress,
+            "current": current_count,
+            "total": total_stocks,
+            "detail": f"正在检测 {code}...",
+            "status": "running"
+        })
+        
         df = cache.get_cached_kline(code, "K_DAY", start, end)
         if df.empty:
             continue
@@ -757,7 +1056,14 @@ def _task_anomaly_detect():
         for a in anomalies:
             broadcast_anomaly(code, a)
 
-    broadcast_progress("anomaly_detect", 100, "done", "Anomaly detection completed")
+    broadcast_progress({
+        "task_id": "anomaly_detect",
+        "progress": 100,
+        "current": total_stocks,
+        "total": total_stocks,
+        "detail": "异常检测完成",
+        "status": "done"
+    })
 
 
 def _task_backtest():
@@ -790,13 +1096,34 @@ def _task_backtest():
 
 
 def create_app():
-    """创建 Flask 应用（初始化 WebSocket 和调度器）"""
+    """创建 Flask 应用（初始化 WebSocket、调度器、预警引擎）"""
     init_websocket(app)
+
+    # 初始化统计、数据操作和财务依赖
+    set_stats_deps(get_cache(), get_client)
+    set_data_ops_deps(get_cache(), get_client, broadcast_progress, broadcast_backtest_result)
+    set_finance_deps(get_cache(), get_client)
+
+    # 初始化预警引擎
+    from alerts.alert_engine import AlertEngine
+    from config import ALERT_CONFIG
+    alert_engine = AlertEngine(
+        data_cache=get_cache(),
+        futu_client_getter=get_client,
+        poll_interval=ALERT_CONFIG.get('poll_interval', 60)
+    )
+    set_alert_engine(alert_engine)
+
+    # 启动预警轮询
+    if ALERT_CONFIG.get('enabled', True):
+        alert_engine.start_polling()
+        logger.info("Alert engine started")
+
     return app
 
 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO)
-    init_websocket(app)
+    create_app()
     scheduler.start()
     app.run(host=WEB_HOST, port=WEB_PORT, debug=True)
