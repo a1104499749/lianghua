@@ -111,7 +111,12 @@ function extractIndicatorValues(
     if (dataPoint && typeof dataPoint === 'object') {
       const dp = dataPoint as Record<string, unknown>;
       if ('value' in dp && typeof dp.value === 'number') {
-        values.push({ label, value: dp.value, color });
+        // For independent indicators (seriesId like "MACD::DIF"), prefix with indicator name
+        // For overlay indicators (seriesId like "MA5"), use label as-is
+        const displayLabel = seriesId.includes('::')
+          ? seriesId.split('::')[0] + '-' + label
+          : label;
+        values.push({ label: displayLabel, value: dp.value, color });
       } else if ('close' in dp && typeof dp.close === 'number') {
         // Candlestick data — not an indicator value, skip
       }
@@ -128,7 +133,7 @@ const MAX_SUB_PANES = 6;      // max independent indicator panes to prevent canv
 
 const KLineChart: React.FC<KLineChartProps> = ({
   data,
-  height,
+  height = '100%',
   showVolume = true,
   overlayLines = [],
   markers = [],

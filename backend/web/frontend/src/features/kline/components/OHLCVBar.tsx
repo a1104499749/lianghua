@@ -168,9 +168,9 @@ const OHLCVBar: React.FC<OHLCVBarProps> = ({ snapshot, crosshairData, className 
         {/* Indicator values at crosshair position */}
         {isHovering && crosshairData?.indicators && crosshairData.indicators.length > 0 && (
           <>
-            {crosshairData.indicators.map((ind) => (
+            {crosshairData.indicators.map((ind, index) => (
               <StatCell
-                key={ind.label}
+                key={`${ind.label}-${index}`}
                 label={ind.label}
                 value={ind.value.toFixed(2)}
                 color={ind.color}

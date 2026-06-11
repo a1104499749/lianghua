@@ -342,6 +342,7 @@ export default function KLineView() {
               {/* Main chart + indicator panes — all in one chart */}
               <Box sx={{ flexShrink: 0, position: 'relative' }}>
                 <KLineChart
+                  key={independentResults.map(r => r.id).join(',')}
                   data={klineData || []}
                   overlayLines={overlayLines}
                   markers={[...tradeMarkers, ...noteMarkers]}
