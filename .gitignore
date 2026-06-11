@@ -12,6 +12,8 @@ build/
 .vscode/
 *.log
 .DS_Store
+.playwright-cli/
 
 # 
 opend-skills/
+backend/web/frontend/node_modules/

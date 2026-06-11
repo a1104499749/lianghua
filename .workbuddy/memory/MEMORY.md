@@ -2,12 +2,19 @@
 
 ## 个人回测平台 (lianghua)
 - 技术栈: Python Flask + flask-sock + SQLite + pandas/numpy/scipy
-- 前端: 原生JS + TradingView Lightweight Charts v4 + Chart.js v4 + CSS3 Variables 深色主题
+- 前端(旧版): 原生JS + TradingView Lightweight Charts v4 + Chart.js v4 + CSS3 Variables 深色主题
+- 前端(新版): React 18 + TypeScript 5 + Vite 5 + MUI 5 + TanStack Query + Zustand (✅ 迁移完成)
+- React 路由: `/react` (与旧版 `/` 并行运行)
 - 入口: `run.py` → Flask Web (端口 5023)
 - 数据库: `data/quant_cache.db`
 - 预警引擎: `alerts/` 模块，轮询间隔 60 秒
 - 蓝图架构: `web/api/indicators.py`, `web/api/alerts.py`, `web/api/data_ops.py`
 - 依赖安装: 需要 `pip install apscheduler>=3.10.0`
+- React版本: `web/frontend/` → 构建输出到 `web/static/react/`
+- Flask路由: `/` 旧版, `/react` 新版（渐进式迁移）
+- React模块: 11个功能模块 (kline/indicators/stockList/backtest/alert/stats/risk/factor/dashboard/trades/finance)
+- 技术指标: 17个 (MA/EMA/BOLL/SAR/VWAP/MACD/RSI/KDJ/ATR/OBV/WR/CCI/DMI/BIAS/TRIX/DMA/ROC)
+- 状态管理: Zustand(客户端) + TanStack Query(服务端)
 - 股票搜索: `/api/search_stocks?q=关键词` (完全依赖富途API，不写死股票列表)
 - Futu模块: `futu_api` 包，需在运行Flask的Python环境中安装 (Python 3.11)
 - 搜索脚本: `scripts/search_stocks.py` - 独立Python脚本，可从命令行调用
@@ -50,7 +57,7 @@
 - **Phase 1** ✅ A股回测规则: T+1、涨跌停、复权、交易成本、基准对比 (2026-06-09 完成)
 - **Phase 2** ✅ 风控模块: 止损/止盈/仓位管理/回撤熔断/集中度控制/风险指标 (2026-06-09 完成)
 - **Phase 3** ✅ 因子框架: 18个技术因子+8个基本面因子(占位)/IC分析/分层回测/多因子选股 (2026-06-09 完成)
-- **Phase 4** 🟡 基本面数据: 财务报表/估值指标/事件数据/数据质量
+- **Phase 4** ✅ 基本面数据: 财务报表/估值指标/事件数据/数据质量 (2026-06-10 完成)
 - **Phase 5** 🟢 自动报告: 每日/每周报告自动生成和推送
 - **依赖关系**: Phase1→Phase2→Phase5, Phase4→Phase3(基本面因子), Phase1+Phase4可并行
 

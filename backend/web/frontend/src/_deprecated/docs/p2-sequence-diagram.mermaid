@@ -1,0 +1,121 @@
+sequenceDiagram
+    title Adapter 模式图表切换流程
+
+    actor User
+    participant ChartTypeSelector
+    participant KLineView
+    participant KLineChart
+    participant ChartTypeRegistry
+    participant Adapter
+    participant CompatibilityMatrix
+    participant CanvasSyncManager
+
+    User->>ChartTypeSelector: 点击切换 (e.g. 空心蜡烛)
+    ChartTypeSelector->>KLineView: onChange("hollow_candle")
+    KLineView->>KLineChart: chartType="hollow_candle"
+    KLineChart->>ChartTypeRegistry: get("hollow_candle")
+    ChartTypeRegistry-->>KLineChart: HollowCandleAdapter instance
+    KLineChart->>Adapter: transform(klineData)
+    Adapter-->>KLineChart: CandlestickData[]
+    KLineChart->>KLineChart: removeSeries(oldSeries)
+    KLineChart->>Adapter: createSeries(chart, data)
+    Adapter-->>KLineChart: ISeriesApi (hollow candle)
+    KLineChart->>CanvasSyncManager: update mainSeries ref
+    Note over KLineChart: 成交量 HistogramSeries 保持不变
+    KLineChart->>CompatibilityMatrix: getCompatibleIndicators("hollow_candle")
+    CompatibilityMatrix-->>KLineChart: [MA,EMA,MACD,RSI,...]
+    KLineChart->>KLineChart: 移除不兼容 overlay indicators
+
+---
+    title 十字光标全局联动 (CanvasSyncManager)
+
+    actor User
+    participant MainChart as KLineChart(主图)
+    participant CSM as CanvasSyncManager
+    participant Sub1 as SubChart(MACD)
+    participant Sub2 as SubChart(RSI)
+
+    Note over CSM: 所有 chart 初始化时已注册
+
+    User->>MainChart: 鼠标在主图上移动
+    MainChart->>MainChart: crosshairMove event
+    MainChart->>CSM: broadcast(time, point)
+    CSM->>CSM: _isSyncing = true
+    CSM->>Sub1: setCrosshairPosition(price, time)
+    CSM->>Sub2: setCrosshairPosition(price, time)
+    CSM->>CSM: _isSyncing = false
+
+    User->>MainChart: 鼠标滚轮缩放
+    MainChart->>MainChart: visibleLogicalRangeChange
+    MainChart->>CSM: broadcast(visibleRange)
+    CSM->>Sub1: setVisibleLogicalRange(range)
+    CSM->>Sub2: setVisibleLogicalRange(range)
+
+    User->>MainChart: 鼠标离开图表
+    MainChart->>CSM: crosshairMove(null)
+    CSM->>Sub1: clearCrosshairPosition()
+    CSM->>Sub2: clearCrosshairPosition()
+
+---
+    title 回测信号 K 线叠加流程
+
+    participant BacktestPanel
+    participant BacktestSignalsStore
+    participant KLineView
+    participant KLineChart
+    participant StrategyLegend
+
+    BacktestPanel->>BacktestPanel: 回测完成
+    BacktestPanel->>BacktestSignalsStore: addStrategySignals(id, signals)
+    BacktestSignalsStore-->>KLineView: signals 变化触发 re-render
+    KLineView->>KLineChart: backtestSignals map
+
+    loop 每个策略信号
+        KLineChart->>KLineChart: 构建 markers[]
+        Note over KLineChart: buy→▲green, sell→▼red
+        KLineChart->>KLineChart: series.setMarkers(allMarkers)
+    end
+
+    KLineView->>StrategyLegend: strategies data
+    StrategyLegend->>StrategyLegend: 渲染浮动图例
+
+    User->>StrategyLegend: 切换某策略可见性
+    StrategyLegend->>BacktestSignalsStore: toggleVisibility(id)
+    BacktestSignalsStore-->>KLineChart: re-render markers
+
+---
+    title 画线工具交互流程
+
+    actor User
+    participant DrawingToolbar
+    participant DrawingLayer
+    participant useDrawingTools
+    participant DrawingManager
+    participant localStorage
+
+    User->>DrawingToolbar: 选择"趋势线"工具
+    DrawingToolbar->>useDrawingTools: setActiveTool("trend_line")
+    useDrawingTools->>DrawingLayer: cursor="crosshair"
+
+    User->>DrawingLayer: 点击起点
+    DrawingLayer->>useDrawingTools: addPoint(time,price,x,y)
+    useDrawingTools->>useDrawingTools: isDrawing=true
+
+    User->>DrawingLayer: 移动到终点
+    DrawingLayer->>DrawingLayer: 实时预览线
+
+    User->>DrawingLayer: 点击终点
+    DrawingLayer->>useDrawingTools: addPoint(time,price,x,y)
+    useDrawingTools->>useDrawingTools: finalize→DrawingObject
+    useDrawingTools->>DrawingManager: saveDrawing(obj)
+    DrawingManager->>localStorage: persist
+
+    User->>DrawingLayer: 拖拽端点调整
+    DrawingLayer->>useDrawingTools: updatePoint(id,idx,x,y)
+    useDrawingTools->>DrawingManager: updateDrawing(obj)
+    DrawingManager->>localStorage: persist
+
+    User->>DrawingLayer: 右键删除
+    DrawingLayer->>useDrawingTools: deleteDrawing(id)
+    useDrawingTools->>DrawingManager: deleteDrawing(id)
+    DrawingManager->>localStorage: persist

@@ -8,8 +8,9 @@ import logging
 import sys
 import os
 
-# 确保项目根目录在 path 中
-sys.path.insert(0, os.path.dirname(__file__))
+# 确保 backend/ 在 path 中，使 config / core / strategies 等包可以被直接 import
+_ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(_ROOT, "backend"))
 
 from config import WEB_HOST, WEB_PORT
 

@@ -1,0 +1,90 @@
+/**
+ * Trade record types.
+ */
+
+/** Trade direction */
+export type TradeDirection = 'buy' | 'sell' | 'other';
+
+/** Trade category (more granular than direction) */
+export type TradeCategory =
+  | 'stock_buy'      // 证券买入
+  | 'stock_sell'     // 证券卖出
+  | 'dividend'       // 红利入账, 利息归本
+  | 'bonus_share'    // 基金红股, 红股入账
+  | 'ipo'            // 新股申购, 中签缴款
+  | 'transfer'       // 转入, 转出
+  | 'fee'            // 手续费, 印花税
+  | 'other';         // 其他
+
+/** Single trade record */
+export interface TradeRecord {
+  id: string;
+  settle_date: string;
+  business_type: string;
+  code: string;
+  name: string;
+  price: number;
+  quantity: number;
+  amount: number;
+  commission: number;
+  source: string;
+  direction: TradeDirection;
+  category: TradeCategory;
+}
+
+/** Trade summary statistics */
+export interface TradeSummary {
+  total_count: number;
+  buy_count: number;
+  sell_count: number;
+  date_range: { start: string; end: string };
+  by_stock: TradeByStock[];
+}
+
+/** Trade stats grouped by stock */
+export interface TradeByStock {
+  code: string;
+  name: string;
+  trade_count: number;
+  buy_amount: number;
+  sell_amount: number;
+  net_amount: number;
+}
+
+/** Trade filter parameters */
+export interface TradeFilter {
+  code?: string;
+  direction?: TradeDirection;
+  start_date?: string;
+  end_date?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+/** K-line trade markers */
+export interface TradeMarker {
+  time: string;
+  position: 'aboveBar' | 'belowBar';
+  color: string;
+  shape: 'arrowUp' | 'arrowDown';
+  text: string;
+  price: number;
+}
+
+/** Trade markers response for chart overlay */
+export interface TradeMarkersResponse {
+  code: string;
+  markers: TradeMarker[];
+}
+
+/** Holdings record */
+export interface HoldingRecord {
+  code: string;
+  name: string;
+  quantity: number;
+  avg_cost: number;
+  current_price: number;
+  market_value: number;
+  unrealized_pnl: number;
+  unrealized_pnl_pct: number;
+}

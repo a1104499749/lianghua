@@ -2,6 +2,24 @@
 
 基于富途 OpenAPI 的模块化量化分析平台，支持多策略回测、参数优化、异常检测、行业联动分析，Web 实时可视化。
 
+## 快速启动
+1. 生产模式（仅 Flask 服务）
+```bash
+python start.py
+```
+2. 开发模式（Flask + Vite 热更新）
+```bash
+python start.py --dev
+```
+```bash
+| `python start.py --port 8080` | 自定义端口 |
+| `start.bat` | Windows 双击启动 |
+| `python run.py` | 简单启动入口 |
+# 访问 http://127.0.0.1:5022
+
+```
+
+
 ## 架构
 
 ```
@@ -49,13 +67,6 @@ lianghua/
 - **结果持久化**: 回测/优化结果自动保存本地 JSON
 - **Web 实时更新**: WebSocket 推送分析进度和结果
 
-## 快速启动
-
-```bash
-pip install -r requirements.txt
-python run.py
-# 访问 http://127.0.0.1:5022
-```
 
 ## 策略开发
 

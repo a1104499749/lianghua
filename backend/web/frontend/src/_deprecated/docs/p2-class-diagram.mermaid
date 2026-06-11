@@ -1,0 +1,191 @@
+classDiagram
+    title P2 KLineView 重构 — 核心类型架构
+
+    class ChartTypeAdapter~T~ {
+        <<interface>>
+        +ChartTypeVariant id
+        +String label
+        +transform(KLineDataPoint[]) T[]
+        +createSeries(IChartApi, T[]) ISeriesApi~SeriesType~
+        +updateSeries?(ISeriesApi, T[]) void
+        +IndicatorCompatibility indicatorCompatibility
+        +Boolean showVolume
+        +DeepPartial~ChartOptions~ chartOptionsOverrides
+        +Boolean supportsOverlayStocks
+    }
+
+    class ChartTypeRegistry {
+        -Map~ChartTypeVariant, ChartTypeAdapter~ _adapters
+        +register(ChartTypeAdapter) void
+        +get(ChartTypeVariant) ChartTypeAdapter
+        +getAll() ChartTypeAdapter[]
+        +getAvailableTypes(MarketConfig) ChartTypeVariant[]
+    }
+
+    class CandlestickAdapter {
+        +id = "candlestick"
+        +transform() CandlestickData[]
+        +createSeries() ISeriesApi~Candlestick~
+        +indicatorCompatibility = "full"
+    }
+
+    class LineAdapter {
+        +id = "line"
+        +transform() LineData[]
+        +createSeries() ISeriesApi~Line~
+        +indicatorCompatibility = "full"
+    }
+
+    class HeikinAshiAdapter {
+        +id = "heikin_ashi"
+        +transform() CandlestickData[]
+        +createSeries() ISeriesApi~Candlestick~
+        -computeHA(KLineDataPoint[]) CandlestickData[]
+        +indicatorCompatibility = "full"
+    }
+
+    class HollowCandleAdapter {
+        +id = "hollow_candle"
+        +transform() CandlestickData[]
+        +createSeries() ISeriesApi~Candlestick~
+        +indicatorCompatibility = "full"
+    }
+
+    class OHLCBarAdapter {
+        +id = "ohlc_bar"
+        +transform() OhlcData[]
+        +createSeries() ISeriesApi~Bar~
+        +indicatorCompatibility = "full"
+    }
+
+    class AreaAdapter {
+        +id = "area"
+        +transform() LineData[]
+        +createSeries() ISeriesApi~Area~
+        +indicatorCompatibility = "full"
+    }
+
+    class TimeShareAdapter {
+        +id = "timeshare"
+        +transform() AreaData[]
+        +createSeries() ISeriesApi~Area~
+        +indicatorCompatibility = "overlay_only"
+        +supportsOverlayStocks = false
+    }
+
+    class MarketConfig {
+        <<interface>>
+        +String id
+        +String name
+        +MarketColors colors
+        +TradingHours tradingHours
+        +Number pricePrecision
+        +Number priceLimitPercent
+        +Number lotSize
+        +String[] prefixes
+        +Boolean supportsTimeShare
+    }
+
+    class MarketColors {
+        +String up
+        +String down
+        +String volumeUp
+        +String volumeDown
+    }
+
+    class TradingHours {
+        +TimeRange morning
+        +TimeRange afternoon
+    }
+
+    class MarketRegistry {
+        -Map~String, MarketConfig~ _configs
+        +register(MarketConfig) void
+        +resolve(String stockCode) MarketConfig
+        +getDefault() MarketConfig
+    }
+
+    class AShareConfig {
+        +id = "ashare"
+        +prefixes = ["SH.", "SZ."]
+        +colors: up=#f85149, down=#3fb950
+    }
+
+    class HKStockConfig {
+        +id = "hkstock"
+        +prefixes = ["HK."]
+    }
+
+    class USStockConfig {
+        +id = "usstock"
+        +prefixes = ["US."]
+        +colors: up=#22c55e, down=#ef4444
+    }
+
+    class CompatibilityMatrix {
+        -Map~ChartTypeVariant, Map~IndicatorType, IndicatorCompatibility~~ _matrix
+        +isCompatible(ChartTypeVariant, IndicatorType) Boolean
+        +getCompatibleIndicators(ChartTypeVariant) IndicatorType[]
+    }
+
+    class CanvasSyncManager {
+        -Map~String, RegisteredChart~ _charts
+        -Boolean _isSyncing
+        -String _syncSource
+        +registerChart(String, IChartApi, ISeriesApi) void
+        +unregisterChart(String) void
+        +destroy() void
+        +get size() Number
+    }
+
+    class DrawingObject {
+        +String id
+        +DrawingToolType type
+        +String stockCode
+        +DrawingPoint[] points
+        +String color
+        +Number lineWidth
+        +Boolean locked
+        +Boolean visible
+    }
+
+    class BacktestSignalsStore {
+        +Map~String, StrategySignal~ signals
+        +addStrategySignals(String, StrategySignal) void
+        +removeStrategySignals(String) void
+        +toggleStrategyVisibility(String) void
+        +clearAllSignals() void
+    }
+
+    class StrategySignal {
+        +String strategyId
+        +String strategyName
+        +String color
+        +BacktestSignalPoint[] buySignals
+        +BacktestSignalPoint[] sellSignals
+        +Boolean visible
+    }
+
+    class PanelContainer {
+        +PanelConfig[] panels
+        +Number[] panelHeights
+        +onSeparatorDrag(String, Number) void
+    }
+
+    ChartTypeRegistry --> ChartTypeAdapter : manages
+    CandlestickAdapter ..|> ChartTypeAdapter : implements
+    LineAdapter ..|> ChartTypeAdapter : implements
+    HeikinAshiAdapter ..|> ChartTypeAdapter : implements
+    HollowCandleAdapter ..|> ChartTypeAdapter : implements
+    OHLCBarAdapter ..|> ChartTypeAdapter : implements
+    AreaAdapter ..|> ChartTypeAdapter : implements
+    TimeShareAdapter ..|> ChartTypeAdapter : implements
+    MarketRegistry --> MarketConfig : manages
+    MarketConfig --> MarketColors : contains
+    MarketConfig --> TradingHours : contains
+    AShareConfig ..|> MarketConfig : implements
+    HKStockConfig ..|> MarketConfig : implements
+    USStockConfig ..|> MarketConfig : implements
+    ChartTypeRegistry --> CompatibilityMatrix : queries
+    PanelContainer --> CanvasSyncManager : uses
+    BacktestSignalsStore --> StrategySignal : manages

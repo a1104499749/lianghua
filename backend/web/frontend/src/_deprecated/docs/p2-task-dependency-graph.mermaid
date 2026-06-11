@@ -1,0 +1,12 @@
+graph TD
+    T01["T01: 基础架构<br/>Adapter 注册表 + MarketConfig + 类型<br/>3d"] --> T02["T02: 面板重构<br/>成交量内嵌 + 面板容器 + 全局联动<br/>3d"]
+    T02 --> T03["T03: 指标交互<br/>Popover 面板 + 预设方案管理<br/>3.5d"]
+    T02 --> T04["T04: 信号叠加 + 画线工具<br/>回测信号 + DrawingToolbar<br/>4d"]
+    T03 --> T05["T05: 集成测试<br/>性能优化 + 全量回归<br/>2d"]
+    T04 --> T05
+
+    style T01 fill:#ef4444,color:#fff
+    style T02 fill:#ef4444,color:#fff
+    style T03 fill:#f59e0b,color:#fff
+    style T04 fill:#f59e0b,color:#fff
+    style T05 fill:#3b82f6,color:#fff
