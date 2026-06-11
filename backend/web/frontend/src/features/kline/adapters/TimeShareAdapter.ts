@@ -19,6 +19,7 @@ import {
 import type { KLineDataPoint } from '@/types/kline';
 import { ChartTypeRegistry } from './ChartTypeRegistry';
 import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
+import { toLwcTime } from '@/utils/timeFormat';
 
 class TimeShareAdapterImpl implements ChartTypeAdapter<AreaData<Time>> {
   id = 'timeshare' as const;
@@ -29,7 +30,7 @@ class TimeShareAdapterImpl implements ChartTypeAdapter<AreaData<Time>> {
 
   transform(data: KLineDataPoint[]): AreaData<Time>[] {
     return data.map((d) => ({
-      time: d.time_key as Time,
+      time: toLwcTime(d.time_key) as Time,
       value: d.close,
     }));
   }

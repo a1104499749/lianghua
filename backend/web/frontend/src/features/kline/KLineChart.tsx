@@ -35,6 +35,7 @@ import { COLORS } from '@/config/constants';
 import type { ChartTypeVariant } from '@/types/common';
 import { useOptionalChartSyncContext } from '@/contexts/ChartSyncContext';
 import { ChartTypeRegistry } from './adapters/ChartTypeRegistry';
+import { toLwcTime } from '@/utils/timeFormat';
 // Barrel import: triggers all 10 adapter self-registration side-effects
 import './adapters';
 import type { IndicatorLineSeries } from './useIndicatorCalculation';
@@ -75,7 +76,7 @@ interface KLineChartProps {
  */
 function toLightweightMarkers(markers: TradeMarker[]): LWCMarker[] {
   return markers.map((m) => ({
-    time: m.time_key,
+    time: toLwcTime(m.time_key) as string,
     position: m.position,
     color: m.color,
     shape: m.shape,
@@ -195,7 +196,16 @@ const KLineChart: React.FC<KLineChartProps> = ({
 
     // Register with CanvasSyncManager
     if (chartSyncRef.current) {
-      chartSyncRef.current.registerChart('main', chart);
+      chartSyncRef.current.registerChart('main', chart, undefined, (time) => {
+        const currentData = dataRef.current;
+        if (!currentData || currentData.length === 0) return null;
+        const timeStr = typeof time === 'number' ? String(time) : time;
+        const point = currentData.find((d) => {
+          const lwcTime = toLwcTime(d.time_key);
+          return String(lwcTime) === timeStr;
+        });
+        return point ? point.close : null;
+      });
     }
 
     // Handle resize
@@ -215,7 +225,11 @@ const KLineChart: React.FC<KLineChartProps> = ({
         const timeStr = typeof param.time === 'string' ? param.time : String(param.time);
         const currentData = dataRef.current;
         if (currentData && currentData.length > 0) {
-          const point = currentData.find((d) => d.time_key === timeStr);
+          // Support both daily (string time_key) and intraday (timestamp time_key)
+          const point = currentData.find((d) => {
+            const lwcTime = toLwcTime(d.time_key);
+            return String(lwcTime) === timeStr;
+          });
           if (point) {
             onCrosshairUpdateRef.current?.({
               time_key: point.time_key,
@@ -315,7 +329,7 @@ const KLineChart: React.FC<KLineChartProps> = ({
     if (!volumeSeriesRef.current || !data || data.length === 0) return;
 
     const volumeData: HistogramData<Time>[] = data.map((d) => ({
-      time: d.time_key as Time,
+      time: toLwcTime(d.time_key) as Time,
       value: d.volume,
       color: d.close >= d.open
         ? DEFAULT_KLINE_CONFIG.volumeUpColor

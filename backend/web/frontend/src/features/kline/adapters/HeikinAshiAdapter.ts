@@ -24,6 +24,7 @@ import {
 import type { KLineDataPoint } from '@/types/kline';
 import { ChartTypeRegistry } from './ChartTypeRegistry';
 import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
+import { toLwcTime } from '@/utils/timeFormat';
 
 class HeikinAshiAdapterImpl implements ChartTypeAdapter<CandlestickData<Time>> {
   id = 'heikin_ashi' as const;
@@ -60,7 +61,7 @@ class HeikinAshiAdapterImpl implements ChartTypeAdapter<CandlestickData<Time>> {
       const haLow = Math.min(d.low, haOpen, haClose);
 
       result[i] = {
-        time: d.time_key as Time,
+        time: toLwcTime(d.time_key) as Time,
         open: haOpen,
         high: haHigh,
         low: haLow,

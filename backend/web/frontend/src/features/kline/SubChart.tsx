@@ -5,8 +5,9 @@
  * Added CanvasSyncManager registration for cross-panel sync.
  * No longer renders volume (embedded in main chart).
  *
- * T02: 面板重构 — 成交量内嵌 + 面板容器 + 全局联动
- * TODO: T03 指标交互增强 / T04 画线工具
+ * T04: Refactored IndicatorSubPanel — separate chart lifecycle from data updates.
+ * Chart is created once on mount, data updates only call setData().
+ * TODO: T05 指标交互增强 / T06 画线工具
  */
 
 import React, { useRef, useEffect } from 'react';
@@ -30,6 +31,7 @@ import { useIndicatorStore } from '@/stores/useIndicatorStore';
 import { useOptionalChartSyncContext } from '@/contexts/ChartSyncContext';
 import type { IndependentIndicatorResult } from './useIndicatorCalculation';
 import { DEFAULT_KLINE_CONFIG } from '@/types/kline';
+import { toLwcTime } from '@/utils/timeFormat';
 
 interface SubChartProps {
   results: IndependentIndicatorResult[];
@@ -51,7 +53,7 @@ function getHistogramColor(value: number): string {
   return value >= 0 ? 'rgba(59, 130, 246, 0.6)' : 'rgba(239, 68, 68, 0.6)';
 }
 
-/** T02: Individual indicator panel — registers with CanvasSyncManager */
+/** T04: Individual indicator panel — registers with CanvasSyncManager */
 const IndicatorSubPanel: React.FC<{
   result: IndependentIndicatorResult;
   height: number;
@@ -60,20 +62,17 @@ const IndicatorSubPanel: React.FC<{
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<Map<string, ISeriesApi<'Line' | 'Histogram'>>>(new Map());
-
-  // T02: CanvasSyncManager context (optional — safe when not wrapped)
+  
+  // T04: CanvasSyncManager context (optional — safe when not wrapped)
   const chartSync = useOptionalChartSyncContext();
+  
+  const resizeObserverRef = useRef<ResizeObserver | null>(null);
+  const brandingObserverRef = useRef<MutationObserver | null>(null);
 
+  // Effect 1: Create chart (on mount, panelId change)
+  // Chart is created once and reused across data updates
   useEffect(() => {
     if (!containerRef.current) return;
-
-    if (chartRef.current) {
-      // T02: Unregister before destroy
-      if (chartSync) chartSync.unregisterChart(panelId);
-      chartRef.current.remove();
-      chartRef.current = null;
-      seriesRef.current.clear();
-    }
 
     const container = containerRef.current;
     const chart = createChart(container, {
@@ -96,11 +95,14 @@ const IndicatorSubPanel: React.FC<{
       },
       rightPriceScale: { borderColor: COLORS.borderColor, scaleMargins: { top: 0.1, bottom: 0.1 } },
       timeScale: { borderColor: COLORS.borderColor, timeVisible: true, secondsVisible: false, visible: false },
+      // Disable independent interaction — sub-charts follow main chart only
+      handleScroll: false,
+      handleScale: false,
     });
 
     chartRef.current = chart;
 
-    // T02: Register with CanvasSyncManager
+    // T04: Register with CanvasSyncManager
     if (chartSync) {
       chartSync.registerChart(panelId, chart);
     }
@@ -113,42 +115,7 @@ const IndicatorSubPanel: React.FC<{
     brandingObserver.observe(container, { childList: true, subtree: true });
     // Initial cleanup for any already-injected elements
     container.querySelectorAll('a[href*="tradingview"]').forEach((el) => el.remove());
-
-    // Histogram series first
-    if (result.histogram) {
-      const histData: HistogramData<Time>[] = result.histogram.data.map((p) => ({
-        time: p.time_key as Time, value: p.value, color: getHistogramColor(p.value),
-      }));
-      const histSeries = chart.addSeries(HistogramSeries, {
-        priceFormat: { type: 'price', precision: 2, minMove: 0.01 },
-        priceLineVisible: false, lastValueVisible: false,
-      });
-      histSeries.setData(histData);
-      seriesRef.current.set(result.histogram.id, histSeries as ISeriesApi<'Histogram'>);
-    }
-
-    // Line series
-    for (const line of result.series) {
-      const lineData: LineData<Time>[] = line.data.map((p) => ({
-        time: p.time_key as Time, value: p.value,
-      }));
-      const lineSeries = chart.addSeries(LineSeries, {
-        color: line.color, lineWidth: 1, priceLineVisible: false,
-        lastValueVisible: false, crosshairMarkerVisible: true,
-      });
-      lineSeries.setData(lineData);
-      seriesRef.current.set(line.id, lineSeries as ISeriesApi<'Line'>);
-    }
-
-    // Notify sync manager of the first series for crosshair sync
-    if (chartSync && seriesRef.current.size > 0) {
-      const firstSeries = seriesRef.current.values().next().value;
-      if (firstSeries) {
-        chartSync.setMainSeries(panelId, firstSeries as ISeriesApi<SeriesType>);
-      }
-    }
-
-    chart.timeScale().fitContent();
+    brandingObserverRef.current = brandingObserver;
 
     // Sync sub-chart's visible range to main chart's range
     if (chartSync?.canvasSyncManager) {
@@ -163,16 +130,136 @@ const IndicatorSubPanel: React.FC<{
       chart.applyOptions({ width });
     });
     resizeObserver.observe(container);
+    resizeObserverRef.current = resizeObserver;
 
     return () => {
-      resizeObserver.disconnect();
-      brandingObserver.disconnect();
+      if (resizeObserverRef.current) {
+        resizeObserverRef.current.disconnect();
+      }
+      if (brandingObserverRef.current) {
+        brandingObserverRef.current.disconnect();
+      }
       if (chartSync) chartSync.unregisterChart(panelId);
       chart.remove();
       chartRef.current = null;
       seriesRef.current.clear();
     };
-  }, [result, height, panelId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [panelId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Effect 2: Update data (when result changes)
+  // Reuses existing chart and series, only calls setData()
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart) return;
+
+    // Update histogram series
+    if (result.histogram) {
+      let histSeries = seriesRef.current.get(result.histogram.id);
+      if (!histSeries) {
+        // Create histogram series if it doesn't exist
+        const histData: HistogramData<Time>[] = result.histogram.data.map((p) => ({
+          time: toLwcTime(p.time_key) as Time,
+          value: p.value,
+          color: getHistogramColor(p.value),
+        }));
+        histSeries = chart.addSeries(HistogramSeries, {
+          priceFormat: { type: 'price', precision: 2, minMove: 0.01 },
+          priceLineVisible: false,
+          lastValueVisible: false,
+        }) as ISeriesApi<'Histogram'>;
+        histSeries.setData(histData);
+        seriesRef.current.set(result.histogram.id, histSeries);
+      } else {
+        // Update existing histogram series data
+        const histData: HistogramData<Time>[] = result.histogram.data.map((p) => ({
+          time: toLwcTime(p.time_key) as Time,
+          value: p.value,
+          color: getHistogramColor(p.value),
+        }));
+        histSeries.setData(histData);
+      }
+    }
+
+    // Update line series
+    for (const line of result.series) {
+      let lineSeries = seriesRef.current.get(line.id);
+      if (!lineSeries) {
+        // Create line series if it doesn't exist
+        const lineData: LineData<Time>[] = line.data.map((p) => ({
+          time: toLwcTime(p.time_key) as Time,
+          value: p.value,
+        }));
+        lineSeries = chart.addSeries(LineSeries, {
+          color: line.color,
+          lineWidth: 1,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          crosshairMarkerVisible: true,
+        }) as ISeriesApi<'Line'>;
+        lineSeries.setData(lineData);
+        seriesRef.current.set(line.id, lineSeries);
+      } else {
+        // Update existing line series data
+        const lineData: LineData<Time>[] = line.data.map((p) => ({
+          time: toLwcTime(p.time_key) as Time,
+          value: p.value,
+        }));
+        lineSeries.setData(lineData);
+      }
+    }
+
+    // Remove series that are no longer in result
+    const activeIds = new Set<string>();
+    if (result.histogram) activeIds.add(result.histogram.id);
+    for (const line of result.series) activeIds.add(line.id);
+    
+    for (const [id, series] of seriesRef.current) {
+      if (!activeIds.has(id)) {
+        try { chart.removeSeries(series); } catch { /* already removed */ }
+        seriesRef.current.delete(id);
+      }
+    }
+
+    // Notify sync manager of the first series for crosshair sync
+    if (chartSync && seriesRef.current.size > 0) {
+      const firstSeries = seriesRef.current.values().next().value;
+      if (firstSeries) {
+        chartSync.setMainSeries(panelId, firstSeries as ISeriesApi<SeriesType>);
+      }
+    }
+
+    // T04: Register price resolver for crosshair sync
+    if (chartSync) {
+      chartSync.setPriceResolver(panelId, (time) => {
+        const timeStr = typeof time === 'number' ? String(time) : time;
+        // Search in line series data first
+        for (const line of result.series) {
+          const point = line.data.find((p) => {
+            const lwcTime = toLwcTime(p.time_key);
+            return String(lwcTime) === timeStr;
+          });
+          if (point) return point.value;
+        }
+        // Then search in histogram data
+        if (result.histogram) {
+          const point = result.histogram.data.find((p) => {
+            const lwcTime = toLwcTime(p.time_key);
+            return String(lwcTime) === timeStr;
+          });
+          if (point) return point.value;
+        }
+        return null;
+      });
+    }
+
+    // Do NOT call fitContent() here — it would reset the time range and break sync.
+    // The time range is controlled by the main chart via CanvasSyncManager.
+  }, [result, panelId]);
+
+  // Effect 3: Update height (when height changes)
+  useEffect(() => {
+    chartRef.current?.applyOptions({ height });
+  }, [height]);
 
   return (
     <Box ref={containerRef} sx={{

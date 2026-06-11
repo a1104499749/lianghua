@@ -1,1 +1,0 @@
-import{c as a}from"./index-DAz26Y1W.js";const c={runBacktest:(t,e)=>a.get(`/api/backtest/${t}`,{params:e}),getBacktestResults:()=>a.get("/api/backtest_results").then(t=>t.data||[]),runAllBacktest:()=>a.post("/api/backtest_all")};export{c as b};

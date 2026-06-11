@@ -1,0 +1,64 @@
+# 系统调用流程 - 序列图
+
+## 1. 分钟数据加载并显示流程
+
+```mermaid
+sequenceDiagram
+    participant User as 用户
+    participant UI as KLineChart
+    participant Adapter as BaseAdapter
+    participant Chart as Lightweight Charts
+    participant API as 后端API
+    
+    User->>UI: 切换周期（如 1分钟）
+    UI->>API: GET /api/kline/{code}?type=1m
+    API-->>UI: 返回数据（time_key: "2025-01-01T10:30:00"）
+    UI->>Adapter: transform(data)
+    Adapter->>Adapter: timeKeyToTimestamp("2025-01-01T10:30:00")
+    Note over Adapter: 转换为 Unix 时间戳：1735702200
+    Adapter-->>UI: 返回转换后的数据（time: 1735702200）
+    UI->>Chart: setData(transformedData)
+    Chart->>Chart: 渲染K线图
+    Note over Chart: 使用 UTCTimestamp 正确显示日内数据
+```
+
+## 2. 主副图联动缩放流程
+
+```mermaid
+sequenceDiagram
+    participant User as 用户
+    participant MainChart as 主图 Chart
+    participant SyncManager as CanvasSyncManager
+    participant SubChart as 副图 Chart
+    
+    User->>MainChart: 鼠标滚轮缩放
+    MainChart->>MainChart: timeScale 变化
+    MainChart->>SyncManager: subscribeVisibleLogicalRangeChange(logicalRange)
+    SyncManager->>SyncManager: _timeScaleHandler('main', logicalRange)
+    Note over SyncManager: 防抖 50ms
+    SyncManager->>SubChart: setVisibleLogicalRange(logicalRange)
+    SubChart->>SubChart: 时间轴同步缩放
+    Note over SubChart: 显示相同时间范围
+```
+
+## 3. 主副图联动十字光标流程
+
+```mermaid
+sequenceDiagram
+    participant User as 用户
+    participant MainChart as 主图 Chart
+    participant SyncManager as CanvasSyncManager
+    participant DataService as DataService
+    participant SubChart as 副图 Chart
+    
+    User->>MainChart: 鼠标移动到K线上
+    MainChart->>MainChart: subscribeCrosshairMove(param)
+    Note over param: time: 1735702200, seriesData: Map{mainSeries: dataPoint}
+    MainChart->>SyncManager: _crosshairHandler('main', param)
+    SyncManager->>SyncManager: _crosshairSyncing = true
+    SyncManager->>DataService: getDataPointAtTime('sub-macd-main', 1735702200)
+    DataService-->>SyncManager: dataPoint {time: 1735702200, value: 0.5}
+    SyncManager->>SubChart: setCrosshairPosition(0.5, 1735702200, macdSeries)
+    Note over SubChart: 副图显示十字光标在正确位置
+    SyncManager->>SyncManager: _crosshairSyncing = false（延迟50ms）
+```

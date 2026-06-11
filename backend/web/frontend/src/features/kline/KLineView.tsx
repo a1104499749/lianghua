@@ -37,6 +37,7 @@ import type { KLineDataPoint, OHLCVSnapshot, CrosshairDataPoint, TradeMarker, Ov
 import type { ChartTypeVariant } from '@/types/common';
 import type { Note } from '@/types/note';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
+import { toLwcTime } from '@/utils/timeFormat';
 
 /** Compute OHLCVSnapshot from the latest K-line data point */
 function computeSnapshot(data: KLineDataPoint[]): OHLCVSnapshot | null {
@@ -55,7 +56,7 @@ function computeSnapshot(data: KLineDataPoint[]): OHLCVSnapshot | null {
 
 /** Normalize K-line data to LineData for overlay stock rendering */
 function toLineData(kline: KLineDataPoint[]): LineData<Time>[] {
-  return kline.map((d) => ({ time: d.time_key as Time, value: d.close }));
+  return kline.map((d) => ({ time: toLwcTime(d.time_key) as Time, value: d.close }));
 }
 
 async function fetchOverlayStockRenderData(

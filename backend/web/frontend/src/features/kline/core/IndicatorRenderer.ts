@@ -15,6 +15,7 @@ import {
   type Time,
 } from 'lightweight-charts';
 import type { IndicatorLineSeries } from '../useIndicatorCalculation';
+import { toLwcTime } from '@/utils/timeFormat';
 
 /** Color palette for overlay indicator lines */
 const OVERLAY_COLORS: Record<string, string[]> = {
@@ -79,7 +80,7 @@ export class IndicatorRenderer {
       }
 
       const lineData: LineData<Time>[] = line.data.map((p) => ({
-        time: p.time_key as Time,
+        time: toLwcTime(p.time_key) as Time,
         value: p.value,
       }));
       series.setData(lineData);

@@ -30,6 +30,8 @@ export interface RegisteredChart {
   chart: IChartApi;
   mainSeries?: ISeriesApi<SeriesType>;
   cleanup: () => void;
+  /** Data query function: given time, return the corresponding price on this chart */
+  getPriceAtTime?: (time: Time) => number | null;
 }
 
 /** Crosshair sync data */

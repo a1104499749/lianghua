@@ -18,6 +18,7 @@ import {
 import type { KLineDataPoint } from '@/types/kline';
 import { ChartTypeRegistry } from './ChartTypeRegistry';
 import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
+import { toLwcTime } from '@/utils/timeFormat';
 
 class HollowCandleAdapterImpl implements ChartTypeAdapter<CandlestickData<Time>> {
   id = 'hollow_candle' as const;
@@ -28,7 +29,7 @@ class HollowCandleAdapterImpl implements ChartTypeAdapter<CandlestickData<Time>>
 
   transform(data: KLineDataPoint[]): CandlestickData<Time>[] {
     return data.map((d) => ({
-      time: d.time_key as Time,
+      time: toLwcTime(d.time_key) as Time,
       open: d.open,
       high: d.high,
       low: d.low,

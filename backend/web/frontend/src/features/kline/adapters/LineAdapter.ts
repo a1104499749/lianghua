@@ -15,6 +15,7 @@ import {
 import type { KLineDataPoint } from '@/types/kline';
 import { ChartTypeRegistry } from './ChartTypeRegistry';
 import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
+import { toLwcTime } from '@/utils/timeFormat';
 
 class LineAdapterImpl implements ChartTypeAdapter<LineData<Time>> {
   id = 'line' as const;
@@ -25,7 +26,7 @@ class LineAdapterImpl implements ChartTypeAdapter<LineData<Time>> {
 
   transform(data: KLineDataPoint[]): LineData<Time>[] {
     return data.map((d) => ({
-      time: d.time_key as Time,
+      time: toLwcTime(d.time_key) as Time,
       value: d.close,
     }));
   }

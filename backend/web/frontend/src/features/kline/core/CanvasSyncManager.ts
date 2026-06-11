@@ -39,6 +39,9 @@ export class CanvasSyncManager {
   /** Tracks which chart initiated the current sync cycle */
   private _syncSource: string | null = null;
 
+  /** Debounce timer for timeScale sync (16ms) */
+  private _timeScaleDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+
   /**
    * Register a chart for cross-panel synchronization.
    * Subscribes to crosshairMove and visibleLogicalRangeChange events.
@@ -47,7 +50,12 @@ export class CanvasSyncManager {
    * @param chart - TradingView chart API instance
    * @param mainSeries - Optional primary series (can be set later via setMainSeries)
    */
-  registerChart(id: string, chart: IChartApi, mainSeries?: ISeriesApi<SeriesType>): void {
+  registerChart(
+    id: string,
+    chart: IChartApi,
+    mainSeries?: ISeriesApi<SeriesType>,
+    getPriceAtTime?: (time: Time) => number | null,
+  ): void {
     // If already registered, unregister first to avoid duplicate listeners
     if (this._charts.has(id)) {
       this.unregisterChart(id);
@@ -60,7 +68,7 @@ export class CanvasSyncManager {
       if (this._crosshairSyncing) return;
 
       // mouseLeave — clear crosshair on all other charts
-      if (param.time === undefined || param.seriesData === undefined || param.seriesData.size === 0) {
+      if (param.time === undefined) {
         this._charts.forEach((entry, chartId) => {
           if (chartId === id) return;
           try { entry.chart.clearCrosshairPosition(); } catch { /* disposed */ }
@@ -76,22 +84,16 @@ export class CanvasSyncManager {
           if (chartId === id) return;
           if (!entry.mainSeries) return; // skip if mainSeries not yet set
           try {
-            if (param.seriesData && param.seriesData.size > 0) {
-              let price = 0;
-              // Use entry.mainSeries (dynamic lookup, not stale closure)
-              for (const [series, dataPoint] of param.seriesData) {
-                if (series === entry.mainSeries) {
-                  price = this._extractValue(dataPoint);
-                  break;
-                }
-              }
-              if (price === 0 && param.seriesData.size > 0) {
-                const firstEntry = param.seriesData.values().next();
-                if (firstEntry.value !== undefined) {
-                  price = this._extractValue(firstEntry.value);
-                }
-              }
+            // T4: Time-only crosshair sync — query target chart's own price
+            let price: number | null = null;
+            if (entry.getPriceAtTime) {
+              price = entry.getPriceAtTime(param.time as Time);
+            }
+            if (price !== null) {
               entry.chart.setCrosshairPosition(price, param.time as Time, entry.mainSeries);
+            } else {
+              // Price not found for this time — clear crosshair on target
+              entry.chart.clearCrosshairPosition();
             }
           } catch { /* disposed */ }
         });
@@ -111,22 +113,30 @@ export class CanvasSyncManager {
       if (this._timeScaleSyncing) return;
       if (!logicalRange) return;
 
-      this._timeScaleSyncing = true;
-      this._syncSource = id;
-
-      try {
-        this._charts.forEach((entry, chartId) => {
-          if (chartId === id) return;
-          try {
-            entry.chart.timeScale().setVisibleLogicalRange(logicalRange);
-          } catch { /* disposed or invalid range */ }
-        });
-      } finally {
-        setTimeout(() => {
-          this._timeScaleSyncing = false;
-          this._syncSource = null;
-        }, 50);
+      // Debounce: cancel previous timer
+      if (this._timeScaleDebounceTimer) {
+        clearTimeout(this._timeScaleDebounceTimer);
       }
+
+      // Set new timer (16ms debounce)
+      this._timeScaleDebounceTimer = setTimeout(() => {
+        this._timeScaleSyncing = true;
+        this._syncSource = id;
+
+        try {
+          this._charts.forEach((entry, chartId) => {
+            if (chartId === id) return;
+            try {
+              entry.chart.timeScale().setVisibleLogicalRange(logicalRange);
+            } catch { /* disposed or invalid range */ }
+          });
+        } finally {
+          setTimeout(() => {
+            this._timeScaleSyncing = false;
+            this._syncSource = null;
+          }, 50);
+        }
+      }, 16);
     };
 
     chart.timeScale().subscribeVisibleLogicalRangeChange(timeScaleHandler);
@@ -139,7 +149,19 @@ export class CanvasSyncManager {
       chart,
       mainSeries,
       cleanup: () => { cleanupFns.forEach((fn) => fn()); },
+      getPriceAtTime,
     });
+  }
+
+  /**
+   * Set or update the price resolver for a registered chart.
+   * Call this after data is loaded to enable accurate crosshair price sync.
+   */
+  setPriceResolver(id: string, resolver: (time: Time) => number | null): void {
+    const entry = this._charts.get(id);
+    if (entry) {
+      entry.getPriceAtTime = resolver;
+    }
   }
 
   /**
@@ -172,6 +194,11 @@ export class CanvasSyncManager {
     this._crosshairSyncing = false;
     this._timeScaleSyncing = false;
     this._syncSource = null;
+    // Clear debounce timer
+    if (this._timeScaleDebounceTimer) {
+      clearTimeout(this._timeScaleDebounceTimer);
+      this._timeScaleDebounceTimer = null;
+    }
   }
 
   get size(): number { return this._charts.size; }

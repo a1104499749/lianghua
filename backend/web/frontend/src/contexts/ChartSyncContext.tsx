@@ -12,7 +12,7 @@ import React, {
   useEffect,
   type ReactNode,
 } from 'react';
-import type { IChartApi, ISeriesApi, SeriesType } from 'lightweight-charts';
+import type { IChartApi, ISeriesApi, SeriesType, Time } from 'lightweight-charts';
 import { useChartSync, type ChartSyncState } from '@/hooks/useChartSync';
 import { CanvasSyncManager } from '@/features/kline/core/CanvasSyncManager';
 
@@ -25,9 +25,10 @@ interface ChartSyncContextValue {
   ) => void;
   setIsSyncing: (syncing: boolean) => void;
   resetSync: () => void;
-  registerChart: (id: string, chart: IChartApi, mainSeries?: ISeriesApi<SeriesType>) => void;
+  registerChart: (id: string, chart: IChartApi, mainSeries?: ISeriesApi<SeriesType>, getPriceAtTime?: (time: Time) => number | null) => void;
   unregisterChart: (id: string) => void;
   setMainSeries: (id: string, series: ISeriesApi<SeriesType>) => void;
+  setPriceResolver: (id: string, resolver: (time: Time) => number | null) => void;
   /** T02: CanvasSyncManager instance for advanced sync */
   canvasSyncManager: CanvasSyncManager | null;
 }
@@ -74,11 +75,11 @@ export const ChartSyncProvider: React.FC<ChartSyncProviderProps> = ({
     <ChartSyncContext.Provider
       value={{
         ...chartSync,
-        registerChart: (id: string, chart: IChartApi, mainSeries?: ISeriesApi<SeriesType>) => {
+        registerChart: (id: string, chart: IChartApi, mainSeries?: ISeriesApi<SeriesType>, getPriceAtTime?: (time: Time) => number | null) => {
           // Only CanvasSyncManager handles crosshair & time-scale sync.
           // useChartSync.registerChart only tracks instances (no crosshair subscription).
           chartSync.registerChart(id, chart);
-          canvasSyncRef.current?.registerChart(id, chart, mainSeries);
+          canvasSyncRef.current?.registerChart(id, chart, mainSeries, getPriceAtTime);
         },
         unregisterChart: (id: string) => {
           chartSync.unregisterChart(id);
@@ -86,6 +87,9 @@ export const ChartSyncProvider: React.FC<ChartSyncProviderProps> = ({
         },
         setMainSeries: (id: string, series: ISeriesApi<SeriesType>) => {
           canvasSyncRef.current?.setMainSeries(id, series);
+        },
+        setPriceResolver: (id: string, resolver: (time: Time) => number | null) => {
+          canvasSyncRef.current?.setPriceResolver(id, resolver);
         },
         canvasSyncManager: canvasSyncRef.current,
       }}

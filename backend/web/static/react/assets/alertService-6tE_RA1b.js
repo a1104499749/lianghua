@@ -1,1 +1,0 @@
-import{c as t}from"./index-DAz26Y1W.js";const l={getRules:()=>t.get("/api/alert/rules").then(e=>e.rules||[]),createRule:e=>t.post("/api/alert/rule",e),deleteRule:e=>t.delete(`/api/alert/rule/${e}`),toggleRule:e=>t.put(`/api/alert/rule/${e}/toggle`),getHistory:()=>t.get("/api/alert/history").then(e=>e.history||[])};export{l as a};
