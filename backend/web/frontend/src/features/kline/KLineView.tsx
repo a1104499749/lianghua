@@ -36,6 +36,7 @@ import { MarketRegistry } from './markets/MarketRegistry';
 import type { KLineDataPoint, OHLCVSnapshot, CrosshairDataPoint, TradeMarker, OverlayStockState } from '@/types/kline';
 import type { ChartTypeVariant } from '@/types/common';
 import type { Note } from '@/types/note';
+import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 
 /** Compute OHLCVSnapshot from the latest K-line data point */
 function computeSnapshot(data: KLineDataPoint[]): OHLCVSnapshot | null {
@@ -249,7 +250,7 @@ export default function KLineView() {
   }, []);
 
   return (
-    <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', p: 2 }}>
+    <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: 'column', p: 2 }}>
       {/* Chart header */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -296,40 +297,59 @@ export default function KLineView() {
         <OHLCVBar snapshot={snapshot} />
       </Box>
 
-      {/* T02: Chart area with PanelContainer */}
-      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 200 }}>
+      {/* Chart area — content-driven height, grows with sub-charts */}
+      <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
         {isLoading ? (
-          <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: COLORS.textMuted, bgcolor: COLORS.bgSecondary, borderRadius: 1 }}>
+          <Box sx={{ height: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', color: COLORS.textMuted, bgcolor: COLORS.bgSecondary, borderRadius: 1 }}>
             加载K线数据中...
           </Box>
         ) : error ? (
-          <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: COLORS.colorUp, bgcolor: COLORS.bgSecondary, borderRadius: 1 }}>
+          <Box sx={{ height: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', color: COLORS.colorUp, bgcolor: COLORS.bgSecondary, borderRadius: 1 }}>
             加载失败: {(error as Error).message}
           </Box>
         ) : (
-          <ChartSyncProvider>
-            <Box sx={{ position: 'relative', flex: 1, minHeight: 200, display: 'flex', flexDirection: 'column' }}>
-              <Box sx={{ flex: 1, minHeight: 0, position: 'relative' }}>
-                <KLineChart
-                  data={klineData || []}
-                  height="100%"
-                  overlayLines={overlayLines}
-                  markers={[...tradeMarkers, ...noteMarkers]}
-                  chartType={chartType}
-                  onCrosshairUpdate={handleCrosshairUpdate}
-                  overlayStocks={overlayStockDataArray}
-                  onChartReady={handleChartReady}
-                />
-
-                <CrosshairTooltip ref={tooltipRef} />
+          <ErrorBoundary
+            fallback={
+              <Box sx={{
+                height: 400,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                bgcolor: COLORS.bgSecondary,
+                borderRadius: 1,
+                gap: 1,
+              }}>
+                <Typography sx={{ color: COLORS.colorUp, fontSize: 14 }}>K线图表加载异常</Typography>
+                <Typography sx={{ color: COLORS.textMuted, fontSize: 12 }}>请检查数据或刷新页面</Typography>
               </Box>
+            }
+          >
+            <ChartSyncProvider>
+              <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                {/* Main chart — fixed height, never shrinks */}
+                <Box sx={{ height: 400, flexShrink: 0, position: 'relative' }}>
+                  <KLineChart
+                    data={klineData || []}
+                    height="100%"
+                    overlayLines={overlayLines}
+                    markers={[...tradeMarkers, ...noteMarkers]}
+                    chartType={chartType}
+                    onCrosshairUpdate={handleCrosshairUpdate}
+                    overlayStocks={overlayStockDataArray}
+                    onChartReady={handleChartReady}
+                  />
 
-              {/* T02: Sub-charts for independent indicators (no more volume) */}
-              <Box sx={{ flexShrink: 0, overflow: 'auto' }}>
-                <SubChart results={independentResults} />
+                  <CrosshairTooltip ref={tooltipRef} />
+                </Box>
+
+                {/* Sub-charts — each adds to total height */}
+                <Box sx={{ flexShrink: 0 }}>
+                  <SubChart results={independentResults} />
+                </Box>
               </Box>
-            </Box>
-          </ChartSyncProvider>
+            </ChartSyncProvider>
+          </ErrorBoundary>
         )}
       </Box>
 

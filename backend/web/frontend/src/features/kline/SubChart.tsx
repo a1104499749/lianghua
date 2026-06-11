@@ -150,6 +150,14 @@ const IndicatorSubPanel: React.FC<{
 
     chart.timeScale().fitContent();
 
+    // Sync sub-chart's visible range to main chart's range
+    if (chartSync?.canvasSyncManager) {
+      const mainRange = chartSync.canvasSyncManager.getVisibleLogicalRange('main');
+      if (mainRange) {
+        chart.timeScale().setVisibleLogicalRange(mainRange);
+      }
+    }
+
     const resizeObserver = new ResizeObserver((entries) => {
       const { width } = entries[0].contentRect;
       chart.applyOptions({ width });

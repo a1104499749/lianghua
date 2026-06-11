@@ -2,9 +2,9 @@
  * CenterPanel - Main content area.
  * Structure: K-line chart area (collapsible) + Feature content area (dynamic module panels).
  *
- * K-line chart is always rendered at the top; users can collapse/expand it
- * via a toggle to give more space to the feature content below.
- * Both sections use flex proportions with no fixed heights.
+ * The entire page grows with content — no fixed viewport height.
+ * K-line area: content-driven height — main chart (400px) + sub-charts stack vertically.
+ * Feature area: content-driven height — parameter panels stack below.
  */
 
 import { useState, useCallback } from 'react';
@@ -16,10 +16,6 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { COLORS } from '@/config/constants';
 import KLineView from '@/features/kline/KLineView';
 import FeatureContent from '../centerPanel/FeatureContent';
-
-/** Default flex ratio: K-line takes ~60%, feature content ~40% */
-const KLINE_FLEX = 3;
-const FEATURE_FLEX = 2;
 
 export default function CenterPanel() {
   const [klineExpanded, setKlineExpanded] = useState(true);
@@ -36,18 +32,15 @@ export default function CenterPanel() {
         display: 'flex',
         flexDirection: 'column',
         bgcolor: 'background.default',
-        overflow: 'hidden',
       }}
     >
-      {/* K-line chart area - flex:3, auto-scaling, no fixed height */}
+      {/* K-line chart area — content-driven height, grows with sub-charts */}
       {klineExpanded && (
         <Box
           sx={{
-            flex: KLINE_FLEX,
+            flexShrink: 0,
             display: 'flex',
             flexDirection: 'column',
-            overflow: 'hidden',
-            minHeight: 0,
             borderBottom: `1px solid ${COLORS.borderColor}`,
           }}
         >
@@ -85,14 +78,12 @@ export default function CenterPanel() {
         </Typography>
       </Box>
 
-      {/* Feature content area - flex:2, scrollable */}
+      {/* Feature content area — content-driven, stacks below K-line */}
       <Box
         sx={{
-          flex: klineExpanded ? FEATURE_FLEX : 1,
+          flexShrink: 0,
           display: 'flex',
           flexDirection: 'column',
-          overflow: 'auto',
-          minHeight: 0,
         }}
       >
         <FeatureContent />

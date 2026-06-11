@@ -17,17 +17,14 @@ export default function AppLayout() {
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        height: '100vh',
+        minHeight: '100vh',
         bgcolor: 'background.default',
-        overflow: 'hidden',
       }}
     >
       <Header />
       <Box
         sx={{
           display: 'flex',
-          flex: 1,
-          overflow: 'hidden',
         }}
       >
         <LeftPanel />

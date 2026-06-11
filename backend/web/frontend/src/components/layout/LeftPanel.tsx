@@ -117,7 +117,7 @@ export default function LeftPanel() {
         borderRight: `1px solid ${COLORS.borderColor}`,
         display: 'flex',
         flexDirection: 'column',
-        overflow: 'hidden',
+        overflow: 'auto',
         flexShrink: 0,
       }}
     >

@@ -42,7 +42,7 @@ export default function RightPanel() {
         borderLeft: `1px solid ${COLORS.borderColor}`,
         display: 'flex',
         flexDirection: 'column',
-        overflow: 'hidden',
+        overflow: 'auto',
         flexShrink: 0,
         transition: 'width 0.2s ease, min-width 0.2s ease',
       }}

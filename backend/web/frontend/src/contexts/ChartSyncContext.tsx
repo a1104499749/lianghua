@@ -75,6 +75,8 @@ export const ChartSyncProvider: React.FC<ChartSyncProviderProps> = ({
       value={{
         ...chartSync,
         registerChart: (id: string, chart: IChartApi, mainSeries?: ISeriesApi<SeriesType>) => {
+          // Only CanvasSyncManager handles crosshair & time-scale sync.
+          // useChartSync.registerChart only tracks instances (no crosshair subscription).
           chartSync.registerChart(id, chart);
           canvasSyncRef.current?.registerChart(id, chart, mainSeries);
         },

@@ -6,7 +6,7 @@
  */
 
 import { useState, useCallback, useRef } from 'react';
-import type { IChartApi, MouseEventParams } from 'lightweight-charts';
+import type { IChartApi } from 'lightweight-charts';
 
 export interface ChartSyncState {
   /** Current crosshair time (ISO string or timestamp) */
@@ -69,8 +69,9 @@ export function useChartSync(): UseChartSyncReturn {
   const chartRegistryRef = useRef<Map<string, ChartEntry>>(new Map());
 
   /**
-   * Register a chart instance and subscribe to its crosshairMove events.
-   * When the user moves the crosshair on this chart, it broadcasts to all others.
+   * Register a chart instance for tracking.
+   * NOTE: Crosshair synchronization is handled exclusively by CanvasSyncManager.
+   * This registry only tracks chart instances for lifecycle management.
    */
   const registerChart = useCallback((id: string, chart: IChartApi): void => {
     // If already registered, clean up first
@@ -79,18 +80,10 @@ export function useChartSync(): UseChartSyncReturn {
       existing.cleanup();
     }
 
-    const onCrosshairMove = (param: MouseEventParams): void => {
-      if (syncingRef.current) return;
-      if (param.time) {
-        const timeStr = typeof param.time === 'string' ? param.time : String(param.time);
-        broadcastCrosshair(timeStr);
-      }
-    };
-
-    chart.subscribeCrosshairMove(onCrosshairMove);
-
+    // No crosshair subscription here — CanvasSyncManager handles all crosshair sync.
+    // This prevents scrollToPosition from shifting the main chart on hover.
     const cleanup = (): void => {
-      chart.unsubscribeCrosshairMove(onCrosshairMove);
+      // Nothing to clean up since we don't subscribe to events
     };
 
     chartRegistryRef.current.set(id, { chart, cleanup });
@@ -108,39 +101,14 @@ export function useChartSync(): UseChartSyncReturn {
   }, []);
 
   /**
-   * Broadcast a crosshair time position to all registered charts.
-   * Updates the shared crosshairTime state so that individual chart components
-   * can react and set their own crosshair position accordingly.
+   * Broadcast crosshair time (state only — no scrolling).
+   * CanvasSyncManager handles actual cross-chart crosshair positioning.
    */
   const broadcastCrosshair = useCallback((time: string): void => {
-    syncingRef.current = true;
-
     setSyncState((prev) => ({
       ...prev,
       crosshairTime: time,
     }));
-
-    // Broadcast via programmatic crosshair positioning on each registered chart
-    chartRegistryRef.current.forEach((entry) => {
-      try {
-        const { chart } = entry;
-        const timeScale = chart.timeScale();
-        if (timeScale) {
-          const coordinate = timeScale.timeToCoordinate(time as unknown as never);
-          if (coordinate !== null) {
-            // Use scrollToPosition to align the crosshair without changing visible range
-            timeScale.scrollToPosition(coordinate, false);
-          }
-        }
-      } catch {
-        // Silently ignore errors from individual chart sync failures
-      }
-    });
-
-    // Release syncing lock after a short delay to allow other charts to settle
-    setTimeout(() => {
-      syncingRef.current = false;
-    }, 50);
   }, []);
 
   const setCrosshairTime = useCallback(

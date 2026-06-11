@@ -180,6 +180,20 @@ export class CanvasSyncManager {
   get syncSource(): string | null { return this._syncSource; }
 
   /**
+   * Get the visible logical range of a registered chart.
+   * Returns null if the chart is not registered.
+   */
+  getVisibleLogicalRange(id: string): LogicalRange | null {
+    const entry = this._charts.get(id);
+    if (!entry) return null;
+    try {
+      return entry.chart.timeScale().getVisibleLogicalRange();
+    } catch {
+      return null;
+    }
+  }
+
+  /**
    * Extract a numeric value from a series data point.
    */
   private _extractValue(dataPoint: Record<string, unknown> | object): number {
