@@ -33,7 +33,7 @@ export const useIndicatorStore = create<IndicatorState>()(
   devtools(
     (set) => ({
       activeOverlay: ['MA'],
-      activeIndependent: [],
+      activeIndependent: ["MACD", "RSI"],
       params: {},
       subPanelHeights: {},
 
@@ -87,7 +87,7 @@ export const useIndicatorStore = create<IndicatorState>()(
 
       resetIndicators: () =>
         set(
-          { activeOverlay: ['MA'], activeIndependent: [], params: {}, subPanelHeights: {} },
+          { activeOverlay: ['MA'], activeIndependent: ["MACD", "RSI"], params: {}, subPanelHeights: {} },
           false,
           'resetIndicators',
         ),

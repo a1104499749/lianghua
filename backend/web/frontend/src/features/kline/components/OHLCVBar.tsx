@@ -9,11 +9,13 @@ import React from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { COLORS } from '@/config/constants';
-import type { OHLCVSnapshot } from '@/types/kline';
+import type { OHLCVSnapshot, CrosshairDataPoint } from '@/types/kline';
 
 interface OHLCVBarProps {
   /** Current OHLCV snapshot data; null shows placeholder */
   snapshot: OHLCVSnapshot | null;
+  /** Crosshair hover data — takes precedence over snapshot when present */
+  crosshairData?: CrosshairDataPoint | null;
   className?: string;
 }
 
@@ -71,14 +73,19 @@ const StatCell: React.FC<{
   </Box>
 );
 
-const OHLCVBar: React.FC<OHLCVBarProps> = ({ snapshot, className }) => {
+const OHLCVBar: React.FC<OHLCVBarProps> = ({ snapshot, crosshairData, className }) => {
+  // Use crosshair data when hovering, otherwise fallback to snapshot (latest bar)
+  const display = crosshairData ?? snapshot;
+
   // Determine color for close/change based on direction
-  const isUp: boolean = snapshot ? snapshot.close >= snapshot.open : false;
-  const changeColor: string = snapshot
+  const isUp: boolean = display ? display.close >= display.open : false;
+  const changeColor: string = display
     ? isUp
       ? COLORS.colorUp
       : COLORS.colorDown
     : COLORS.textMuted;
+
+  const isHovering = crosshairData !== null && crosshairData !== undefined;
 
   return (
     <Box
@@ -94,7 +101,7 @@ const OHLCVBar: React.FC<OHLCVBarProps> = ({ snapshot, className }) => {
         gap: 0.5,
       }}
     >
-      {/* Row 1: O H L C V */}
+      {/* Row 1: O H L C V + Visible Range High/Low */}
       <Box
         sx={{
           display: 'flex',
@@ -105,42 +112,73 @@ const OHLCVBar: React.FC<OHLCVBarProps> = ({ snapshot, className }) => {
       >
         <StatCell
           label="开"
-          value={snapshot ? formatPrice(snapshot.open) : '--'}
+          value={display ? formatPrice(display.open) : '--'}
         />
         <StatCell
           label="高"
-          value={snapshot ? formatPrice(snapshot.high) : '--'}
+          value={display ? formatPrice(display.high) : '--'}
         />
         <StatCell
           label="低"
-          value={snapshot ? formatPrice(snapshot.low) : '--'}
+          value={display ? formatPrice(display.low) : '--'}
         />
         <StatCell
           label="收"
-          value={snapshot ? formatPrice(snapshot.close) : '--'}
+          value={display ? formatPrice(display.close) : '--'}
           color={changeColor}
         />
         <StatCell
           label="量"
-          value={snapshot ? formatVolume(snapshot.volume) : '--'}
+          value={display ? formatVolume(display.volume) : '--'}
         />
+        {/* Visible range high/low (only when hovering and stats available) */}
+        {isHovering && crosshairData?.visibleRange && (
+          <>
+            <StatCell
+              label="视高"
+              value={formatPrice(crosshairData.visibleRange.high)}
+              color={COLORS.colorUp}
+            />
+            <StatCell
+              label="视低"
+              value={formatPrice(crosshairData.visibleRange.low)}
+              color={COLORS.colorDown}
+            />
+          </>
+        )}
       </Box>
 
-      {/* Row 2: Change amount / Change percent (only when prevClose available) */}
-      {snapshot && snapshot.prevClose !== undefined && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5 }}>
-          <StatCell
-            label="涨跌幅"
-            value={formatChangePercent(snapshot.changePercent)}
-            color={changeColor}
-          />
-          <StatCell
-            label="涨跌额"
-            value={formatChange(snapshot.change)}
-            color={changeColor}
-          />
-        </Box>
-      )}
+      {/* Row 2: Change amount / Change percent + Indicator values */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5, flexWrap: 'wrap' }}>
+        {/* Change stats (only when not hovering and prevClose available) */}
+        {!isHovering && snapshot && snapshot.prevClose !== undefined && (
+          <>
+            <StatCell
+              label="涨跌幅"
+              value={formatChangePercent(snapshot.changePercent)}
+              color={changeColor}
+            />
+            <StatCell
+              label="涨跌额"
+              value={formatChange(snapshot.change)}
+              color={changeColor}
+            />
+          </>
+        )}
+        {/* Indicator values at crosshair position */}
+        {isHovering && crosshairData?.indicators && crosshairData.indicators.length > 0 && (
+          <>
+            {crosshairData.indicators.map((ind) => (
+              <StatCell
+                key={ind.label}
+                label={ind.label}
+                value={ind.value.toFixed(2)}
+                color={ind.color}
+              />
+            ))}
+          </>
+        )}
+      </Box>
     </Box>
   );
 };

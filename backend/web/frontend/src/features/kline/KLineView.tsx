@@ -1,10 +1,9 @@
 /**
  * KLineView — Main K-line view container.
  *
- * T02 refactored: Integrated PanelContainer, ChartSyncProvider, MarketRegistry.
- * Volume is now embedded in the main chart (no separate volume SubChart).
+ * v5 refactored: Removed ChartSyncProvider (no longer needed).
+ * Independent indicators are now rendered as panes inside KLineChart.
  *
- * T02: 面板重构 — 成交量内嵌 + 面板容器 + 全局联动
  * TODO: T03 指标交互增强 / T04 回测信号+画线工具
  */
 
@@ -19,18 +18,14 @@ import { useNoteStore } from '@/stores/useNoteStore';
 import { klineService } from '@/services/klineService';
 import { noteService } from '@/services/noteService';
 import { useTradeMarkers } from '@/features/trades/hooks/useTrades';
-import { ChartSyncProvider } from '@/contexts/ChartSyncContext';
 import KLineChart from './KLineChart';
 import type { OverlayStockRenderData } from './KLineChart';
 import KLineToolbar from './KLineToolbar';
 import PeriodSelector from './PeriodSelector';
-import SubChart from './SubChart';
 import OHLCVBar from './components/OHLCVBar';
 import CrosshairTooltip from './components/CrosshairTooltip';
 import type { CrosshairTooltipHandle } from './components/CrosshairTooltip';
 import ChartTypeSelector from './components/ChartTypeSelector';
-import PanelContainer from './panels/PanelContainer';
-import type { PanelConfig } from './panels/PanelContainer';
 import { useIndicatorCalculation } from './useIndicatorCalculation';
 import { MarketRegistry } from './markets/MarketRegistry';
 import type { KLineDataPoint, OHLCVSnapshot, CrosshairDataPoint, TradeMarker, OverlayStockState } from '@/types/kline';
@@ -92,6 +87,9 @@ export default function KLineView() {
   const [noteMarkers, setNoteMarkers] = useState<TradeMarker[]>([]);
   const notes = useNoteStore((s) => s.notes);
 
+  // Crosshair data for updating OHLCVBar in real-time on hover
+  const [crosshairData, setCrosshairData] = useState<CrosshairDataPoint | null>(null);
+
   // Fetch trade markers for current stock
   const { data: tradeMarkersData } = useTradeMarkers(currentStock);
   const tradeMarkers: TradeMarker[] = (tradeMarkersData?.markers ?? []).map((m) => ({
@@ -147,10 +145,11 @@ export default function KLineView() {
 
   // Auto-fetch from Futu when no data available in DB
   const autoFetchRef = React.useRef(false);
-  // Reset auto-fetch guard when stock changes to avoid stale blocking
+  // Reset auto-fetch guard and crosshair data when stock/period changes
   React.useEffect(() => {
     autoFetchRef.current = false;
-  }, [currentStock]);
+    setCrosshairData(null);
+  }, [currentStock, currentPeriod]);
 
   React.useEffect(() => {
     if (!currentStock || autoFetchRef.current) return;
@@ -214,9 +213,10 @@ export default function KLineView() {
     return Array.from(overlayRenderDataRef.current.values());
   }, [overlayRenderDataVersion]);
 
-  // Imperative crosshair update — directly updates tooltip DOM, no React re-render
+  // Crosshair update — updates tooltip DOM imperatively + OHLCVBar via state
   const handleCrosshairUpdate = useCallback((data: CrosshairDataPoint | null): void => {
     tooltipRef.current?.update(data);
+    setCrosshairData(data);
   }, []);
 
   const handleChartTypeChange = useCallback((type: ChartTypeVariant): void => {
@@ -249,6 +249,18 @@ export default function KLineView() {
     const chart = chartInstanceRef.current;
     if (chart) chart.timeScale().fitContent();
   }, []);
+
+  // Auto-fit chart when stock or period changes (new data loaded)
+  useEffect(() => {
+    const chart = chartInstanceRef.current;
+    if (chart && klineData && klineData.length > 0) {
+      // Small delay to ensure series data is set
+      const timer = setTimeout(() => {
+        chart.timeScale().fitContent();
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [currentStock, currentPeriod, klineData]);
 
   return (
     <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: 'column', p: 2 }}>
@@ -293,13 +305,13 @@ export default function KLineView() {
       {/* Period selector */}
       <PeriodSelector currentPeriod={currentPeriod} onPeriodChange={setCurrentPeriod} />
 
-      {/* OHLCV data bar */}
+      {/* OHLCV data bar — shows crosshair data on hover, snapshot otherwise */}
       <Box sx={{ mb: 1 }}>
-        <OHLCVBar snapshot={snapshot} />
+        <OHLCVBar snapshot={snapshot} crosshairData={crosshairData} />
       </Box>
 
-      {/* Chart area — content-driven height, grows with sub-charts */}
-      <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
+      {/* Chart area — single KLineChart with multiple panes, scrollable */}
+      <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: 'column', overflow: 'auto', maxHeight: 'calc(100vh - 280px)' }}>
         {isLoading ? (
           <Box sx={{ height: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', color: COLORS.textMuted, bgcolor: COLORS.bgSecondary, borderRadius: 1 }}>
             加载K线数据中...
@@ -326,30 +338,23 @@ export default function KLineView() {
               </Box>
             }
           >
-            <ChartSyncProvider>
-              <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                {/* Main chart — fixed height, never shrinks */}
-                <Box sx={{ height: 400, flexShrink: 0, position: 'relative' }}>
-                  <KLineChart
-                    data={klineData || []}
-                    height="100%"
-                    overlayLines={overlayLines}
-                    markers={[...tradeMarkers, ...noteMarkers]}
-                    chartType={chartType}
-                    onCrosshairUpdate={handleCrosshairUpdate}
-                    overlayStocks={overlayStockDataArray}
-                    onChartReady={handleChartReady}
-                  />
+            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+              {/* Main chart + indicator panes — all in one chart */}
+              <Box sx={{ flexShrink: 0, position: 'relative' }}>
+                <KLineChart
+                  data={klineData || []}
+                  overlayLines={overlayLines}
+                  markers={[...tradeMarkers, ...noteMarkers]}
+                  chartType={chartType}
+                  onCrosshairUpdate={handleCrosshairUpdate}
+                  overlayStocks={overlayStockDataArray}
+                  onChartReady={handleChartReady}
+                  independentResults={independentResults}
+                />
 
-                  <CrosshairTooltip ref={tooltipRef} />
-                </Box>
-
-                {/* Sub-charts — each adds to total height */}
-                <Box sx={{ flexShrink: 0 }}>
-                  <SubChart results={independentResults} />
-                </Box>
+                <CrosshairTooltip ref={tooltipRef} />
               </Box>
-            </ChartSyncProvider>
+            </Box>
           </ErrorBoundary>
         )}
       </Box>

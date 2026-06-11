@@ -33,16 +33,17 @@ function fmtVolume(value: number): string {
   return `${wan.toFixed(1)}万`;
 }
 
-const LABELS = ['T', 'O', 'H', 'L', 'C', 'V'] as const;
+const BASE_LABELS = ['T', 'O', 'H', 'L', 'C', 'V'] as const;
 
 const CrosshairTooltip = forwardRef<CrosshairTooltipHandle>((_props, ref) => {
   const rootRef = useRef<HTMLDivElement>(null);
-  const rowRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   useImperativeHandle(ref, () => ({
     update(data: CrosshairDataPoint | null) {
       const root = rootRef.current;
-      if (!root) return;
+      const content = contentRef.current;
+      if (!root || !content) return;
 
       if (!data) {
         root.style.display = 'none';
@@ -50,17 +51,49 @@ const CrosshairTooltip = forwardRef<CrosshairTooltipHandle>((_props, ref) => {
       }
 
       root.style.display = '';
-      const values = [
-        data.time_key,
-        fmt(data.open),
-        fmt(data.high),
-        fmt(data.low),
-        fmt(data.close),
-        fmtVolume(data.volume),
+
+      // Build rows dynamically: base OHLCV + indicators
+      const rows: { label: string; value: string; color?: string }[] = [
+        { label: 'T', value: data.time_key, color: COLORS.accentPrimary },
+        { label: 'O', value: fmt(data.open) },
+        { label: 'H', value: fmt(data.high) },
+        { label: 'L', value: fmt(data.low) },
+        { label: 'C', value: fmt(data.close) },
+        { label: 'V', value: fmtVolume(data.volume) },
       ];
-      for (let i = 0; i < LABELS.length; i++) {
-        const el = rowRefs.current[i];
-        if (el) el.textContent = values[i];
+
+      if (data.indicators && data.indicators.length > 0) {
+        for (const ind of data.indicators) {
+          rows.push({ label: ind.label, value: fmt(ind.value), color: ind.color });
+        }
+      }
+
+      // Render rows
+      content.innerHTML = '';
+      for (const row of rows) {
+        const rowEl = document.createElement('div');
+        rowEl.style.display = 'flex';
+        rowEl.style.justifyContent = 'space-between';
+        rowEl.style.gap = '12px';
+        rowEl.style.padding = '1px 0';
+
+        const labelEl = document.createElement('span');
+        labelEl.style.fontSize = '10px';
+        labelEl.style.color = COLORS.textMuted;
+        labelEl.style.fontWeight = '500';
+        labelEl.style.minWidth = '14px';
+        labelEl.textContent = row.label;
+
+        const valueEl = document.createElement('span');
+        valueEl.style.fontSize = '10px';
+        valueEl.style.fontWeight = '600';
+        valueEl.style.fontFamily = "'JetBrains Mono', 'Fira Code', monospace";
+        valueEl.style.color = row.color ?? COLORS.textPrimary;
+        valueEl.textContent = row.value;
+
+        rowEl.appendChild(labelEl);
+        rowEl.appendChild(valueEl);
+        content.appendChild(rowEl);
       }
     },
   }));
@@ -85,36 +118,7 @@ const CrosshairTooltip = forwardRef<CrosshairTooltipHandle>((_props, ref) => {
         minWidth: 120,
       }}
     >
-      {LABELS.map((label, i) => (
-        <Box
-          key={label}
-          sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            gap: 1.5,
-            py: 0.15,
-          }}
-        >
-          <Box
-            component="span"
-            sx={{ fontSize: 10, color: COLORS.textMuted, fontWeight: 500, minWidth: 14 }}
-          >
-            {label}
-          </Box>
-          <Box
-            component="span"
-            ref={(el: HTMLSpanElement | null) => { rowRefs.current[i] = el; }}
-            sx={{
-              fontSize: 10,
-              fontWeight: 600,
-              fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
-              color: label === 'T' ? COLORS.accentPrimary : COLORS.textPrimary,
-            }}
-          >
-            --
-          </Box>
-        </Box>
-      ))}
+      <div ref={contentRef} />
     </Box>
   );
 });

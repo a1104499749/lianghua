@@ -67,6 +67,19 @@ export interface OHLCVSnapshot {
   volume: number;
 }
 
+/** Indicator value at crosshair position */
+export interface CrosshairIndicatorValue {
+  label: string;
+  value: number;
+  color: string;
+}
+
+/** Visible range statistics (high/low within current viewport) */
+export interface VisibleRangeStats {
+  high: number;
+  low: number;
+}
+
 /** Crosshair data point shown when hovering over a chart */
 export interface CrosshairDataPoint {
   time_key: string;
@@ -75,6 +88,10 @@ export interface CrosshairDataPoint {
   low: number;
   close: number;
   volume: number;
+  /** Overlay indicator values (MA, EMA, BOLL, etc.) at this time point */
+  indicators?: CrosshairIndicatorValue[];
+  /** Statistics for the currently visible time range */
+  visibleRange?: VisibleRangeStats;
 }
 
 /** Trade marker annotation on the chart */
