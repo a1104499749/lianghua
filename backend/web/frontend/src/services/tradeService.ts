@@ -104,8 +104,12 @@ export const tradeService = {
   },
 
   /** Get trade summary statistics. */
-  getSummary: async (): Promise<TradeSummary> => {
-    const raw = await apiClient.get<{ success: boolean; data: Record<string, unknown> }>('/api/trades/summary');
+  getSummary: async (filter?: TradeFilter): Promise<TradeSummary> => {
+    const params: Record<string, unknown> = {};
+    if (filter?.start_date) params.start_date = toDateParam(filter.start_date);
+    if (filter?.end_date) params.end_date = toDateParam(filter.end_date);
+
+    const raw = await apiClient.get<{ success: boolean; data: Record<string, unknown> }>('/api/trades/summary', { params });
 
     // Unwrap envelope
     const payload = raw?.data ?? (raw as unknown as Record<string, unknown>);
@@ -155,16 +159,28 @@ export const tradeService = {
         const code = String(h.code ?? '');
         return code && !code.includes('证券');
       })
-      .map((h) => ({
-        code: String(h.code ?? ''),
-        name: String(h.name ?? ''),
-        quantity: Number(h.quantity ?? 0),
-        avg_cost: Number(h.avg_cost ?? 0),
-        current_price: Number(h.current_price ?? 0),
-        market_value: Number(h.market_value ?? 0),
-        unrealized_pnl: Number(h.unrealized_pnl ?? 0),
-        unrealized_pnl_pct: Number(h.unrealized_pnl_pct ?? 0),
-      }));
+      .map((h) => {
+        const quantity = Number(h.balance ?? h.quantity ?? 0);
+        const avgCost = Number(h.cost_price ?? h.avg_cost ?? 0);
+        const currentPrice = Number(h.latest_price ?? h.current_price ?? 0);
+        const marketValue = Number(h.market_value ?? 0);
+        const unrealizedPnl = Number(h.profit_loss ?? h.unrealized_pnl ?? 0);
+        // Compute PnL percentage from available data if not directly provided
+        let unrealizedPnlPct = Number(h.unrealized_pnl_pct ?? 0);
+        if (!unrealizedPnlPct && avgCost > 0 && currentPrice > 0) {
+          unrealizedPnlPct = ((currentPrice - avgCost) / avgCost) * 100;
+        }
+        return {
+          code: String(h.code ?? ''),
+          name: String(h.name ?? ''),
+          quantity,
+          avg_cost: avgCost,
+          current_price: currentPrice,
+          market_value: marketValue,
+          unrealized_pnl: unrealizedPnl,
+          unrealized_pnl_pct: Math.round(unrealizedPnlPct * 100) / 100,
+        };
+      });
   },
 
   /** Get K-line trade markers for chart overlay. */

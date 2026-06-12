@@ -9,8 +9,9 @@
 import logging
 import threading
 from datetime import datetime, timedelta
+import pandas as pd
 from flask import Blueprint, request, jsonify
-from config import STOCK_CODES, BACKTEST_CONFIG, COMMON_KLINE_TYPES, KL_TYPE_MAP, KLINE_TYPE_PRIORITY, load_stocks, save_stocks
+from config import STOCK_CODES, BACKTEST_CONFIG, COMMON_KLINE_TYPES, KL_TYPE_MAP, KLINE_TYPE_PRIORITY, LONG_PERIOD_TYPES, load_stocks, save_stocks
 
 logger = logging.getLogger(__name__)
 data_ops_bp = Blueprint('data_ops', __name__)
@@ -133,31 +134,67 @@ def fetch_single_stock():
                 })
 
             # 智能拉取：检查数据库缺口
+            # 长周期K线（周/月/季/年）数据量小，直接全量拉取不做日期限制
+            is_long_period = ktype in LONG_PERIOD_TYPES
+            fetch_start = None if is_long_period else start
+            fetch_end = None if is_long_period else end
+
             if not force:
-                gaps = _cache.find_data_gaps(code, ktype, start, end)
+                # 长周期类型跳过缺口检测，直接全量拉取（upsert 会自动去重）
+                gaps = _cache.find_data_gaps(code, ktype, fetch_start, fetch_end) if not is_long_period else [(None, None)]
                 db_min, db_max = _cache.get_kline_date_range(code, ktype)
-                logger.debug(f"[SmartFetch] {code}/{ktype}: request={start}~{end}, db={db_min}~{db_max}, gaps={gaps}")
-                if not gaps:
-                    # 数据库已覆盖整个时间范围
+                logger.debug(f"[SmartFetch] {code}/{ktype}: request={fetch_start}~{fetch_end}, db={db_min}~{db_max}, gaps={gaps}, long_period={is_long_period}")
+                if not gaps and not is_long_period:
+                    # 数据库已覆盖整个时间范围（仅对非长周期生效）
                     results[ktype] = {"count": 0, "status": "skipped", "reason": "data_exists"}
                     logger.info(f"Skipped {code}/{ktype} (data already exists in DB)")
                     continue
                 
-                # 只拉取缺失的时间范围
+                # 拉取数据（长周期直接全量，短周期只拉缺失的时间范围）
                 total_count = 0
-                for gap_idx, (gap_start, gap_end) in enumerate(gaps, start=1):
+                fetch_segments = gaps if gaps else [(None, None)]
+                for gap_idx, (gap_start, gap_end) in enumerate(fetch_segments, start=1):
                     if _broadcast_progress:
-                        hint = "（分钟数据量大，请耐心等待）" if is_minute else ""
+                        if is_long_period:
+                            hint = "（全量拉取历史数据）"
+                        elif is_minute:
+                            hint = "（分钟数据量大，请耐心等待）"
+                        else:
+                            hint = ""
+                        detail = f"正在获取 {code} 的 {type_name} 数据"
+                        if not is_long_period and gap_start and gap_end:
+                            detail += f"（{gap_start} 至 {gap_end}，第{gap_idx}/{len(fetch_segments)}段）"
+                        elif is_long_period:
+                            detail += "（全量历史）"
                         _broadcast_progress({
                             "task_id": "fetch_single",
                             "progress": progress,
                             "current": idx,
                             "total": total_ktypes,
-                            "detail": f"正在获取 {code} 的 {type_name} 数据（{gap_start} 至 {gap_end}，第{gap_idx}/{len(gaps)}段）{hint}...",
+                            "detail": f"{detail}{hint}...",
                             "status": "running"
                         })
                     
                     ok, df = client.get_history_kline(code, start=gap_start, end=gap_end, ktype=ktype)
+                    
+                    # Supplement: 交易时段 request_history_kline 可能不包含今日数据
+                    # 额外请求今日K线确保数据最新
+                    if ok and not is_minute:
+                        try:
+                            ok2, today_df = client.get_latest_bar(code, ktype=ktype)
+                            if ok2 and not today_df.empty:
+                                if df.empty:
+                                    df = today_df
+                                else:
+                                    # 检查今日数据是否已在历史数据中
+                                    today_key = today_df.iloc[0].get('time_key', '')
+                                    existing_keys = set(df['time_key'].astype(str)) if 'time_key' in df.columns else set()
+                                    if str(today_key) not in existing_keys:
+                                        df = pd.concat([df, today_df], ignore_index=True)
+                                        logger.debug(f"[SmartFetch] {code}/{ktype}: supplemented today's bar")
+                        except Exception as supp_err:
+                            logger.debug(f"[SmartFetch] Today supplement failed for {code}/{ktype}: {supp_err}")
+                    
                     if ok and not df.empty:
                         count = _cache.save_kline(code, ktype, df)
                         _cache.log_fetch(code, ktype, count)
@@ -174,11 +211,16 @@ def fetch_single_stock():
                     else:
                         _cache.log_fetch(code, ktype, 0, "failed", "No data returned")
                 
-                results[ktype] = {"count": total_count, "status": "success", "gaps_filled": len(gaps)}
+                results[ktype] = {"count": total_count, "status": "success", "gaps_filled": len(fetch_segments)}
             else:
                 # force=True：忽略数据库，全量拉取
                 if _broadcast_progress:
-                    hint = "（分钟数据量大，可能需要数分钟，请耐心等待）" if is_minute else ""
+                    if is_long_period:
+                        hint = "（全量拉取历史数据）"
+                    elif is_minute:
+                        hint = "（分钟数据量大，可能需要数分钟，请耐心等待）"
+                    else:
+                        hint = ""
                     _broadcast_progress({
                         "task_id": "fetch_single",
                         "progress": progress,
@@ -188,7 +230,7 @@ def fetch_single_stock():
                         "status": "running"
                     })
                 
-                ok, df = client.get_history_kline(code, start=start, end=end, ktype=ktype)
+                ok, df = client.get_history_kline(code, start=fetch_start, end=fetch_end, ktype=ktype)
                 if ok and not df.empty:
                     count = _cache.save_kline(code, ktype, df)
                     _cache.log_fetch(code, ktype, count)
@@ -235,12 +277,19 @@ def fetch_single_stock():
 
 @data_ops_bp.route('/api/fetch_all', methods=['POST'])
 def fetch_all_stocks():
-    """一键获取所有预设股票数据（按优先级：日线→月线→年线→分钟从大到小）
+    """一键获取所有预设股票数据（增量更新：从数据库最后日期到当前）
+    
+    增量策略：
+    - 检查每只股票在数据库中的最后日期
+    - 只拉取 最后日期 → 当前 的缺失数据（不删除已有数据）
+    - 长周期K线（周/月/季/年）始终全量拉取
+    - 非分钟K线额外补充今日数据（request_history_kline 交易时段可能不含今日）
+    
     支持参数:
       - kline_types: K线类型列表（可选，默认 KLINE_TYPE_PRIORITY）
-      - start / end: 日期范围（可选）
+      - start / end: 日期范围（可选，仅对无DB数据的股票生效）
       - skip_recent_hours: 跳过近N小时内已成功获取的 (code, ktype)（可选，默认0=不跳过）
-      - force: 为 true 时忽略 skip_recent_hours 缓存检查，强制重新获取（可选，默认 false）
+      - force: 为 true 时忽略增量检查，全量重新获取（可选，默认 false）
     """
     if _task_status["fetch_all"]["running"]:
         return jsonify({"code": -1, "error": "Fetch task already running"})
@@ -279,13 +328,16 @@ def fetch_all_stocks():
                 "current": 0,
                 "total": total_tasks,
                 "skipped": 0,
-                "detail": "开始获取数据（按优先级：日线→周期→分钟）...",
+                "detail": "开始获取数据（增量更新模式）...",
                 "status": "running"
             })
 
         # 按K线类型优先级遍历（先获取所有股票的日线，再获取周线...）
         for ktype in sorted_types:
             type_name = {v: k for k, v in KL_TYPE_MAP.items()}.get(ktype, ktype)
+            is_long_period = ktype in LONG_PERIOD_TYPES
+            is_minute = ktype in ('K_1M', 'K_3M', 'K_5M', 'K_10M', 'K_15M', 'K_30M', 'K_60M', 'K_120M')
+            
             for stock in STOCK_CODES:
                 # Check cancel signal
                 if _cancel_event.is_set():
@@ -327,24 +379,84 @@ def fetch_all_stocks():
                         })
                     continue
 
-                # Minute-level types produce large datasets
-                is_minute = ktype in ('K_1M', 'K_3M', 'K_5M', 'K_10M', 'K_15M', 'K_30M', 'K_60M', 'K_120M')
-
-                # Update progress
-                if _broadcast_progress:
-                    hint = "（分钟数据量大，请耐心等待）" if is_minute else ""
-                    _broadcast_progress({
-                        "task_id": "data_fetch",
-                        "progress": progress,
-                        "current": completed,
-                        "total": total_tasks,
-                        "skipped": skipped,
-                        "detail": f"正在获取 {code} 的 {type_name} 数据{hint}...",
-                        "status": "running"
-                    })
-
                 try:
-                    ok, df = client.get_history_kline(code, start=start, end=end, ktype=ktype)
+                    # ── 增量更新策略 ──
+                    # 1. 长周期类型：全量拉取（数据量小，upsert自动去重）
+                    # 2. 其他类型：检查DB最后日期，只拉取缺失数据
+                    if is_long_period:
+                        fetch_start = None
+                        fetch_end = None
+                        hint = "（全量历史）"
+                    elif not force:
+                        # 检查数据库中该股票/K线类型的最后日期
+                        db_min, db_max = _cache.get_kline_date_range(code, ktype)
+                        if db_max:
+                            # DB有数据：从最后日期的下一天开始拉取
+                            last_date = datetime.strptime(db_max, '%Y-%m-%d') if isinstance(db_max, str) else db_max
+                            incremental_start = (last_date + timedelta(days=1)).strftime('%Y-%m-%d')
+                            # 如果增量起始日期已经超过今天，跳过
+                            today_str = datetime.now().strftime('%Y-%m-%d')
+                            if incremental_start > today_str:
+                                skipped += 1
+                                _task_status["fetch_all"]["skipped"] = skipped
+                                logger.info(f"Skipped {code}/{ktype}: DB up to {db_max}, no new data needed")
+                                if _broadcast_progress:
+                                    _broadcast_progress({
+                                        "task_id": "data_fetch",
+                                        "progress": progress,
+                                        "current": completed,
+                                        "total": total_tasks,
+                                        "skipped": skipped,
+                                        "detail": f"跳过 {code} 的 {type_name}（数据已最新到 {db_max}）",
+                                        "status": "running"
+                                    })
+                                continue
+                            fetch_start = incremental_start
+                            fetch_end = end
+                            hint = f"（增量：{incremental_start} 起）"
+                        else:
+                            # DB无数据：使用用户提供的完整日期范围
+                            fetch_start = start
+                            fetch_end = end
+                            hint = "（首次拉取全量）"
+                    else:
+                        # force=True：全量拉取
+                        fetch_start = None if is_long_period else start
+                        fetch_end = None if is_long_period else end
+                        hint = "（强制重新获取）"
+
+                    # Update progress
+                    if _broadcast_progress:
+                        if is_minute:
+                            hint += "（分钟数据量大，请耐心等待）"
+                        _broadcast_progress({
+                            "task_id": "data_fetch",
+                            "progress": progress,
+                            "current": completed,
+                            "total": total_tasks,
+                            "skipped": skipped,
+                            "detail": f"正在获取 {code} 的 {type_name} 数据{hint}...",
+                            "status": "running"
+                        })
+
+                    ok, df = client.get_history_kline(code, start=fetch_start, end=fetch_end, ktype=ktype)
+                    
+                    # Supplement: 交易时段 request_history_kline 可能不包含今日数据
+                    if ok and not is_minute and not is_long_period:
+                        try:
+                            ok2, today_df = client.get_latest_bar(code, ktype=ktype)
+                            if ok2 and not today_df.empty:
+                                if df.empty:
+                                    df = today_df
+                                else:
+                                    today_key = today_df.iloc[0].get('time_key', '')
+                                    existing_keys = set(df['time_key'].astype(str)) if 'time_key' in df.columns else set()
+                                    if str(today_key) not in existing_keys:
+                                        df = pd.concat([df, today_df], ignore_index=True)
+                                        logger.debug(f"[FetchAll] {code}/{ktype}: supplemented today's bar")
+                        except Exception as supp_err:
+                            logger.debug(f"[FetchAll] Today supplement failed for {code}/{ktype}: {supp_err}")
+                    
                     if ok and not df.empty:
                         count = _cache.save_kline(code, ktype, df)
                         _cache.log_fetch(code, ktype, count)
@@ -365,7 +477,7 @@ def fetch_all_stocks():
                 "current": total_tasks,
                 "total": total_tasks,
                 "skipped": skipped,
-                "detail": f"数据获取完成（跳过 {skipped} 项近期已获取）" if skipped else "数据获取完成",
+                "detail": f"数据获取完成（跳过 {skipped} 项已最新）" if skipped else "数据获取完成",
                 "status": "done"
             })
 
@@ -679,3 +791,75 @@ def delete_stock(code):
     except Exception as e:
         logger.error(f"Delete stock error for {code}: {e}")
         return jsonify({"code": -1, "error": str(e)})
+
+
+# ===== 市场快照（实时行情） =====
+
+@data_ops_bp.route('/api/market_snapshot', methods=['GET', 'POST'])
+def market_snapshot():
+    """
+    获取股票实时行情快照
+    
+    GET: ?codes=SH.601138,SZ.002594
+    POST: { "codes": ["SH.601138", "SZ.002594"] }
+    
+    返回每只股票的: 最新价, 涨跌幅, 涨跌额, 成交量, 成交额, 开盘价, 昨收价, 最高, 最低
+    
+    限制: 最多400只股票/次, 60次/30秒
+    """
+    try:
+        codes = []
+        if request.method == 'POST':
+            body = request.get_json() or {}
+            codes = body.get('codes', [])
+        else:
+            codes_str = request.args.get('codes', '')
+            if codes_str:
+                codes = [c.strip() for c in codes_str.split(',') if c.strip()]
+        
+        if not codes:
+            return jsonify({"code": -1, "error": "No stock codes provided"})
+        
+        # Futu API 限制: 最多400只/次
+        codes = codes[:400]
+        
+        client = _futu_client_getter()
+        ok, df = client.get_market_snapshot(codes)
+        
+        if not ok or df.empty:
+            return jsonify({"code": -1, "error": "Failed to get market snapshot", "data": []})
+        
+        results = []
+        for _, row in df.iterrows():
+            code = str(row.get('code', ''))
+            name = str(row.get('name', ''))
+            last_price = float(row.get('last_price', 0))
+            prev_close = float(row.get('last_close', row.get('prev_close_price', 0)))
+            open_price = float(row.get('open_price', row.get('open', 0)))
+            high_price = float(row.get('high_price', row.get('high', 0)))
+            low_price = float(row.get('low_price', row.get('low', 0)))
+            volume = float(row.get('volume', 0))
+            turnover = float(row.get('turnover', 0))
+            
+            change = last_price - prev_close if prev_close > 0 else 0
+            change_percent = (change / prev_close * 100) if prev_close > 0 else 0
+            
+            results.append({
+                'code': code,
+                'name': name,
+                'price': last_price,
+                'open': open_price,
+                'high': high_price,
+                'low': low_price,
+                'prevClose': prev_close,
+                'change': round(change, 4),
+                'changePercent': round(change_percent, 2),
+                'volume': volume,
+                'turnover': turnover,
+            })
+        
+        return jsonify({"code": 0, "data": results})
+    
+    except Exception as e:
+        logger.error(f"Market snapshot error: {e}")
+        return jsonify({"code": -1, "error": str(e), "data": []})

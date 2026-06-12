@@ -34,6 +34,7 @@ import {
   type DeepPartial,
 } from 'lightweight-charts';
 import type { KLineDataPoint, TradeMarker, CrosshairDataPoint, CrosshairIndicatorValue } from '@/types/kline';
+import CrosshairLabels, { type CrosshairLabelsHandle, type CrosshairLabelItem } from './components/CrosshairLabels';
 import { DEFAULT_KLINE_CONFIG } from '@/types/kline';
 import { COLORS } from '@/config/constants';
 import type { ChartTypeVariant } from '@/types/common';
@@ -74,6 +75,12 @@ interface KLineChartProps {
   onChartReady?: (chart: IChartApi) => void;
   /** Independent indicator results — each gets its own pane */
   independentResults?: IndependentIndicatorResult[];
+  /**
+   * Called when user scrolls the chart viewport near the left (earlier) edge,
+   * indicating more historical data should be fetched.
+   * @param earliestTime The earliest time_key currently in the data
+   */
+  onViewportNeedMoreData?: (earliestTime: string) => void;
 }
 
 /**
@@ -143,6 +150,7 @@ const KLineChart: React.FC<KLineChartProps> = ({
   overlayStocks = [],
   onChartReady,
   independentResults = [],
+  onViewportNeedMoreData,
 }) => {
   const internalContainerRef = useRef<HTMLDivElement>(null);
   const containerRef = chartContainerRef?.current ? chartContainerRef : internalContainerRef;
@@ -160,6 +168,8 @@ const KLineChart: React.FC<KLineChartProps> = ({
   const indicatorSeriesMapRef = useRef<Map<string, ISeriesApi<SeriesType>>>(new Map());
   // Series ID to label/color mapping (for crosshair data extraction)
   const seriesIdToLabelRef = useRef<Map<string, { label: string; color: string }>>(new Map());
+  // HTML overlay labels for cursor-following indicator values (replaces PriceLine)
+  const crosshairLabelsRef = useRef<CrosshairLabelsHandle>(null);
   
   const [chartReady, setChartReady] = useState(false);
   const prevChartTypeRef = useRef(chartType);
@@ -179,6 +189,11 @@ const KLineChart: React.FC<KLineChartProps> = ({
   
   const independentResultsRef = useRef(independentResults);
   independentResultsRef.current = independentResults;
+
+  const onViewportNeedMoreDataRef = useRef(onViewportNeedMoreData);
+  onViewportNeedMoreDataRef.current = onViewportNeedMoreData;
+  // Debounce guard for viewport auto-fetch
+  const viewportFetchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   const visibleRangeRef = useRef<{ high: number; low: number } | undefined>(undefined);
   
@@ -236,6 +251,9 @@ const KLineChart: React.FC<KLineChartProps> = ({
         borderColor: COLORS.borderColor,
         timeVisible: true,
         secondsVisible: false,
+        rightOffset: 4,          // Small gap (bars) after last data point
+        fixRightEdge: true,     // Prevent scrolling past right edge
+        fixLeftEdge: false,     // Allow scrolling left for history
       },
       // Enable pane resize handles (v5 feature)
       layout: {
@@ -262,40 +280,115 @@ const KLineChart: React.FC<KLineChartProps> = ({
     resizeObserver.observe(container);
     
     // Crosshair handler — uses param.seriesData to get ALL pane data
+    // Builds HTML overlay labels that follow the cursor at indicator cross points
     const handleCrosshairMove = (param: MouseEventParams<Time>): void => {
-      if (param.time) {
-        // Extract OHLCV from main series (candlestick)
-        const candleData = param.seriesData.get(mainSeriesRef.current as ISeriesApi<SeriesType>);
-        
-        if (candleData && typeof candleData === 'object' && 'close' in candleData) {
-          const cd = candleData as { open: number; high: number; low: number; close: number; volume?: number };
-          
-          // Extract indicator values from seriesData Map
-          const indicators = extractIndicatorValues(
-            param.seriesData,
-            seriesIdToLabelRef.current,
-          );
-          
+      if (!param.time) {
+        crosshairLabelsRef.current?.update([]);
+        onCrosshairUpdateRef.current?.(null);
+        return;
+      }
+
+      // ── Build cursor-following label data for ALL indicator series ──
+      // Uses priceToCoordinate() + pane offset to place labels exactly at
+      // the indicator line intersection with the crosshair vertical line.
+      const labelItems: CrosshairLabelItem[] = [];
+      const cursorX = param.point ? (param.point.x as number) : 0;
+
+      // Cache container rect for pane offset calculation (avoid repeated DOM reads)
+      const containerRect = containerRef.current?.getBoundingClientRect();
+      const chartTop = containerRect ? containerRect.top : 0;
+
+      param.seriesData.forEach((dataPoint, series) => {
+        const seriesAny = series as unknown as { __seriesId?: string };
+        const seriesId = seriesAny.__seriesId;
+        if (!seriesId || !seriesIdToLabelRef.current.has(seriesId)) return;
+
+        if (!dataPoint || typeof dataPoint !== 'object' || !('value' in dataPoint)) return;
+        const value = (dataPoint as any).value as number;
+        if (typeof value !== 'number') return;
+
+        const { label, color } = seriesIdToLabelRef.current.get(seriesId)!;
+
+        // v5: priceToCoordinate returns Y relative to the series' own pane.
+        // For multi-pane charts, we must add the pane's top offset within
+        // the chart container so labels appear in the correct pane area.
+        try {
+          const paneEl = series.getPane().getHTMLElement();
+          if (!containerRect || !paneEl) return;
+          const paneRect = paneEl.getBoundingClientRect();
+          const paneOffsetY = paneRect.top - chartTop; // pane top relative to chart container
+
+          const y = series.priceToCoordinate(value);
+          if (y === null) return;
+
+          labelItems.push({ label, value, color, x: cursorX, y: paneOffsetY + y });
+        } catch { /* skip if pane info unavailable */ }
+      });
+
+      // Update HTML overlay labels (imperative, zero React re-renders)
+      crosshairLabelsRef.current?.update(labelItems);
+
+      // Extract OHLCV from main series (candlestick)
+      const candleData = param.seriesData.get(mainSeriesRef.current as ISeriesApi<SeriesType>);
+
+      // Extract indicator values from ALL series at crosshair position
+      const indicators = extractIndicatorValues(
+        param.seriesData,
+        seriesIdToLabelRef.current,
+      );
+
+      if (candleData && typeof candleData === 'object' && 'close' in candleData) {
+        const cd = candleData as { open: number; high: number; low: number; close: number; volume?: number };
+
+        // Extract cursor pixel position for tooltip following
+        let cursorPoint = param.point ? { x: param.point.x as number, y: param.point.y as number } : undefined;
+        if (cursorPoint && containerRef.current) {
+          const chartContainer = containerRef.current;
+          const tooltipParent = chartContainer.parentElement;
+          if (tooltipParent) {
+            const chartRect = chartContainer.getBoundingClientRect();
+            const parentRect = tooltipParent.getBoundingClientRect();
+            cursorPoint = {
+              x: cursorPoint.x + (chartRect.left - parentRect.left),
+              y: cursorPoint.y + (chartRect.top - parentRect.top),
+            };
+          }
+        }
+
+        onCrosshairUpdateRef.current?.({
+          time_key: param.time as unknown as string,
+          open: cd.open,
+          high: cd.high,
+          low: cd.low,
+          close: cd.close,
+          volume: cd.volume ?? 0,
+          indicators: indicators.length > 0 ? indicators : undefined,
+          visibleRange: visibleRangeRef.current,
+          cursorPoint,
+        });
+      } else {
+        // Cursor is over a sub-chart pane — show indicator values without OHLCV
+        if (indicators.length > 0) {
+          const cursorPoint = param.point ? { x: param.point.x, y: param.point.y } : undefined;
           onCrosshairUpdateRef.current?.({
-            time_key: param.time as unknown as string, // time is string|number
-            open: cd.open,
-            high: cd.high,
-            low: cd.low,
-            close: cd.close,
-            volume: cd.volume ?? 0,
-            indicators: indicators.length > 0 ? indicators : undefined,
+            time_key: param.time as unknown as string,
+            open: NaN,
+            high: NaN,
+            low: NaN,
+            close: NaN,
+            volume: 0,
+            indicators,
             visibleRange: visibleRangeRef.current,
+            cursorPoint,
           });
         } else {
           onCrosshairUpdateRef.current?.(null);
         }
-      } else {
-        onCrosshairUpdateRef.current?.(null);
       }
     };
     chart.subscribeCrosshairMove(handleCrosshairMove);
     
-    // Subscribe to visible range changes
+    // Subscribe to visible range changes — also detect viewport approaching left data boundary
     const handleVisibleRangeChange = (): void => {
       const logicalRange = chart.timeScale().getVisibleLogicalRange();
       if (!logicalRange) return;
@@ -318,6 +411,23 @@ const KLineChart: React.FC<KLineChartProps> = ({
       if (high !== -Infinity && low !== Infinity) {
         visibleRangeRef.current = { high, low };
       }
+
+      // Auto-download: detect when user scrolls near the left (earliest) edge
+      // Trigger when viewport shows the first 5 bars or less from the left boundary
+      const visibleSpan = logicalRange.to - logicalRange.from;
+      const nearLeftEdge = logicalRange.from < 5 && currentData.length > 10;
+      if (nearLeftEdge && onViewportNeedMoreDataRef.current && visibleSpan > 0) {
+        // Debounce: only trigger once every 10 seconds
+        if (!viewportFetchTimerRef.current) {
+          const earliestTime = currentData[0]?.time_key;
+          if (earliestTime) {
+            onViewportNeedMoreDataRef.current(earliestTime);
+            viewportFetchTimerRef.current = setTimeout(() => {
+              viewportFetchTimerRef.current = null;
+            }, 10000);
+          }
+        }
+      }
     };
     chart.timeScale().subscribeVisibleLogicalRangeChange(handleVisibleRangeChange);
     
@@ -332,6 +442,9 @@ const KLineChart: React.FC<KLineChartProps> = ({
       resizeObserver.disconnect();
       chart.unsubscribeCrosshairMove(handleCrosshairMove);
       chart.timeScale().unsubscribeVisibleLogicalRangeChange(handleVisibleRangeChange);
+      if (viewportFetchTimerRef.current) clearTimeout(viewportFetchTimerRef.current);
+      // Hide HTML overlay labels
+      crosshairLabelsRef.current?.update([]);
       chart.remove();
       chartRef.current = null;
       mainSeriesRef.current = null;
@@ -347,14 +460,25 @@ const KLineChart: React.FC<KLineChartProps> = ({
   }, []);
   
   // ── Main series creation/update (pane 0) ──────────────────────────────
+  // Saved logical range — preserved across type switches and stock changes.
+  // Only reset on page reload (ref starts as null → first load fits content).
+  const savedLogicalRangeRef = useRef<{ from: number; to: number } | null>(null);
+
   useEffect(() => {
     const chart = chartRef.current;
     const tData = transformedDataRef.current;
     if (!chart || !chartReady || !tData || tData.length === 0) return;
-    
+
+    // Save current visible logical range BEFORE making any changes,
+    // so we can restore it after the update.
+    const currentLogicalRange = chart.timeScale().getVisibleLogicalRange();
+    if (currentLogicalRange && mainSeriesRef.current) {
+      savedLogicalRangeRef.current = { ...currentLogicalRange };
+    }
+
     const isTypeChanged = prevChartTypeRef.current !== chartType;
     prevChartTypeRef.current = chartType;
-    
+
     if (mainSeriesRef.current && !isTypeChanged && adapter.updateSeries) {
       try {
         adapter.updateSeries(mainSeriesRef.current, tData);
@@ -366,7 +490,7 @@ const KLineChart: React.FC<KLineChartProps> = ({
         try { chart.removeSeries(mainSeriesRef.current); } catch { /* already removed */ }
         mainSeriesRef.current = null;
       }
-      
+
       try {
         const series = adapter.createSeries(chart, tData);
         mainSeriesRef.current = series;
@@ -374,14 +498,26 @@ const KLineChart: React.FC<KLineChartProps> = ({
         console.error(`[KLineChart] Failed to create series for type "${chartType}":`, err);
       }
     }
-    
+
     // Set pane 0 stretch factor so main chart gets MAIN_PANE_HEIGHT worth of space
     // (relative to sub-panes which have stretch factor 1.0)
     const pane0 = chart.panes()[0];
     if (pane0) {
       pane0.setStretchFactor(MAIN_PANE_HEIGHT / SUB_PANE_HEIGHT);
     }
-    
+
+    // ── Restore saved logical range OR fit content on first load ──
+    if (savedLogicalRangeRef.current && tData.length > 0) {
+      // Clamp saved range to valid bounds for new data length
+      const maxIndex = tData.length - 1;
+      const clampedFrom = Math.max(0, Math.min(savedLogicalRangeRef.current.from, maxIndex));
+      const clampedTo = Math.max(clampedFrom + 10, Math.min(savedLogicalRangeRef.current.to, maxIndex));
+      chart.timeScale().setVisibleLogicalRange({ from: clampedFrom, to: clampedTo });
+    } else {
+      // No saved range → first load, fit all data into view
+      chart.timeScale().fitContent();
+    }
+
     // Volume series (pane 0, priceScaleId: 'volume')
     const shouldShowVol = adapter.showVolume && showVolume;
     if (shouldShowVol && !volumeSeriesRef.current) {
@@ -396,10 +532,6 @@ const KLineChart: React.FC<KLineChartProps> = ({
     } else if (!shouldShowVol && volumeSeriesRef.current) {
       try { chart.removeSeries(volumeSeriesRef.current); } catch { /* already removed */ }
       volumeSeriesRef.current = null;
-    }
-    
-    if (isTypeChanged) {
-      chart.timeScale().fitContent();
     }
   }, [chartReady, adapter, chartType, showVolume, transformedData]);
   
@@ -452,7 +584,7 @@ const KLineChart: React.FC<KLineChartProps> = ({
           color: line.color,
           lineWidth: 1,
           priceLineVisible: false,
-          lastValueVisible: true,
+          lastValueVisible: false,
           crosshairMarkerVisible: true,
         }, 0); // paneIndex = 0
         
@@ -496,25 +628,37 @@ const KLineChart: React.FC<KLineChartProps> = ({
       if (!series) {
         series = chart.addSeries(LineSeries, {
           color: stock.color,
-          lineWidth: 1,
-          lineStyle: LineStyle.Dashed,
+          lineWidth: 2,
           priceLineVisible: false,
           lastValueVisible: true,
           crosshairMarkerVisible: true,
           priceScaleId: 'overlay',
         }, 0); // paneIndex = 0
+        // Tag series so crosshairMove can identify it for label rendering
+        (series as unknown as { __seriesId: string }).__seriesId = stock.code;
         seriesMap.set(stock.code, series);
+        // Register label info for crosshair label rendering
+        seriesIdToLabelRef.current.set(stock.code, {
+          label: stock.code,
+          color: stock.color,
+        });
       } else {
         series.applyOptions({ color: stock.color });
+        // Update label info in case color changed
+        seriesIdToLabelRef.current.set(stock.code, {
+          label: stock.code,
+          color: stock.color,
+        });
       }
-      
+
       series.setData(stock.data);
     }
     
     for (const [code, series] of seriesMap) {
-      if (!activeCodes.has(code)) {
+      if (!activeCodes.has(code) && code !== '__scale_initialized') {
         try { chart.removeSeries(series); } catch { /* already removed */ }
         seriesMap.delete(code);
+        seriesIdToLabelRef.current.delete(code);
       }
     }
     
@@ -576,7 +720,12 @@ const KLineChart: React.FC<KLineChartProps> = ({
       // Clear all state
       paneMap.clear();
       seriesMap.clear();
-      seriesIdToLabelRef.current.clear();
+      // Only clear independent-related seriesIdToLabel (independent's id contains '::')
+      for (const id of seriesIdToLabelRef.current.keys()) {
+        if (id.includes('::')) {
+          seriesIdToLabelRef.current.delete(id);
+        }
+      }
       
       // Limit number of sub-panes to prevent canvas overflow
       const resultsToRender = currentResults.slice(0, MAX_SUB_PANES);
@@ -604,6 +753,7 @@ const KLineChart: React.FC<KLineChartProps> = ({
                 priceFormat: { type: 'price', precision: 2, minMove: 0.01 },
                 priceLineVisible: false,
                 lastValueVisible: false,
+                title: result.histogram?.label || result.id,
               },
               paneIndex,
             );
@@ -633,6 +783,7 @@ const KLineChart: React.FC<KLineChartProps> = ({
                 priceLineVisible: false,
                 lastValueVisible: false,
                 crosshairMarkerVisible: true,
+                title: line.label,
               },
               paneIndex,
             );
@@ -711,7 +862,9 @@ const KLineChart: React.FC<KLineChartProps> = ({
         '& .tv-lightweight-charts-attribution': { display: 'none !important' },
         '& [class*="attribution"]': { display: 'none !important' },
       }}
-    />
+    >
+      <CrosshairLabels ref={crosshairLabelsRef} />
+    </Box>
   );
 };
 

@@ -28,8 +28,8 @@ export interface StatCardProps {
 /**
  * 通用统计项渲染
  */
-function StatItemRow({ label, value, positive }: StatItem) {
-  let color = COLORS.textPrimary;
+export function StatItemRow({ label, value, positive }: StatItem) {
+  let color: string = COLORS.textPrimary;
   if (positive === true) color = COLORS.colorDown; // 绿色 - 下跌/负收益
   if (positive === false) color = COLORS.colorUp; // 红色 - 上涨/正收益
 

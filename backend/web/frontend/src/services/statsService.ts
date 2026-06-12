@@ -20,8 +20,7 @@ export const statsService = {
    * 后端直接返回纯净的新字段结构，无需转换
    */
   getStats: async (code: string, params?: StatsParams): Promise<StatsResponse> => {
-    const raw = await apiClient.get(`/api/stats/${code}`, { params });
-    return raw?.data ?? raw;
+    return apiClient.get<StatsResponse>(`/api/stats/${code}`, { params });
   },
 
   /**
@@ -31,8 +30,7 @@ export const statsService = {
     code: string,
     params?: StatsParams & { lookback?: number }
   ): Promise<SupportResistanceStats> => {
-    const raw = await apiClient.get(`/api/stats/${code}/support_resistance`, { params });
-    return raw?.data ?? raw;
+    return apiClient.get<SupportResistanceStats>(`/api/stats/${code}/support_resistance`, { params });
   },
 
   /**
@@ -42,8 +40,7 @@ export const statsService = {
     code: string,
     params?: StatsParams
   ): Promise<VolumeSpikeBacktest> => {
-    const raw = await apiClient.get(`/api/stats/${code}/volume_spike_backtest`, { params });
-    return raw?.data ?? raw;
+    return apiClient.get<VolumeSpikeBacktest>(`/api/stats/${code}/volume_spike_backtest`, { params });
   },
 
   /**
@@ -53,26 +50,22 @@ export const statsService = {
     code: string,
     params?: StatsParams
   ): Promise<IntradayLayeredStats> => {
-    const raw = await apiClient.get(`/api/stats/${code}/intraday_layered`, { params });
-    return raw?.data ?? raw;
+    return apiClient.get<IntradayLayeredStats>(`/api/stats/${code}/intraday_layered`, { params });
   },
 
   /**
    * 获取分时统计
    */
-  getIntradayStats: async (code: string): Promise<any> => {
-    const raw = await apiClient.get(`/api/stats/${code}/intraday`);
-    return raw?.data ?? raw;
+  getIntradayStats: async (code: string): Promise<unknown> => {
+    return apiClient.get(`/api/stats/${code}/intraday`);
   },
 
   /**
    * 获取股票标注
    */
   getAnnotations: (code: string): Promise<Annotation[]> =>
-    apiClient.get(`/api/annotations/${code}`).then((res: unknown) => {
-      const data = res as { annotations: Annotation[] };
-      return data.annotations || [];
-    }),
+    apiClient.get<{ annotations: Annotation[] }>(`/api/annotations/${code}`)
+      .then((data) => data.annotations || []),
 
   /**
    * 创建标注
@@ -95,17 +88,15 @@ export const statsService = {
   /**
    * 清理指定股票的所有统计结果
    */
-  clearStats: async (code: string): Promise<{ code: number; data: { deleted_count: number; message: string } }> => {
-    return await apiClient.delete(`/api/stats/${code}/clear`);
-  },
+  clearStats: (code: string): Promise<{ code: number; data: { deleted_count: number; message: string } }> =>
+    apiClient.delete(`/api/stats/${code}/clear`),
 
   /**
    * 重新计算并保存指定股票的所有统计结果
    */
-  recalculateStats: async (code: string, params?: { kline_type?: string; start?: string; end?: string }): Promise<{
+  recalculateStats: (code: string, params?: { kline_type?: string; start?: string; end?: string }): Promise<{
     code: number;
     data: { cleared_count: number; results: Record<string, string>; message: string };
-  }> => {
-    return await apiClient.post(`/api/stats/${code}/recalculate`, params || {});
-  },
+  }> =>
+    apiClient.post(`/api/stats/${code}/recalculate`, params || {}),
 };

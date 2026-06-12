@@ -26,6 +26,21 @@ interface BackendSearchResponse {
   data: Array<{ code: string; name: string }>;
 }
 
+/** Market snapshot item returned by /api/market_snapshot */
+export interface MarketSnapshotItem {
+  code: string;
+  name: string;
+  price: number;
+  open: number;
+  high: number;
+  low: number;
+  prevClose: number;
+  change: number;
+  changePercent: number;
+  volume: number;
+  turnover: number;
+}
+
 /**
  * Extract market type from stock code prefix.
  * e.g. "SH.600905" → "SH", "SZ.002594" → "SZ", "HK.00700" → "HK"
@@ -101,6 +116,17 @@ export const klineService = {
    */
   getStocks: (): Promise<StockInfo[]> =>
     apiClient.get('/api/stocks').then(transformStocks),
+
+  /**
+   * Get real-time market snapshot for a list of stock codes.
+   * Returns latest prices, changes, volumes etc.
+   */
+  getMarketSnapshot: (codes: string[]): Promise<MarketSnapshotItem[]> =>
+    apiClient.post('/api/market_snapshot', { codes })
+      .then((res: unknown) => {
+        const response = res as { code: number; data?: MarketSnapshotItem[] };
+        return response.data || [];
+      }),
 
   /**
    * Fetch K-line data for a stock.

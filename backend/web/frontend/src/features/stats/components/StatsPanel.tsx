@@ -35,7 +35,8 @@ import {
   useRecalculateStats,
 } from '../hooks/useStats';
 import GranularitySelector from './GranularitySelector';
-import ErrorBoundary from '@/components/ErrorBoundary';
+import ErrorBoundary from '@/components/common/ErrorBoundary';
+import { formatVolume, StatItemRow } from '@/components/common';
 import type { GranularityType, TimeRangePreset } from '@/types/common';
 
 type StatsMode = 'combined' | 'volume' | 'price';
@@ -117,35 +118,6 @@ function generateMockMonthlyReturns(): { labels: string[]; values: number[] } {
   const months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
   const values = months.map(() => Number(((Math.random() - 0.35) * 15).toFixed(1)));
   return { labels: months, values };
-}
-
-function formatVolume(vol: number): string {
-  if (vol >= 100000000) return `${(vol / 100000000).toFixed(2)}亿`;
-  if (vol >= 10000) return `${(vol / 10000).toFixed(2)}万`;
-  return vol.toFixed(0);
-}
-
-interface StatItemProps {
-  label: string;
-  value: string;
-  positive?: boolean;
-}
-
-function StatItem({ label, value, positive }: StatItemProps) {
-  let color = COLORS.textPrimary;
-  if (positive === true) color = COLORS.colorDown;
-  if (positive === false) color = COLORS.colorUp;
-
-  return (
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-      <Typography variant="body2" sx={{ color: COLORS.textMuted, fontSize: 11 }}>
-        {label}
-      </Typography>
-      <Typography variant="body2" sx={{ color, fontSize: 11, fontWeight: 500 }}>
-        {value}
-      </Typography>
-    </Box>
-  );
 }
 
 export default function StatsPanel() {
@@ -502,16 +474,16 @@ export default function StatsPanel() {
             价格统计
           </Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-            <StatItem label="当前价格" value={(stats.price_stats.current_price ?? 0).toFixed(2)} />
-            <StatItem label="均价" value={(stats.price_stats.avg_price ?? 0).toFixed(2)} />
-            <StatItem label="最高价" value={(stats.price_stats.max_price ?? 0).toFixed(2)} />
-            <StatItem label="最低价" value={(stats.price_stats.min_price ?? 0).toFixed(2)} />
-            <StatItem label="价格中位数" value={(stats.price_stats.price_median ?? 0).toFixed(2)} />
-            <StatItem label="价格标准差" value={(stats.price_stats.price_std ?? 0).toFixed(2)} />
-            <StatItem label="价格区间" value={(stats.price_stats.price_range ?? 0).toFixed(2)} />
-            <StatItem label="区间收益率%" value={(stats.price_stats.range_return ?? 0).toFixed(2)} />
-            <StatItem label="价格偏度" value={(stats.price_stats.price_skew ?? 0).toFixed(3)} />
-            <StatItem label="价格峰度" value={(stats.price_stats.price_kurtosis ?? 0).toFixed(3)} />
+            <StatItemRow label="当前价格" value={(stats.price_stats.current_price ?? 0).toFixed(2)} />
+            <StatItemRow label="均价" value={(stats.price_stats.avg_price ?? 0).toFixed(2)} />
+            <StatItemRow label="最高价" value={(stats.price_stats.max_price ?? 0).toFixed(2)} />
+            <StatItemRow label="最低价" value={(stats.price_stats.min_price ?? 0).toFixed(2)} />
+            <StatItemRow label="价格中位数" value={(stats.price_stats.price_median ?? 0).toFixed(2)} />
+            <StatItemRow label="价格标准差" value={(stats.price_stats.price_std ?? 0).toFixed(2)} />
+            <StatItemRow label="价格区间" value={(stats.price_stats.price_range ?? 0).toFixed(2)} />
+            <StatItemRow label="区间收益率%" value={(stats.price_stats.range_return ?? 0).toFixed(2)} />
+            <StatItemRow label="价格偏度" value={(stats.price_stats.price_skew ?? 0).toFixed(3)} />
+            <StatItemRow label="价格峰度" value={(stats.price_stats.price_kurtosis ?? 0).toFixed(3)} />
           </Box>
         </>
       )}
@@ -523,15 +495,15 @@ export default function StatsPanel() {
             成交量统计
           </Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-            <StatItem label="总成交量" value={formatVolume(stats.volume_stats.total_volume ?? 0)} />
-            <StatItem label="均量" value={formatVolume(stats.volume_stats.avg_volume ?? 0)} />
-            <StatItem label="最大量" value={formatVolume(stats.volume_stats.max_volume ?? 0)} />
-            <StatItem label="最小量" value={formatVolume(stats.volume_stats.min_volume ?? 0)} />
-            <StatItem label="最新量" value={formatVolume(stats.volume_stats.latest_volume ?? 0)} />
-            <StatItem label="量比" value={(stats.volume_stats.volume_ratio ?? 0).toFixed(2)} />
-            <StatItem label="MA5均量" value={formatVolume(stats.volume_stats.volume_ma5 ?? 0)} />
-            <StatItem label="MA10均量" value={formatVolume(stats.volume_stats.volume_ma10 ?? 0)} />
-            <StatItem label="MA20均量" value={formatVolume(stats.volume_stats.volume_ma20 ?? 0)} />
+            <StatItemRow label="总成交量" value={formatVolume(stats.volume_stats.total_volume ?? 0)} />
+            <StatItemRow label="均量" value={formatVolume(stats.volume_stats.avg_volume ?? 0)} />
+            <StatItemRow label="最大量" value={formatVolume(stats.volume_stats.max_volume ?? 0)} />
+            <StatItemRow label="最小量" value={formatVolume(stats.volume_stats.min_volume ?? 0)} />
+            <StatItemRow label="最新量" value={formatVolume(stats.volume_stats.latest_volume ?? 0)} />
+            <StatItemRow label="量比" value={(stats.volume_stats.volume_ratio ?? 0).toFixed(2)} />
+            <StatItemRow label="MA5均量" value={formatVolume(stats.volume_stats.volume_ma5 ?? 0)} />
+            <StatItemRow label="MA10均量" value={formatVolume(stats.volume_stats.volume_ma10 ?? 0)} />
+            <StatItemRow label="MA20均量" value={formatVolume(stats.volume_stats.volume_ma20 ?? 0)} />
           </Box>
         </>
       )}
@@ -543,15 +515,15 @@ export default function StatsPanel() {
             涨跌统计
           </Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-            <StatItem label="平均涨跌幅%" value={(stats.change_stats.avg_change_rate ?? 0).toFixed(2)} />
-            <StatItem label="最大涨幅%" value={(stats.change_stats.max_change_up ?? 0).toFixed(2)} positive />
-            <StatItem label="最大跌幅%" value={(stats.change_stats.max_change_down ?? 0).toFixed(2)} positive={false} />
-            <StatItem label="上涨天数" value={String(stats.change_stats.up_days ?? 0)} />
-            <StatItem label="下跌天数" value={String(stats.change_stats.down_days ?? 0)} />
-            <StatItem label="平盘天数" value={String(stats.change_stats.flat_days ?? 0)} />
-            <StatItem label="胜率%" value={`${(stats.change_stats.win_rate ?? 0).toFixed(1)}%`} />
-            <StatItem label="涨停天数" value={String(stats.change_stats.limit_up_days ?? 0)} />
-            <StatItem label="跌停天数" value={String(stats.change_stats.limit_down_days ?? 0)} />
+            <StatItemRow label="平均涨跌幅%" value={(stats.change_stats.avg_change_rate ?? 0).toFixed(2)} />
+            <StatItemRow label="最大涨幅%" value={(stats.change_stats.max_change_up ?? 0).toFixed(2)} positive />
+            <StatItemRow label="最大跌幅%" value={(stats.change_stats.max_change_down ?? 0).toFixed(2)} positive={false} />
+            <StatItemRow label="上涨天数" value={String(stats.change_stats.up_days ?? 0)} />
+            <StatItemRow label="下跌天数" value={String(stats.change_stats.down_days ?? 0)} />
+            <StatItemRow label="平盘天数" value={String(stats.change_stats.flat_days ?? 0)} />
+            <StatItemRow label="胜率%" value={`${(stats.change_stats.win_rate ?? 0).toFixed(1)}%`} />
+            <StatItemRow label="涨停天数" value={String(stats.change_stats.limit_up_days ?? 0)} />
+            <StatItemRow label="跌停天数" value={String(stats.change_stats.limit_down_days ?? 0)} />
           </Box>
         </>
       )}
@@ -563,12 +535,12 @@ export default function StatsPanel() {
             换手率统计
           </Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-            <StatItem label="平均换手率%" value={(stats.turnover_stats.avg_turnover_rate ?? 0).toFixed(2)} />
-            <StatItem label="最大换手率%" value={(stats.turnover_stats.max_turnover_rate ?? 0).toFixed(2)} />
-            <StatItem label="最小换手率%" value={(stats.turnover_stats.min_turnover_rate ?? 0).toFixed(2)} />
-            <StatItem label="换手率标准差" value={(stats.turnover_stats.turnover_std ?? 0).toFixed(2)} />
-            <StatItem label="高换手天数" value={String(stats.turnover_stats.high_turnover_days ?? 0)} />
-            <StatItem label="低换手天数" value={String(stats.turnover_stats.low_turnover_days ?? 0)} />
+            <StatItemRow label="平均换手率%" value={(stats.turnover_stats.avg_turnover_rate ?? 0).toFixed(2)} />
+            <StatItemRow label="最大换手率%" value={(stats.turnover_stats.max_turnover_rate ?? 0).toFixed(2)} />
+            <StatItemRow label="最小换手率%" value={(stats.turnover_stats.min_turnover_rate ?? 0).toFixed(2)} />
+            <StatItemRow label="换手率标准差" value={(stats.turnover_stats.turnover_std ?? 0).toFixed(2)} />
+            <StatItemRow label="高换手天数" value={String(stats.turnover_stats.high_turnover_days ?? 0)} />
+            <StatItemRow label="低换手天数" value={String(stats.turnover_stats.low_turnover_days ?? 0)} />
           </Box>
         </>
       )}
@@ -580,18 +552,18 @@ export default function StatsPanel() {
             量价相关
           </Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-            <StatItem label="相关系数" value={(stats.price_volume_correlation.correlation_coefficient ?? 0).toFixed(3)} />
-            <StatItem label="相关强度" value={stats.price_volume_correlation.correlation_strength || '-'} />
-            <StatItem label="量价背离次数" value={String(stats.price_volume_correlation.divergence_count ?? 0)} />
-            <StatItem label="1.5倍放量次数" value={String(stats.price_volume_correlation.spike_15x ?? 0)} />
-            <StatItem label="2倍放量次数" value={String(stats.price_volume_correlation.spike_2x ?? 0)} />
-            <StatItem label="3倍放量次数" value={String(stats.price_volume_correlation.spike_3x ?? 0)} />
-            <StatItem label="5倍放量次数" value={String(stats.price_volume_correlation.spike_5x ?? 0)} />
-            <StatItem label="价涨量增天数" value={String(stats.price_volume_correlation.price_up_volume_up ?? 0)} />
-            <StatItem label="价涨量缩天数" value={String(stats.price_volume_correlation.price_up_volume_down ?? 0)} />
-            <StatItem label="价跌量增天数" value={String(stats.price_volume_correlation.price_down_volume_up ?? 0)} />
-            <StatItem label="价跌量缩天数" value={String(stats.price_volume_correlation.price_down_volume_down ?? 0)} />
-            <StatItem label="成交量趋势" value={stats.price_volume_correlation.volume_trend || '-'} />
+            <StatItemRow label="相关系数" value={(stats.price_volume_correlation.correlation_coefficient ?? 0).toFixed(3)} />
+            <StatItemRow label="相关强度" value={stats.price_volume_correlation.correlation_strength || '-'} />
+            <StatItemRow label="量价背离次数" value={String(stats.price_volume_correlation.divergence_count ?? 0)} />
+            <StatItemRow label="1.5倍放量次数" value={String(stats.price_volume_correlation.spike_15x ?? 0)} />
+            <StatItemRow label="2倍放量次数" value={String(stats.price_volume_correlation.spike_2x ?? 0)} />
+            <StatItemRow label="3倍放量次数" value={String(stats.price_volume_correlation.spike_3x ?? 0)} />
+            <StatItemRow label="5倍放量次数" value={String(stats.price_volume_correlation.spike_5x ?? 0)} />
+            <StatItemRow label="价涨量增天数" value={String(stats.price_volume_correlation.price_up_volume_up ?? 0)} />
+            <StatItemRow label="价涨量缩天数" value={String(stats.price_volume_correlation.price_up_volume_down ?? 0)} />
+            <StatItemRow label="价跌量增天数" value={String(stats.price_volume_correlation.price_down_volume_up ?? 0)} />
+            <StatItemRow label="价跌量缩天数" value={String(stats.price_volume_correlation.price_down_volume_down ?? 0)} />
+            <StatItemRow label="成交量趋势" value={stats.price_volume_correlation.volume_trend || '-'} />
           </Box>
         </>
       )}
@@ -603,10 +575,10 @@ export default function StatsPanel() {
             风险指标
           </Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-            <StatItem label="夏普比率" value={(stats.risk_metrics.sharpe_ratio ?? 0).toFixed(3)} />
-            <StatItem label="最大回撤%" value={`${(stats.risk_metrics.max_drawdown ?? 0).toFixed(2)}%`} positive={false} />
-            <StatItem label="年化波动率%" value={`${(stats.risk_metrics.annual_volatility ?? 0).toFixed(2)}%`} />
-            <StatItem label="盈亏比" value={(stats.risk_metrics.profit_loss_ratio ?? 0).toFixed(2)} />
+            <StatItemRow label="夏普比率" value={(stats.risk_metrics.sharpe_ratio ?? 0).toFixed(3)} />
+            <StatItemRow label="最大回撤%" value={`${(stats.risk_metrics.max_drawdown ?? 0).toFixed(2)}%`} positive={false} />
+            <StatItemRow label="年化波动率%" value={`${(stats.risk_metrics.annual_volatility ?? 0).toFixed(2)}%`} />
+            <StatItemRow label="盈亏比" value={(stats.risk_metrics.profit_loss_ratio ?? 0).toFixed(2)} />
           </Box>
         </>
       )}
@@ -618,14 +590,14 @@ export default function StatsPanel() {
             资金流统计
           </Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-            <StatItem label="累计净流入" value={formatVolume(stats.capital_flow_stats.total_net_inflow ?? 0)} />
-            <StatItem label="超大单净流入" value={formatVolume(stats.capital_flow_stats.super_net_inflow ?? 0)} />
-            <StatItem label="大单净流入" value={formatVolume(stats.capital_flow_stats.big_net_inflow ?? 0)} />
-            <StatItem label="中单净流入" value={formatVolume(stats.capital_flow_stats.mid_net_inflow ?? 0)} />
-            <StatItem label="小单净流入" value={formatVolume(stats.capital_flow_stats.sml_net_inflow ?? 0)} />
-            <StatItem label="净流入天数" value={String(stats.capital_flow_stats.net_inflow_days ?? 0)} />
-            <StatItem label="净流出天数" value={String(stats.capital_flow_stats.net_outflow_days ?? 0)} />
-            <StatItem label="资金强度" value={stats.capital_flow_stats.capital_flow_strength || '-'} />
+            <StatItemRow label="累计净流入" value={formatVolume(stats.capital_flow_stats.total_net_inflow ?? 0)} />
+            <StatItemRow label="超大单净流入" value={formatVolume(stats.capital_flow_stats.super_net_inflow ?? 0)} />
+            <StatItemRow label="大单净流入" value={formatVolume(stats.capital_flow_stats.big_net_inflow ?? 0)} />
+            <StatItemRow label="中单净流入" value={formatVolume(stats.capital_flow_stats.mid_net_inflow ?? 0)} />
+            <StatItemRow label="小单净流入" value={formatVolume(stats.capital_flow_stats.sml_net_inflow ?? 0)} />
+            <StatItemRow label="净流入天数" value={String(stats.capital_flow_stats.net_inflow_days ?? 0)} />
+            <StatItemRow label="净流出天数" value={String(stats.capital_flow_stats.net_outflow_days ?? 0)} />
+            <StatItemRow label="资金强度" value={stats.capital_flow_stats.capital_flow_strength || '-'} />
           </Box>
         </>
       )}
@@ -638,12 +610,12 @@ export default function StatsPanel() {
             支撑压力位
           </Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-            <StatItem label="当前价格" value={(supportResistanceData.current_price ?? 0).toFixed(2)} />
-            <StatItem label="MA20均线" value={(supportResistanceData.ma20 ?? 0).toFixed(2)} />
-            <StatItem label="MA60均线" value={(supportResistanceData.ma60 ?? 0).toFixed(2)} />
-            <StatItem label="支撑位数量" value={String(supportResistanceData.support_levels?.length ?? 0)} />
-            <StatItem label="压力位数量" value={String(supportResistanceData.resistance_levels?.length ?? 0)} />
-            <StatItem label="历史高点数" value={String(supportResistanceData.pivot_highs?.length ?? 0)} />
+            <StatItemRow label="当前价格" value={(supportResistanceData.current_price ?? 0).toFixed(2)} />
+            <StatItemRow label="MA20均线" value={(supportResistanceData.ma20 ?? 0).toFixed(2)} />
+            <StatItemRow label="MA60均线" value={(supportResistanceData.ma60 ?? 0).toFixed(2)} />
+            <StatItemRow label="支撑位数量" value={String(supportResistanceData.support_levels?.length ?? 0)} />
+            <StatItemRow label="压力位数量" value={String(supportResistanceData.resistance_levels?.length ?? 0)} />
+            <StatItemRow label="历史高点数" value={String(supportResistanceData.pivot_highs?.length ?? 0)} />
           </Box>
           {supportResistanceData.support_levels?.length > 0 && (
             <Box sx={{ mt: 1 }}>
@@ -671,7 +643,7 @@ export default function StatsPanel() {
           </Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
             {volumeSpikeBacktestData.backtest_results.slice(0, 6).map((bt: any, idx: number) => (
-              <StatItem
+              <StatItemRow
                 key={idx}
                 label={`${bt.multiplier}x放量持${bt.hold_period}天`}
                 value={`胜率${(bt.win_rate ?? 0).toFixed(1)}% 盈亏比${(bt.profit_loss_ratio ?? 0).toFixed(2)}`}
@@ -690,13 +662,13 @@ export default function StatsPanel() {
             分钟线分层统计 (性能优化: {intradayLayeredData.layer3_aggregated.compression_ratio}x)
           </Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-            <StatItem label="总交易日" value={String(intradayLayeredData.layer3_aggregated.total_trading_days ?? 0)} />
-            <StatItem label="总K线数" value={String(intradayLayeredData.layer3_aggregated.total_bars ?? 0)} />
-            <StatItem label="日均K线数" value={String(intradayLayeredData.layer3_aggregated.avg_bars_per_day ?? 0)} />
-            <StatItem label="早盘成交量占比%" value={(intradayLayeredData.layer3_aggregated.intraday_features?.avg_morning_volume_pct ?? 0).toFixed(1)} />
-            <StatItem label="午盘成交量占比%" value={(intradayLayeredData.layer3_aggregated.intraday_features?.avg_afternoon_volume_pct ?? 0).toFixed(1)} />
-            <StatItem label="日均波动率%" value={(intradayLayeredData.layer3_aggregated.intraday_features?.avg_daily_volatility ?? 0).toFixed(2)} />
-            <StatItem label="高波动天数" value={String(intradayLayeredData.layer3_aggregated.intraday_features?.high_volatility_days ?? 0)} />
+            <StatItemRow label="总交易日" value={String(intradayLayeredData.layer3_aggregated.total_trading_days ?? 0)} />
+            <StatItemRow label="总K线数" value={String(intradayLayeredData.layer3_aggregated.total_bars ?? 0)} />
+            <StatItemRow label="日均K线数" value={String(intradayLayeredData.layer3_aggregated.avg_bars_per_day ?? 0)} />
+            <StatItemRow label="早盘成交量占比%" value={(intradayLayeredData.layer3_aggregated.intraday_features?.avg_morning_volume_pct ?? 0).toFixed(1)} />
+            <StatItemRow label="午盘成交量占比%" value={(intradayLayeredData.layer3_aggregated.intraday_features?.avg_afternoon_volume_pct ?? 0).toFixed(1)} />
+            <StatItemRow label="日均波动率%" value={(intradayLayeredData.layer3_aggregated.intraday_features?.avg_daily_volatility ?? 0).toFixed(2)} />
+            <StatItemRow label="高波动天数" value={String(intradayLayeredData.layer3_aggregated.intraday_features?.high_volatility_days ?? 0)} />
           </Box>
         </>
       )}

@@ -1,20 +1,49 @@
+# ===== Python =====
 venv/
 __pycache__/
 *.pyc
 *.pyo
-data/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+mypy_cache/
+
+# ===== 数据 & 敏感信息 =====
+data/quant_cache.db/
 *.db
 .env
-*.egg-info/
+.env.*
+
+# ===== 构建产物 =====
 dist/
 build/
+
+# ===== IDE & 编辑器 =====
 .idea/
 .vscode/
-*.log
 .DS_Store
+
+# ===== 日志 & 临时文件 =====
+*.log
+日志.txt
+*.tmp
+*.bak
 .playwright-cli/
 screenshots/
 
-# 
+# ===== AI 工具目录（不入库）=====
+.codebuddy/
+
+# ===== TypeScript / 前端构建缓存 =====
+*.tsbuildinfo
+vitest-results.json
+node_modules/
+
+# ===== Vite 构建输出 → backend/web/static/react/ =====
+backend/web/static/react/
+
+# ===== 项目特定：废弃目录 & 参考资料 =====
 opend-skills/
-backend/web/frontend/node_modules/
+backend/web/frontend/src/_deprecated/
+results/

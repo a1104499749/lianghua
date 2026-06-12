@@ -1,6 +1,6 @@
 /**
  * AppLayout - Main three-column layout container.
- * Structure: Header + (LeftPanel | CenterPanel | RightPanel) + StatusBar
+ * Structure: Header + (LeftPanel | CenterPanel | RightPanel) + GlobalTaskProgress + StatusBar
  */
 
 import Box from '@mui/material/Box';
@@ -9,7 +9,7 @@ import LeftPanel from './LeftPanel';
 import CenterPanel from './CenterPanel';
 import RightPanel from './RightPanel';
 import StatusBar from './StatusBar';
-import { LAYOUT, COLORS } from '@/config/constants';
+import GlobalTaskProgress from './GlobalTaskProgress';
 
 export default function AppLayout() {
   return (
@@ -25,12 +25,14 @@ export default function AppLayout() {
       <Box
         sx={{
           display: 'flex',
+          flex: 1,
         }}
       >
         <LeftPanel />
         <CenterPanel />
         <RightPanel />
       </Box>
+      <GlobalTaskProgress />
       <StatusBar />
     </Box>
   );

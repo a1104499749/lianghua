@@ -98,6 +98,9 @@ KLINE_TYPE_PRIORITY = [
     "K_1M",        # 1分钟（最低优先级）
 ]
 
+# 长周期K线类型 — 数据量小（上市20年 ≈ 1000根周线/240根月线/80根季线/20根年线），默认全量拉取
+LONG_PERIOD_TYPES = {'K_WEEK', 'K_MON', 'K_QUARTER', 'K_YEAR'}
+
 # 向后兼容
 COMMON_KLINE_TYPES = KLINE_TYPE_PRIORITY
 

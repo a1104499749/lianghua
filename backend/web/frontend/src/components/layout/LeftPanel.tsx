@@ -1,9 +1,10 @@
 /**
- * LeftPanel - Stock list + search + OHLCV snapshot + 9-module navigation.
+ * LeftPanel - Stock list + holdings + search + OHLCV snapshot + 9-module navigation.
  * Width: 240px.
  *
  * Structure:
- *   - StockList (search + stock cards, collapsible, max 20 stocks visible)
+ *   - Tab navigation: 自选股 / 持仓 / custom portfolios
+ *   - StockList or HoldingsList based on active tab (collapsible)
  *   - OHLCV snapshot for active stock
  *   - 9 functional module navigation items
  */
@@ -19,9 +20,12 @@ import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import SettingsIcon from '@mui/icons-material/Settings';
+import Tooltip from '@mui/material/Tooltip';
 import { useQuery } from '@tanstack/react-query';
 import { LAYOUT, COLORS } from '@/config/constants';
 import StockList from '@/features/stockList/StockList';
+import HoldingsList from '@/features/holdings/HoldingsList';
 import { useStockStore } from '@/stores/useStockStore';
 import { useAppStore } from '@/stores/useAppStore';
 import { klineService } from '@/services/klineService';
@@ -37,6 +41,18 @@ import {
   Dashboard,
   AccountBalance,
 } from '@mui/icons-material';
+
+/** Tab definition for the top navigation */
+interface PortfolioTab {
+  id: string;
+  label: string;
+}
+
+/** Built-in tabs + extensible custom portfolios */
+const BUILT_IN_TABS: PortfolioTab[] = [
+  { id: 'watchlist', label: '自选股' },
+  { id: 'holdings', label: '持仓' },
+];
 
 /** 9 functional module navigation items (per UI布局.md §3.4) */
 const MODULES = [
@@ -58,6 +74,9 @@ export default function LeftPanel() {
   const currentPage = useAppStore((s) => s.currentPage);
   const setCurrentPage = useAppStore((s) => s.setCurrentPage);
   const [stockListExpanded, setStockListExpanded] = useState(true);
+
+  // Active portfolio tab (defaults to watchlist)
+  const [activeTab, setActiveTab] = useState<string>('watchlist');
 
   const toggleStockList = useCallback(() => {
     setStockListExpanded((v) => !v);
@@ -91,6 +110,11 @@ export default function LeftPanel() {
     setCurrentStock(stock.code);
   };
 
+  /** When user clicks a holding stock, switch to watchlist tab and select that stock */
+  const handleHoldingStockSelect = useCallback((code: string) => {
+    setCurrentStock(code);
+  }, [setCurrentStock]);
+
   const activeStock: StockInfo | undefined = currentStock
     ? apiStocks.find((s) => s.code === currentStock) ?? {
         code: currentStock,
@@ -107,6 +131,9 @@ export default function LeftPanel() {
     return v >= ref ? COLORS.colorUp : COLORS.colorDown;
   };
 
+  // Get active tab label
+  const activeTabLabel = BUILT_IN_TABS.find((t) => t.id === activeTab)?.label ?? '自选股';
+
   return (
     <Box
       component="aside"
@@ -121,7 +148,57 @@ export default function LeftPanel() {
         flexShrink: 0,
       }}
     >
-      {/* Stock list section - collapsible, max 20 stocks (~28px each + header) */}
+      {/* Portfolio tab navigation */}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          borderBottom: `1px solid ${COLORS.borderColor}`,
+          bgcolor: COLORS.bgSecondary,
+          px: 0.5,
+          flexShrink: 0,
+        }}
+      >
+        {BUILT_IN_TABS.map((tab) => (
+          <Box
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            sx={{
+              flex: 1,
+              textAlign: 'center',
+              py: 0.75,
+              cursor: 'pointer',
+              fontSize: 12,
+              fontWeight: activeTab === tab.id ? 600 : 400,
+              color: activeTab === tab.id ? COLORS.accentPrimary : COLORS.textSecondary,
+              borderBottom: activeTab === tab.id ? `2px solid ${COLORS.accentPrimary}` : '2px solid transparent',
+              transition: 'all 0.15s',
+              '&:hover': {
+                color: COLORS.textPrimary,
+                bgcolor: `${COLORS.accentPrimary}08`,
+              },
+            }}
+          >
+            {tab.label}
+          </Box>
+        ))}
+        {/* Settings button for portfolio management */}
+        <Tooltip title="管理投资组合" placement="right">
+          <IconButton
+            size="small"
+            sx={{
+              color: COLORS.textMuted,
+              p: 0.5,
+              ml: 0.25,
+              '&:hover': { color: COLORS.accentPrimary },
+            }}
+          >
+            <SettingsIcon sx={{ fontSize: 16 }} />
+          </IconButton>
+        </Tooltip>
+      </Box>
+
+      {/* Stock list / Holdings section - collapsible */}
       <Box sx={{ flexShrink: 0 }}>
         {/* Collapse toggle header */}
         <Box
@@ -140,7 +217,7 @@ export default function LeftPanel() {
           }}
         >
           <Typography sx={{ fontSize: 11, fontWeight: 600, color: COLORS.textSecondary }}>
-            自选股
+            {activeTabLabel}
           </Typography>
           <IconButton size="small" sx={{ color: COLORS.textMuted, p: 0 }}>
             {stockListExpanded ? (
@@ -151,7 +228,7 @@ export default function LeftPanel() {
           </IconButton>
         </Box>
 
-        {/* Stock list with max height for ~20 stocks */}
+        {/* Content: StockList or HoldingsList based on active tab */}
         {stockListExpanded && (
           <Box
             sx={{
@@ -161,7 +238,14 @@ export default function LeftPanel() {
               flexDirection: 'column',
             }}
           >
-            <StockList currentStock={activeStock} onStockChange={handleStockChange} />
+            {activeTab === 'watchlist' ? (
+              <StockList currentStock={activeStock} onStockChange={handleStockChange} />
+            ) : activeTab === 'holdings' ? (
+              <HoldingsList
+                currentStock={currentStock}
+                onStockSelect={handleHoldingStockSelect}
+              />
+            ) : null}
           </Box>
         )}
       </Box>

@@ -716,6 +716,56 @@ def api_multi_period(code):
         return jsonify({"error": str(e)})
 
 
+# ===== 市场快照 API =====
+
+@app.route('/api/market_snapshot', methods=['POST'])
+def api_market_snapshot():
+    """获取市场快照（实时行情）"""
+    body = request.get_json(silent=True) or {}
+    code_list = body.get('code_list', [])
+
+    if not code_list:
+        return jsonify({"error": "code_list is required"}), 400
+
+    # 格式化股票代码（确保有市场前缀）
+    formatted_codes = []
+    for code in code_list:
+        code_str = str(code).strip()
+        # 如果代码没有市场前缀，尝试推断
+        if '.' not in code_str:
+            # 6位数字：上海或深圳
+            if len(code_str) == 6 and code_str.isdigit():
+                if code_str.startswith('6'):
+                    code_str = f'SH.{code_str}'
+                elif code_str.startswith('0') or code_str.startswith('3'):
+                    code_str = f'SZ.{code_str}'
+                else:
+                    code_str = f'SZ.{code_str}'  # 默认深圳
+            # 5位数字：港股
+            elif len(code_str) == 5 and code_str.isdigit():
+                code_str = f'HK.{code_str}'
+            # 其他：美股
+            else:
+                code_str = f'US.{code_str.upper()}'
+        formatted_codes.append(code_str)
+
+    try:
+        client = get_client()
+        ok, df = client.get_market_snapshot(formatted_codes)
+        if ok and not df.empty:
+            data = df.to_dict('records')
+            return jsonify(to_json_safe({
+                "code_list": formatted_codes,
+                "data": data,
+                "count": len(data)
+            }))
+        else:
+            return jsonify({"error": "Failed to get market snapshot", "code_list": formatted_codes}), 500
+    except Exception as e:
+        logger.error(f"Market snapshot error: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
 # ===== 策略优化 API =====
 
 @app.route('/api/optimize/<code>', methods=['GET', 'POST'])

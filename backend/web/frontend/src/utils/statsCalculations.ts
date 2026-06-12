@@ -7,14 +7,14 @@
  * - 前端基于原始K线数据实时计算
  */
 
-import type { KlineRecord } from '@/types/stock';
+import type { KLineDataPoint } from '@/types/kline';
 
 /**
  * 计算日收益率序列
  * @param klines K线数据数组
  * @returns 日收益率数组（百分比）
  */
-export function computeDailyReturns(klines: KlineRecord[]): number[] {
+export function computeDailyReturns(klines: KLineDataPoint[]): number[] {
   if (!klines || klines.length < 2) return [];
 
   const returns: number[] = [];
@@ -34,7 +34,7 @@ export function computeDailyReturns(klines: KlineRecord[]): number[] {
  * @param klines K线数据数组
  * @returns 累计收益率数据
  */
-export function computeCumulativeReturns(klines: KlineRecord[]): {
+export function computeCumulativeReturns(klines: KLineDataPoint[]): {
   labels: string[];
   values: number[];
   maxDrawdown: { start: number; end: number; value: number };
@@ -98,7 +98,7 @@ export function computeCumulativeReturns(klines: KlineRecord[]): {
  * @param klines K线数据数组
  * @returns 月度收益率数据
  */
-export function computeMonthlyReturns(klines: KlineRecord[]): {
+export function computeMonthlyReturns(klines: KLineDataPoint[]): {
   labels: string[];
   values: number[];
 } {

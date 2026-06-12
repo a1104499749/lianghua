@@ -74,12 +74,14 @@ const StatCell: React.FC<{
 );
 
 const OHLCVBar: React.FC<OHLCVBarProps> = ({ snapshot, crosshairData, className }) => {
-  // Use crosshair data when hovering, otherwise fallback to snapshot (latest bar)
-  const display = crosshairData ?? snapshot;
+  // When hovering sub-chart, crosshairData has NaN OHLCV — fall back to snapshot for prices
+  const hasOHLCV = crosshairData && !isNaN(crosshairData.open) && !isNaN(crosshairData.close);
+  // Use crosshair OHLCV when hovering main chart, otherwise fallback to snapshot
+  const ohlcvSource = hasOHLCV ? crosshairData : (snapshot ?? null);
 
   // Determine color for close/change based on direction
-  const isUp: boolean = display ? display.close >= display.open : false;
-  const changeColor: string = display
+  const isUp: boolean = ohlcvSource ? ohlcvSource.close >= ohlcvSource.open : false;
+  const changeColor: string = ohlcvSource
     ? isUp
       ? COLORS.colorUp
       : COLORS.colorDown
@@ -112,27 +114,27 @@ const OHLCVBar: React.FC<OHLCVBarProps> = ({ snapshot, crosshairData, className 
       >
         <StatCell
           label="开"
-          value={display ? formatPrice(display.open) : '--'}
+          value={ohlcvSource ? formatPrice(ohlcvSource.open) : '--'}
         />
         <StatCell
           label="高"
-          value={display ? formatPrice(display.high) : '--'}
+          value={ohlcvSource ? formatPrice(ohlcvSource.high) : '--'}
         />
         <StatCell
           label="低"
-          value={display ? formatPrice(display.low) : '--'}
+          value={ohlcvSource ? formatPrice(ohlcvSource.low) : '--'}
         />
         <StatCell
           label="收"
-          value={display ? formatPrice(display.close) : '--'}
+          value={ohlcvSource ? formatPrice(ohlcvSource.close) : '--'}
           color={changeColor}
         />
         <StatCell
           label="量"
-          value={display ? formatVolume(display.volume) : '--'}
+          value={ohlcvSource ? formatVolume(ohlcvSource.volume) : '--'}
         />
-        {/* Visible range high/low (only when hovering and stats available) */}
-        {isHovering && crosshairData?.visibleRange && (
+        {/* Visible range high/low (only when hovering main chart with stats) */}
+        {isHovering && hasOHLCV && crosshairData?.visibleRange && (
           <>
             <StatCell
               label="视高"

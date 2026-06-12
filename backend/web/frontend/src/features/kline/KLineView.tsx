@@ -10,7 +10,7 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { LineData, Time, IChartApi } from 'lightweight-charts';
 import { COLORS, OVERLAY_COLOR_PALETTE } from '@/config/constants';
 import { useStockStore } from '@/stores/useStockStore';
@@ -250,6 +250,44 @@ export default function KLineView() {
     if (chart) chart.timeScale().fitContent();
   }, []);
 
+  // ── Viewport auto-download: fetch more data when user scrolls to left edge ──
+  const queryClient = useQueryClient();
+  const viewportFetchingRef = useRef(false);
+  const handleViewportNeedMoreData = useCallback((earliestTime: string) => {
+    if (!currentStock || viewportFetchingRef.current) return;
+    // Only auto-download for daily and longer periods (minute data is too heavy for auto-fetch)
+    const MINUTE_PERIODS = new Set(['1m', '3m', '5m', '10m', '15m', '30m', '60m', '120m']);
+    if (MINUTE_PERIODS.has(currentPeriod)) return;
+
+    viewportFetchingRef.current = true;
+    // Calculate new start date: go back 1 year from the earliest data point
+    const earliest = new Date(earliestTime);
+    const newStart = new Date(earliest);
+    newStart.setFullYear(newStart.getFullYear() - 1);
+    const startStr = newStart.toISOString().slice(0, 10);
+    // End date: just before the earliest data point
+    const endBeforeEarliest = new Date(earliest);
+    endBeforeEarliest.setDate(endBeforeEarliest.getDate() - 1);
+    const endStr = endBeforeEarliest.toISOString().slice(0, 10);
+
+    console.log(`[KLine] Viewport auto-download: fetching ${currentStock} ${currentPeriod} from ${startStr} to ${endStr}`);
+    klineService.fetchStockWithOptions({
+      code: currentStock,
+      klineTypes: [currentPeriod],
+      start: startStr,
+      end: endStr,
+    }).then((result) => {
+      if (result.success) {
+        console.log(`[KLine] Viewport auto-download complete, refreshing chart...`);
+        queryClient.invalidateQueries({ queryKey: ['kline', currentStock, currentPeriod] });
+      }
+    }).catch((err) => {
+      console.warn(`[KLine] Viewport auto-download failed:`, err);
+    }).finally(() => {
+      viewportFetchingRef.current = false;
+    });
+  }, [currentStock, currentPeriod, queryClient]);
+
   // Auto-fit chart when stock or period changes (new data loaded)
   useEffect(() => {
     const chart = chartInstanceRef.current;
@@ -275,11 +313,14 @@ export default function KLineView() {
           </Box>
           {overlayLines.length > 0 && (
             <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-              {overlayLines.map((line) => (
-                <Box key={line.id} sx={{ px: 0.75, py: 0.2, bgcolor: `${line.color}20`, border: `1px solid ${line.color}40`, borderRadius: 0.5, fontSize: 10, color: line.color, fontWeight: 600, fontFamily: 'monospace' }}>
-                  {line.label}
-                </Box>
-              ))}
+              {overlayLines.map((line) => {
+                const currentValue = crosshairData?.indicators?.find(i => i.label === line.label)?.value;
+                return (
+                  <Box key={line.id} sx={{ px: 0.75, py: 0.2, bgcolor: `${line.color}20`, border: `1px solid ${line.color}40`, borderRadius: 0.5, fontSize: 10, color: line.color, fontWeight: 600, fontFamily: 'monospace' }}>
+                    {line.label}: {currentValue !== undefined ? currentValue.toFixed(2) : '--'}
+                  </Box>
+                );
+              })}
             </Box>
           )}
           {overlayStocks.filter((s) => s.visible).length > 0 && (
@@ -351,6 +392,7 @@ export default function KLineView() {
                   overlayStocks={overlayStockDataArray}
                   onChartReady={handleChartReady}
                   independentResults={independentResults}
+                  onViewportNeedMoreData={handleViewportNeedMoreData}
                 />
 
                 <CrosshairTooltip ref={tooltipRef} />

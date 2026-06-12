@@ -1,7 +1,7 @@
 /**
  * StockCard - Individual stock item in the stock list.
- * Shows stock code, name, market badge, price, change, and delete action.
- * P1-6: Added mock real-time price and change percentage display.
+ * Shows stock code, name, market badge, real-time price, change, and delete action.
+ * P1-6: Price display (now uses real-time snapshot data when available).
  */
 
 import Box from '@mui/material/Box';
@@ -17,31 +17,19 @@ interface StockCardProps {
   isActive: boolean;
   onClick: () => void;
   onDelete: () => void;
+  /** Real-time price from market snapshot (optional) */
+  realPrice?: number;
+  /** Real-time change percent from market snapshot (optional) */
+  realChangePercent?: number;
 }
 
-/**
- * Generate a deterministic mock price from a stock code.
- * TODO: 替换为真实 WebSocket/API 推送的实时价格
- */
-function getMockPrice(code: string): { price: number; changePercent: number } {
-  let hash = 0;
-  for (let i = 0; i < code.length; i++) {
-    hash = ((hash << 5) - hash) + code.charCodeAt(i);
-    hash |= 0;
-  }
-  const base = Math.abs(hash) % 300;
-  const price = base + 10 + Math.sin(Date.now() / 60000 + hash) * 5;
-  const changePercent = ((Math.sin(Date.now() / 120000 + hash * 1.3) * 3) + 0.2);
-  return {
-    price: Math.round(price * 100) / 100,
-    changePercent: Math.round(changePercent * 100) / 100,
-  };
-}
-
-const StockCard: React.FC<StockCardProps> = ({ stock, isActive, onClick, onDelete }) => {
-  const { price, changePercent } = getMockPrice(stock.code);
-  const isPositive = changePercent >= 0;
-  const changeColor = isPositive ? COLORS.colorDown : COLORS.colorUp;
+const StockCard: React.FC<StockCardProps> = ({ stock, isActive, onClick, onDelete, realPrice, realChangePercent }) => {
+  // Use real snapshot price if available; otherwise show "--"
+  const hasRealPrice = realPrice !== undefined && realPrice > 0;
+  const price = hasRealPrice ? realPrice : null;
+  const changePercent = hasRealPrice ? (realChangePercent ?? 0) : null;
+  const isPositive = (changePercent ?? 0) >= 0;
+  const changeColor = isPositive ? COLORS.colorUp : COLORS.colorDown;
 
   return (
     <Box
@@ -102,30 +90,32 @@ const StockCard: React.FC<StockCardProps> = ({ stock, isActive, onClick, onDelet
         </Box>
       </Box>
 
-      {/* P1-6: Price display */}
+      {/* Price display — real snapshot or placeholder */}
       <Box sx={{ textAlign: 'right', mr: 0.5 }}>
         <Typography
           sx={{
             fontSize: 12,
             fontWeight: 600,
-            color: COLORS.textPrimary,
+            color: hasRealPrice ? COLORS.textPrimary : COLORS.textMuted,
             fontFamily: 'monospace',
             lineHeight: 1.2,
           }}
         >
-          {price.toFixed(2)}
+          {price !== null ? price.toFixed(2) : '--'}
         </Typography>
-        <Typography
-          sx={{
-            fontSize: 10,
-            fontWeight: 500,
-            color: changeColor,
-            fontFamily: 'monospace',
-            lineHeight: 1.2,
-          }}
-        >
-          {isPositive ? '+' : ''}{changePercent.toFixed(2)}%
-        </Typography>
+        {changePercent !== null && hasRealPrice && (
+          <Typography
+            sx={{
+              fontSize: 10,
+              fontWeight: 500,
+              color: changeColor,
+              fontFamily: 'monospace',
+              lineHeight: 1.2,
+            }}
+          >
+            {isPositive ? '+' : ''}{changePercent.toFixed(2)}%
+          </Typography>
+        )}
       </Box>
 
       <IconButton

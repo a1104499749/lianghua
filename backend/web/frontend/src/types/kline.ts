@@ -92,6 +92,8 @@ export interface CrosshairDataPoint {
   indicators?: CrosshairIndicatorValue[];
   /** Statistics for the currently visible time range */
   visibleRange?: VisibleRangeStats;
+  /** Cursor pixel position relative to chart container (for tooltip positioning) */
+  cursorPoint?: { x: number; y: number };
 }
 
 /** Trade marker annotation on the chart */

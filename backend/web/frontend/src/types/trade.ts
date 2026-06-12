@@ -16,6 +16,9 @@ export type TradeCategory =
   | 'fee'            // 手续费, 印花税
   | 'other';         // 其他
 
+/** Trade view type for TradePanel */
+export type TradeView = 'details' | 'holdings' | 'by_stock';
+
 /** Single trade record */
 export interface TradeRecord {
   id: string;
@@ -41,8 +44,18 @@ export interface TradeSummary {
   by_stock: TradeByStock[];
 }
 
-/** Trade stats grouped by stock */
+/** Trade stats grouped by stock (backend response) */
 export interface TradeByStock {
+  code: string;
+  name: string;
+  trade_count: number;
+  buy_amount: number;
+  sell_amount: number;
+  net_amount: number;
+}
+
+/** Trade stats grouped by stock (frontend display) */
+export interface ByStockItem {
   code: string;
   name: string;
   trade_count: number;
@@ -55,6 +68,7 @@ export interface TradeByStock {
 export interface TradeFilter {
   code?: string;
   direction?: TradeDirection;
+  category?: string;
   start_date?: string;
   end_date?: string;
   page?: number;
@@ -77,7 +91,7 @@ export interface TradeMarkersResponse {
   markers: TradeMarker[];
 }
 
-/** Holdings record */
+/** Holdings record (from /api/trades/holdings) */
 export interface HoldingRecord {
   code: string;
   name: string;
@@ -87,4 +101,29 @@ export interface HoldingRecord {
   market_value: number;
   unrealized_pnl: number;
   unrealized_pnl_pct: number;
+}
+
+/** Holding (alias for HoldingRecord, for compatibility) */
+export type Holding = HoldingRecord;
+
+/** Market snapshot item (real-time price data) */
+export interface Snapshot {
+  code: string;
+  name: string;
+  price: number;
+  open: number;
+  high: number;
+  low: number;
+  prevClose: number;
+  change: number;
+  changePercent: number;
+  volume: number;
+  turnover: number;
+}
+
+/** Calculated PnL result */
+export interface PnlResult {
+  weightedAvgCost: number;
+  unrealizedPnl: number;
+  unrealizedPnlPct: number;
 }

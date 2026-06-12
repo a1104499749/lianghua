@@ -39,6 +39,32 @@ class FutuClient:
             time.sleep(self._min_interval - elapsed)
         self._last_request_time = time.time()
 
+    def normalize_code(self, code: str) -> str:
+        """
+        标准化股票代码格式（添加市场前缀）
+        - 已有前缀（如 SZ.002594）：直接返回
+        - 6位数字且以6开头（沪市）：返回 SH.代码
+        - 6位数字且以0或3开头（深市）：返回 SZ.代码
+        - 5位数字（港股）：返回 HK.代码
+        - 其他（美股等）：返回 US.代码
+        """
+        code = str(code).strip()
+        if '.' in code:
+            # 已有市场前缀
+            return code
+        if len(code) == 6 and code.isdigit():
+            # A股：沪市(6开头)或深市(0/3开头)
+            if code.startswith('6'):
+                return f'SH.{code}'
+            else:
+                return f'SZ.{code}'
+        elif len(code) == 5 and code.isdigit():
+            # 港股
+            return f'HK.{code}'
+        else:
+            # 美股或其他
+            return f'US.{code.upper()}'
+
     def close(self):
         """关闭连接"""
         if self._quote_ctx:
@@ -59,7 +85,7 @@ class FutuClient:
         获取历史K线数据
 
         Args:
-            code: 股票代码 (如 "SH.601138")
+            code: 股票代码 (如 "SH.601138" 或 "002594")
             start: 开始日期 "YYYY-MM-DD"
             end: 结束日期 "YYYY-MM-DD"
             ktype: K线类型 K_1M/K_5M/K_15M/K_30M/K_60M/K_DAY/K_WEEK/K_MON
@@ -69,6 +95,9 @@ class FutuClient:
         Returns:
             (成功标志, DataFrame)
         """
+        # 标准化股票代码格式
+        code = self.normalize_code(code)
+        
         self._rate_limit()
         ctx = self._get_ctx()
 
@@ -126,6 +155,31 @@ class FutuClient:
         else:
             logger.warning(f"No data returned for {code} {ktype}")
             return True, pd.DataFrame()
+
+    def get_latest_bar(
+        self,
+        code: str,
+        ktype: str = "K_DAY",
+        autype: str = "qfq"
+    ) -> Tuple[bool, pd.DataFrame]:
+        """
+        获取最新一根K线（包括今日未收盘的数据）。
+        
+        request_history_kline 在交易时段可能不包含今日数据，
+        此方法通过 request_history_kline 请求今日当天的数据来补充。
+        对于已收盘的市场，返回的就是今日收盘数据；
+        对于未收盘的市场，返回的是当前实时K线。
+        
+        Args:
+            code: 股票代码
+            ktype: K线类型
+            autype: 复权类型
+        
+        Returns:
+            (成功标志, DataFrame)
+        """
+        today = datetime.now().strftime('%Y-%m-%d')
+        return self.get_history_kline(code, start=today, end=today, ktype=ktype, autype=autype, max_count=1)
 
     def get_history_kl_quota(self, get_detail: bool = False) -> Tuple[bool, dict]:
         """
@@ -194,6 +248,9 @@ class FutuClient:
             ktype: K线类型
             autype: 复权类型
         """
+        # 标准化股票代码格式
+        code = self.normalize_code(code)
+        
         self._rate_limit()
         ctx = self._get_ctx()
 
@@ -235,6 +292,9 @@ class FutuClient:
             start: 开始日期
             end: 结束日期
         """
+        # 标准化股票代码格式
+        code = self.normalize_code(code)
+        
         self._rate_limit()
         ctx = self._get_ctx()
 
@@ -259,6 +319,9 @@ class FutuClient:
 
     def get_capital_distribution(self, code: str) -> Tuple[bool, pd.DataFrame]:
         """获取资金分布（当前快照）"""
+        # 标准化股票代码格式
+        code = self.normalize_code(code)
+        
         self._rate_limit()
         ctx = self._get_ctx()
         from futu import RET_OK
@@ -301,15 +364,18 @@ class FutuClient:
         获取市场快照（实时行情）
 
         Args:
-            code_list: 股票代码列表，如 ["SH.601138", "SZ.002594"]
+            code_list: 股票代码列表，如 ["SH.601138", "SZ.002594"] 或 ["002594", "600905"]
         Returns:
             (成功标志, DataFrame)
         """
+        # 标准化股票代码格式
+        normalized_codes = [self.normalize_code(code) for code in code_list]
+        
         self._rate_limit()
         ctx = self._get_ctx()
         from futu import RET_OK
 
-        ret, data = ctx.get_market_snapshot(code_list)
+        ret, data = ctx.get_market_snapshot(normalized_codes)
         if ret == RET_OK:
             logger.info(f"Got market snapshot for {len(code_list)} stocks")
             return True, data
@@ -430,6 +496,10 @@ class FutuClient:
 
     def get_stock_basicinfo(self, market: str, stock_type: str, code_list: list = None) -> Tuple[bool, pd.DataFrame]:
         """获取股票基本信息"""
+        # 标准化股票代码格式
+        if code_list:
+            code_list = [self.normalize_code(code) for code in code_list]
+        
         self._rate_limit()
         ctx = self._get_ctx()
         from futu import RET_OK, Market, SecurityType
@@ -461,6 +531,9 @@ class FutuClient:
         Returns:
             (成功标志, 字典含 structure_list/report_list/next_key)
         """
+        # 标准化股票代码格式
+        code = self.normalize_code(code)
+        
         try:
             self._rate_limit()
             ctx = self._get_ctx()
@@ -492,6 +565,9 @@ class FutuClient:
         Returns:
             (成功标志, 公司概况字典)
         """
+        # 标准化股票代码格式
+        code = self.normalize_code(code)
+        
         try:
             self._rate_limit()
             ctx = self._get_ctx()
