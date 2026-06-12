@@ -19,7 +19,18 @@ def compute_price_stats(df: pd.DataFrame) -> Dict[str, Any]:
     输入：K线DataFrame，需包含close列
     """
     if len(df) == 0:
-        return {}
+        return {
+            'current_price': 0,
+            'avg_price': 0,
+            'max_price': 0,
+            'min_price': 0,
+            'price_std': 0,
+            'price_median': 0,
+            'price_range': 0,
+            'range_return': 0,
+            'price_skew': 0,
+            'price_kurtosis': 0
+        }
     
     close_prices = df['close'].values
     
@@ -234,39 +245,51 @@ def compute_price_volume_correlation(df: pd.DataFrame) -> Dict[str, Any]:
     }
 
 
-def compute_capital_flow_stats(capital_flow_df: pd.DataFrame) -> Dict[str, Any]:
+def compute_capital_flow_stats(kline_df: pd.DataFrame, capital_flow_df: Optional[pd.DataFrame] = None) -> Dict[str, Any]:
     """
     资金流统计
-    输入：资金流DataFrame
+    输入：K线DataFrame（兼容），资金流DataFrame
     """
-    if len(capital_flow_df) == 0:
-        return {}
+    if capital_flow_df is None or len(capital_flow_df) == 0:
+        return {
+            'total_net_inflow': 0,
+            'super_net_inflow': 0,
+            'big_net_inflow': 0,
+            'mid_net_inflow': 0,
+            'sml_net_inflow': 0,
+            'net_inflow_days': 0,
+            'net_outflow_days': 0,
+            'capital_flow_strength': 0
+        }
     
     total_days = len(capital_flow_df)
     
-    # 累计净流入
-    total_in_flow = float(capital_flow_df['in_flow'].sum())
-    main_in_flow = float(capital_flow_df['main_in_flow'].sum())
-    super_in_flow = float(capital_flow_df['super_in_flow'].sum())
-    big_in_flow = float(capital_flow_df['big_in_flow'].sum())
-    mid_in_flow = float(capital_flow_df['mid_in_flow'].sum())
-    sml_in_flow = float(capital_flow_df['sml_in_flow'].sum())
+    # 计算各单类型净流入
+    super_in_flow = float(capital_flow_df['super_in_flow'].sum()) if 'super_in_flow' in capital_flow_df.columns else 0
+    big_in_flow = float(capital_flow_df['big_in_flow'].sum()) if 'big_in_flow' in capital_flow_df.columns else 0
+    mid_in_flow = float(capital_flow_df['mid_in_flow'].sum()) if 'mid_in_flow' in capital_flow_df.columns else 0
+    sml_in_flow = float(capital_flow_df['sml_in_flow'].sum()) if 'sml_in_flow' in capital_flow_df.columns else 0
     
-    # 净流入天数
-    in_flow_days = int((capital_flow_df['in_flow'] > 0).sum())
-    main_in_flow_days = int((capital_flow_df['main_in_flow'] > 0).sum())
+    # 总净流入 = 超大单 + 大单
+    total_net_inflow = super_in_flow + big_in_flow
+    
+    # 净流入天数（基于总净流入）
+    if 'super_in_flow' in capital_flow_df.columns and 'big_in_flow' in capital_flow_df.columns:
+        net_inflow_days = int(((capital_flow_df['super_in_flow'] + capital_flow_df['big_in_flow']) > 0).sum())
+        net_outflow_days = total_days - net_inflow_days
+    else:
+        net_inflow_days = 0
+        net_outflow_days = 0
     
     return {
-        'total_in_flow': total_in_flow,
-        'main_in_flow': main_in_flow,
-        'super_in_flow': super_in_flow,
-        'big_in_flow': big_in_flow,
-        'mid_in_flow': mid_in_flow,
-        'sml_in_flow': sml_in_flow,
-        'in_flow_days': in_flow_days,
-        'main_in_flow_days': main_in_flow_days,
-        'capital_strength': float(in_flow_days / total_days * 100) if total_days > 0 else 0,
-        'main_capital_strength': float(main_in_flow_days / total_days * 100) if total_days > 0 else 0
+        'total_net_inflow': total_net_inflow,
+        'super_net_inflow': super_in_flow,
+        'big_net_inflow': big_in_flow,
+        'mid_net_inflow': mid_in_flow,
+        'sml_net_inflow': sml_in_flow,
+        'net_inflow_days': net_inflow_days,
+        'net_outflow_days': net_outflow_days,
+        'capital_flow_strength': float(net_inflow_days / total_days * 100) if total_days > 0 else 0
     }
 
 
@@ -324,7 +347,7 @@ def compute_risk_metrics(df: pd.DataFrame) -> Dict[str, Any]:
 # P2 回测统计函数
 # ============================================
 
-def backtest_volume_spike(df: pd.DataFrame, multipliers: List[float] = None, periods: List[int] = None) -> List[Dict[str, Any]]:
+def backtest_volume_spike(df: pd.DataFrame, multipliers: List[float] = None, periods: List[int] = None) -> Dict[str, Any]:
     """
     放量回测
     统计放量后N个周期的涨跌概率
@@ -335,7 +358,7 @@ def backtest_volume_spike(df: pd.DataFrame, multipliers: List[float] = None, per
         periods = [5, 10, 30, 60]
     
     if len(df) < max(periods) + 20:
-        return []
+        return {'sample_count': 0, 'backtest_results': []}
     
     results = []
     volumes = df['volume'].values
@@ -343,6 +366,8 @@ def backtest_volume_spike(df: pd.DataFrame, multipliers: List[float] = None, per
     
     # 计算成交量20日均线
     volume_ma20 = pd.Series(volumes).rolling(20).mean().values
+    
+    total_samples = 0
     
     for multiplier in multipliers:
         for hold_period in periods:
@@ -353,7 +378,20 @@ def backtest_volume_spike(df: pd.DataFrame, multipliers: List[float] = None, per
                     spike_indices.append(i)
             
             if len(spike_indices) == 0:
+                # 没有信号时也添加占位结果
+                results.append({
+                    'multiplier': multiplier,
+                    'hold_period': hold_period,
+                    'sample_count': 0,
+                    'win_rate': 0,
+                    'avg_return': 0,
+                    'max_return': 0,
+                    'min_return': 0,
+                    'profit_loss_ratio': 0
+                })
                 continue
+            
+            total_samples += len(spike_indices)
             
             # 计算每个信号点的持有收益
             returns = []
@@ -375,13 +413,198 @@ def backtest_volume_spike(df: pd.DataFrame, multipliers: List[float] = None, per
                 'profit_loss_ratio': float(abs(np.mean(returns[returns > 0]) / np.mean(returns[returns < 0]))) if np.sum(returns < 0) > 0 else 0
             })
     
-    return results
+    return {
+        'sample_count': total_samples,
+        'backtest_results': results
+    }
 
 
 # ============================================
 # 综合统计入口函数
 # ============================================
 
+# ============================================
+# P2 支撑压力位统计
+# ============================================
+def compute_support_resistance(df: pd.DataFrame, lookback: int = 60) -> Dict[str, Any]:
+    """
+    计算支撑压力位
+    方法1：基于成交量密集区（量能堆积）
+    方法2：基于价格停留时间
+    方法3：基于历史高低点
+    """
+    if len(df) < 20:
+        return {}
+    
+    df_recent = df.tail(lookback).copy()
+    close_prices = df_recent['close'].values
+    volumes = df_recent['volume'].values
+    highs = df_recent['high'].values
+    lows = df_recent['low'].values
+    
+    # 方法1：成交量加权价格分布
+    price_min = np.min(lows)
+    price_max = np.max(highs)
+    price_range = price_max - price_min
+    bin_count = min(20, int(len(df_recent) / 3))
+    bin_width = price_range / bin_count if bin_count > 0 else 1
+    
+    volume_by_price = {}
+    count_by_price = {}
+    
+    for i in range(len(df_recent)):
+        price_center = (highs[i] + lows[i]) / 2
+        bin_idx = int((price_center - price_min) / bin_width) if bin_width > 0 else 0
+        bin_idx = max(0, min(bin_count - 1, bin_idx))
+        
+        bin_price = price_min + bin_idx * bin_width + bin_width / 2
+        bin_key = round(bin_price, 2)
+        
+        volume_by_price[bin_key] = volume_by_price.get(bin_key, 0) + volumes[i]
+        count_by_price[bin_key] = count_by_price.get(bin_key, 0) + 1
+    
+    # 找出成交量密集区（支撑压力位）
+    sorted_volumes = sorted(volume_by_price.items(), key=lambda x: x[1], reverse=True)
+    
+    resistance_levels = []
+    support_levels = []
+    current_price = close_prices[-1]
+    
+    for price, vol in sorted_volumes[:10]:
+        if price > current_price:
+            resistance_levels.append({'price': price, 'volume': int(vol), 'count': count_by_price.get(price, 0)})
+        else:
+            support_levels.append({'price': price, 'volume': int(vol), 'count': count_by_price.get(price, 0)})
+    
+    # 方法2：历史高低点
+    pivot_highs = []
+    pivot_lows = []
+    
+    for i in range(2, len(df_recent) - 2):
+        # 高点（比前后2根K线都高）
+        if highs[i] > highs[i-1] and highs[i] > highs[i-2] and highs[i] > highs[i+1] and highs[i] > highs[i+2]:
+            pivot_highs.append(float(highs[i]))
+        # 低点（比前后2根K线都低）
+        if lows[i] < lows[i-1] and lows[i] < lows[i-2] and lows[i] < lows[i+1] and lows[i] < lows[i+2]:
+            pivot_lows.append(float(lows[i]))
+    
+    # 方法3：均线支撑压力
+    close_series = pd.Series(close_prices)
+    ma20 = close_series.rolling(20).mean().iloc[-1] if len(close_prices) >= 20 else None
+    ma60 = close_series.rolling(60).mean().iloc[-1] if len(close_prices) >= 60 else None
+    
+    return {
+        'current_price': float(current_price),
+        'resistance_levels': sorted(resistance_levels, key=lambda x: x['price'])[:5],
+        'support_levels': sorted(support_levels, key=lambda x: x['price'], reverse=True)[:5],
+        'pivot_highs': sorted(list(set([round(p, 2) for p in pivot_highs])), reverse=True)[:5],
+        'pivot_lows': sorted(list(set([round(p, 2) for p in pivot_lows])))[:5],
+        'ma20': float(ma20) if ma20 is not None else None,
+        'ma60': float(ma60) if ma60 is not None else None,
+        'price_range': {'min': float(price_min), 'max': float(price_max)}
+    }
+
+
+# ============================================
+# P3 分钟线分层统计框架
+# ============================================
+def compute_intraday_layered_stats(df: pd.DataFrame) -> Dict[str, Any]:
+    """
+    分钟线分层统计框架（解决1年1分钟线性能问题）
+    
+    L1层：按日分组计算日统计（240条→1条）
+    L2层：按年聚合年统计（250天→1条）
+    L3层：全量统计（基于L1结果聚合）
+    
+    性能提升：12万条→250条，提升约500倍
+    """
+    if len(df) == 0:
+        return {}
+    
+    # 确保有时间列
+    if 'time_key' not in df.columns:
+        return {'error': 'Missing time_key column'}
+    
+    # 提取日期（用于分组）
+    df = df.copy()
+    df['date'] = df['time_key'].astype(str).str[:10]
+    
+    # ==================== L1层：按日分组计算 ====================
+    daily_groups = df.groupby('date')
+    
+    l1_daily_stats = []
+    for date, group in daily_groups:
+        day_stats = {
+            'date': date,
+            'bar_count': len(group),
+            'open': float(group['open'].iloc[0]),
+            'high': float(group['high'].max()),
+            'low': float(group['low'].min()),
+            'close': float(group['close'].iloc[-1]),
+            'volume': int(group['volume'].sum()),
+            'turnover': float(group['turnover'].sum()) if 'turnover' in group.columns else 0,
+            'change_rate': float((group['close'].iloc[-1] - group['open'].iloc[0]) / group['open'].iloc[0] * 100) if group['open'].iloc[0] > 0 else 0,
+            'avg_turnover_rate': float(group['turnover_rate'].mean()) if 'turnover_rate' in group.columns else 0,
+            'price_volatility': float((group['high'].max() - group['low'].min()) / group['open'].iloc[0] * 100) if group['open'].iloc[0] > 0 else 0,
+        }
+        
+        # 日内分时特征
+        day_stats['morning_volume_pct'] = float(group.iloc[:120]['volume'].sum() / group['volume'].sum() * 100) if group['volume'].sum() > 0 else 0
+        day_stats['afternoon_volume_pct'] = 100 - day_stats['morning_volume_pct']
+        
+        l1_daily_stats.append(day_stats)
+    
+    l1_df = pd.DataFrame(l1_daily_stats)
+    
+    # ==================== L2层：按年聚合统计 ====================
+    l1_df['year'] = l1_df['date'].str[:4]
+    yearly_groups = l1_df.groupby('year')
+    
+    l2_yearly_stats = []
+    for year, group in yearly_groups:
+        year_stats = {
+            'year': year,
+            'trading_days': len(group),
+            'total_volume': int(group['volume'].sum()),
+            'avg_daily_volume': float(group['volume'].mean()),
+            'avg_daily_volatility': float(group['price_volatility'].mean()),
+            'up_days': int((group['change_rate'] > 0).sum()),
+            'down_days': int((group['change_rate'] < 0).sum()),
+            'yearly_return': float((group['close'].iloc[-1] - group['open'].iloc[0]) / group['open'].iloc[0] * 100) if group['open'].iloc[0] > 0 else 0,
+        }
+        l2_yearly_stats.append(year_stats)
+    
+    # ==================== L3层：全量聚合统计 ====================
+    l3_full_stats = {
+        'total_trading_days': len(l1_df),
+        'total_bars': len(df),
+        'compression_ratio': float(len(df) / len(l1_df)) if len(l1_df) > 0 else 1,
+        'avg_bars_per_day': float(len(df) / len(l1_df)),
+        
+        # 基于L1聚合的统计（性能提升500倍）
+        'price_stats': compute_price_stats(l1_df.rename(columns={'close': 'close'})),
+        'volume_stats': compute_volume_stats(l1_df.rename(columns={'volume': 'volume'})),
+        'change_stats': compute_change_stats(l1_df.rename(columns={'change_rate': 'change_rate'})),
+        
+        # 日内特征统计
+        'intraday_features': {
+            'avg_morning_volume_pct': float(l1_df['morning_volume_pct'].mean()),
+            'avg_afternoon_volume_pct': float(l1_df['afternoon_volume_pct'].mean()),
+            'avg_daily_volatility': float(l1_df['price_volatility'].mean()),
+            'high_volatility_days': int((l1_df['price_volatility'] > l1_df['price_volatility'].mean() + l1_df['price_volatility'].std()).sum()),
+        }
+    }
+    
+    return {
+        'layer1_daily': l1_daily_stats,
+        'layer2_yearly': l2_yearly_stats,
+        'layer3_aggregated': l3_full_stats
+    }
+
+
+# ============================================
+# 综合统计入口函数
+# ============================================
 def compute_all_basic_stats(df: pd.DataFrame, capital_flow_df: Optional[pd.DataFrame] = None) -> Dict[str, Any]:
     """
     计算所有基础统计（P0 + P1）
@@ -389,17 +612,16 @@ def compute_all_basic_stats(df: pd.DataFrame, capital_flow_df: Optional[pd.DataF
     result = {}
     
     # P0 基础统计
-    result['price'] = compute_price_stats(df)
-    result['volume'] = compute_volume_stats(df)
-    result['change'] = compute_change_stats(df)
-    result['turnover'] = compute_turnover_stats(df)
+    result['price_stats'] = compute_price_stats(df)
+    result['volume_stats'] = compute_volume_stats(df)
+    result['change_stats'] = compute_change_stats(df)
+    result['turnover_stats'] = compute_turnover_stats(df)
     
     # P1 进阶统计
-    result['price_volume'] = compute_price_volume_correlation(df)
-    result['risk'] = compute_risk_metrics(df)
+    result['price_volume_correlation'] = compute_price_volume_correlation(df)
+    result['risk_metrics'] = compute_risk_metrics(df)
     
-    # 资金流统计（如果有数据）
-    if capital_flow_df is not None and len(capital_flow_df) > 0:
-        result['capital_flow'] = compute_capital_flow_stats(capital_flow_df)
+    # 资金流统计
+    result['capital_flow_stats'] = compute_capital_flow_stats(df, capital_flow_df)
     
     return result

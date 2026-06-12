@@ -189,3 +189,49 @@ def get_fetch_log():
         return jsonify({"code": 0, "data": records})
     except Exception as e:
         return jsonify({"code": -1, "error": str(e)})
+
+
+# ===== P2: 支撑压力位 API =====
+@stats_bp.route('/api/stats/<code>/support_resistance')
+def get_support_resistance(code):
+    """获取支撑压力位统计"""
+    kline_type = request.args.get('granularity', request.args.get('kline_type', 'K_DAY'))
+    start = request.args.get('start')
+    end = request.args.get('end')
+    lookback = int(request.args.get('lookback', 60))
+    try:
+        result = _cache.compute_support_resistance_levels(code, kline_type, start, end, lookback)
+        return jsonify({"code": 0, "data": result})
+    except Exception as e:
+        logger.error(f"Support resistance error for {code}: {e}")
+        return jsonify({"code": -1, "error": str(e)})
+
+
+# ===== P2: 放量回测 API =====
+@stats_bp.route('/api/stats/<code>/volume_spike_backtest')
+def get_volume_spike_backtest(code):
+    """放量回测统计 - 统计放量信号后持有N周期的胜率"""
+    kline_type = request.args.get('granularity', request.args.get('kline_type', 'K_DAY'))
+    start = request.args.get('start')
+    end = request.args.get('end')
+    try:
+        result = _cache.compute_volume_spike_backtest(code, kline_type, start, end)
+        return jsonify({"code": 0, "data": result})
+    except Exception as e:
+        logger.error(f"Volume spike backtest error for {code}: {e}")
+        return jsonify({"code": -1, "error": str(e)})
+
+
+# ===== P3: 分钟线分层统计 API =====
+@stats_bp.route('/api/stats/<code>/intraday_layered')
+def get_intraday_layered_stats(code):
+    """分钟线分层统计 - 解决1年1分钟线性能问题"""
+    granularity = request.args.get('granularity', 'K_1M')
+    start = request.args.get('start')
+    end = request.args.get('end')
+    try:
+        result = _cache.compute_intraday_layered_stats(code, granularity, start, end)
+        return jsonify({"code": 0, "data": result})
+    except Exception as e:
+        logger.error(f"Intraday layered stats error for {code}: {e}")
+        return jsonify({"code": -1, "error": str(e)})

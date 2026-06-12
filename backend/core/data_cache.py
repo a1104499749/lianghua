@@ -12,7 +12,12 @@ from datetime import datetime, timedelta
 from typing import Optional, List, Tuple
 
 # 统计算法库
-from .stats_algorithms import compute_all_basic_stats
+from .stats_algorithms import (
+    compute_all_basic_stats,
+    backtest_volume_spike,
+    compute_support_resistance,
+    compute_intraday_layered_stats
+)
 import pandas as pd
 import numpy as np
 from scipy import stats as scipy_stats
@@ -961,11 +966,6 @@ class DataCache:
         # 调用统计算法库计算P0+P1所有统计
         algorithm_stats = compute_all_basic_stats(df, capital_flow_df)
 
-        # 构建兼容格式的返回结果（保持原有接口不变）
-        pv_stats = algorithm_stats.get("price_volume", {})
-        change_stats = algorithm_stats.get("change", {})
-        turnover_stats = algorithm_stats.get("turnover", {})
-
         stats = {
             "code": code,
             "kline_type": kline_type,
@@ -973,27 +973,85 @@ class DataCache:
             "count": len(df),
             "price_stats": algorithm_stats.get("price", {}),
             "volume_stats": algorithm_stats.get("volume", {}),
-            "change_stats": change_stats,
-            "turnover_stats": turnover_stats,
-            "price_volume_correlation": pv_stats,
+            "change_stats": algorithm_stats.get("change", {}),
+            "turnover_stats": algorithm_stats.get("turnover", {}),
+            "price_volume_correlation": algorithm_stats.get("price_volume", {}),
             "capital_flow_stats": algorithm_stats.get("capital_flow", {}),
             "risk_metrics": algorithm_stats.get("risk", {}),
-            # 兼容原有字段
-            "combined_stats": {
-                "avg_change_pct": change_stats.get("avg_change_rate", 0),
-                "max_change_pct": change_stats.get("max_change_up", 0),
-                "min_change_pct": change_stats.get("max_change_down", 0),
-                "up_days": change_stats.get("up_days", 0),
-                "down_days": change_stats.get("down_days", 0),
-                "win_rate": change_stats.get("win_rate", 0),
-                "limit_up_count": change_stats.get("limit_up_days", 0),
-                "limit_down_count": change_stats.get("limit_down_days", 0),
-                "price_volume_corr": pv_stats.get("correlation_coefficient", 0),
-                "turnover_rate_avg": turnover_stats.get("avg_turnover_rate", 0),
-            }
         }
 
         return stats
+
+    # ===== P2 放量回测API =====
+
+    def compute_volume_spike_backtest(self, code: str, kline_type: str = "K_DAY",
+                                       start: str = None, end: str = None,
+                                       multipliers: list = None, periods: list = None) -> dict:
+        """
+        放量回测API
+        统计放量信号后持有N周期的胜率和盈亏比
+        """
+        df = self.get_cached_kline(code, kline_type, start, end)
+        if df.empty:
+            return {"error": "No data available"}
+
+        # 调用统计算法库
+        backtest_results = backtest_volume_spike(df, multipliers, periods)
+
+        return {
+            "code": code,
+            "kline_type": kline_type,
+            "period": {"start": start, "end": end},
+            "sample_count": len(df),
+            "backtest_results": backtest_results
+        }
+
+    # ===== P2 支撑压力位API =====
+
+    def compute_support_resistance_levels(self, code: str, kline_type: str = "K_DAY",
+                                           start: str = None, end: str = None,
+                                           lookback: int = 60) -> dict:
+        """
+        支撑压力位统计API
+        基于成交量密集区、历史高低点、均线计算支撑压力位
+        """
+        df = self.get_cached_kline(code, kline_type, start, end)
+        if df.empty:
+            return {"error": "No data available"}
+
+        # 调用统计算法库
+        sr_result = compute_support_resistance(df, lookback)
+
+        return {
+            "code": code,
+            "kline_type": kline_type,
+            "period": {"start": start, "end": end},
+            "lookback": lookback,
+            **sr_result
+        }
+
+    # ===== P3 分钟线分层统计API =====
+
+    def compute_intraday_layered_stats(self, code: str, granularity: str = "K_1M",
+                                        start: str = None, end: str = None) -> dict:
+        """
+        分钟线分层统计API（解决1年1分钟线性能问题）
+        L1: 按日分组 → L2: 按年聚合 → L3: 全量统计
+        性能提升：12万条→250条，提升约500倍
+        """
+        df = self.get_cached_kline(code, granularity, start, end)
+        if df.empty:
+            return {"error": "No intraday data available"}
+
+        # 调用分层统计算法
+        layered_result = compute_intraday_layered_stats(df)
+
+        return {
+            "code": code,
+            "granularity": granularity,
+            "period": {"start": start, "end": end},
+            **layered_result
+        }
 
     def compute_intraday_stats(self, code: str, granularity: str = "K_1M",
                                 date: str = None) -> dict:
