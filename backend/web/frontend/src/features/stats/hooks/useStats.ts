@@ -3,7 +3,7 @@
  * P0-P3完整统计Hook
  * 纯净版 - 无兼容性代码
  */
-import { useApiQuery } from '@/hooks/useApi';
+import { useApiQuery, useApiMutation } from '@/hooks/useApi';
 import { statsService } from '@/services/statsService';
 import type { StatsParams } from '@/types/stats';
 import { STALE_TIMES } from '@/config/constants';
@@ -86,5 +86,30 @@ export function useDataSummary() {
     ['stats', 'summary'],
     () => statsService.getDataSummary(),
     { staleTime: STALE_TIMES.stats }
+  );
+}
+
+/**
+ * 清理统计结果 Mutation
+ */
+export function useClearStats() {
+  return useApiMutation(
+    (code: string) => statsService.clearStats(code),
+    {
+      invalidateKeys: [['stats'], ['stats', 'summary']],
+    }
+  );
+}
+
+/**
+ * 重新计算统计结果 Mutation
+ */
+export function useRecalculateStats() {
+  return useApiMutation(
+    ({ code, params }: { code: string; params?: { kline_type?: string; start?: string; end?: string } }) =>
+      statsService.recalculateStats(code, params),
+    {
+      invalidateKeys: [['stats'], ['stats', 'summary']],
+    }
   );
 }

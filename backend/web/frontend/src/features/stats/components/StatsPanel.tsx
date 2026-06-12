@@ -7,7 +7,10 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Divider from '@mui/material/Divider';
 import Chip from '@mui/material/Chip';
+import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
+import Snackbar from '@mui/material/Snackbar';
+import Alert from '@mui/material/Alert';
 import { Line, Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -23,7 +26,14 @@ import {
 } from 'chart.js';
 import { COLORS } from '@/config/constants';
 import { useStockStore } from '@/stores/useStockStore';
-import { useStockStats, useSupportResistanceStats, useVolumeSpikeBacktest, useIntradayLayeredStats } from '../hooks/useStats';
+import {
+  useStockStats,
+  useSupportResistanceStats,
+  useVolumeSpikeBacktest,
+  useIntradayLayeredStats,
+  useClearStats,
+  useRecalculateStats,
+} from '../hooks/useStats';
 import GranularitySelector from './GranularitySelector';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import type { GranularityType, TimeRangePreset } from '@/types/common';
@@ -144,6 +154,13 @@ export default function StatsPanel() {
   const [range, setRange] = useState<TimeRangePreset>('90d');
   const [statsMode, setStatsMode] = useState<StatsMode>('combined');
 
+  // Snackbar状态
+  const [snackbar, setSnackbar] = useState<{
+    open: boolean;
+    message: string;
+    severity: 'success' | 'error' | 'info';
+  }>({ open: false, message: '', severity: 'info' });
+
   // P0+P1: 基础统计
   const { data: stats, isLoading, error } = useStockStats(currentStock, { granularity, range });
 
@@ -155,6 +172,55 @@ export default function StatsPanel() {
 
   // P3: 分钟线分层统计
   const { data: intradayLayeredData } = useIntradayLayeredStats(currentStock, { granularity: 'K_1M', range });
+
+  // 统计结果持久化操作
+  const clearStatsMutation = useClearStats();
+  const recalculateStatsMutation = useRecalculateStats();
+
+  // 清理统计结果
+  const handleClearStats = async () => {
+    if (!currentStock) return;
+    try {
+      const result = await clearStatsMutation.mutateAsync(currentStock);
+      setSnackbar({
+        open: true,
+        message: result.data?.message || '统计结果清理成功',
+        severity: 'success',
+      });
+    } catch (err) {
+      setSnackbar({
+        open: true,
+        message: '统计结果清理失败',
+        severity: 'error',
+      });
+    }
+  };
+
+  // 重新计算统计结果
+  const handleRecalculateStats = async () => {
+    if (!currentStock) return;
+    try {
+      const result = await recalculateStatsMutation.mutateAsync({
+        code: currentStock,
+        params: { kline_type: granularity },
+      });
+      setSnackbar({
+        open: true,
+        message: result.data?.message || '统计结果重新计算成功',
+        severity: 'success',
+      });
+    } catch (err) {
+      setSnackbar({
+        open: true,
+        message: '统计结果重新计算失败',
+        severity: 'error',
+      });
+    }
+  };
+
+  const handleCloseSnackbar = () => {
+    setSnackbar((prev) => ({ ...prev, open: false }));
+  };
 
   const showPrice = statsMode === 'combined' || statsMode === 'price';
   const showVolume = statsMode === 'combined' || statsMode === 'volume';
@@ -352,6 +418,39 @@ export default function StatsPanel() {
         range={range}
         onRangeChange={setRange}
       />
+
+      {/* 统计结果持久化操作按钮 */}
+      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={handleClearStats}
+          disabled={!currentStock || clearStatsMutation.isPending}
+          sx={{
+            fontSize: 11,
+            height: 28,
+            borderColor: COLORS.borderColor,
+            color: COLORS.textSecondary,
+            '&:hover': { bgcolor: `${COLORS.accentPrimary}10`, borderColor: COLORS.accentPrimary },
+          }}
+        >
+          {clearStatsMutation.isPending ? '清理中...' : '清理统计'}
+        </Button>
+        <Button
+          size="small"
+          variant="contained"
+          onClick={handleRecalculateStats}
+          disabled={!currentStock || recalculateStatsMutation.isPending}
+          sx={{
+            fontSize: 11,
+            height: 28,
+            bgcolor: COLORS.accentPrimary,
+            '&:hover': { bgcolor: `${COLORS.accentPrimary}dd` },
+          }}
+        >
+          {recalculateStatsMutation.isPending ? '计算中...' : '重新统计'}
+        </Button>
+      </Box>
 
       {isLoading && (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
@@ -602,6 +701,22 @@ export default function StatsPanel() {
         </>
       )}
       </Box>
+
+      {/* 操作结果反馈 Snackbar */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={3000}
+        onClose={handleCloseSnackbar}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          onClose={handleCloseSnackbar}
+          severity={snackbar.severity}
+          sx={{ width: '100%' }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </ErrorBoundary>
   );
 }

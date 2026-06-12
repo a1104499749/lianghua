@@ -235,3 +235,84 @@ def get_intraday_layered_stats(code):
     except Exception as e:
         logger.error(f"Intraday layered stats error for {code}: {e}")
         return jsonify({"code": -1, "error": str(e)})
+
+
+# ===== 统计结果持久化管理 API =====
+
+@stats_bp.route('/api/stats/<code>/clear', methods=['DELETE'])
+def clear_stats(code):
+    """
+    清理指定股票的所有统计结果
+    DELETE /api/stats/<code>/clear
+    """
+    try:
+        deleted_count = _cache.clear_stat_results(code)
+        return jsonify({
+            "code": 0,
+            "data": {
+                "code": code,
+                "deleted_count": deleted_count,
+                "message": f"成功清理 {deleted_count} 条统计结果"
+            }
+        })
+    except Exception as e:
+        logger.error(f"Clear stats error for {code}: {e}")
+        return jsonify({"code": -1, "error": str(e)})
+
+
+@stats_bp.route('/api/stats/<code>/recalculate', methods=['POST'])
+def recalculate_stats(code):
+    """
+    重新计算并保存指定股票的所有P0-P3统计结果
+    POST /api/stats/<code>/recalculate
+    Body: {
+        "kline_type": "K_DAY",  // 可选，默认K_DAY
+        "start": "2023-01-01",  // 可选
+        "end": "2024-01-01"     // 可选
+    }
+    """
+    data = request.get_json() or {}
+    kline_type = data.get('kline_type', data.get('granularity', 'K_DAY'))
+    start = data.get('start')
+    end = data.get('end')
+
+    try:
+        # 1. 先清理旧数据
+        deleted_count = _cache.clear_stat_results(code)
+        logger.info(f"Cleared {deleted_count} old stats for {code}")
+
+        # 2. 重新计算并保存所有统计（save_result=True）
+        results = {}
+
+        # P0+P1: 量价统计
+        pv_result = _cache.compute_price_volume_stats(code, kline_type, start, end, save_result=True)
+        results["price_volume"] = "success" if "error" not in pv_result else "failed"
+
+        # P2: 放量回测
+        vs_result = _cache.compute_volume_spike_backtest(code, kline_type, start, end, save_result=True)
+        results["volume_spike_backtest"] = "success" if "error" not in vs_result else "failed"
+
+        # P2: 支撑压力位
+        sr_result = _cache.compute_support_resistance_levels(code, kline_type, start, end, save_result=True)
+        results["support_resistance"] = "success" if "error" not in sr_result else "failed"
+
+        # P3: 分钟线分层统计（仅对分钟线粒度有效）
+        if kline_type in ['K_1M', 'K_5M', 'K_30M', 'K_60M']:
+            il_result = _cache.compute_intraday_layered_stats(code, kline_type, start, end, save_result=True)
+            results["intraday_layered"] = "success" if "error" not in il_result else "failed"
+        else:
+            results["intraday_layered"] = "skipped (not intraday granularity)"
+
+        return jsonify({
+            "code": 0,
+            "data": {
+                "code": code,
+                "kline_type": kline_type,
+                "cleared_count": deleted_count,
+                "results": results,
+                "message": "统计结果重新计算完成"
+            }
+        })
+    except Exception as e:
+        logger.error(f"Recalculate stats error for {code}: {e}")
+        return jsonify({"code": -1, "error": str(e)})

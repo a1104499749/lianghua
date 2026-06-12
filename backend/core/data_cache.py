@@ -151,16 +151,11 @@ class DataCache:
             CREATE TABLE IF NOT EXISTS stat_results (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 code TEXT NOT NULL,
-                stat_type TEXT NOT NULL,
-                granularity TEXT NOT NULL,
-                time_key TEXT NOT NULL,
-                open REAL, high REAL, low REAL, close REAL,
-                volume INTEGER, turnover REAL,
-                avg_price REAL, price_range REAL,
-                amplitude REAL, change_pct REAL,
-                turnover_rate REAL, volume_ratio REAL,
-                trade_count INTEGER,
-                extra_json TEXT,
+                stat_type TEXT NOT NULL,      -- price/volume/price_volume/capital_flow/risk/backtest/support_resistance/intraday
+                granularity TEXT NOT NULL,    -- K_1M/K_5M/K_DAY等
+                time_key TEXT NOT NULL,       -- 统计时间维度/范围标识
+                data_json TEXT,               -- JSON格式存储完整统计结果
+                computed_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 UNIQUE(code, stat_type, granularity, time_key)
             )
         """)
@@ -797,23 +792,16 @@ class DataCache:
 
     def save_stat_result(self, code: str, stat_type: str, granularity: str,
                          time_key: str, data: dict):
-        """保存统计结果"""
+        """保存统计结果（使用JSON格式存储完整结果）"""
+        import json
         conn = self._get_conn()
         conn.execute("""
             INSERT OR REPLACE INTO stat_results
-            (code, stat_type, granularity, time_key,
-             open, high, low, close, volume, turnover,
-             avg_price, price_range, amplitude, change_pct,
-             turnover_rate, volume_ratio, trade_count, extra_json)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (code, stat_type, granularity, time_key, data_json, computed_at)
+            VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
         """, (
             code, stat_type, granularity, time_key,
-            data.get('open'), data.get('high'), data.get('low'), data.get('close'),
-            data.get('volume'), data.get('turnover'),
-            data.get('avg_price'), data.get('price_range'),
-            data.get('amplitude'), data.get('change_pct'),
-            data.get('turnover_rate'), data.get('volume_ratio'),
-            data.get('trade_count'), data.get('extra_json')
+            json.dumps(data, ensure_ascii=False, default=str)
         ))
         conn.commit()
         conn.close()
@@ -823,25 +811,19 @@ class DataCache:
         """批量保存统计结果"""
         if not records:
             return 0
+        import json
         conn = self._get_conn()
         count = 0
         for rec in records:
             try:
+                time_key = rec.pop('time_key', '')
                 conn.execute("""
                     INSERT OR REPLACE INTO stat_results
-                    (code, stat_type, granularity, time_key,
-                     open, high, low, close, volume, turnover,
-                     avg_price, price_range, amplitude, change_pct,
-                     turnover_rate, volume_ratio, trade_count, extra_json)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    (code, stat_type, granularity, time_key, data_json, computed_at)
+                    VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                 """, (
-                    code, stat_type, granularity, rec.get('time_key'),
-                    rec.get('open'), rec.get('high'), rec.get('low'), rec.get('close'),
-                    rec.get('volume'), rec.get('turnover'),
-                    rec.get('avg_price'), rec.get('price_range'),
-                    rec.get('amplitude'), rec.get('change_pct'),
-                    rec.get('turnover_rate'), rec.get('volume_ratio'),
-                    rec.get('trade_count'), rec.get('extra_json')
+                    code, stat_type, granularity, time_key,
+                    json.dumps(rec, ensure_ascii=False, default=str)
                 ))
                 count += 1
             except Exception as e:
@@ -849,6 +831,36 @@ class DataCache:
         conn.commit()
         conn.close()
         return count
+
+    def clear_stat_results(self, code: str, stat_type: str = None,
+                           granularity: str = None) -> int:
+        """
+        清理指定股票的统计结果
+        Args:
+            code: 股票代码
+            stat_type: 统计类型（None表示全部）
+            granularity: K线粒度（None表示全部）
+        Returns:
+            删除的记录数
+        """
+        conn = self._get_conn()
+        conditions = ["code=?"]
+        params = [code]
+
+        if stat_type:
+            conditions.append("stat_type=?")
+            params.append(stat_type)
+        if granularity:
+            conditions.append("granularity=?")
+            params.append(granularity)
+
+        where_clause = " AND ".join(conditions)
+        cursor = conn.execute(f"DELETE FROM stat_results WHERE {where_clause}", params)
+        deleted = cursor.rowcount
+        conn.commit()
+        conn.close()
+        logger.info(f"Cleared {deleted} stat results for {code}")
+        return deleted
 
     def get_stat_results(self, code: str, stat_type: str = None,
                          granularity: str = None, start: str = None,
@@ -950,7 +962,8 @@ class DataCache:
     # ===== 统计计算方法 =====
 
     def compute_price_volume_stats(self, code: str, kline_type: str = "K_DAY",
-                                    start: str = None, end: str = None) -> dict:
+                                    start: str = None, end: str = None,
+                                    save_result: bool = False) -> dict:
         """
         计算量价统计数据
         返回按量和按价的统计结果
@@ -980,13 +993,19 @@ class DataCache:
             "risk_metrics": algorithm_stats.get("risk", {}),
         }
 
+        # 持久化保存统计结果
+        if save_result:
+            time_key = f"{start or 'start'}_{end or 'end'}"
+            self.save_stat_result(code, "price_volume", kline_type, time_key, stats)
+
         return stats
 
     # ===== P2 放量回测API =====
 
     def compute_volume_spike_backtest(self, code: str, kline_type: str = "K_DAY",
                                        start: str = None, end: str = None,
-                                       multipliers: list = None, periods: list = None) -> dict:
+                                       multipliers: list = None, periods: list = None,
+                                       save_result: bool = False) -> dict:
         """
         放量回测API
         统计放量信号后持有N周期的胜率和盈亏比
@@ -998,7 +1017,7 @@ class DataCache:
         # 调用统计算法库
         backtest_results = backtest_volume_spike(df, multipliers, periods)
 
-        return {
+        result = {
             "code": code,
             "kline_type": kline_type,
             "period": {"start": start, "end": end},
@@ -1006,11 +1025,19 @@ class DataCache:
             "backtest_results": backtest_results
         }
 
+        # 持久化保存统计结果
+        if save_result:
+            time_key = f"{start or 'start'}_{end or 'end'}"
+            self.save_stat_result(code, "volume_spike_backtest", kline_type, time_key, result)
+
+        return result
+
     # ===== P2 支撑压力位API =====
 
     def compute_support_resistance_levels(self, code: str, kline_type: str = "K_DAY",
                                            start: str = None, end: str = None,
-                                           lookback: int = 60) -> dict:
+                                           lookback: int = 60,
+                                           save_result: bool = False) -> dict:
         """
         支撑压力位统计API
         基于成交量密集区、历史高低点、均线计算支撑压力位
@@ -1022,7 +1049,7 @@ class DataCache:
         # 调用统计算法库
         sr_result = compute_support_resistance(df, lookback)
 
-        return {
+        result = {
             "code": code,
             "kline_type": kline_type,
             "period": {"start": start, "end": end},
@@ -1030,10 +1057,18 @@ class DataCache:
             **sr_result
         }
 
+        # 持久化保存统计结果
+        if save_result:
+            time_key = f"{start or 'start'}_{end or 'end'}"
+            self.save_stat_result(code, "support_resistance", kline_type, time_key, result)
+
+        return result
+
     # ===== P3 分钟线分层统计API =====
 
     def compute_intraday_layered_stats(self, code: str, granularity: str = "K_1M",
-                                        start: str = None, end: str = None) -> dict:
+                                        start: str = None, end: str = None,
+                                        save_result: bool = False) -> dict:
         """
         分钟线分层统计API（解决1年1分钟线性能问题）
         L1: 按日分组 → L2: 按年聚合 → L3: 全量统计
@@ -1046,12 +1081,19 @@ class DataCache:
         # 调用分层统计算法
         layered_result = compute_intraday_layered_stats(df)
 
-        return {
+        result = {
             "code": code,
             "granularity": granularity,
             "period": {"start": start, "end": end},
             **layered_result
         }
+
+        # 持久化保存统计结果
+        if save_result:
+            time_key = f"{start or 'start'}_{end or 'end'}"
+            self.save_stat_result(code, "intraday_layered", granularity, time_key, result)
+
+        return result
 
     def compute_intraday_stats(self, code: str, granularity: str = "K_1M",
                                 date: str = None) -> dict:
