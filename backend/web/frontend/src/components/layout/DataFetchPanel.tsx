@@ -16,6 +16,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
 import CancelIcon from '@mui/icons-material/Cancel';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import { useQueryClient } from '@tanstack/react-query';
 import { COLORS } from '@/config/constants';
 import { useStockStore } from '@/stores/useStockStore';
 import { useAppStore } from '@/stores/useAppStore';
@@ -33,10 +34,15 @@ const PERIOD_OPTIONS: PeriodOption[] = [
   { key: 'K_DAY', label: '日线', value: 'day' },
   { key: 'K_WEEK', label: '周线', value: 'week' },
   { key: 'K_MON', label: '月线', value: 'month' },
+  { key: 'K_QUARTER', label: '季线', value: 'quarter' },
+  { key: 'K_YEAR', label: '年线', value: 'year' },
+  { key: 'K_120M', label: '120分钟', value: '120m' },
   { key: 'K_60M', label: '60分钟', value: '60m' },
   { key: 'K_30M', label: '30分钟', value: '30m' },
   { key: 'K_15M', label: '15分钟', value: '15m' },
+  { key: 'K_10M', label: '10分钟', value: '10m' },
   { key: 'K_5M', label: '5分钟', value: '5m' },
+  { key: 'K_3M', label: '3分钟', value: '3m' },
   { key: 'K_1M', label: '1分钟', value: '1m' },
 ];
 
@@ -52,6 +58,7 @@ function getTodayDate(): string {
 
 export default function DataFetchPanel() {
   const currentStock = useStockStore((s) => s.currentStock);
+  const queryClient = useQueryClient();
 
   // Selected periods (default: day, week, month)
   const [selectedPeriods, setSelectedPeriods] = useState<Set<string>>(
@@ -114,6 +121,10 @@ export default function DataFetchPanel() {
       if (result.success) {
         setResults(result.data || null);
         setStatus('success');
+        // Invalidate kline query cache so the chart refreshes with new data
+        if (currentStock) {
+          queryClient.invalidateQueries({ queryKey: ['kline', currentStock] });
+        }
       } else {
         setErrorMsg(result.error || '拉取失败');
         setStatus('error');
@@ -122,7 +133,7 @@ export default function DataFetchPanel() {
       setErrorMsg(err instanceof Error ? err.message : '拉取失败');
       setStatus('error');
     }
-  }, [currentStock, selectedPeriods, startDate, endDate, forceRefresh, status]);
+  }, [currentStock, selectedPeriods, startDate, endDate, forceRefresh, status, queryClient]);
 
   // Compute summary counts
   const summary = useMemo(() => {

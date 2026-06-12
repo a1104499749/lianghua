@@ -1,434 +1,441 @@
-# 数据流分析文档
+# 数据流分析文档 (Data Flow Analysis)
+
+> 最后更新: 2026-06-12 — 反映 React + TypeScript 前端 + Flask Python 后端的完整数据流。
 
 ## 一、系统整体数据流架构
 
 ```
-┌──────────────────────────────────────────────────────────────────────┐
-│                         前端 (浏览器)                                 │
-│  ┌─────────────┐  ┌─────────────┐  ┌──────────────┐                 │
-│  │  KLineManager│  │ FactorManager│  │ StatsManager │  ...           │
-│  │  (kline.js)  │  │(factor.js)  │  │ (stats.js)   │                 │
-│  └──────┬───────┘  └──────┬──────┘  └──────┬───────┘                 │
-│         │                 │                │                          │
-│         └────────────┬────┴────────────────┘                          │
-│                      │ HTTP fetch() / WebSocket                       │
-└──────────────────────┼───────────────────────────────────────────────┘
-                       │
-                       ▼
-┌──────────────────────────────────────────────────────────────────────┐
-│                    Flask 后端 (web/app.py)                            │
-│  ┌──────────────────────────────────────────────────────────────┐    │
-│  │                    API 路由层 (Blueprint)                     │    │
-│  │  /api/kline/<code>          → K线数据                        │    │
-│  │  /api/indicator/<code>      → 技术指标                       │    │
-│  │  /api/factors/*             → 因子分析                       │    │
-│  │  /api/backtest/<code>       → 回测                           │    │
-│  │  /api/alerts/*              → 预警                           │    │
-│  │  /api/stats/*               → 统计分析                       │    │
-│  │  /api/risk/*                → 风控配置                       │    │
-│  │  /api/fetch_all             → 一键获取数据                   │    │
-│  │  /api/capital_flow/<code>   → 资金流                         │    │
-│  └──────────────────────┬───────────────────────────────────────┘    │
-│                         │                                            │
-│           ┌─────────────┴──────────────┐                             │
-│           ▼                            ▼                              │
-│  ┌─────────────────┐         ┌──────────────────┐                    │
-│  │  DataCache       │         │  FutuClient       │                   │
-│  │ (data_cache.py)  │         │ (futu_client.py)  │                   │
-│  │ SQLite 缓存层    │         │ 富途 OpenD API    │                   │
-│  └────────┬────────┘         └────────┬─────────┘                    │
-│           │                           │                               │
-└───────────┼───────────────────────────┼──────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        前端 React + TypeScript (port 3000)               │
+│                                                                         │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌────────────┐  │
+│  │ KLineView    │  │DataFetchPanel│  │ useIndicator │  │ useStocks  │  │
+│  │ (K线图表)    │  │(数据拉取面板)│  │ Calculation  │  │ (股票列表) │  │
+│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘  └─────┬──────┘  │
+│         │                 │                 │                 │          │
+│  ┌──────┴─────────────────┴─────────────────┴─────────────────┴──────┐  │
+│  │                React Query (@tanstack/react-query)                │  │
+│  │              queryKey: ['kline', code, period]                    │  │
+│  │              staleTime: 60s / refetchOnWindowFocus: false         │  │
+│  └─────────────────────────────┬─────────────────────────────────────┘  │
+│                                │                                        │
+│  ┌─────────────────────────────┴─────────────────────────────────────┐  │
+│  │  Services Layer (klineService.ts / apiClient.ts / wsService.ts)   │  │
+│  │  HTTP GET/POST + WebSocket (flask_sock)                           │  │
+│  └─────────────────────────────┬─────────────────────────────────────┘  │
+│                                │                                        │
+│  ┌─────────────────────────────┴─────────────────────────────────────┐  │
+│  │  Zustand Stores (useStockStore / useAppStore / useNoteStore)      │  │
+│  │  currentStock, currentPeriod, progress, crosshairData             │  │
+│  └───────────────────────────────────────────────────────────────────┘  │
+└──────────────────────────────────┼──────────────────────────────────────┘
+                                   │ HTTP / WebSocket
+                                   ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│                     Flask 后端 (port 5023)                                │
+│  ┌────────────────────────────────────────────────────────────────────┐  │
+│  │  app.py — 核心路由                                                 │  │
+│  │    /api/kline/<code>          K线数据（返回全部缓存或指定范围）     │  │
+│  │    /api/kline/<code>/with_ma  带均线的K线                          │  │
+│  │    /api/stocks                股票列表                             │  │
+│  │    /api/backtest/<code>       回测                                 │  │
+│  │    /api/anomaly/<code>        异常检测                             │  │
+│  │                                                                    │  │
+│  │  web/api/data_ops.py — 数据操作蓝图                                │  │
+│  │    POST /api/fetch_stock      单股票智能获取（缺口检测+分页）      │  │
+│  │    POST /api/fetch_all        一键获取所有股票（后台线程+WS进度）  │  │
+│  │    GET  /api/fetch_status     获取进度状态                         │  │
+│  │    POST /api/fetch_cancel     取消正在运行的获取任务               │  │
+│  │    GET  /api/data_coverage    数据覆盖度查询                       │  │
+│  │    GET  /api/search_stocks    搜索股票                             │  │
+│  │                                                                    │  │
+│  │  web/api/indicators.py — 技术指标蓝图                              │  │
+│  │  web/api/alerts.py     — 预警规则蓝图                              │  │
+│  │  web/api/stats.py      — 统计分析蓝图                              │  │
+│  │  web/api/risk.py       — 风控配置蓝图                              │  │
+│  │  web/api/factors.py    — 因子分析蓝图                              │  │
+│  │  web/api/trade_records.py — 交易记录蓝图                           │  │
+│  │  web/api/finance.py    — 财务报表蓝图                              │  │
+│  └───────────────────────┬────────────────────────────────────────────┘  │
+│                          │                                               │
+│            ┌─────────────┴──────────────┐                                │
+│            ▼                            ▼                                │
+│  ┌─────────────────┐         ┌──────────────────┐                       │
+│  │  DataCache       │         │  FutuClient       │                      │
+│  │ (data_cache.py)  │         │ (futu_client.py)  │                      │
+│  │ SQLite 缓存层    │         │ 富途 OpenD 封装   │                      │
+│  │ 17张表           │         │ 连接管理/限流/分页│                      │
+│  └────────┬────────┘         └────────┬─────────┘                       │
+│           │                           │                                  │
+└───────────┼───────────────────────────┼──────────────────────────────────┘
             │                           │
             ▼                           ▼
    ┌─────────────────┐        ┌──────────────────┐
-   │ data/            │        │ 富途 OpenD 服务   │
-   │ quant_cache.db   │        │ (本地 127.0.0.1   │
-   │ (SQLite 文件)    │        │  端口 11111)       │
+   │ data/            │        │ 富途 OpenD 网关   │
+   │ quant_cache.db   │        │ 127.0.0.1:11111  │
+   │ (SQLite 文件)    │        │ (本地常驻进程)    │
    └─────────────────┘        └──────────────────┘
 ```
 
 ---
 
-## 二、前端如何获取数据
+## 二、前端数据获取流程
 
-### 2.1 数据获取方式
+### 2.1 技术栈
 
-前端通过 **两种方式** 获取数据：
+| 层 | 技术 | 职责 |
+|---|---|---|
+| **状态管理** | Zustand (`useStockStore`, `useAppStore`) | 全局状态：当前股票、周期、WS进度 |
+| **数据请求** | React Query (`@tanstack/react-query`) | 缓存、自动重试、staleTime管理 |
+| **HTTP 客户端** | axios (`apiClient.ts`) | 统一的请求发送、拦截器 |
+| **WebSocket** | `wsService.ts` + `useWebSocket.ts` | 实时进度、预警、回测结果推送 |
+| **类型定义** | TypeScript (`types/kline.ts`, `types/common.ts`) | KLinePeriod, KLineDataPoint 等 |
 
-| 方式 | 用途 | 触发场景 |
-|------|------|----------|
-| **HTTP REST API** (`fetch()`) | 请求式获取 | 用户切换股票、切换周期、点击按钮 |
-| **WebSocket** (`ws`) | 推送式获取 | 进度更新、回测结果、预警通知、异常检测 |
-
-### 2.2 核心 API 端点清单
-
-| API 路由 | 方法 | 功能 | 响应格式 |
-|----------|------|------|----------|
-| `/api/kline/<code>` | GET | 获取K线数据 | `{code, type, data: [...], source}` |
-| `/api/kline/<code>/with_ma` | GET | 获取带均线的K线 | `{code, type, ma_type, periods, data}` |
-| `/api/indicator/<code>` | GET | 获取技术指标 | `{indicators: {MA: {...}, MACD: {...}}}` |
-| `/api/factors/list` | GET | 获取因子列表 | `{factors: [...]}` |
-| `/api/factors/calculate` | POST | 计算因子值 | `{factor, data: [...]}` |
-| `/api/factors/ic_analysis` | POST | IC分析 | `{ic_series, ic_mean, ic_ir}` |
-| `/api/factors/pick_stocks` | POST | 多因子选股 | `{scores, top_stocks}` |
-| `/api/backtest/<code>` | GET | 运行回测 | `{strategy, trades, metrics}` |
-| `/api/fetch_all` | POST | 一键获取所有数据 | `{code, message, total}` |
-| `/api/fetch_status` | GET | 数据获取进度 | `{running, progress, total}` |
-| `/api/capital_flow/<code>` | GET | 资金流数据 | `{code, data: [...], source}` |
-| `/api/anomaly/<code>` | GET | 异常检测 | `{anomalies: [...]}` |
-| `/api/alerts/*` | GET/POST | 预警规则管理 | 规则列表/操作结果 |
-| `/api/risk/*` | GET/POST | 风控配置 | 配置/预设方案 |
-| `/api/stats/*` | GET | 统计分析 | 统计结果 |
-
-### 2.3 典型数据获取流程
-
-**流程1：用户点击股票 → 加载K线数据**
+### 2.2 K线数据获取 — 核心流程
 
 ```
-用户点击 "SH.601138 工业富联"
+用户选择股票/周期 → useStockStore 更新 currentStock + currentPeriod
     │
     ▼
-AppState.currentStock = "SH.601138"
+KLineView.tsx useQuery 触发
+    queryKey: ['kline', currentStock, currentPeriod]
+    queryFn:  klineService.getKLine(code, { type: period })
     │
     ▼
-KLineManager.loadKlineData("SH.601138", "day")
+klineService.getKLine()
+    → apiClient.get(`/api/kline/${code}`, { params: { type: 'day' } })
+    → axios 序列化参数为 URL query: /api/kline/SH.601138?type=day
     │
     ▼
-fetch("/api/kline/SH.601138?type=day&start=2025-06-09&end=2026-06-09")
+后端 /api/kline/<code> (app.py)
+    1. kline_type = request.args.get('type', 'day')     → 'day'
+    2. start = request.args.get('start')                → None (无日期参数)
+    3. end   = request.args.get('end')                  → None
+    4. ktype = kl_map.get(kline_type, 'K_DAY')          → 'K_DAY'
+    5. cache.get_cached_kline(code, ktype, None, None)  → 全部缓存数据
+    6. _normalize_kline_records(data, ktype)            → 标准化时间格式
+    7. return { code, type, data: [...], source: 'cache' }
     │
     ▼
-后端处理（详见第三节）
+前端接收 JSON
+    → klineService 解包: apiRes.data (KLineDataPoint[])
+    → React Query 缓存结果 (staleTime: 60s)
     │
     ▼
-返回 JSON: {code: "SH.601138", type: "day", data: [{time_key, open, high, low, close, volume, ...}, ...]}
-    │
-    ▼
-KLineManager.klineData = data
-    │
-    ▼
-KLineManager.updateChart()  → 渲染 TradingView K线图
-    │
-    ▼
-IndicatorManager.loadIndicators()  → 叠加技术指标
-    │
-    ▼
-fetch("/api/indicator/SH.601138?type=day&indicators=MA,MACD,RSI&params=MA:5,10,20,60;MACD:12,26,9")
-    │
-    ▼
-返回指标数据 → 在K线图上叠加渲染
+KLineView 渲染
+    → klineData 传入 KLineChart 组件
+    → useIndicatorCalculation(klineData) 计算叠加指标/独立指标
+    → KLineChart 内部通过 adapter 转换为 TradingView Lightweight Charts 格式
+    → chart.timeScale().fitContent() 自适应视口
 ```
 
-**流程2：一键获取所有数据**
+### 2.3 一键拉取数据 — 完整流程
 
 ```
-用户点击 "一键获取数据" 按钮
+用户在 DataFetchPanel 选择周期 + 日期范围 → 点击"一键拉取数据"
     │
     ▼
-OneClickOps.fetchAllData()
+DataFetchPanel.handleFetch()
+    → klineService.fetchStockWithOptions({
+        code, klineTypes: ['K_DAY', 'K_1M', ...],
+        start: '2023-06-12', end: '2026-06-12', force: false
+      })
+    → POST /api/fetch_stock
     │
     ▼
-fetch("/api/fetch_all", {method: "POST", body: {kline_types: ["K_DAY"]}})
+后端 data_ops.py fetch_single_stock()
+    │
+    ├── 检查 Futu API 额度 (get_history_kl_quota)
+    │
+    ├── 遍历 kline_types:
+    │   │
+    │   ├── 智能模式 (force=false):
+    │   │   ├── cache.find_data_gaps() — 检测数据库缺口
+    │   │   ├── 仅拉取缺失时间段
+    │   │   └── 对每个 gap: client.get_history_kline(gap_start, gap_end, ktype)
+    │   │
+    │   └── 强制模式 (force=true):
+    │       └── client.get_history_kline(start, end, ktype) — 全量拉取
+    │
+    ├── FutuClient.get_history_kline() 内部:
+    │   ├── 构建安全的 kl_map (getattr 兼容不同 SDK 版本)
+    │   ├── 分页循环 (max_pages=50 安全限制):
+    │   │   └── ctx.request_history_kline(code, page_req_key=...)
+    │   └── pd.concat(all_data) 合并所有页
+    │
+    ├── cache.save_kline(code, ktype, df) — INSERT OR REPLACE 写入 SQLite
+    ├── cache.log_fetch(code, ktype, count) — 记录获取日志
+    │
+    ├── 每个 ktype 完成后 WebSocket 推送进度:
+    │   { type: "progress", task_id: "fetch_single",
+    │     progress: 50, current: 1, total: 2,
+    │     detail: "正在获取 XX 的 日线 数据（分钟数据量大，请耐心等待）..." }
+    │
+    └── 返回 { code: 0, data: { "K_DAY": { count: 582, status: "success" }, ... } }
     │
     ▼
-后端启动后台线程，遍历 STOCK_CODES 列表
-    │
-    ▼
-每只股票 → FutuClient.get_history_kline() → DataCache.save_kline()
-    │
-    ▼
-WebSocket 推送进度: {type: "progress", task_id: "data_fetch", progress: 50, ...}
-    │
-    ▼
-前端 handleProgress() 更新进度条 UI
+DataFetchPanel 收到响应
+    ├── setResults(result.data) — 显示每个周期的数据条数
+    ├── setStatus('success') — 显示绿色成功提示
+    └── queryClient.invalidateQueries({ queryKey: ['kline', currentStock] })
+        → 使 React Query 缓存失效
+        → KLineView 的 useQuery 自动重新请求 /api/kline/<code>
+        → 图表刷新显示最新数据
 ```
 
-### 2.4 前端工具函数 `Utils.apiRequest`
+### 2.4 WebSocket 进度推送
 
-所有 HTTP 请求通过统一的工具函数发送：
-
-```javascript
-// web/static/js/app.js
-async apiRequest(url, options = {}) {
-    const response = await fetch(url, {
-        headers: { 'Content-Type': 'application/json' },
-        ...options
-    });
-    return await response.json();
-}
 ```
+后端 → flask_sock → WebSocket → wsService.ts → useWebSocket.ts → useAppStore
+    │
+    ├── progress 类型 → setProgress() → progressPercent / progressMessage
+    │   ├── DataFetchPanel 内联进度条 (LinearProgress)
+    │   └── WebSocketProgress 全局底部进度条
+    │
+    ├── anomaly 类型 → 异常事件通知
+    ├── backtest_result 类型 → 回测结果推送
+    └── alert 类型 → 预警触发通知
+```
+
+### 2.5 K线周期类型 (KLinePeriod)
+
+前端支持 13 种 K 线周期，与后端 `kl_map` 完全对齐:
+
+| KLinePeriod | 后端 ktype | 显示标签 | PeriodSelector | DataFetchPanel |
+|---|---|---|---|---|
+| `'1m'` | `K_1M` | 1分 | Yes | Yes |
+| `'3m'` | `K_3M` | 3分 | Yes | Yes |
+| `'5m'` | `K_5M` | 5分 | Yes | Yes |
+| `'10m'` | `K_10M` | 10分 | Yes | Yes |
+| `'15m'` | `K_15M` | 15分 | Yes | Yes |
+| `'30m'` | `K_30M` | 30分 | Yes | Yes |
+| `'60m'` | `K_60M` | 60分 | Yes | Yes |
+| `'120m'` | `K_120M` | 120分 | Yes | Yes |
+| `'day'` | `K_DAY` | 日线 | Yes | Yes |
+| `'week'` | `K_WEEK` | 周线 | Yes | Yes |
+| `'month'` | `K_MON` | 月线 | Yes | Yes |
+| `'quarter'` | `K_QUARTER` | 季线 | Yes | Yes |
+| `'year'` | `K_YEAR` | 年线 | Yes | Yes |
 
 ---
 
-## 三、前端获取到的数据保存在哪里
+## 三、后端数据流详解
 
-### 3.1 前端数据存储方式
-
-**前端没有使用 `localStorage`、`sessionStorage` 或 `IndexedDB`。**
-
-所有数据保存在 **JavaScript 内存变量** 中，具体位置：
-
-| 模块 | 变量名 | 存储内容 | 生命周期 |
-|------|--------|----------|----------|
-| `KLineManager` | `this.klineData` | 当前股票的K线数据数组 | 切换股票时更新 |
-| `KLineManager` | `this.overlayStocks` | 叠加股票的数据 | 手动添加/移除 |
-| `AppState` | `indicators` | 当前激活的指标列表 | 全局持久 |
-| `AppState` | `indicatorParams` | 指标参数配置 | 全局持久 |
-| `AppState` | `currentStock` | 当前选中股票代码 | 切换时更新 |
-| `AppState` | `currentPeriod` | 当前K线周期 | 切换时更新 |
-| `FactorManager` (factor.js) | 内部状态 | 因子分析结果 | 页面切换时清空 |
-| `StatsManager` (stats.js) | 内部状态 | 统计分析结果 | 页面切换时清空 |
-
-### 3.2 数据生命周期
-
-```
-┌─────────────────────────────────────────────────┐
-│              前端 JavaScript 内存                │
-│                                                 │
-│  AppState.currentStock ──持久──→ 全局状态        │
-│  AppState.indicators   ──持久──→ 全局状态        │
-│                                                 │
-│  KLineManager.klineData ──临时──→ 切换股票时覆盖  │
-│  因子分析结果            ──临时──→ 切换Tab时清空   │
-│  统计分析结果            ──临时──→ 切换Tab时清空   │
-│  回测结果                ──临时──→ 刷新时丢失      │
-│                                                 │
-└─────────────────────────────────────────────────┘
-
-刷新页面 → 所有临时数据丢失 → 重新从API获取
-```
-
-### 3.3 后端数据存储（持久化）
-
-所有数据的 **持久化存储** 在后端 SQLite 数据库中：
-
-```
-data/quant_cache.db
-├── kline_cache          ← K线数据缓存（核心表）
-├── capital_flow_cache   ← 资金流数据缓存
-├── plate_cache          ← 板块信息缓存
-├── plate_stock_list     ← 板块成分股列表
-├── industry_analysis_cache ← 行业分析缓存
-├── anomaly_events       ← 异常事件记录
-├── backtest_results     ← 回测结果
-├── alert_rules          ← 预警规则
-├── alert_logs           ← 预警触发日志
-├── stat_results         ← 统计分析结果
-├── stat_annotations     ← 统计标注
-└── fetch_log            ← 数据获取记录
-```
-
----
-
-## 四、SQL没有数据时，前端请求数据的处理流程
-
-这是系统设计中最关键的 **"缓存穿透"处理机制**。
-
-### 4.1 核心策略：Cache-Aside（旁路缓存）模式
-
-```
-前端请求数据
-    │
-    ▼
-┌──────────────────────────────────────────┐
-│ 后端 API 处理                             │
-│                                          │
-│  1. 查 SQLite 缓存                       │
-│     ├── 有数据 → 直接返回 (source: "cache")│
-│     └── 无数据 ↓                          │
-│                                          │
-│  2. 调用 Futu OpenD API 获取实时数据      │
-│     ├── 成功 → 写入缓存 → 返回 (source: "api") │
-│     └── 失败 ↓                            │
-│                                          │
-│  3. 返回空数据 + 错误信息                 │
-│     {data: [], error: "No data available"}│
-└──────────────────────────────────────────┘
-```
-
-### 4.2 具体代码实现
-
-**K线数据获取** (`/api/kline/<code>`)：
+### 3.1 `/api/kline/<code>` — K线数据读取
 
 ```python
-# web/app.py 第136-168行
+# web/app.py
 @app.route('/api/kline/<code>')
 def api_kline(code):
-    # 1. 先查缓存
-    cache = get_cache()
-    cached = cache.get_cached_kline(code, ktype, start, end)
+    kline_type = request.args.get('type', 'day')
+    start = request.args.get('start') or request.args.get('start_date')  # 兼容两种参数名
+    end   = request.args.get('end')   or request.args.get('end_date')
+
+    ktype = kl_map.get(kline_type, "K_DAY")  # 13种完整映射
+
+    # 1. 查缓存 — 无日期参数时返回全部数据
+    cached = cache.get_cached_kline(code, ktype, start, end)  # None = 不过滤
 
     if not cached.empty:
-        # 缓存命中 → 直接返回
-        data = cached.to_dict('records')
-        return jsonify({"code": code, "data": data, "source": "cache"})
+        data = _normalize_kline_records(cached.to_dict('records'), ktype)
+        return { code, type, data, source: "cache" }
 
-    # 2. 缓存未命中 → 从 Futu API 获取
-    try:
-        client = get_client()
-        ok, df = client.get_history_kline(code, start=start, end=end, ktype=ktype)
-        if ok and not df.empty:
-            cache.save_kline(code, ktype, df)  # 写入缓存
-            data = df.to_dict('records')
-            return jsonify({"code": code, "data": data, "source": "api"})
-    except Exception as e:
-        logger.error(f"Fetch kline error: {e}")
+    # 2. 缓存未命中 → 调 Futu API
+    ok, df = client.get_history_kline(code, start=start, end=end, ktype=ktype)
+    if ok:
+        cache.save_kline(code, ktype, df)
+        return { code, type, data, source: "api" }
 
-    # 3. 都失败 → 返回空数据
-    return jsonify({"code": code, "data": [], "error": "No data available"})
+    # 3. 都没有 → 返回空
+    return { code, type, data: [], error: "No data available" }
 ```
 
-**资金流数据获取** (`/api/capital_flow/<code>`)：
+**关键行为**: 当前端不传 `start`/`end` 参数时（默认行为），后端返回 SQLite 中该股票的**全部**缓存数据，不做任何日期截断。
+
+### 3.2 `POST /api/fetch_stock` — 单股票智能获取
 
 ```python
-# web/app.py 第479-500行
-@app.route('/api/capital_flow/<code>')
-def api_capital_flow(code):
-    cache = get_cache()
-    cached = cache.get_cached_capital_flow(code, period, start, end)
+# web/api/data_ops.py
+def fetch_single_stock():
+    code = data['code']                     # "SH.601138"
+    kline_types = data['kline_types']       # ["K_DAY", "K_1M", ...]
+    start = data.get('start', '1年前')      # "2023-06-12"
+    end = data.get('end', '今天')           # "2026-06-12"
+    force = data.get('force', False)
 
-    if not cached.empty:
-        return jsonify({"code": code, "data": cached.to_dict('records'), "source": "cache"})
-
-    try:
-        client = get_client()
-        ok, df = client.get_capital_flow(code, period_type=period, start=start, end=end)
-        if ok and not df.empty:
-            cache.save_capital_flow(code, period, df)
-            return jsonify({"code": code, "data": df.to_dict('records'), "source": "api"})
-    except Exception as e:
-        return jsonify({"error": str(e)})
+    for ktype in kline_types:
+        if not force:
+            # 智能模式: 检测数据库缺口，只拉取缺失部分
+            gaps = cache.find_data_gaps(code, ktype, start, end)
+            for gap_start, gap_end in gaps:
+                ok, df = client.get_history_kline(code, start=gap_start, end=gap_end, ktype=ktype)
+                cache.save_kline(code, ktype, df)
+        else:
+            # 强制模式: 全量拉取（INSERT OR REPLACE 覆盖旧数据）
+            ok, df = client.get_history_kline(code, start=start, end=end, ktype=ktype)
+            cache.save_kline(code, ktype, df)
 ```
 
-### 4.3 不同场景的处理方式
-
-| 场景 | 后端行为 | 前端表现 |
-|------|----------|----------|
-| **缓存有数据** | 直接从SQLite返回，`source: "cache"` | 正常渲染图表 |
-| **缓存无数据，Futu API成功** | 从API获取 → 写入缓存 → 返回，`source: "api"` | 正常渲染（首次加载稍慢） |
-| **缓存无数据，Futu API失败** | 返回 `{data: [], error: "No data available"}` | 显示空图表 + Toast错误提示 |
-| **Futu OpenD 未启动** | 抛出连接异常 | 显示错误信息 |
-
-### 4.4 技术指标和因子的处理
-
-技术指标和因子计算 **不直接请求外部数据**，而是基于已缓存的K线数据进行计算：
+### 3.3 FutuClient 分页机制
 
 ```python
-# web/api/indicators.py
-@indicator_bp.route('/api/indicator/<code>')
-def get_indicators(code):
-    cache = get_cache()
-    df = cache.get_cached_kline(code, ktype, start, end)
+# core/futu_client.py
+def get_history_kline(self, code, start, end, ktype, max_count=1000):
+    # 安全构建 kl_map — 兼容不同 Futu SDK 版本
+    _kl_candidates = ["K_1M", "K_3M", "K_5M", ..., "K_YEAR"]
+    kl_map = {k: getattr(KLType, k) for k in _kl_candidates if hasattr(KLType, k)}
 
-    if df.empty:
-        return jsonify({"error": "No kline data available. Please fetch data first."})
+    all_data = []
+    page_req_key = None
+    max_pages = 50  # 安全限制，防止无限分页
 
-    # 基于缓存数据计算指标
-    indicators = calculate_indicators(df, indicators_str, params_str)
-    return jsonify({"indicators": indicators})
+    while page_count < max_pages:
+        ret, data, page_req_key = ctx.request_history_kline(
+            code, start, end, ktype, max_count, page_req_key
+        )
+        all_data.append(data)
+        if not page_req_key:
+            break
+
+    return pd.concat(all_data)  # 合并所有页
 ```
 
-### 4.5 回测的处理
+**数据量估算**:
+- 1分钟 K线，3年 ≈ 175,000 条 → 约175次分页请求 → 可能需要3-5分钟
+- 日线，3年 ≈ 750 条 → 1次请求 → 约1秒
+- 后端在拉取分钟数据时会推送提示 "分钟数据量大，请耐心等待"
 
-回测同样依赖缓存数据，**不会自动触发数据获取**：
+### 3.4 时间格式标准化
 
 ```python
-# web/app.py 第264-273行
-df = cache.get_cached_kline(code, ktype, start, end)
-
-if df.empty:
-    broadcast_progress({
-        "task_id": "backtest",
-        "progress": 0,
-        "detail": "无数据，请先获取K线数据",
-        "status": "error"
-    })
-    return jsonify({"error": "No data. Please fetch kline data first."})
+# web/app.py
+def _normalize_kline_records(records, kline_type):
+    """
+    日线/周线/月线: time_key = "YYYY-MM-DD" (截断时间部分)
+    分钟线:         time_key = "YYYY-MM-DDTHH:MM:SS" (ISO格式，TradingView v5要求)
+    """
 ```
 
 ---
 
-## 五、数据流向总结图
+## 四、SQLite 缓存层
+
+### 4.1 数据库结构
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                        完整数据流向                                  │
-│                                                                     │
-│  富途 OpenD ──→ FutuClient ──→ DataCache (SQLite) ──→ Flask API    │
-│  (外部数据源)    (数据获取层)    (持久化缓存层)         (服务层)      │
-│                                                                     │
-│                        ┌─────────────────────────────┐              │
-│                        │         Flask API           │              │
-│                        │  ┌───────────────────────┐  │              │
-│                        │  │ 1. 查缓存             │  │              │
-│                        │  │ 2. 缓存无 → 调外部API │  │              │
-│                        │  │ 3. 写缓存             │  │              │
-│                        │  │ 4. 返回JSON           │  │              │
-│                        │  └───────────────────────┘  │              │
-│                        └──────────────┬──────────────┘              │
-│                                       │                             │
-│                    ┌──────────────────┼──────────────────┐          │
-│                    │ HTTP JSON       │ WebSocket         │          │
-│                    ▼                 ▼                   │          │
-│            ┌──────────────┐  ┌──────────────┐           │          │
-│            │ K线/指标/因子 │  │ 进度/预警/   │           │          │
-│            │ (请求-响应)   │  │ 异常/回测结果│           │          │
-│            └──────┬───────┘  │ (服务端推送) │           │          │
-│                   │          └──────┬───────┘           │          │
-│                   ▼                 ▼                   │          │
-│            ┌──────────────────────────────┐             │          │
-│            │     前端 JavaScript 内存      │             │          │
-│            │  KLineManager.klineData      │             │          │
-│            │  AppState.indicators         │             │          │
-│            │  各模块内部状态               │             │          │
-│            └──────────────────────────────┘             │          │
-│                         │                               │          │
-│                         ▼                               │          │
-│            ┌──────────────────────────────┐             │          │
-│            │     TradingView / Chart.js   │             │          │
-│            │     (图表渲染层)              │             │          │
-│            └──────────────────────────────┘             │          │
-└─────────────────────────────────────────────────────────────────────┘
+data/quant_cache.db (17张表)
+
+核心数据表:
+├── kline_cache          — K线数据缓存（UNIQUE: code+kline_type+time_key）
+├── capital_flow_cache   — 资金流数据
+├── plate_cache          — 板块信息
+├── plate_stock_list     — 板块成分股
+
+分析结果表:
+├── backtest_results     — 回测结果
+├── anomaly_events       — 异常事件
+├── stat_results         — 统计分析结果
+├── stat_annotations     — 统计标注
+├── factor_results       — 因子计算结果（支持过期时间）
+├── industry_analysis_cache — 行业分析缓存
+
+预警系统表:
+├── alert_rules          — 预警规则
+├── alert_logs           — 预警触发日志
+
+交易与财务表:
+├── trade_records        — 交易记录（从PDF导入）
+├── holding_records      — 持仓记录
+├── financial_income     — 利润表
+├── financial_balance    — 资产负债表
+├── financial_cashflow   — 现金流量表
+├── company_profile      — 公司概况
+
+运维表:
+└── fetch_log            — 数据获取日志
+```
+
+### 4.2 缓存策略
+
+| 特性 | 实现 |
+|---|---|
+| **写入策略** | `INSERT OR REPLACE` (SQLite upsert)，幂等 |
+| **缺口检测** | `find_data_gaps()` 检测边缘缺口（不含内部缺口） |
+| **缓存失效** | 无自动 TTL，通过"强制刷新"手动触发 |
+| **并发安全** | 每次操作独立 `sqlite3.connect()`，SQLite 文件锁 |
+
+---
+
+## 五、前端状态管理
+
+### 5.1 Zustand Stores
+
+| Store | 关键字段 | 用途 |
+|---|---|---|
+| `useStockStore` | `currentStock`, `currentPeriod`, `chartType`, `overlayStocks` | 当前选中股票/周期/图表类型 |
+| `useAppStore` | `progressPercent`, `progressMessage`, `progressVisible` | WS进度状态 |
+| `useNoteStore` | `notes[]` | 用户笔记 |
+
+### 5.2 React Query 缓存键
+
+| queryKey | queryFn | staleTime | 触发时机 |
+|---|---|---|---|
+| `['kline', code, period]` | `getKLine(code, {type})` | 60s | 切换股票/周期 |
+| `['stocks']` | `getStocks()` | 5min | 页面加载 |
+| `['trades', code]` | `getTrades(code)` | 30s | 交易面板展开 |
+
+### 5.3 缓存刷新机制
+
+当 `DataFetchPanel` 拉取数据成功后:
+
+```typescript
+// DataFetchPanel.tsx
+queryClient.invalidateQueries({ queryKey: ['kline', currentStock] });
+```
+
+这会使所有以 `['kline', currentStock]` 开头的 queryKey 失效，触发 KLineView 的 `useQuery` 自动重新请求后端，获取最新的缓存数据。
+
+---
+
+## 六、数据格式对照
+
+### 6.1 K线数据 — 后端 → 前端
+
+```
+后端 SQLite kline_cache 表:
+┌─────────┬──────────┬─────────────────────┬───────┬───────┬───────┬────────┬─────────┐
+│ code    │ kline_type│ time_key            │ open  │ high  │ low   │ close  │ volume  │
+├─────────┼──────────┼─────────────────────┼───────┼───────┼───────┼────────┼─────────┤
+│SH.601138│ K_DAY    │ 2023-06-12 00:00:00 │ 12.50 │ 12.80 │ 12.30 │ 12.70  │ 5000000 │
+└─────────┴──────────┴─────────────────────┴───────┴───────┴───────┴────────┴─────────┘
+
+↓ _normalize_kline_records (日线截断为YYYY-MM-DD)
+
+前端 KLineDataPoint:
+{ time_key: "2023-06-12", open: 12.5, high: 12.8, low: 12.3, close: 12.7, volume: 5000000 }
+
+↓ KLineChart adapter 转换
+
+TradingView Lightweight Charts 格式:
+{ time: "2023-06-12", open: 12.5, high: 12.8, low: 12.3, close: 12.7 }
+```
+
+### 6.2 分钟线时间格式
+
+```
+后端原始:  "2025-12-15 09:31:00"
+标准化后:  "2025-12-15T09:31:00"  (ISO 格式，T分隔)
+前端适配:  toLwcTime() 转为 Lightweight Charts 的 Time 类型
 ```
 
 ---
 
-## 六、关键设计特点
+## 七、已知限制与注意事项
 
-### 6.1 三层缓存架构
-
-```
-L1: 前端内存 (JavaScript变量)     ← 最快，但页面刷新丢失
-L2: 后端SQLite (quant_cache.db)   ← 持久化，跨会话保留
-L3: 富途 OpenD API                ← 外部数据源，需要网络
-```
-
-### 6.2 数据一致性
-
-- **写入策略**：`INSERT OR REPLACE`（SQLite upsert），确保幂等性
-- **增量更新**：`get_last_cached_time()` 支持只获取新数据
-- **缓存失效**：无自动TTL，数据长期有效，手动触发刷新
-
-### 6.3 错误处理
-
-- **Futu OpenD 未启动**：`FutuClient._get_ctx()` 抛出连接异常，API返回错误JSON
-- **网络超时**：异常被捕获，返回空数据 + 错误信息
-- **数据为空**：返回 `{data: []}`，前端渲染空图表
-
-### 6.4 并发安全
-
-- **SQLite**：单连接 + 文件锁（SQLite自身机制）
-- **WebSocket**：`_ws_lock` 保护客户端集合
-- **后台任务**：`threading.Thread` + `_task_status` 状态管理
-
----
-
-## 七、已知问题与改进建议
-
-| 问题 | 影响 | 建议改进 |
-|------|------|----------|
-| 前端无本地缓存 | 每次刷新页面都重新请求 | 可加 `localStorage` 缓存K线数据 |
-| 回测不自动获取数据 | 新股票需先手动获取数据 | 可在回测API中增加自动获取逻辑 |
-| 无缓存TTL | 过期数据可能被使用 | 可在 `fetch_log` 中记录时间，超过阈值自动刷新 |
-| FutuClient 单例 | 并发请求可能阻塞 | 可引入连接池或异步请求 |
-| 指标/因子不缓存计算结果 | 重复计算浪费资源 | 可将计算结果存入 `stat_results` 表 |
+| 限制 | 说明 | 影响 |
+|---|---|---|
+| Futu 分钟数据上限 | `request_history_kline` 最多返回约2年的分钟数据 | 3年前开始的分钟数据拉取，实际只能获取到约2年前 |
+| 分页无实时进度 | `get_history_kline()` 内部分页循环不推送中间进度 | 分钟数据拉取时进度条可能暂停数分钟 |
+| `find_data_gaps` 仅检测边缘缺口 | 不检测数据内部的空洞 | 部分日期缺失不会被自动补全 |
+| React Query staleTime | K线查询 60s 内不会自动重新请求 | 拉取数据后需手动 `invalidateQueries` |
+| SQLite 并发限制 | 每次操作独立连接 | 高并发写入可能遇到锁定 |

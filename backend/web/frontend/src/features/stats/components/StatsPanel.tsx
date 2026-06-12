@@ -131,6 +131,7 @@ export default function StatsPanel() {
 
   const { data: stats, isLoading, error } = useStockStats(currentStock, { granularity, range });
 
+
   // Determine which sections to show based on statsMode
   const showPrice = statsMode === 'combined' || statsMode === 'price';
   const showVolume = statsMode === 'combined' || statsMode === 'volume';
@@ -410,30 +411,6 @@ export default function StatsPanel() {
             </>
           )}
 
-          {/* Capital Flow - shown in combined mode or volume mode */}
-          {showVolume && stats.capital_flow && (
-            <>
-              <Divider />
-              <Typography variant="subtitle2" sx={{ color: COLORS.textSecondary, fontSize: 12 }}>
-                资金流向
-              </Typography>
-              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-                <StatItem
-                  label="主力净流入"
-                  value={formatMoney(stats.capital_flow.main_net_inflow ?? 0)}
-                  positive={(stats.capital_flow.main_net_inflow ?? 0) >= 0}
-                />
-                <StatItem
-                  label="散户净流入"
-                  value={formatMoney((stats.capital_flow.main_net_inflow ?? 0) * -0.35)}
-                  positive={(stats.capital_flow.main_net_inflow ?? 0) * -0.35 >= 0}
-                />
-                <StatItem label="流入占比" value={`${((stats.capital_flow.inflow_ratio ?? 0) * 100).toFixed(1)}%`} />
-              </Box>
-            </>
-          )}
-
-          {/* Anomalies - always shown in combined mode, or contextually */}
           {(showPrice || showVolume) && stats.anomalies && (
             <>
               <Divider />
@@ -468,6 +445,76 @@ export default function StatsPanel() {
               ))}
             </>
           )}
+        </>
+      )}
+
+      {/* Combined Stats */}
+      {stats?.combined_stats && typeof stats.combined_stats === 'object' && Object.keys(stats.combined_stats).length > 0 && (
+        <>
+          <Divider />
+          <Typography variant="subtitle2" sx={{ color: COLORS.textSecondary, fontSize: 12 }}>
+            综合统计
+          </Typography>
+          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
+            <StatItem label="平均涨跌%" value={(stats.combined_stats?.avg_change_pct ?? 0).toFixed(2)} />
+            <StatItem label="最大涨幅%" value={(stats.combined_stats?.max_change_pct ?? 0).toFixed(2)} positive />
+            <StatItem label="最大跌幅%" value={(stats.combined_stats?.min_change_pct ?? 0).toFixed(2)} positive={false} />
+            <StatItem label="上涨天数" value={String(stats.combined_stats?.up_days ?? 0)} />
+            <StatItem label="下跌天数" value={String(stats.combined_stats?.down_days ?? 0)} />
+            <StatItem label="平盘天数" value={String(stats.combined_stats?.flat_days ?? 0)} />
+            <StatItem label="胜率%" value={(stats.combined_stats?.win_rate ?? 0).toFixed(1)} />
+            <StatItem label="涨停次数" value={String(stats.combined_stats?.limit_up_count ?? 0)} />
+            <StatItem label="跌停次数" value={String(stats.combined_stats?.limit_down_count ?? 0)} />
+            <StatItem label="换手率均值%" value={(stats.combined_stats?.turn_over_rate_avg ?? 0).toFixed(2)} />
+            <StatItem label="量价相关性" value={(stats.combined_stats?.price_volume_corr ?? 0).toFixed(3)} />
+          </Box>
+        </>
+      )}
+
+      {/* Turnover Stats */}
+      {stats?.turnover_stats && typeof stats.turnover_stats === 'object' && Object.keys(stats.turnover_stats).length > 0 && (
+        <>
+          <Divider />
+          <Typography variant="subtitle2" sx={{ color: COLORS.textSecondary, fontSize: 12 }}>
+            换手率统计
+          </Typography>
+          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
+            <StatItem label="平均换手率%" value={(stats.turnover_stats?.avg_turnover_rate ?? 0).toFixed(2)} />
+            <StatItem label="最大换手率%" value={(stats.turnover_stats?.max_turnover_rate ?? 0).toFixed(2)} />
+            <StatItem label="最小换手率%" value={(stats.turnover_stats?.min_turnover_rate ?? 0).toFixed(2)} />
+            <StatItem label="换手率标准差" value={(stats.turnover_stats?.std_turnover_rate ?? 0).toFixed(2)} />
+            <StatItem label="高换手天数" value={String(stats.turnover_stats?.high_turnover_days ?? 0)} />
+            <StatItem label="低换手天数" value={String(stats.turnover_stats?.low_turnover_days ?? 0)} />
+          </Box>
+        </>
+      )}
+
+      {/* Limit Up/Down Stats */}
+      {stats?.limit_up_stats && typeof stats.limit_up_stats === 'object' && Object.keys(stats.limit_up_stats).length > 0 && (
+        <>
+          <Divider />
+          <Typography variant="subtitle2" sx={{ color: COLORS.textSecondary, fontSize: 12 }}>
+            涨跌停统计
+          </Typography>
+          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
+            <StatItem label="涨停次数" value={String(stats.limit_up_stats?.total_limit_up ?? 0)} />
+            <StatItem label="跌停次数" value={String(stats.limit_up_stats?.total_limit_down ?? 0)} />
+          </Box>
+        </>
+      )}
+
+      {/* Risk Metrics */}
+      {stats?.risk_metrics && typeof stats.risk_metrics === 'object' && Object.keys(stats.risk_metrics).length > 0 && (
+        <>
+          <Divider />
+          <Typography variant="subtitle2" sx={{ color: COLORS.textSecondary, fontSize: 12 }}>
+            风险指标
+          </Typography>
+          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
+            <StatItem label="Sharpe比率" value={stats.risk_metrics?.sharpe_ratio != null ? stats.risk_metrics.sharpe_ratio.toFixed(2) : 'N/A'} />
+            <StatItem label="最大回撤%" value={(stats.risk_metrics?.max_drawdown ?? 0).toFixed(2)} positive={false} />
+            <StatItem label="波动率%" value={(stats.risk_metrics?.volatility ?? 0).toFixed(2)} />
+          </Box>
         </>
       )}
     </Box>

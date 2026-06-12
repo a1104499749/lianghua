@@ -4,39 +4,63 @@ Flask Web 应用 - 富途量化分析系统
 """
 import os
 import sys
+import time
 import json
 import logging
 import numpy as np
 from datetime import datetime, timedelta
 from flask import Flask, render_template, jsonify, request
 
+t_import_start = time.time()
 # backend/ 目录由 start.py 加入 sys.path，此处做防御性兜底
 _BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _BACKEND_DIR not in sys.path:
     sys.path.insert(0, _BACKEND_DIR)
 
 from config import STOCKS, FUTU_HOST, FUTU_PORT, WEB_HOST, WEB_PORT, DB_PATH, load_stocks
+t_import_1 = time.time()
 from core.futu_client import FutuClient
+t_import_2 = time.time()
 from core.data_cache import DataCache
+t_import_3 = time.time()
 from core.backtest_engine import BacktestEngine
+t_import_4 = time.time()
 from core.scheduler import scheduler
+t_import_5 = time.time()
 from strategies.ma_strategy import backtest_ma_strategy, multi_period_ma_backtest, add_ma_columns
+t_import_6 = time.time()
 from detectors.anomaly_detector import AnomalyDetector
+t_import_7 = time.time()
 from detectors.industry_analyzer import IndustryAnalyzer
+t_import_8 = time.time()
 from web.ws import init_websocket, broadcast_progress, broadcast_anomaly, broadcast_backtest_result, broadcast_alert, get_client_count
+t_import_9 = time.time()
 
 app = Flask(__name__, template_folder='templates', static_folder='static', static_url_path='/static')
 logger = logging.getLogger(__name__)
 
 # 注册 API 蓝图
 from web.api.indicators import indicator_bp
+t_import_10 = time.time()
 from web.api.alerts import alert_bp, set_alert_engine
+t_import_11 = time.time()
 from web.api.stats import stats_bp, set_stats_deps
+t_import_12 = time.time()
 from web.api.data_ops import data_ops_bp, set_data_ops_deps
+t_import_13 = time.time()
 from web.api.risk import risk_bp
+t_import_14 = time.time()
 from web.api.factors import factors_bp, set_factors_cache
+t_import_15 = time.time()
 from web.api.trade_records import trade_records_bp, set_trade_cache
+t_import_16 = time.time()
 from web.api.finance import finance_bp, set_finance_deps
+t_import_17 = time.time()
+
+logger.info("[import] config: %.2fs, futu_client: %.2fs, data_cache: %.2fs, backtest: %.2fs, scheduler: %.2fs, strategy: %.2fs, anomaly: %.2fs, industry: %.2fs, ws: %.2fs",
+            t_import_1 - t_import_start, t_import_2 - t_import_1, t_import_3 - t_import_2, t_import_4 - t_import_3, t_import_5 - t_import_4, t_import_6 - t_import_5, t_import_7 - t_import_6, t_import_8 - t_import_7, t_import_9 - t_import_8)
+logger.info("[import] indicators: %.2fs, alerts: %.2fs, stats: %.2fs, data_ops: %.2fs, risk: %.2fs, factors: %.2fs, trade: %.2fs, finance: %.2fs",
+            t_import_10 - t_import_9, t_import_11 - t_import_10, t_import_12 - t_import_11, t_import_13 - t_import_12, t_import_14 - t_import_13, t_import_15 - t_import_14, t_import_16 - t_import_15, t_import_17 - t_import_16)
 app.register_blueprint(indicator_bp)
 app.register_blueprint(alert_bp)
 app.register_blueprint(stats_bp)
@@ -164,18 +188,21 @@ def api_stocks():
 
 @app.route('/api/kline/<code>')
 def api_kline(code):
-    """获取K线数据"""
+    """获取K线数据 — 无日期参数时返回全部缓存数据"""
     kline_type = request.args.get('type', 'day')
-    start = request.args.get('start', (datetime.now() - timedelta(days=180)).strftime('%Y-%m-%d'))
-    end = request.args.get('end', datetime.now().strftime('%Y-%m-%d'))
+    # Accept both 'start'/'end' and 'start_date'/'end_date' for compatibility
+    start = request.args.get('start') or request.args.get('start_date')
+    end = request.args.get('end') or request.args.get('end_date')
 
     kl_map = {
-        "1m": "K_1M", "5m": "K_5M", "15m": "K_15M", "30m": "K_30M",
-        "60m": "K_60M", "day": "K_DAY", "week": "K_WEEK", "month": "K_MON"
+        "1m": "K_1M", "3m": "K_3M", "5m": "K_5M", "10m": "K_10M",
+        "15m": "K_15M", "30m": "K_30M", "60m": "K_60M", "120m": "K_120M",
+        "day": "K_DAY", "week": "K_WEEK", "month": "K_MON",
+        "quarter": "K_QUARTER", "year": "K_YEAR",
     }
     ktype = kl_map.get(kline_type, "K_DAY")
 
-    # 先查缓存
+    # 先查缓存 — no date params = return ALL cached data
     cache = get_cache()
     cached = cache.get_cached_kline(code, ktype, start, end)
 
@@ -205,32 +232,26 @@ def api_kline_with_ma(code):
     periods = request.args.get('periods', '10,20,30,60')
     period_list = [int(p) for p in periods.split(',')]
     
-    # 处理时间范围参数
-    time_range = request.args.get('time_range', '1y')
-    start_date = request.args.get('start_date')
-    end_date = request.args.get('end_date')
+    # Accept both param name styles for compatibility
+    start = request.args.get('start') or request.args.get('start_date')
+    end = request.args.get('end') or request.args.get('end_date')
     
-    # 根据时间范围计算起始日期
-    range_map = {
-        '30d': 30,
-        '90d': 90,
-        '1y': 365,
-        '3y': 1095,
-        '5y': 1825,
-        '10y': 3650
-    }
-    
-    if start_date and end_date:
-        start = start_date
-        end = end_date
-    else:
+    # Fallback: time_range based date calculation (only when no explicit dates)
+    if not start and not end:
+        time_range = request.args.get('time_range', '1y')
+        range_map = {
+            '30d': 30, '90d': 90, '1y': 365,
+            '3y': 1095, '5y': 1825, '10y': 3650
+        }
         days = range_map.get(time_range, 365)
         start = (datetime.now() - timedelta(days=days)).strftime('%Y-%m-%d')
         end = datetime.now().strftime('%Y-%m-%d')
 
     kl_map = {
-        "1m": "K_1M", "5m": "K_5M", "15m": "K_15M", "30m": "K_30M",
-        "60m": "K_60M", "day": "K_DAY", "week": "K_WEEK", "month": "K_MON"
+        "1m": "K_1M", "3m": "K_3M", "5m": "K_5M", "10m": "K_10M",
+        "15m": "K_15M", "30m": "K_30M", "60m": "K_60M", "120m": "K_120M",
+        "day": "K_DAY", "week": "K_WEEK", "month": "K_MON",
+        "quarter": "K_QUARTER", "year": "K_YEAR",
     }
     ktype = kl_map.get(kline_type, "K_DAY")
 
@@ -285,8 +306,10 @@ def api_backtest(code):
         end = request.args.get('end', datetime.now().strftime('%Y-%m-%d'))
 
     kl_map = {
-        "1m": "K_1M", "5m": "K_5M", "15m": "K_15M", "30m": "K_30M",
-        "60m": "K_60M", "day": "K_DAY", "week": "K_WEEK", "month": "K_MON"
+        "1m": "K_1M", "3m": "K_3M", "5m": "K_5M", "10m": "K_10M",
+        "15m": "K_15M", "30m": "K_30M", "60m": "K_60M", "120m": "K_120M",
+        "day": "K_DAY", "week": "K_WEEK", "month": "K_MON",
+        "quarter": "K_QUARTER", "year": "K_YEAR",
     }
     ktype = kl_map.get(kline_type, "K_DAY")
 
@@ -404,8 +427,10 @@ def api_anomaly(code):
     price_thresh = float(request.args.get('price_thresh', 0.05))
 
     kl_map = {
-        "1m": "K_1M", "5m": "K_5M", "15m": "K_15M", "30m": "K_30M",
-        "60m": "K_60M", "day": "K_DAY", "week": "K_WEEK", "month": "K_MON"
+        "1m": "K_1M", "3m": "K_3M", "5m": "K_5M", "10m": "K_10M",
+        "15m": "K_15M", "30m": "K_30M", "60m": "K_60M", "120m": "K_120M",
+        "day": "K_DAY", "week": "K_WEEK", "month": "K_MON",
+        "quarter": "K_QUARTER", "year": "K_YEAR",
     }
     ktype = kl_map.get(kline_type, "K_DAY")
 
@@ -467,8 +492,10 @@ def api_anomaly_detail(code):
     kline_type = request.args.get('type', 'day')
 
     kl_map = {
-        "1m": "K_1M", "5m": "K_5M", "15m": "K_15M", "30m": "K_30M",
-        "60m": "K_60M", "day": "K_DAY", "week": "K_WEEK", "month": "K_MON"
+        "1m": "K_1M", "3m": "K_3M", "5m": "K_5M", "10m": "K_10M",
+        "15m": "K_15M", "30m": "K_30M", "60m": "K_60M", "120m": "K_120M",
+        "day": "K_DAY", "week": "K_WEEK", "month": "K_MON",
+        "quarter": "K_QUARTER", "year": "K_YEAR",
     }
     ktype = kl_map.get(kline_type, "K_DAY")
 
@@ -709,8 +736,10 @@ def api_optimize(code):
         end = request.args.get('end', datetime.now().strftime('%Y-%m-%d'))
 
     kl_map = {
-        "1m": "K_1M", "5m": "K_5M", "15m": "K_15M", "30m": "K_30M",
-        "60m": "K_60M", "day": "K_DAY", "week": "K_WEEK", "month": "K_MON"
+        "1m": "K_1M", "3m": "K_3M", "5m": "K_5M", "10m": "K_10M",
+        "15m": "K_15M", "30m": "K_30M", "60m": "K_60M", "120m": "K_120M",
+        "day": "K_DAY", "week": "K_WEEK", "month": "K_MON",
+        "quarter": "K_QUARTER", "year": "K_YEAR",
     }
     ktype = kl_map.get(kline_type, "K_DAY")
 
@@ -954,12 +983,25 @@ def _task_backtest():
 
 def create_app():
     """创建 Flask 应用（初始化 WebSocket、调度器、预警引擎）"""
+    import time
+    t0 = time.time()
+    
     init_websocket(app)
+    t1 = time.time()
+    logger.info("[create_app] init_websocket: %.2fs", t1 - t0)
 
     # 初始化统计、数据操作和财务依赖
     set_stats_deps(get_cache(), get_client)
+    t2 = time.time()
+    logger.info("[create_app] set_stats_deps: %.2fs", t2 - t1)
+    
     set_data_ops_deps(get_cache(), get_client, broadcast_progress, broadcast_backtest_result)
+    t3 = time.time()
+    logger.info("[create_app] set_data_ops_deps: %.2fs", t3 - t2)
+    
     set_finance_deps(get_cache(), get_client)
+    t4 = time.time()
+    logger.info("[create_app] set_finance_deps: %.2fs", t4 - t3)
 
     # 初始化预警引擎
     from alerts.alert_engine import AlertEngine
@@ -970,14 +1012,21 @@ def create_app():
         poll_interval=ALERT_CONFIG.get('poll_interval', 60)
     )
     set_alert_engine(alert_engine)
+    t5 = time.time()
+    logger.info("[create_app] AlertEngine init: %.2fs", t5 - t4)
 
     # 启动预警轮询
     if ALERT_CONFIG.get('enabled', True):
         alert_engine.start_polling()
         logger.info("Alert engine started")
+    t6 = time.time()
+    logger.info("[create_app] alert_engine.start_polling(): %.2fs", t6 - t5)
 
     # 启动调度器
     scheduler.start()
+    t7 = time.time()
+    logger.info("[create_app] scheduler.start(): %.2fs", t7 - t6)
+    logger.info("[create_app] TOTAL: %.2fs", t7 - t0)
 
     return app
 

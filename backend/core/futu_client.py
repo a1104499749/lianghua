@@ -74,28 +74,109 @@ class FutuClient:
 
         from futu import KLType, AuType, RET_OK
 
-        kl_map = {
-            "K_1M": KLType.K_1M, "K_5M": KLType.K_5M,
-            "K_15M": KLType.K_15M, "K_30M": KLType.K_30M,
-            "K_60M": KLType.K_60M, "K_DAY": KLType.K_DAY,
-            "K_WEEK": KLType.K_WEEK, "K_MON": KLType.K_MON,
-        }
+        # Build kl_map safely — skip types not available in current Futu SDK
+        _kl_candidates = [
+            "K_1M", "K_3M", "K_5M", "K_10M", "K_15M", "K_30M",
+            "K_60M", "K_120M", "K_DAY", "K_WEEK", "K_MON",
+            "K_QUARTER", "K_YEAR",
+        ]
+        kl_map = {k: getattr(KLType, k) for k in _kl_candidates if hasattr(KLType, k)}
         au_map = {"qfq": AuType.QFQ, "hfq": AuType.HFQ, "none": AuType.NONE}
 
         kl_type = kl_map.get(ktype, KLType.K_DAY)
         au_type = au_map.get(autype, AuType.QFQ)
 
-        ret, data, _ = ctx.request_history_kline(
-            code, start=start, end=end,
-            ktype=kl_type, autype=au_type, max_count=max_count
-        )
-
-        if ret == RET_OK:
-            logger.info(f"Fetched {len(data)} {ktype} bars for {code}")
-            return True, data
+        all_data = []
+        page_req_key = None
+        max_pages = 50  # safety limit to prevent infinite pagination
+        page_count = 0
+        
+        while page_count < max_pages:
+            page_count += 1
+            if page_req_key:
+                ret, data, page_req_key = ctx.request_history_kline(
+                    code, start=start, end=end,
+                    ktype=kl_type, autype=au_type, max_count=max_count,
+                    page_req_key=page_req_key
+                )
+            else:
+                ret, data, page_req_key = ctx.request_history_kline(
+                    code, start=start, end=end,
+                    ktype=kl_type, autype=au_type, max_count=max_count
+                )
+            
+            if ret != RET_OK:
+                logger.error(f"Failed to get kline for {code}: {data}")
+                return False, pd.DataFrame()
+            
+            if not data.empty:
+                all_data.append(data)
+            
+            if not page_req_key:  # 没有下一页
+                break
+        
+        if page_count >= max_pages:
+            logger.warning(f"Pagination hit max_pages={max_pages} for {code} {ktype}")
+        
+        # 合并所有页数据
+        if all_data:
+            result = pd.concat(all_data, ignore_index=True) if len(all_data) > 1 else all_data[0]
+            logger.info(f"Fetched {len(result)} {ktype} bars for {code} ({page_count} pages)")
+            return True, result
         else:
-            logger.error(f"Failed to get kline for {code}: {data}")
-            return False, pd.DataFrame()
+            logger.warning(f"No data returned for {code} {ktype}")
+            return True, pd.DataFrame()
+
+    def get_history_kl_quota(self, get_detail: bool = False) -> Tuple[bool, dict]:
+        """
+        获取历史K线额度信息
+        
+        Args:
+            get_detail: 是否返回详细列表（包含已使用的股票代码）
+        
+        Returns:
+            (成功标志, 字典含 quota_used/quota_total/detail_list)
+        """
+        self._rate_limit()
+        ctx = self._get_ctx()
+        from futu import RET_OK
+        
+        ret, data = ctx.get_history_kl_quota(get_detail=get_detail)
+        if ret == RET_OK and data is not None:
+            try:
+                if isinstance(data, tuple) and len(data) >= 2:
+                    # tuple format: (quota_used, quota_total, detail_list)
+                    result = {
+                        'quota_used': int(data[0]),
+                        'quota_total': int(data[1]),
+                    }
+                    if get_detail and len(data) >= 3:
+                        result['detail_list'] = data[2]
+                elif isinstance(data, pd.DataFrame) and not data.empty:
+                    result = {
+                        'quota_used': int(data['quota_used'].iloc[0]) if 'quota_used' in data.columns else 0,
+                        'quota_total': int(data['quota_total'].iloc[0]) if 'quota_total' in data.columns else 0,
+                    }
+                    if get_detail and 'detail_list' in data.columns:
+                        result['detail_list'] = data['detail_list'].tolist()
+                elif isinstance(data, dict):
+                    result = {
+                        'quota_used': int(data.get('quota_used', 0)),
+                        'quota_total': int(data.get('quota_total', 0)),
+                    }
+                    if get_detail and 'detail_list' in data:
+                        result['detail_list'] = data['detail_list']
+                else:
+                    logger.warning(f"Unexpected quota data type: {type(data)}, value: {data}")
+                    return False, {}
+                logger.info(f"History KL quota: {result['quota_used']}/{result['quota_total']}")
+                return True, result
+            except Exception as e:
+                logger.warning(f"Failed to parse quota data: {e}, data={data}")
+                return False, {}
+        else:
+            logger.warning(f"Failed to get history kl quota or no data: {data}")
+            return False, {}
 
     def get_cur_kline(
         self,
@@ -118,12 +199,12 @@ class FutuClient:
 
         from futu import KLType, AuType, RET_OK
 
-        kl_map = {
-            "K_1M": KLType.K_1M, "K_5M": KLType.K_5M,
-            "K_15M": KLType.K_15M, "K_30M": KLType.K_30M,
-            "K_60M": KLType.K_60M, "K_DAY": KLType.K_DAY,
-            "K_WEEK": KLType.K_WEEK, "K_MON": KLType.K_MON,
-        }
+        _kl_candidates = [
+            "K_1M", "K_3M", "K_5M", "K_10M", "K_15M", "K_30M",
+            "K_60M", "K_120M", "K_DAY", "K_WEEK", "K_MON",
+            "K_QUARTER", "K_YEAR",
+        ]
+        kl_map = {k: getattr(KLType, k) for k in _kl_candidates if hasattr(KLType, k)}
         au_map = {"qfq": AuType.QFQ, "hfq": AuType.HFQ, "none": AuType.NONE}
 
         kl_type = kl_map.get(ktype, KLType.K_DAY)

@@ -58,6 +58,11 @@ function transformStatsResponse(raw: any): StatsResponse {
     },
     bull_signals: [],
     bear_signals: [],
+    // New fields from enhanced backend API
+    combined_stats: d.combined_stats ?? undefined,
+    turnover_stats: d.turnover_stats ?? undefined,
+    limit_up_stats: d.limit_up_stats ?? undefined,
+    risk_metrics: d.risk_metrics ?? undefined,
   };
 }
 

@@ -9,8 +9,10 @@ import os
 import sqlite3
 import logging
 from datetime import datetime, timedelta
-from typing import Optional, List
+from typing import Optional, List, Tuple
 import pandas as pd
+import numpy as np
+from scipy import stats as scipy_stats
 
 logger = logging.getLogger(__name__)
 
@@ -400,6 +402,63 @@ class DataCache:
         result = cursor.fetchone()
         conn.close()
         return result[0] if result and result[0] else None
+
+    def get_kline_date_range(self, code: str, kline_type: str) -> Tuple[Optional[str], Optional[str]]:
+        """获取数据库中某股票某K线类型的日期范围（仅日期部分）"""
+        conn = self._get_conn()
+        cursor = conn.execute(
+            "SELECT MIN(DATE(time_key)), MAX(DATE(time_key)) FROM kline_cache WHERE code=? AND kline_type=?",
+            (code, kline_type)
+        )
+        result = cursor.fetchone()
+        conn.close()
+        return (result[0] if result and result[0] else None, 
+                result[1] if result and result[1] else None)
+
+    def find_data_gaps(self, code: str, kline_type: str, 
+                       start: str, end: str) -> list:
+        """找出数据库中缺失的日期范围
+        
+        Args:
+            code: 股票代码
+            kline_type: K线类型
+            start: 开始日期 (YYYY-MM-DD)
+            end: 结束日期 (YYYY-MM-DD)
+            
+        Returns:
+            List of (gap_start, gap_end) tuples
+        """
+        from datetime import datetime, timedelta
+        
+        # 获取数据库中已有数据的日期范围
+        min_date, max_date = self.get_kline_date_range(code, kline_type)
+        
+        if not min_date or not max_date:
+            # 数据库中没有数据，整个范围都是缺口
+            return [(start, end)]
+        
+        gaps = []
+        start_dt = datetime.strptime(start, '%Y-%m-%d')
+        end_dt = datetime.strptime(end, '%Y-%m-%d')
+        
+        # 处理 min_date/max_date 可能包含时间部分的情况
+        min_date_str = min_date[:10] if min_date and len(min_date) >= 10 else min_date
+        max_date_str = max_date[:10] if max_date and len(max_date) >= 10 else max_date
+        
+        min_dt = datetime.strptime(min_date_str, '%Y-%m-%d') if min_date_str else None
+        max_dt = datetime.strptime(max_date_str, '%Y-%m-%d') if max_date_str else None
+        
+        # 情况1: 请求的开始日期早于数据库最小日期 -> 缺口 [start, min_date-1]
+        if start_dt < min_dt:
+            gap_end = min_dt - timedelta(days=1)
+            gaps.append((start, gap_end.strftime('%Y-%m-%d')))
+        
+        # 情况2: 请求的结束日期晚于数据库最大日期 -> 缺口 [max_date+1, end]
+        if end_dt > max_dt:
+            gap_start = max_dt + timedelta(days=1)
+            gaps.append((gap_start.strftime('%Y-%m-%d'), end))
+        
+        return gaps
 
     # ===== 资金流缓存操作 =====
 
@@ -906,20 +965,33 @@ class DataCache:
         # 按价统计
         if 'close' in df.columns:
             close = df['close'].astype(float)
-            stats["price_stats"] = {
+            price_stats = {
                 "current": float(close.iloc[-1]) if len(close) > 0 else 0,
                 "avg": float(close.mean()),
                 "max": float(close.max()),
                 "min": float(close.min()),
                 "std": float(close.std()) if len(close) > 1 else 0,
+                "median": float(close.median()),
                 "range": float(close.max() - close.min()),
                 "range_pct": float((close.max() - close.min()) / close.min() * 100) if close.min() > 0 else 0,
             }
+            # 计算偏度和峰度(需要至少3个数据点)
+            if len(close) >= 3:
+                try:
+                    price_stats["skewness"] = float(scipy_stats.skew(close.dropna()))
+                    price_stats["kurtosis"] = float(scipy_stats.kurtosis(close.dropna()))
+                except Exception:
+                    price_stats["skewness"] = 0
+                    price_stats["kurtosis"] = 0
+            else:
+                price_stats["skewness"] = 0
+                price_stats["kurtosis"] = 0
+            stats["price_stats"] = price_stats
 
         # 按量统计
         if 'volume' in df.columns:
             vol = df['volume'].astype(float)
-            stats["volume_stats"] = {
+            volume_stats = {
                 "total": float(vol.sum()),
                 "avg": float(vol.mean()),
                 "max": float(vol.max()),
@@ -928,6 +1000,20 @@ class DataCache:
                 "latest": float(vol.iloc[-1]) if len(vol) > 0 else 0,
                 "volume_ratio": float(vol.iloc[-1] / vol.mean()) if len(vol) > 1 and vol.mean() > 0 else 1.0,
             }
+            # 计算成交量移动平均
+            if len(vol) >= 5:
+                volume_stats["volume_ma5"] = float(vol.rolling(5).mean().iloc[-1])
+            else:
+                volume_stats["volume_ma5"] = 0
+            if len(vol) >= 10:
+                volume_stats["volume_ma10"] = float(vol.rolling(10).mean().iloc[-1])
+            else:
+                volume_stats["volume_ma10"] = 0
+            if len(vol) >= 20:
+                volume_stats["volume_ma20"] = float(vol.rolling(20).mean().iloc[-1])
+            else:
+                volume_stats["volume_ma20"] = 0
+            stats["volume_stats"] = volume_stats
 
         # 组合统计
         if 'close' in df.columns and 'volume' in df.columns:
@@ -936,7 +1022,7 @@ class DataCache:
             # 涨跌幅
             if len(close) > 1:
                 changes = close.pct_change().dropna() * 100
-                stats["combined_stats"] = {
+                combined_stats = {
                     "avg_change_pct": float(changes.mean()),
                     "max_change_pct": float(changes.max()),
                     "min_change_pct": float(changes.min()),
@@ -944,12 +1030,68 @@ class DataCache:
                     "down_days": int((changes < 0).sum()),
                     "flat_days": int((changes == 0).sum()),
                     "win_rate": float((changes > 0).sum() / len(changes) * 100) if len(changes) > 0 else 0,
+                    "limit_up_count": int((changes >= 9.5).sum()),
+                    "limit_down_count": int((changes <= -9.5).sum()),
                 }
+
+                # 换手率平均
+                if 'turnover_rate' in df.columns:
+                    turnover_rate = df['turnover_rate'].astype(float)
+                    combined_stats["turnover_rate_avg"] = float(turnover_rate.mean())
+                else:
+                    combined_stats["turnover_rate_avg"] = 0.0
+
+                stats["combined_stats"] = combined_stats
 
                 # 量价相关性
                 if len(close) > 2:
                     corr = close.corr(vol)
                     stats["combined_stats"]["price_volume_corr"] = float(corr) if not pd.isna(corr) else 0
+
+                # 换手率统计 (L1数据)
+                if 'turnover_rate' in df.columns:
+                    turnover_rate = df['turnover_rate'].astype(float)
+                    turnover_stats = {
+                        "avg_turnover_rate": float(turnover_rate.mean()),
+                        "max_turnover_rate": float(turnover_rate.max()),
+                        "min_turnover_rate": float(turnover_rate.min()),
+                        "std_turnover_rate": float(turnover_rate.std()) if len(turnover_rate) > 1 else 0.0,
+                        "high_turnover_days": int((turnover_rate > turnover_rate.mean() + turnover_rate.std()).sum()),
+                        "low_turnover_days": int((turnover_rate < turnover_rate.mean() - turnover_rate.std()).sum()),
+                    }
+                    stats["turnover_stats"] = turnover_stats
+
+                # 涨停板统计 (L1数据)
+                if len(close) > 1:
+                    prev_close = close.shift(1)
+                    change_pct = (close - prev_close) / prev_close * 100
+                    limit_up_count = int((change_pct >= 9.5).sum())
+                    limit_down_count = int((change_pct <= -9.5).sum())
+                    stats["limit_up_stats"] = {
+                        "total_limit_up": limit_up_count,
+                        "total_limit_down": limit_down_count,
+                    }
+
+                # 风险指标 (L1数据计算)
+                if len(close) > 1:
+                    daily_return = close.pct_change().dropna()
+                    if len(daily_return) > 0:
+                        # Sharpe比率
+                        risk_free = 0.03 / 252
+                        excess = daily_return - risk_free
+                        sharpe = float(excess.mean() / excess.std() * np.sqrt(252)) if excess.std() > 0 else None
+                        
+                        # 最大回撤
+                        cumret = (1 + daily_return).cumprod()
+                        peak = cumret.cummax()
+                        dd = (cumret - peak) / peak
+                        max_dd = float(dd.min() * 100)
+                        
+                        stats["risk_metrics"] = {
+                            "sharpe_ratio": sharpe,
+                            "max_drawdown": max_dd,
+                            "volatility": float(daily_return.std() * np.sqrt(252) * 100),
+                        }
 
         return stats
 

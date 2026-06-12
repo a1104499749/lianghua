@@ -118,22 +118,38 @@ def main():
         format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
     )
 
-    # ---- Import project config / app (after sys.path fix) ----------------
+    # ---- Phase 1: Load config (fast) ------------------------------------
+    print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 1/4: Loading config...")
     from config import WEB_HOST, WEB_PORT
-    from strategies.registry import registry
-    from web.app import app, create_app
 
     port = args.port if args.port is not None else WEB_PORT
 
-    # ---- Strategy registry -----------------------------------------------
-    registry.auto_discover()
-    logger.info("Strategy registry: %s", registry)
-
-    # ---- Create Flask app ------------------------------------------------
+    # ---- Phase 2: Create Flask app (slow ~1.5s) ------------------------
+    print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 2/4: Creating Flask app (may take 1-2s)...")
+    from web.app import app, create_app
     create_app()
-    _kill_port(port)  # 清理残留的 Flask 进程
+    _kill_port(port)  # Kill any process using the target port
 
-    # ---- Decide whether to start Vite ------------------------------------
+    # ---- Phase 3: Load strategy registry (fast if lazy-loaded) ------------
+    print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 3/4: Loading strategy registry...")
+    from strategies.registry import registry
+    
+    # Start strategy discovery in background (non-blocking)
+    import threading
+    def _discover_strategies():
+        registry.auto_discover()
+        logger.info("Strategy registry: %s", registry)
+    
+    if not hasattr(registry, '_discovered'):
+        thread = threading.Thread(target=_discover_strategies, daemon=True)
+        thread.start()
+        logger.info("Strategy discovery started in background thread")
+    else:
+        logger.info("Strategy registry already discovered: %s", registry)
+
+    # ---- Phase 4: Start Vite (if needed) ------------------------------
+    print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 4/4: Starting Vite (if needed)...")
+    
     start_vite = False
     if args.dev and not args.no_vite:
         if _vite_available():
@@ -149,7 +165,7 @@ def main():
     # ---- Start Vite subprocess -------------------------------------------
     vite_proc = None
     if start_vite:
-        _kill_port(VITE_PORT)  # 清理残留的 Vite 进程
+        _kill_port(VITE_PORT)  # Kill any process using Vite port
         logger.info("Starting Vite dev server on port %d ...", VITE_PORT)
         vite_proc = _start_vite()
 

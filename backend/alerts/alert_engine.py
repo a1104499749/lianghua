@@ -176,8 +176,10 @@ class AlertEngine:
 
         # 获取K线数据
         kl_map = {
-            "1m": "K_1M", "5m": "K_5M", "15m": "K_15M", "30m": "K_30M",
-            "60m": "K_60M", "day": "K_DAY", "week": "K_WEEK", "month": "K_MON"
+            "1m": "K_1M", "3m": "K_3M", "5m": "K_5M", "10m": "K_10M",
+            "15m": "K_15M", "30m": "K_30M", "60m": "K_60M", "120m": "K_120M",
+            "day": "K_DAY", "week": "K_WEEK", "month": "K_MON",
+            "quarter": "K_QUARTER", "year": "K_YEAR",
         }
         ktype = kl_map.get(period, "K_DAY")
 

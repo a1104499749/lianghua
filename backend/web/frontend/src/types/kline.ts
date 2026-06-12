@@ -18,8 +18,8 @@ export interface KLineDataPoint {
 /** K-line fetch parameters */
 export interface KLineParams {
   type?: KLinePeriod;
-  start_date?: string;
-  end_date?: string;
+  start?: string;
+  end?: string;
   limit?: number;
 }
 

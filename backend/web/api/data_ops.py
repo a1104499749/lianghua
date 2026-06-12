@@ -61,27 +61,46 @@ def _was_recently_fetched(code, ktype, skip_hours):
 
 @data_ops_bp.route('/api/fetch_stock', methods=['POST'])
 def fetch_single_stock():
-    """获取单只股票数据
+    """获取单只股票数据（智能拉取：检查数据库缺口，只拉取缺失数据）
     支持参数:
       - code: 股票代码（必填）
       - kline_types: K线类型列表（可选，默认 COMMON_KLINE_TYPES）
       - start / end: 日期范围（可选）
-      - skip_recent_hours: 跳过近N小时内已成功获取的 (code, ktype)（可选，默认0=不跳过）
-      - force: 为 true 时忽略 skip_recent_hours 缓存检查，强制重新获取（可选，默认 false）
+      - force: 为 true 时忽略数据库检查，强制重新获取（可选，默认 false）
     """
     data = request.get_json() or {}
     code = data.get('code')
     kline_types = data.get('kline_types', COMMON_KLINE_TYPES)
     start = data.get('start', (datetime.now() - timedelta(days=365)).strftime('%Y-%m-%d'))
     end = data.get('end', datetime.now().strftime('%Y-%m-%d'))
-    skip_recent_hours = int(data.get('skip_recent_hours', 0))
     force = bool(data.get('force', False))
+
+    # Normalize kline_types: accept both frontend format ("day","1m") and backend format ("K_DAY","K_1M")
+    kline_types = [KL_TYPE_MAP.get(t, t) for t in kline_types]
 
     if not code:
         return jsonify({"code": -1, "error": "Missing code"})
 
     try:
         client = _futu_client_getter()
+        
+        # 检查 Futu API 额度
+        try:
+            ok, quota_info = client.get_history_kl_quota(get_detail=False)
+            if ok:
+                quota_used = quota_info.get('quota_used', 0)
+                quota_total = quota_info.get('quota_total', 0)
+                remaining = quota_total - quota_used
+                if remaining < len(kline_types):
+                    logger.warning(f"Insufficient Futu API quota: {remaining} remaining, {len(kline_types)} needed")
+                    return jsonify({
+                        "code": -1,
+                        "error": f"Futu API 额度不足（剩余 {remaining}，需要 {len(kline_types)}）",
+                        "quota": {"used": quota_used, "total": quota_total, "remaining": remaining}
+                    }), 400
+        except Exception as qe:
+            logger.warning(f"Quota check failed: {qe}")  # 额度检查失败不阻止拉取
+        
         results = {}
         total_ktypes = len(kline_types)
 
@@ -92,13 +111,15 @@ def fetch_single_stock():
                 "progress": 0,
                 "current": 0,
                 "total": total_ktypes,
-                "detail": f"开始获取 {code} 的数据...",
+                "detail": f"开始智能获取 {code} 的数据...",
                 "status": "running"
             })
 
         for idx, ktype in enumerate(kline_types, start=1):
             progress = int((idx / total_ktypes) * 100)
             type_name = {v: k for k, v in KL_TYPE_MAP.items()}.get(ktype, ktype)
+            # Minute-level types produce large datasets → slow pagination
+            is_minute = ktype in ('K_1M', 'K_3M', 'K_5M', 'K_10M', 'K_15M', 'K_30M', 'K_60M', 'K_120M')
 
             # Broadcast per-ktype progress
             if _broadcast_progress:
@@ -107,24 +128,83 @@ def fetch_single_stock():
                     "progress": progress,
                     "current": idx,
                     "total": total_ktypes,
-                    "detail": f"正在获取 {code} 的 {type_name} 数据...",
+                    "detail": f"正在检查 {code} 的 {type_name} 数据缺口...",
                     "status": "running"
                 })
 
-            # Skip if recently fetched and not forced
-            if not force and _was_recently_fetched(code, ktype, skip_recent_hours):
-                results[ktype] = {"count": 0, "status": "skipped"}
-                logger.info(f"Skipped {code}/{ktype} (fetched within last {skip_recent_hours}h)")
-                continue
-
-            ok, df = client.get_history_kline(code, start=start, end=end, ktype=ktype)
-            if ok and not df.empty:
-                count = _cache.save_kline(code, ktype, df)
-                _cache.log_fetch(code, ktype, count)
-                results[ktype] = {"count": count, "status": "success"}
+            # 智能拉取：检查数据库缺口
+            if not force:
+                gaps = _cache.find_data_gaps(code, ktype, start, end)
+                db_min, db_max = _cache.get_kline_date_range(code, ktype)
+                logger.debug(f"[SmartFetch] {code}/{ktype}: request={start}~{end}, db={db_min}~{db_max}, gaps={gaps}")
+                if not gaps:
+                    # 数据库已覆盖整个时间范围
+                    results[ktype] = {"count": 0, "status": "skipped", "reason": "data_exists"}
+                    logger.info(f"Skipped {code}/{ktype} (data already exists in DB)")
+                    continue
+                
+                # 只拉取缺失的时间范围
+                total_count = 0
+                for gap_idx, (gap_start, gap_end) in enumerate(gaps, start=1):
+                    if _broadcast_progress:
+                        hint = "（分钟数据量大，请耐心等待）" if is_minute else ""
+                        _broadcast_progress({
+                            "task_id": "fetch_single",
+                            "progress": progress,
+                            "current": idx,
+                            "total": total_ktypes,
+                            "detail": f"正在获取 {code} 的 {type_name} 数据（{gap_start} 至 {gap_end}，第{gap_idx}/{len(gaps)}段）{hint}...",
+                            "status": "running"
+                        })
+                    
+                    ok, df = client.get_history_kline(code, start=gap_start, end=gap_end, ktype=ktype)
+                    if ok and not df.empty:
+                        count = _cache.save_kline(code, ktype, df)
+                        _cache.log_fetch(code, ktype, count)
+                        total_count += count
+                        if _broadcast_progress:
+                            _broadcast_progress({
+                                "task_id": "fetch_single",
+                                "progress": progress,
+                                "current": idx,
+                                "total": total_ktypes,
+                                "detail": f"{code} {type_name}: 已获取 {total_count} 条",
+                                "status": "running"
+                            })
+                    else:
+                        _cache.log_fetch(code, ktype, 0, "failed", "No data returned")
+                
+                results[ktype] = {"count": total_count, "status": "success", "gaps_filled": len(gaps)}
             else:
-                _cache.log_fetch(code, ktype, 0, "failed", "No data returned")
-                results[ktype] = {"count": 0, "status": "failed"}
+                # force=True：忽略数据库，全量拉取
+                if _broadcast_progress:
+                    hint = "（分钟数据量大，可能需要数分钟，请耐心等待）" if is_minute else ""
+                    _broadcast_progress({
+                        "task_id": "fetch_single",
+                        "progress": progress,
+                        "current": idx,
+                        "total": total_ktypes,
+                        "detail": f"正在获取 {code} 的 {type_name} 数据（强制重新获取）{hint}...",
+                        "status": "running"
+                    })
+                
+                ok, df = client.get_history_kline(code, start=start, end=end, ktype=ktype)
+                if ok and not df.empty:
+                    count = _cache.save_kline(code, ktype, df)
+                    _cache.log_fetch(code, ktype, count)
+                    results[ktype] = {"count": count, "status": "success"}
+                    if _broadcast_progress:
+                        _broadcast_progress({
+                            "task_id": "fetch_single",
+                            "progress": progress,
+                            "current": idx,
+                            "total": total_ktypes,
+                            "detail": f"{code} {type_name}: 已获取 {count} 条",
+                            "status": "running"
+                        })
+                else:
+                    _cache.log_fetch(code, ktype, 0, "failed", "No data returned")
+                    results[ktype] = {"count": 0, "status": "failed"}
 
         # Broadcast completion
         if _broadcast_progress:
@@ -168,6 +248,8 @@ def fetch_all_stocks():
     data = request.get_json() or {}
     # 使用优先级排序的K线类型列表
     kline_types = data.get('kline_types', KLINE_TYPE_PRIORITY)
+    # Normalize: accept both frontend format ("day","1m") and backend format ("K_DAY","K_1M")
+    kline_types = [KL_TYPE_MAP.get(t, t) for t in kline_types]
     # 按优先级排序，确保高优先级先获取
     sorted_types = sorted(kline_types, key=lambda x: KLINE_TYPE_PRIORITY.index(x) if x in KLINE_TYPE_PRIORITY else 999)
     start = data.get('start', (datetime.now() - timedelta(days=365)).strftime('%Y-%m-%d'))
@@ -245,15 +327,19 @@ def fetch_all_stocks():
                         })
                     continue
 
+                # Minute-level types produce large datasets
+                is_minute = ktype in ('K_1M', 'K_3M', 'K_5M', 'K_10M', 'K_15M', 'K_30M', 'K_60M', 'K_120M')
+
                 # Update progress
                 if _broadcast_progress:
+                    hint = "（分钟数据量大，请耐心等待）" if is_minute else ""
                     _broadcast_progress({
                         "task_id": "data_fetch",
                         "progress": progress,
                         "current": completed,
                         "total": total_tasks,
                         "skipped": skipped,
-                        "detail": f"正在获取 {code} 的 {type_name} 数据...",
+                        "detail": f"正在获取 {code} 的 {type_name} 数据{hint}...",
                         "status": "running"
                     })
 

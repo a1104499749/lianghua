@@ -44,8 +44,8 @@ export function useKLine(options: UseKLineOptions): UseKLineReturn {
   const params = useMemo<KLineParams>(
     () => ({
       type: period,
-      start_date: startDate,
-      end_date: endDate,
+      start: startDate,
+      end: endDate,
       limit,
     }),
     [period, startDate, endDate, limit],

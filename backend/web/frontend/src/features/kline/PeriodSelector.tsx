@@ -13,13 +13,18 @@ interface PeriodSelectorProps {
 
 const PERIODS: { value: KLinePeriod; label: string }[] = [
   { value: '1m', label: '1分' },
+  { value: '3m', label: '3分' },
   { value: '5m', label: '5分' },
+  { value: '10m', label: '10分' },
   { value: '15m', label: '15分' },
   { value: '30m', label: '30分' },
   { value: '60m', label: '60分' },
+  { value: '120m', label: '120分' },
   { value: 'day', label: '日线' },
   { value: 'week', label: '周线' },
   { value: 'month', label: '月线' },
+  { value: 'quarter', label: '季线' },
+  { value: 'year', label: '年线' },
 ];
 
 const PeriodSelector: React.FC<PeriodSelectorProps> = ({
