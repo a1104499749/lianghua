@@ -2,7 +2,5 @@ futu-api
 pandas
 numpy
 flask
-flask-sock
 scipy
 apscheduler>=3.10.0
-
