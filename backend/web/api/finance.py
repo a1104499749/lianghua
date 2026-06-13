@@ -3,10 +3,13 @@
 - 利润表 / 资产负债表 / 现金流量表 / 公司概况
 - 从富途 API 同步财务数据
 - 综合财务概览
+
+统一响应格式: {code, data, error}
 """
 import json
 import logging
 from flask import Blueprint, request, jsonify
+from .api_utils import api_success, api_error, ApiErrorCode
 
 logger = logging.getLogger(__name__)
 finance_bp = Blueprint('finance', __name__)
@@ -28,10 +31,10 @@ def get_income(code):
     try:
         limit = request.args.get('limit', 10, type=int)
         data = _cache.get_financial_income(code, limit)
-        return jsonify({"code": 0, "data": data})
+        return jsonify(api_success(data))
     except Exception as e:
         logger.error(f"get_income error: {e}")
-        return jsonify({"code": -1, "message": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 @finance_bp.route('/api/finance/<code>/balance')
@@ -40,10 +43,10 @@ def get_balance(code):
     try:
         limit = request.args.get('limit', 10, type=int)
         data = _cache.get_financial_balance(code, limit)
-        return jsonify({"code": 0, "data": data})
+        return jsonify(api_success(data))
     except Exception as e:
         logger.error(f"get_balance error: {e}")
-        return jsonify({"code": -1, "message": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 @finance_bp.route('/api/finance/<code>/cashflow')
@@ -52,10 +55,10 @@ def get_cashflow(code):
     try:
         limit = request.args.get('limit', 10, type=int)
         data = _cache.get_financial_cashflow(code, limit)
-        return jsonify({"code": 0, "data": data})
+        return jsonify(api_success(data))
     except Exception as e:
         logger.error(f"get_cashflow error: {e}")
-        return jsonify({"code": -1, "message": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 @finance_bp.route('/api/finance/<code>/profile')
@@ -63,10 +66,10 @@ def get_profile(code):
     """获取公司概况"""
     try:
         data = _cache.get_company_profile_data(code)
-        return jsonify({"code": 0, "data": data})
+        return jsonify(api_success(data))
     except Exception as e:
         logger.error(f"get_profile error: {e}")
-        return jsonify({"code": -1, "message": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 @finance_bp.route('/api/finance/<code>/sync', methods=['POST'])
@@ -75,7 +78,7 @@ def sync_financials(code):
     try:
         client = _futu_client_getter()
         if not client:
-            return jsonify({"code": -1, "message": "Futu client not available"})
+            return jsonify(api_error(ApiErrorCode.EXTERNAL_SERVICE_ERROR, "Futu client not available"))
 
         results = {}
 
@@ -109,10 +112,10 @@ def sync_financials(code):
             _cache.save_company_profile(code, profile)
             results['profile'] = True
 
-        return jsonify({"code": 0, "data": results})
+        return jsonify(api_success(results))
     except Exception as e:
         logger.error(f"sync_financials error: {e}")
-        return jsonify({"code": -1, "message": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 @finance_bp.route('/api/finance/<code>/overview')
@@ -135,7 +138,7 @@ def get_overview(code):
         })
     except Exception as e:
         logger.error(f"get_overview error: {e}")
-        return jsonify({"code": -1, "message": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 def _parse_financial_records(data: dict) -> list:

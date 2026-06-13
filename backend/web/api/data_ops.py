@@ -5,6 +5,8 @@
 - 单股票数据获取
 - 股票数据统计
 - 删除股票
+
+统一响应格式: {code, data, error}
 """
 import logging
 import threading
@@ -12,6 +14,7 @@ from datetime import datetime, timedelta
 import pandas as pd
 from flask import Blueprint, request, jsonify
 from config import STOCK_CODES, BACKTEST_CONFIG, COMMON_KLINE_TYPES, KL_TYPE_MAP, KLINE_TYPE_PRIORITY, LONG_PERIOD_TYPES, load_stocks, save_stocks
+from .api_utils import api_success, api_error, ApiErrorCode
 
 logger = logging.getLogger(__name__)
 data_ops_bp = Blueprint('data_ops', __name__)
@@ -80,7 +83,7 @@ def fetch_single_stock():
     kline_types = [KL_TYPE_MAP.get(t, t) for t in kline_types]
 
     if not code:
-        return jsonify({"code": -1, "error": "Missing code"})
+        return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "Missing code"))
 
     try:
         client = _futu_client_getter()
@@ -94,11 +97,11 @@ def fetch_single_stock():
                 remaining = quota_total - quota_used
                 if remaining < len(kline_types):
                     logger.warning(f"Insufficient Futu API quota: {remaining} remaining, {len(kline_types)} needed")
-                    return jsonify({
-                        "code": -1,
-                        "error": f"Futu API 额度不足（剩余 {remaining}，需要 {len(kline_types)}）",
-                        "quota": {"used": quota_used, "total": quota_total, "remaining": remaining}
-                    }), 400
+                    return jsonify(api_error(
+                        ApiErrorCode.EXTERNAL_SERVICE_ERROR,
+                        f"Futu API 额度不足（剩余 {remaining}，需要 {len(kline_types)}）",
+                        {"used": quota_used, "total": quota_total, "remaining": remaining}
+                    )), 400
         except Exception as qe:
             logger.warning(f"Quota check failed: {qe}")  # 额度检查失败不阻止拉取
         
@@ -259,7 +262,7 @@ def fetch_single_stock():
                 "status": "done"
             })
 
-        return jsonify({"code": 0, "data": results})
+        return jsonify(api_success(results))
     except Exception as e:
         logger.error(f"Fetch stock error: {e}")
         _cache.log_fetch(code, "", 0, "error", str(e))
@@ -272,7 +275,7 @@ def fetch_single_stock():
                 "detail": f"获取 {code} 数据失败: {e}",
                 "status": "error"
             })
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 @data_ops_bp.route('/api/fetch_all', methods=['POST'])
@@ -292,7 +295,7 @@ def fetch_all_stocks():
       - force: 为 true 时忽略增量检查，全量重新获取（可选，默认 false）
     """
     if _task_status["fetch_all"]["running"]:
-        return jsonify({"code": -1, "error": "Fetch task already running"})
+        return jsonify(api_error(ApiErrorCode.BUSINESS_ERROR, "Fetch task already running"))
 
     data = request.get_json() or {}
     # 使用优先级排序的K线类型列表
@@ -484,27 +487,26 @@ def fetch_all_stocks():
     thread = threading.Thread(target=do_fetch, daemon=True)
     thread.start()
 
-    return jsonify({
-        "code": 0,
+    return jsonify(api_success({
         "message": "Fetch started",
         "total": len(STOCK_CODES),
         "kline_types": sorted_types
-    })
+    }))
 
 
 @data_ops_bp.route('/api/fetch_status')
 def get_fetch_status():
     """获取数据获取任务状态"""
-    return jsonify({"code": 0, "data": _task_status["fetch_all"]})
+    return jsonify(api_success(_task_status["fetch_all"]))
 
 
 @data_ops_bp.route('/api/fetch_cancel', methods=['POST'])
 def cancel_fetch():
     """Cancel running fetch_all task"""
     if not _task_status["fetch_all"]["running"]:
-        return jsonify({"code": -1, "error": "No fetch task running"})
+        return jsonify(api_error(ApiErrorCode.BUSINESS_ERROR, "No fetch task running"))
     _cancel_event.set()
-    return jsonify({"code": 0, "message": "Cancel signal sent"})
+    return jsonify(api_success(None, "Cancel signal sent"))
 
 
 @data_ops_bp.route('/api/data_coverage')
@@ -538,14 +540,13 @@ def get_data_coverage():
                         'status': row['status'],
                     }
 
-        return jsonify({
-            "code": 0,
+        return jsonify(api_success({
             "data": list(coverage.values()),
             "total": len(coverage)
-        })
+        }))
     except Exception as e:
         logger.error(f"Data coverage error: {e}")
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 # ===== 一键回测 =====
@@ -554,7 +555,7 @@ def get_data_coverage():
 def backtest_all_stocks():
     """一键回测所有股票"""
     if _task_status["backtest_all"]["running"]:
-        return jsonify({"code": -1, "error": "Backtest task already running"})
+        return jsonify(api_error(ApiErrorCode.BUSINESS_ERROR, "Backtest task already running"))
 
     data = request.get_json() or {}
     strategy = data.get('strategy', 'ma_cross')
@@ -647,18 +648,17 @@ def backtest_all_stocks():
     thread = threading.Thread(target=do_backtest, daemon=True)
     thread.start()
 
-    return jsonify({
-        "code": 0,
+    return jsonify(api_success({
         "message": "Backtest started",
         "total": len(STOCK_CODES),
         "strategy": strategy
-    })
+    }))
 
 
 @data_ops_bp.route('/api/backtest_status')
 def get_backtest_status():
     """获取回测任务状态"""
-    return jsonify({"code": 0, "data": _task_status["backtest_all"]})
+    return jsonify(api_success(_task_status["backtest_all"]))
 
 
 @data_ops_bp.route('/api/backtest_results')
@@ -669,23 +669,20 @@ def get_backtest_results():
     try:
         df = _cache.get_backtest_results(strategy, code)
         records = df.to_dict('records') if not df.empty else []
-        return jsonify({"code": 0, "data": records})
+        return jsonify(api_success(records))
     except Exception as e:
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 @data_ops_bp.route('/api/kline_types')
 def get_kline_types():
     """获取支持的K线类型列表"""
-    return jsonify({
-        "code": 0,
-        "data": {
-            "all_types": list(KL_TYPE_MAP.values()),
-            "common_types": KLINE_TYPE_PRIORITY,
-            "priority_types": KLINE_TYPE_PRIORITY,
-            "type_map": KL_TYPE_MAP
-        }
-    })
+    return jsonify(api_success({
+        "all_types": list(KL_TYPE_MAP.values()),
+        "common_types": KLINE_TYPE_PRIORITY,
+        "priority_types": KLINE_TYPE_PRIORITY,
+        "type_map": KL_TYPE_MAP
+    }))
 
 
 @data_ops_bp.route('/api/search_stocks')
@@ -696,16 +693,16 @@ def search_stocks():
     """
     keyword = request.args.get('q', '').strip()
     if not keyword:
-        return jsonify({"code": 0, "data": []})
+        return jsonify(api_success([]))
 
     try:
         client = _futu_client_getter()
         if not client:
-            return jsonify({"code": -1, "error": "Futu client not available", "data": []})
+            return jsonify(api_error(ApiErrorCode.EXTERNAL_SERVICE_ERROR, "Futu client not available", []))
 
         ok, df = client.search_stock(keyword)
         if not ok or df.empty:
-            return jsonify({"code": 0, "data": []})
+            return jsonify(api_success([]))
 
         results = []
         seen_codes = set()
@@ -726,14 +723,14 @@ def search_stocks():
         market_priority = {'SH': 0, 'SZ': 1, 'HK': 2, 'US': 3}
         results.sort(key=lambda x: market_priority.get(x.get('market', ''), 99))
 
-        return jsonify({"code": 0, "data": results[:20]})
+        return jsonify(api_success(results[:20]))
 
     except ImportError:
         logger.warning("futu module not installed, search unavailable")
-        return jsonify({"code": -1, "error": "futu module not installed", "data": []})
+        return jsonify(api_error(ApiErrorCode.EXTERNAL_SERVICE_ERROR, "futu module not installed", []))
     except Exception as e:
         logger.error(f"Search error: {e}")
-        return jsonify({"code": -1, "error": str(e), "data": []})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e), []))
 
 
 # ===== 股票数据统计 =====
@@ -746,10 +743,10 @@ def get_data_stats(code):
     """
     try:
         stats = _cache.get_stock_data_stats(code)
-        return jsonify({"code": 0, "data": stats})
+        return jsonify(api_success(stats))
     except Exception as e:
         logger.error(f"Get data stats error for {code}: {e}")
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 # ===== 删除股票 =====
@@ -783,14 +780,13 @@ def delete_stock(code):
             logger.warning(f"Failed to remove {code} from stocks.json: {config_err}")
             # 不影响数据库删除的成功
         
-        return jsonify({
-            "code": 0,
+        return jsonify(api_success({
             "message": f"股票 {code} 及其所有数据已删除",
             "deleted": deleted
-        })
+        }))
     except Exception as e:
         logger.error(f"Delete stock error for {code}: {e}")
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 # ===== 市场快照（实时行情） =====
@@ -818,7 +814,7 @@ def market_snapshot():
                 codes = [c.strip() for c in codes_str.split(',') if c.strip()]
         
         if not codes:
-            return jsonify({"code": -1, "error": "No stock codes provided"})
+            return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "No stock codes provided"))
         
         # Futu API 限制: 最多400只/次
         codes = codes[:400]
@@ -827,7 +823,7 @@ def market_snapshot():
         ok, df = client.get_market_snapshot(codes)
         
         if not ok or df.empty:
-            return jsonify({"code": -1, "error": "Failed to get market snapshot", "data": []})
+            return jsonify(api_error(ApiErrorCode.EXTERNAL_SERVICE_ERROR, "Failed to get market snapshot", []))
         
         results = []
         for _, row in df.iterrows():
@@ -858,8 +854,8 @@ def market_snapshot():
                 'turnover': turnover,
             })
         
-        return jsonify({"code": 0, "data": results})
+        return jsonify(api_success(results))
     
     except Exception as e:
         logger.error(f"Market snapshot error: {e}")
-        return jsonify({"code": -1, "error": str(e), "data": []})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e), []))

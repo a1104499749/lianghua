@@ -5,11 +5,14 @@
 - 自定义时段统计
 - 统计标注
 - 数据概览
+
+统一响应格式: {code, data, error}
 """
 import json
 import logging
 from flask import Blueprint, request, jsonify
 from config import STOCK_CODES
+from .api_utils import api_success, api_error, ApiErrorCode
 
 logger = logging.getLogger(__name__)
 stats_bp = Blueprint('stats', __name__)
@@ -33,10 +36,10 @@ def get_stock_stats(code):
 
     try:
         result = _cache.compute_price_volume_stats(code, kline_type, start, end)
-        return jsonify({"code": 0, "data": result})
+        return jsonify(api_success(result))
     except Exception as e:
         logger.error(f"Stats error for {code}: {e}")
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 @stats_bp.route('/api/stats/<code>/intraday')
@@ -47,10 +50,10 @@ def get_intraday_stats(code):
 
     try:
         result = _cache.compute_intraday_stats(code, granularity, date)
-        return jsonify({"code": 0, "data": result})
+        return jsonify(api_success(result))
     except Exception as e:
         logger.error(f"Intraday stats error for {code}: {e}")
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 @stats_bp.route('/api/stats/<code>/custom', methods=['POST'])
@@ -71,10 +74,10 @@ def get_custom_stats(code):
         elif stat_dimension == 'volume':
             result.pop('price_stats', None)
 
-        return jsonify({"code": 0, "data": result})
+        return jsonify(api_success(result))
     except Exception as e:
         logger.error(f"Custom stats error: {e}")
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 @stats_bp.route('/api/stats/<code>/granularity')
@@ -87,13 +90,13 @@ def get_granularity_stats(code):
     # 粒度映射
     valid_granularities = ['K_1M', 'K_5M', 'K_30M', 'K_60M', 'K_DAY', 'K_WEEK', 'K_MON']
     if granularity not in valid_granularities:
-        return jsonify({"code": -1, "error": f"Invalid granularity. Valid: {valid_granularities}"})
+        return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, f"Invalid granularity. Valid: {valid_granularities}"))
 
     try:
         # 从缓存获取数据
         df = _cache.get_cached_kline(code, granularity, start, end)
         if df.empty:
-            return jsonify({"code": 0, "data": {"records": [], "count": 0}})
+            return jsonify(api_success({"records": [], "count": 0}))
 
         records = []
         for _, row in df.iterrows():
@@ -109,18 +112,15 @@ def get_granularity_stats(code):
                 "turnover_rate": float(row.get('turnover_rate', 0)),
             })
 
-        return jsonify({
-            "code": 0,
-            "data": {
-                "code": code,
-                "granularity": granularity,
-                "records": records,
-                "count": len(records)
-            }
-        })
+        return jsonify(api_success({
+            "code": code,
+            "granularity": granularity,
+            "records": records,
+            "count": len(records)
+        }))
     except Exception as e:
         logger.error(f"Granularity stats error: {e}")
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 # ===== 统计标注 API =====
@@ -132,9 +132,9 @@ def get_annotations(code):
         ann_type = request.args.get('type')
         df = _cache.get_annotations(code, ann_type)
         records = df.to_dict('records') if not df.empty else []
-        return jsonify({"code": 0, "annotations": records})
+        return jsonify(api_success({"annotations": records}))
     except Exception as e:
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 @stats_bp.route('/api/annotations/<code>', methods=['POST'])
@@ -151,9 +151,9 @@ def add_annotation(code):
             color=data.get('color', '#f59e0b'),
             data_json=json.dumps(data.get('data', {}))
         )
-        return jsonify({"code": 0, "data": {"id": ann_id}})
+        return jsonify(api_success({"id": ann_id}))
     except Exception as e:
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 @stats_bp.route('/api/annotations/<code>/<int:ann_id>', methods=['DELETE'])
@@ -161,9 +161,9 @@ def delete_annotation(code, ann_id):
     """删除标注"""
     try:
         _cache.delete_annotation(ann_id)
-        return jsonify({"code": 0})
+        return jsonify(api_success(None))
     except Exception as e:
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 # ===== 数据概览 API =====
@@ -173,9 +173,9 @@ def get_data_summary():
     """获取数据概览"""
     try:
         summary = _cache.get_data_summary()
-        return jsonify({"code": 0, "data": summary})
+        return jsonify(api_success(summary))
     except Exception as e:
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 @stats_bp.route('/api/fetch_log')
@@ -186,9 +186,9 @@ def get_fetch_log():
     try:
         df = _cache.get_fetch_log(code, limit)
         records = df.to_dict('records') if not df.empty else []
-        return jsonify({"code": 0, "data": records})
+        return jsonify(api_success(records))
     except Exception as e:
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 # ===== P2: 支撑压力位 API =====
@@ -201,10 +201,10 @@ def get_support_resistance(code):
     lookback = int(request.args.get('lookback', 60))
     try:
         result = _cache.compute_support_resistance_levels(code, kline_type, start, end, lookback)
-        return jsonify({"code": 0, "data": result})
+        return jsonify(api_success(result))
     except Exception as e:
         logger.error(f"Support resistance error for {code}: {e}")
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 # ===== P2: 放量回测 API =====
@@ -216,10 +216,10 @@ def get_volume_spike_backtest(code):
     end = request.args.get('end')
     try:
         result = _cache.compute_volume_spike_backtest(code, kline_type, start, end)
-        return jsonify({"code": 0, "data": result})
+        return jsonify(api_success(result))
     except Exception as e:
         logger.error(f"Volume spike backtest error for {code}: {e}")
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 # ===== P3: 分钟线分层统计 API =====
@@ -231,10 +231,10 @@ def get_intraday_layered_stats(code):
     end = request.args.get('end')
     try:
         result = _cache.compute_intraday_layered_stats(code, granularity, start, end)
-        return jsonify({"code": 0, "data": result})
+        return jsonify(api_success(result))
     except Exception as e:
         logger.error(f"Intraday layered stats error for {code}: {e}")
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 # ===== 统计结果持久化管理 API =====
@@ -247,17 +247,14 @@ def clear_stats(code):
     """
     try:
         deleted_count = _cache.clear_stat_results(code)
-        return jsonify({
-            "code": 0,
-            "data": {
-                "code": code,
-                "deleted_count": deleted_count,
-                "message": f"成功清理 {deleted_count} 条统计结果"
-            }
-        })
+        return jsonify(api_success({
+            "code": code,
+            "deleted_count": deleted_count,
+            "message": f"成功清理 {deleted_count} 条统计结果"
+        }))
     except Exception as e:
         logger.error(f"Clear stats error for {code}: {e}")
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 @stats_bp.route('/api/stats/<code>/recalculate', methods=['POST'])
@@ -303,16 +300,13 @@ def recalculate_stats(code):
         else:
             results["intraday_layered"] = "skipped (not intraday granularity)"
 
-        return jsonify({
-            "code": 0,
-            "data": {
-                "code": code,
-                "kline_type": kline_type,
-                "cleared_count": deleted_count,
-                "results": results,
-                "message": "统计结果重新计算完成"
-            }
-        })
+        return jsonify(api_success({
+            "code": code,
+            "kline_type": kline_type,
+            "cleared_count": deleted_count,
+            "results": results,
+            "message": "统计结果重新计算完成"
+        }))
     except Exception as e:
         logger.error(f"Recalculate stats error for {code}: {e}")
-        return jsonify({"code": -1, "error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))

@@ -40,6 +40,7 @@ import { COLORS } from '@/config/constants';
 import type { ChartTypeVariant } from '@/types/common';
 import { ChartTypeRegistry } from './adapters/ChartTypeRegistry';
 import { toLwcTime } from '@/utils/timeFormat';
+import { useStatsOverlayStore, toTradeMarkers } from '@/stores/useStatsOverlayStore';
 // Barrel import: triggers all 10 adapter self-registration side-effects
 import './adapters';
 import type { IndicatorLineSeries } from './useIndicatorCalculation';
@@ -161,6 +162,12 @@ const KLineChart: React.FC<KLineChartProps> = ({
   const volumeSeriesRef = useRef<ISeriesApi<'Histogram'> | null>(null);
   const overlaySeriesMapRef = useRef<Map<string, ISeriesApi<'Line'>>>(new Map());
   const overlayStockSeriesMapRef = useRef<Map<string, ISeriesApi<'Line'>>>(new Map());
+
+  // ── Stats overlay refs (LWC v5) ──
+  /** 支撑压力位 priceLine refs */
+  const priceLinesRef = useRef<Map<string, ReturnType<ISeriesApi<SeriesType>['createPriceLine']>>>(new Map());
+  /** 均线 series refs */
+  const maSeriesMapRef = useRef<Map<number, ISeriesApi<'Line'>>>(new Map());
   
   // Pane management: indicatorId → paneIndex
   const paneIndexMapRef = useRef<Map<string, number>>(new Map());
@@ -451,6 +458,10 @@ const KLineChart: React.FC<KLineChartProps> = ({
       volumeSeriesRef.current = null;
       overlaySeriesMapRef.current.clear();
       overlayStockSeriesMapRef.current.clear();
+      // Stats overlay cleanup
+      priceLinesRef.current.clear();
+      maSeriesMapRef.current.clear();
+      // Pane/indicator cleanup
       paneIndexMapRef.current.clear();
       indicatorSeriesMapRef.current.clear();
       seriesIdToLabelRef.current.clear();
@@ -674,7 +685,160 @@ const KLineChart: React.FC<KLineChartProps> = ({
       seriesMap.delete('__scale_initialized');
     }
   }, [overlayStocks, chartReady]);
-  
+
+  // ════════════════════════════════════════════════════════════════════
+  // ── Stats Overlay: Support/Resistance (priceLine) ─────────────────
+  // ════════════════════════════════════════════════════════════════════
+  const statsOverlayData = useStatsOverlayStore((s) => s.overlayData);
+  useEffect(() => {
+    const chart = chartRef.current;
+    const mainSeries = mainSeriesRef.current;
+    if (!chart || !mainSeries || !chartReady) return;
+
+    const priceLines = priceLinesRef.current;
+    const { showSupportResistance, supportLevels, resistanceLevels } = statsOverlayData;
+
+    // Clear existing price lines if disabled
+    if (!showSupportResistance) {
+      for (const [id, line] of priceLines) {
+        try { mainSeries.removePriceLine(line); } catch { /* already removed */ }
+      }
+      priceLines.clear();
+      return;
+    }
+
+    // Track active IDs to clean up stale ones
+    const activeIds = new Set<string>();
+
+    // Add support levels
+    for (const level of supportLevels.slice(0, 3)) {
+      const id = `support_${level.price}`;
+      activeIds.add(id);
+
+      if (!priceLines.has(id)) {
+        const line = mainSeries.createPriceLine({
+          price: level.price,
+          color: level.color,
+          lineWidth: level.strength === 'strong' ? 2 : 1,
+          lineStyle: LineStyle.Dashed,
+          axisLabelVisible: true,
+          title: level.label,
+        });
+        priceLines.set(id, line);
+      }
+    }
+
+    // Add resistance levels
+    for (const level of resistanceLevels.slice(0, 3)) {
+      const id = `resistance_${level.price}`;
+      activeIds.add(id);
+
+      if (!priceLines.has(id)) {
+        const line = mainSeries.createPriceLine({
+          price: level.price,
+          color: level.color,
+          lineWidth: level.strength === 'strong' ? 2 : 1,
+          lineStyle: LineStyle.Dashed,
+          axisLabelVisible: true,
+          title: level.label,
+        });
+        priceLines.set(id, line);
+      }
+    }
+
+    // Remove stale price lines
+    for (const [id, line] of priceLines) {
+      if (!activeIds.has(id)) {
+        try { mainSeries.removePriceLine(line); } catch { /* already removed */ }
+        priceLines.delete(id);
+      }
+    }
+  }, [statsOverlayData.showSupportResistance, statsOverlayData.supportLevels, statsOverlayData.resistanceLevels, chartReady]);
+
+  // ════════════════════════════════════════════════════════════════════
+  // ── Stats Overlay: Volume Spike Markers ────────────────────────────
+  // ════════════════════════════════════════════════════════════════════
+  useEffect(() => {
+    const mainSeries = mainSeriesRef.current;
+    if (!mainSeries || !chartReady) return;
+
+    const { showVolumeSpikes, volumeSpikeMarkers } = statsOverlayData;
+
+    if (!showVolumeSpikes || volumeSpikeMarkers.length === 0) {
+      // Clear spike markers when disabled
+      if ('setMarkers' in (mainSeries as unknown as object)) {
+        (mainSeries as unknown as { setMarkers: (m: LWCMarker[]) => void }).setMarkers([]);
+      }
+      return;
+    }
+
+    // Convert volume spike markers to LWC format and set
+    const spikeTradeMarkers = toTradeMarkers(volumeSpikeMarkers);
+    const lwcMarkers = toLightweightMarkers([...(markers || []), ...spikeTradeMarkers]);
+
+    if ('setMarkers' in (mainSeries as unknown as object)) {
+      (mainSeries as unknown as { setMarkers: (m: LWCMarker[]) => void }).setMarkers(lwcMarkers);
+    }
+  }, [statsOverlayData.showVolumeSpikes, statsOverlayData.volumeSpikeMarkers, markers, chartReady]);
+
+  // ════════════════════════════════════════════════════════════════════
+  // ── Stats Overlay: MA Lines (overlay Line series) ──────────────────
+  // ════════════════════════════════════════════════════════════════════
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart || !chartReady) return;
+
+    const maSeriesMap = maSeriesMapRef.current;
+    const { showMALines, maLines } = statsOverlayData;
+    const activePeriods = new Set<number>();
+
+    // Clear all MA series if disabled
+    if (!showMALines) {
+      for (const [period, series] of maSeriesMap) {
+        try { chart.removeSeries(series); } catch { /* already removed */ }
+      }
+      maSeriesMap.clear();
+      return;
+    }
+
+    // Create/update MA series
+    for (const ma of maLines) {
+      activePeriods.add(ma.period);
+      let series = maSeriesMap.get(ma.period);
+
+      if (!series && ma.visible) {
+        series = chart.addSeries(LineSeries, {
+          color: ma.color,
+          lineWidth: ma.lineWidth as unknown as import('lightweight-charts').DeepPartial<import('lightweight-charts').LineWidth>,
+          priceLineVisible: false,
+          lastValueVisible: true,
+          crosshairMarkerVisible: true,
+        }, 0); // paneIndex = 0 (main chart)
+
+        // Tag for crosshair identification
+        (series as unknown as { __seriesId: string }).__seriesId = `MA${ma.period}`;
+        maSeriesMap.set(ma.period, series);
+        seriesIdToLabelRef.current.set(`MA${ma.period}`, {
+          label: `MA${ma.period}`,
+          color: ma.color,
+        });
+      }
+
+      if (series && ma.data.length > 0) {
+        series.setData(ma.data);
+      }
+    }
+
+    // Remove stale MA series
+    for (const [period, series] of maSeriesMap) {
+      if (!activePeriods.has(period)) {
+        try { chart.removeSeries(series); } catch { /* already removed */ }
+        maSeriesMap.delete(period);
+        seriesIdToLabelRef.current.delete(`MA${period}`);
+      }
+    }
+  }, [statsOverlayData.showMALines, statsOverlayData.maLines, chartReady]);
+
   // ── Independent indicator panes (pane 1+) ────────────────────────────
   useEffect(() => {
     const chart = chartRef.current;

@@ -299,8 +299,20 @@ class AlertEvaluator:
             elif indicator == 'VOLUME':
                 return float(df['volume'].iloc[latest_idx])
 
-            elif indicator == 'PRICE':
+            elif indicator.upper() == 'PRICE':
                 return float(close.iloc[latest_idx])
+
+            elif indicator.upper().startswith('MA'):
+                # MA5, MA10, MA20, MA60 等
+                period = int(params.get('period', 5))
+                # 从indicator名称提取周期，如 "ma5" -> 5
+                if len(indicator) > 2:
+                    try:
+                        period = int(indicator[2:])
+                    except (ValueError, IndexError):
+                        pass
+                ma = close.rolling(window=period).mean()
+                return float(ma.iloc[latest_idx])
 
             elif indicator == 'CHANGE_RATE':
                 if 'change_rate' in df.columns:

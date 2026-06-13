@@ -2,6 +2,8 @@
 因子分析 API 模块
 
 提供因子计算、IC分析、分层回测、多因子选股等 RESTful API。
+
+统一响应格式: {code, data, error}
 """
 
 import json
@@ -9,6 +11,7 @@ import logging
 import numpy as np
 import pandas as pd
 from flask import Blueprint, request, jsonify
+from .api_utils import api_success, api_error, ApiErrorCode
 
 logger = logging.getLogger(__name__)
 factors_bp = Blueprint('factors', __name__)
@@ -72,10 +75,10 @@ def list_factors():
     try:
         from factors import list_available_factors
         factors_list = list_available_factors()
-        return jsonify({"success": True, "data": _to_json_safe(factors_list)})
+        return jsonify(api_success(_to_json_safe(factors_list)))
     except Exception as e:
         logger.error(f"获取因子列表失败: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
 
 
 @factors_bp.route('/api/factors/calculate', methods=['POST'])
@@ -109,14 +112,14 @@ def calculate_factor():
         end_date = data.get('end_date', '')
 
         if not code or not factor_name:
-            return jsonify({"success": False, "error": "缺少必要参数: code, factor"}), 400
+            return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code, factor")), 400
 
         # 获取数据
         cache = _get_cache()
         df = cache.get_cached_kline(code, "K_DAY", start=start_date, end=end_date)
 
         if df.empty:
-            return jsonify({"success": False, "error": f"无数据: {code}"}), 404
+            return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, f"无数据: {code}")), 404
 
         # 计算因子
         from factors import get_factor_by_name
@@ -142,23 +145,20 @@ def calculate_factor():
             "max": float(valid_values.max()) if len(valid_values) > 0 else None,
         }
 
-        return jsonify({
-            "success": True,
-            "data": {
-                "code": code,
-                "factor": factor_name,
-                "values": values_list,
-                "stats": _to_json_safe(stats),
-            }
-        })
+        return jsonify(api_success({
+            "code": code,
+            "factor": factor_name,
+            "values": values_list,
+            "stats": _to_json_safe(stats),
+        }))
 
     except ValueError as e:
-        return jsonify({"success": False, "error": str(e)}), 400
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 400
     except NotImplementedError as e:
-        return jsonify({"success": False, "error": str(e)}), 501
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 501
     except Exception as e:
         logger.error(f"计算因子失败: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
 
 
 @factors_bp.route('/api/factors/ic_analysis', methods=['POST'])
@@ -192,7 +192,7 @@ def ic_analysis():
         force_refresh = data.get('force_refresh', False)
 
         if not code or not factor_name:
-            return jsonify({"success": False, "error": "缺少必要参数: code, factor"}), 400
+            return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code, factor")), 400
 
         cache = _get_cache()
         params = {"forward_days": forward_days}
@@ -201,13 +201,13 @@ def ic_analysis():
         if not force_refresh:
             cached = cache.get_cached_factor_result(code, factor_name, 'ic', params)
             if cached:
-                return jsonify({"success": True, "data": cached, "source": "cache"})
+                return jsonify(api_success({"data": cached, "source": "cache"}))
 
         # 2. 缓存未命中，计算
         df = cache.get_cached_kline(code, "K_DAY")
 
         if df.empty:
-            return jsonify({"success": False, "error": f"无数据: {code}"}), 404
+            return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, f"无数据: {code}")), 404
 
         from factors import get_factor_by_name, FactorAnalyzer
         factor = get_factor_by_name(factor_name)
@@ -243,15 +243,15 @@ def ic_analysis():
         # 3. 写入缓存
         cache.save_factor_result(code, factor_name, 'ic', params, result)
 
-        return jsonify({"success": True, "data": _to_json_safe(result), "source": "calculated"})
+        return jsonify(api_success({"data": _to_json_safe(result), "source": "calculated"}))
 
     except ValueError as e:
-        return jsonify({"success": False, "error": str(e)}), 400
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 400
     except NotImplementedError as e:
-        return jsonify({"success": False, "error": str(e)}), 501
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 501
     except Exception as e:
         logger.error(f"IC分析失败: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
 
 
 @factors_bp.route('/api/factors/layer_backtest', methods=['POST'])
@@ -286,7 +286,7 @@ def layer_backtest():
         force_refresh = data.get('force_refresh', False)
 
         if not code or not factor_name:
-            return jsonify({"success": False, "error": "缺少必要参数: code, factor"}), 400
+            return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code, factor")), 400
 
         cache = _get_cache()
         params = {"n_groups": n_groups, "forward_days": forward_days}
@@ -295,13 +295,13 @@ def layer_backtest():
         if not force_refresh:
             cached = cache.get_cached_factor_result(code, factor_name, 'layer', params)
             if cached:
-                return jsonify({"success": True, "data": cached, "source": "cache"})
+                return jsonify(api_success({"data": cached, "source": "cache"}))
 
         # 2. 缓存未命中，计算
         df = cache.get_cached_kline(code, "K_DAY")
 
         if df.empty:
-            return jsonify({"success": False, "error": f"无数据: {code}"}), 404
+            return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, f"无数据: {code}")), 404
 
         from factors import get_factor_by_name, FactorAnalyzer
         factor = get_factor_by_name(factor_name)
@@ -316,7 +316,7 @@ def layer_backtest():
                 "layers": [],
                 "message": "数据不足，无法进行分层回测"
             }
-            return jsonify({"success": True, "data": result})
+            return jsonify(api_success(result))
 
         layers = result_df.to_dict('records')
 
@@ -331,15 +331,15 @@ def layer_backtest():
         # 3. 写入缓存
         cache.save_factor_result(code, factor_name, 'layer', params, result)
 
-        return jsonify({"success": True, "data": result, "source": "calculated"})
+        return jsonify(api_success({"data": result, "source": "calculated"}))
 
     except ValueError as e:
-        return jsonify({"success": False, "error": str(e)}), 400
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 400
     except NotImplementedError as e:
-        return jsonify({"success": False, "error": str(e)}), 501
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 501
     except Exception as e:
         logger.error(f"分层回测失败: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
 
 
 @factors_bp.route('/api/factors/factor_decay', methods=['POST'])
@@ -361,7 +361,7 @@ def factor_decay():
         force_refresh = data.get('force_refresh', False)
 
         if not code or not factor_name:
-            return jsonify({"success": False, "error": "缺少必要参数: code, factor"}), 400
+            return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code, factor")), 400
 
         cache = _get_cache()
         params = {"max_days": max_days}
@@ -370,13 +370,13 @@ def factor_decay():
         if not force_refresh:
             cached = cache.get_cached_factor_result(code, factor_name, 'decay', params)
             if cached:
-                return jsonify({"success": True, "data": cached, "source": "cache"})
+                return jsonify(api_success({"data": cached, "source": "cache"}))
 
         # 2. 缓存未命中，计算
         df = cache.get_cached_kline(code, "K_DAY")
 
         if df.empty:
-            return jsonify({"success": False, "error": f"无数据: {code}"}), 404
+            return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, f"无数据: {code}")), 404
 
         from factors import get_factor_by_name, FactorAnalyzer
         factor = get_factor_by_name(factor_name)
@@ -393,11 +393,11 @@ def factor_decay():
         # 3. 写入缓存
         cache.save_factor_result(code, factor_name, 'decay', params, result)
 
-        return jsonify({"success": True, "data": result, "source": "calculated"})
+        return jsonify(api_success({"data": result, "source": "calculated"}))
 
     except Exception as e:
         logger.error(f"因子衰减分析失败: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
 
 
 @factors_bp.route('/api/factors/pick_stocks', methods=['POST'])
@@ -435,7 +435,7 @@ def pick_stocks():
         codes = data.get('codes', [])
 
         if not factors_config:
-            return jsonify({"success": False, "error": "缺少因子配置"}), 400
+            return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "缺少因子配置")), 400
 
         # 构建选股器
         from factors import get_factor_by_name, MultiFactorPicker
@@ -453,7 +453,7 @@ def pick_stocks():
                 logger.warning(f"未知因子: {fname}")
 
         if not picker.factors:
-            return jsonify({"success": False, "error": "没有有效的因子"}), 400
+            return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "没有有效的因子")), 400
 
         # 获取股票数据
         cache = _get_cache()
@@ -472,10 +472,7 @@ def pick_stocks():
                 stock_data[code] = df
 
         if not stock_data:
-            return jsonify({
-                "success": False,
-                "error": "没有可用的股票数据，请先获取K线数据"
-            }), 404
+            return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, "没有可用的股票数据，请先获取K线数据")), 404
 
         # 执行选股
         picks = picker.pick_top_stocks(stock_data, n_stocks=n_stocks, weight_mode=weight_mode)
@@ -490,20 +487,17 @@ def pick_stocks():
                     latest_val = series.dropna().iloc[-1] if not series.dropna().empty else 0.0
                     exposures[fname] = float(latest_val)
 
-        return jsonify({
-            "success": True,
-            "data": _to_json_safe({
-                "picks": picks,
-                "total_stocks": len(stock_data),
-                "requested_n": n_stocks,
-                "weight_mode": weight_mode,
-                "factor_exposures": exposures,
-            })
-        })
+        return jsonify(api_success(_to_json_safe({
+            "picks": picks,
+            "total_stocks": len(stock_data),
+            "requested_n": n_stocks,
+            "weight_mode": weight_mode,
+            "factor_exposures": exposures,
+        })))
 
     except Exception as e:
         logger.error(f"多因子选股失败: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
 
 
 @factors_bp.route('/api/factors/clear_cache', methods=['POST'])
@@ -524,11 +518,8 @@ def clear_factor_cache():
         cache = _get_cache()
         cache.clear_factor_cache(code=code, factor_name=factor_name)
 
-        return jsonify({
-            "success": True,
-            "message": f"已清除因子缓存 (code={code or 'all'}, factor={factor_name or 'all'})"
-        })
+        return jsonify(api_success(None, f"已清除因子缓存 (code={code or 'all'}, factor={factor_name or 'all'})"))
 
     except Exception as e:
         logger.error(f"清除因子缓存失败: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500

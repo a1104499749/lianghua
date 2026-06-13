@@ -1,0 +1,120 @@
+client:495 [vite] connecting...
+client:618 [vite] connected.
+react-dom.development.js:29895 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+indicatorRegistry.ts:783 [IndicatorRegistry] Initialized with 19 indicators
+wsService.ts:112 WebSocket connection to 'ws://localhost:3000/ws' failed: WebSocket is closed before the connection is established.
+disconnect @ wsService.ts:112
+wsService.ts:95 [WS] Disconnected
+wsService.ts:73 [WS] Connected
+KLineChart.tsx:846 [KLineChart] independentResults useEffect: chart or chartReady not ready, skipping
+KLineChart.tsx:846 [KLineChart] independentResults useEffect: chart or chartReady not ready, skipping
+KLineChart.tsx:854 [KLineChart] independentResults useEffect triggered Object
+KLineChart.tsx:869 [KLineChart] needsRebuild check Object
+KLineChart.tsx:901 [KLineChart] Rebuilding panes, results: Array(2)
+KLineChart.tsx:904 [KLineChart] Creating pane for MACD
+KLineChart.tsx:907 [KLineChart] Pane created, index: 1 total panes: 2
+KLineChart.tsx:904 [KLineChart] Creating pane for RSI
+KLineChart.tsx:907 [KLineChart] Pane created, index: 2 total panes: 3
+KLineView.tsx:273 [KLine] Viewport auto-download: fetching 002475 day from 2015-06-20 to 2016-06-19
+KLineView.tsx:281 [KLine] Viewport auto-download complete, refreshing chart...
+KLineChart.tsx:854 [KLineChart] independentResults useEffect triggered Object
+KLineChart.tsx:869 [KLineChart] needsRebuild check Object
+wsService.ts:168 [WS] Reconnecting (attempt 0)...
+KLineChart.tsx:846 [KLineChart] independentResults useEffect: chart or chartReady not ready, skipping
+KLineChart.tsx:846 [KLineChart] independentResults useEffect: chart or chartReady not ready, skipping
+KLineChart.tsx:854 [KLineChart] independentResults useEffect triggered Object
+KLineChart.tsx:869 [KLineChart] needsRebuild check Object
+KLineChart.tsx:901 [KLineChart] Rebuilding panes, results: Array(2)
+KLineChart.tsx:904 [KLineChart] Creating pane for MACD
+KLineChart.tsx:907 [KLineChart] Pane created, index: 1 total panes: 2
+KLineChart.tsx:904 [KLineChart] Creating pane for RSI
+KLineChart.tsx:907 [KLineChart] Pane created, index: 2 total panes: 3
+KLineView.tsx:273 [KLine] Viewport auto-download: fetching SH.601138 day from 2017-06-08 to 2018-06-07
+KLineView.tsx:281 [KLine] Viewport auto-download complete, refreshing chart...
+
+
+终端日志：
+
+  VITE v5.4.21  ready in 292 ms
+
+  ➜  Local:   http://localhost:3000/react/
+  ➜  Network: use --host to expose
+  ➜  press h + enter to show help
+2026-06-13 15:08:51,756 [web.ws] INFO: WebSocket client connected. Total: 1
+2026-06-13 15:09:28,663 [web.ws] INFO: WebSocket client removed. Total: 0
+2026-06-13 15:09:28,663 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:28] "GET /ws HTTP/1.1" 200 -
+2026-06-13 15:09:30,027 [web.ws] INFO: WebSocket client connected. Total: 1
+2026-06-13 15:09:30,094 [web.ws] INFO: WebSocket client removed. Total: 0
+2026-06-13 15:09:30,096 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:30] "GET /ws HTTP/1.1" 200 -
+2026-06-13 15:09:30,110 [web.ws] INFO: WebSocket client connected. Total: 1
+2026-06-13 15:09:30,119 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:30] "GET /api/stocks HTTP/1.1" 200 -
+2026-06-13 15:09:30,149 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:30] "GET /api/trades/kline_markers/002475 HTTP/1.1" 200 -
+2026-06-13 15:09:30,285 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:30] "GET /api/kline/002475?type=day HTTP/1.1" 200 -
+2026-06-13 15:09:30,337 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:30] "GET /api/kline/002475?type=day&limit=1 HTTP/1.1" 200 -
+2026-06-13 15:09:30,563 | 38956 | 48432 | [open_context_base.py:410] _init_connect_sync: New connect ready: conn=7471458714647077264(1) context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x0000022EB4518B10>
+2026-06-13 15:09:30,564 [core.futu_client] INFO: Connected to Futu OpenD at 127.0.0.1:11111
+2026-06-13 15:09:30,639 [core.futu_client] INFO: Got market snapshot for 5 stocks
+2026-06-13 15:09:30,642 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:30] "POST /api/market_snapshot HTTP/1.1" 200 -
+2026-06-13 15:09:32,939 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:32] "GET /api/stats/002475/intraday_layered?granularity=K_1M&range=90d HTTP/1.1" 200 -
+2026-06-13 15:09:32,955 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:32] "GET /api/kline/002475?type=K_DAY&start=2026-03-15 HTTP/1.1" 200 -
+2026-06-13 15:09:32,975 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:32] "GET /api/kline/002475?type=K_DAY&start=2026-03-15 HTTP/1.1" 200 -
+2026-06-13 15:09:33,032 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:33] "GET /api/stats/002475/volume_spike_backtest?granularity=K_DAY&range=90d HTTP/1.1" 200 -
+2026-06-13 15:09:33,053 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:33] "GET /api/stats/002475/support_resistance?granularity=K_DAY&range=90d HTTP/1.1" 200 -
+2026-06-13 15:09:33,873 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:33] "GET /api/stats/002475?granularity=K_DAY&range=90d HTTP/1.1" 200 -
+2026-06-13 15:09:35,277 [alerts.alert_notifier] INFO: Alert notification sent: 均线 (SH.601138)
+2026-06-13 15:09:35,277 [alerts.alert_engine] INFO: Alert triggered: 均线 for SH.601138
+2026-06-13 15:09:38,059 [web.ws] INFO: WebSocket client removed. Total: 0
+2026-06-13 15:09:38,060 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:38] "GET /ws HTTP/1.1" 200 -
+2026-06-13 15:09:44,642 [web.ws] INFO: WebSocket client connected. Total: 1
+2026-06-13 15:09:44,674 [web.ws] INFO: WebSocket client connected. Total: 2
+2026-06-13 15:09:44,678 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:44] "GET /api/stocks HTTP/1.1" 200 -
+2026-06-13 15:09:44,690 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:44] "GET /api/trades/kline_markers/002475 HTTP/1.1" 200 -
+2026-06-13 15:09:44,765 [web.ws] INFO: WebSocket client removed. Total: 1
+2026-06-13 15:09:44,766 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:44] "GET /api/kline/002475?type=day&limit=1 HTTP/1.1" 200 -
+2026-06-13 15:09:44,766 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:44] "GET /ws HTTP/1.1" 200 -
+2026-06-13 15:09:44,772 [core.futu_client] INFO: Got market snapshot for 5 stocks
+2026-06-13 15:09:44,775 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:44] "POST /api/market_snapshot HTTP/1.1" 200 -
+15:09:44 [vite] ws proxy socket error:
+Error: write ECONNABORTED
+    at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+    at writeGeneric (node:internal/stream_base_commons:150:3)
+    at Socket._writeGeneric (node:net:966:11)
+    at Socket._write (node:net:978:8)
+    at writeOrBuffer (node:internal/streams/writable:570:12)
+    at _write (node:internal/streams/writable:499:10)
+    at Writable.write (node:internal/streams/writable:508:10)
+    at Socket.ondata (node:internal/streams/readable:1012:24)
+    at Socket.emit (node:events:508:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)
+    at TCP.onStreamRead (node:internal/stream_base_commons:189:23)
+2026-06-13 15:09:44,839 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:44] "GET /api/kline/002475?type=day HTTP/1.1" 200 -
+2026-06-13 15:09:45,037 [core.futu_client] INFO: History KL quota: 11/89
+2026-06-13 15:09:45,193 [core.futu_client] INFO: Fetched 226 K_DAY bars for SZ.002475 (1 pages)
+2026-06-13 15:09:45,285 [core.futu_client] WARNING: No data returned for SZ.002475 K_DAY
+2026-06-13 15:09:45,311 [core.data_cache] INFO: Cached 226 K_DAY bars for 002475
+2026-06-13 15:09:45,322 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:45] "POST /api/fetch_stock HTTP/1.1" 200 -
+2026-06-13 15:09:45,413 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:45] "GET /api/kline/002475?type=day HTTP/1.1" 200 -
+2026-06-13 15:09:47,273 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:47] "GET /api/trades/kline_markers/SH.601138 HTTP/1.1" 200 -
+2026-06-13 15:09:47,338 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:47] "GET /api/kline/SH.601138?type=day HTTP/1.1" 200 -
+2026-06-13 15:09:47,383 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:47] "GET /api/kline/SH.601138?type=day&limit=1 HTTP/1.1" 200 -
+2026-06-13 15:09:47,430 [core.futu_client] INFO: History KL quota: 11/89
+2026-06-13 15:09:47,577 [core.futu_client] WARNING: No data returned for SH.601138 K_DAY
+2026-06-13 15:09:47,676 [core.futu_client] WARNING: No data returned for SH.601138 K_DAY
+2026-06-13 15:09:47,684 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:47] "POST /api/fetch_stock HTTP/1.1" 200 -
+2026-06-13 15:09:47,767 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:47] "GET /api/kline/SH.601138?type=day HTTP/1.1" 200 -
+2026-06-13 15:09:50,454 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:50] "GET /api/kline/SH.601138?type=K_DAY&start=2026-03-15 HTTP/1.1" 200 -
+2026-06-13 15:09:50,475 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:50] "GET /api/kline/SH.601138?type=K_DAY&start=2026-03-15 HTTP/1.1" 200 -
+2026-06-13 15:09:50,626 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:50] "GET /api/stats/SH.601138/volume_spike_backtest?granularity=K_DAY&range=90d HTTP/1.1" 200 -
+2026-06-13 15:09:50,641 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:50] "GET /api/stats/SH.601138/support_resistance?granularity=K_DAY&range=90d HTTP/1.1" 200 -
+2026-06-13 15:09:51,160 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:51] "GET /api/stats/SH.601138?granularity=K_DAY&range=90d HTTP/1.1" 200 -
+2026-06-13 15:09:52,572 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:52] "GET /api/stats/SH.601138/intraday_layered?granularity=K_1M&range=90d HTTP/1.1" 200 -
+2026-06-13 15:09:53,565 [core.data_cache] INFO: Cleared 0 stat results for SH.601138
+2026-06-13 15:09:53,565 [web.api.stats] INFO: Cleared 0 old stats for SH.601138
+2026-06-13 15:09:54,033 [web.api.stats] ERROR: Recalculate stats error for SH.601138: table stat_results has no column named computed_at
+2026-06-13 15:09:54,033 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:54] "POST /api/stats/SH.601138/recalculate HTTP/1.1" 200 -
+2026-06-13 15:09:54,680 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:54] "GET /api/stats/SH.601138?granularity=K_DAY&range=90d HTTP/1.1" 200 -
+2026-06-13 15:09:54,720 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:54] "GET /api/stats/SH.601138/support_resistance?granularity=K_DAY&range=90d HTTP/1.1" 200 -
+2026-06-13 15:09:54,741 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:54] "GET /api/stats/SH.601138/volume_spike_backtest?granularity=K_DAY&range=90d HTTP/1.1" 200 -
+2026-06-13 15:09:55,834 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 15:09:55] "GET /api/stats/SH.601138/intraday_layered?granularity=K_1M&range=90d HTTP/1.1" 200 -

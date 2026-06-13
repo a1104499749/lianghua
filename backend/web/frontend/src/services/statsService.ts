@@ -1,7 +1,11 @@
 /**
  * Statistics API service.
  * P0-P3完整统计服务
- * 纯净版 - 无兼容性代码，直接使用后端新字段结构
+ *
+ * 统一API架构：
+ * - 后端返回 {code: 0, data: {...}, error: ...}
+ * - apiClient自动解包data字段
+ * - Service层直接使用纯净数据对象
  */
 import apiClient from './apiClient';
 import type {
@@ -17,7 +21,7 @@ import type {
 export const statsService = {
   /**
    * P0+P1: 获取股票基础统计
-   * 后端直接返回纯净的新字段结构，无需转换
+   * apiClient自动解包 {code, data, error} 格式，直接返回StatsResponse
    */
   getStats: async (code: string, params?: StatsParams): Promise<StatsResponse> => {
     return apiClient.get<StatsResponse>(`/api/stats/${code}`, { params });

@@ -160,6 +160,21 @@ class DataCache:
             )
         """)
 
+        # 数据库迁移：确保stat_results表有所有必要列（兼容旧版本数据库）
+        required_columns = {
+            'data_json': 'TEXT',
+            'computed_at': 'TEXT DEFAULT CURRENT_TIMESTAMP',
+        }
+
+        for col_name, col_type in required_columns.items():
+            try:
+                cursor.execute(f"SELECT {col_name} FROM stat_results LIMIT 1")
+            except Exception:
+                logger.info(f"Migrating stat_results table: adding {col_name} column...")
+                cursor.execute(f"ALTER TABLE stat_results ADD COLUMN {col_name} {col_type}")
+                conn.commit()
+                logger.info(f"Migration completed: {col_name} column added to stat_results")
+
         # ===== 统计标注表 =====
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS stat_annotations (
@@ -984,13 +999,13 @@ class DataCache:
             "kline_type": kline_type,
             "period": {"start": start, "end": end},
             "count": len(df),
-            "price_stats": algorithm_stats.get("price", {}),
-            "volume_stats": algorithm_stats.get("volume", {}),
-            "change_stats": algorithm_stats.get("change", {}),
-            "turnover_stats": algorithm_stats.get("turnover", {}),
-            "price_volume_correlation": algorithm_stats.get("price_volume", {}),
-            "capital_flow_stats": algorithm_stats.get("capital_flow", {}),
-            "risk_metrics": algorithm_stats.get("risk", {}),
+            "price_stats": algorithm_stats.get("price_stats", {}),
+            "volume_stats": algorithm_stats.get("volume_stats", {}),
+            "change_stats": algorithm_stats.get("change_stats", {}),
+            "turnover_stats": algorithm_stats.get("turnover_stats", {}),
+            "price_volume_correlation": algorithm_stats.get("price_volume_correlation", {}),
+            "capital_flow_stats": algorithm_stats.get("capital_flow_stats", {}),
+            "risk_metrics": algorithm_stats.get("risk_metrics", {}),
         }
 
         # 持久化保存统计结果

@@ -36,6 +36,9 @@ t_import_8 = time.time()
 from web.ws import init_websocket, broadcast_progress, broadcast_anomaly, broadcast_backtest_result, broadcast_alert, get_client_count
 t_import_9 = time.time()
 
+# 导入统一API响应处理模块
+from web.api.api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
+
 app = Flask(__name__, template_folder='templates', static_folder='static', static_url_path='/static')
 logger = logging.getLogger(__name__)
 
@@ -183,7 +186,7 @@ def react_static(filename):
 def api_stocks():
     """获取股票列表（动态加载）"""
     stocks = load_stocks()
-    return jsonify({"stocks": stocks})
+    return jsonify(api_success({"stocks": stocks}))
 
 
 @app.route('/api/kline/<code>')
@@ -208,7 +211,7 @@ def api_kline(code):
 
     if not cached.empty:
         data = _normalize_kline_records(cached.to_dict('records'), ktype)
-        return jsonify({"code": code, "type": kline_type, "data": data, "source": "cache"})
+        return jsonify(api_success({"code": code, "type": kline_type, "data": data, "source": "cache"}))
 
     # 从 Futu API 获取
     try:
@@ -217,11 +220,11 @@ def api_kline(code):
         if ok and not df.empty:
             cache.save_kline(code, ktype, df)
             data = _normalize_kline_records(df.to_dict('records'), ktype)
-            return jsonify({"code": code, "type": kline_type, "data": data, "source": "api"})
+            return jsonify(api_success({"code": code, "type": kline_type, "data": data, "source": "api"}))
     except Exception as e:
         logger.error(f"Fetch kline error: {e}")
 
-    return jsonify({"code": code, "type": kline_type, "data": [], "error": "No data available"})
+    return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, "无可用K线数据", {"code": code, "type": kline_type, "data": []}))
 
 
 @app.route('/api/kline/<code>/with_ma')
@@ -266,22 +269,22 @@ def api_kline_with_ma(code):
                 cache.save_kline(code, ktype, df)
                 cached = cache.get_cached_kline(code, ktype, start, end)
         except Exception as e:
-            return jsonify({"error": str(e)})
+            return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
     if cached.empty:
-        return jsonify({"code": code, "data": []})
+        return jsonify(api_success({"code": code, "data": []}))
 
     # 添加均线
     result = add_ma_columns(cached, period_list, ma_type)
     data = _normalize_kline_records(result.to_dict('records'), ktype)
 
-    return jsonify({
+    return jsonify(api_success({
         "code": code,
         "type": kline_type,
         "ma_type": ma_type,
         "periods": period_list,
         "data": data
-    })
+    }))
 
 
 @app.route('/api/backtest/<code>', methods=['GET', 'POST'])
@@ -332,7 +335,7 @@ def api_backtest(code):
             "detail": "无数据，请先获取K线数据",
             "status": "error"
         })
-        return jsonify({"error": "No data. Please fetch kline data first."})
+        return jsonify(api_error(ApiErrorCode.KLINE_DATA_EMPTY, "无K线数据，请先获取数据"))
 
     # Progress: 20% - data loaded
     broadcast_progress({
@@ -374,7 +377,7 @@ def api_backtest(code):
             "detail": "多周期MA回测完成",
             "status": "done"
         })
-        return jsonify(to_json_safe({"strategy": "multi_ma", "code": code, "results": results}))
+        return jsonify(api_success({"strategy": "multi_ma", "code": code, "results": results}))
     else:
         broadcast_progress({
             "task_id": "backtest",
@@ -382,7 +385,7 @@ def api_backtest(code):
             "detail": f"未知策略: {strategy}",
             "status": "error"
         })
-        return jsonify({"error": f"Unknown strategy: {strategy}"})
+        return jsonify(api_error(ApiErrorCode.VALIDATION_ERROR, f"未知策略: {strategy}"))
 
     # 保存结果
     cache.save_backtest_result(
@@ -440,7 +443,7 @@ def api_anomaly(code):
     df = cache.get_cached_kline(code, ktype, start, end)
 
     if df.empty:
-        return jsonify({"error": "No data available"})
+        return jsonify(api_error(ApiErrorCode.KLINE_DATA_EMPTY, "无可用数据"))
 
     detector = AnomalyDetector(
         volume_multiplier=vol_mult,
@@ -452,12 +455,12 @@ def api_anomaly(code):
     for anomaly in anomalies:
         broadcast_anomaly(code, anomaly)
 
-    return jsonify({
+    return jsonify(api_success({
         "code": code,
         "type": kline_type,
         "anomalies": anomalies,
         "count": len(anomalies)
-    })
+    }))
 
 
 @app.route('/api/capital_flow/<code>')
@@ -471,18 +474,18 @@ def api_capital_flow(code):
     cached = cache.get_cached_capital_flow(code, period, start, end)
 
     if not cached.empty:
-        return jsonify({"code": code, "data": cached.to_dict('records'), "source": "cache"})
+        return jsonify(api_success({"code": code, "data": cached.to_dict('records'), "source": "cache"}))
 
     try:
         client = get_client()
         ok, df = client.get_capital_flow(code, period_type=period, start=start, end=end)
         if ok and not df.empty:
             cache.save_capital_flow(code, period, df)
-            return jsonify({"code": code, "data": df.to_dict('records'), "source": "api"})
+            return jsonify(api_success({"code": code, "data": df.to_dict('records'), "source": "api"}))
     except Exception as e:
-        return jsonify({"error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
-    return jsonify({"code": code, "data": []})
+    return jsonify(api_success({"code": code, "data": []}))
 
 
 @app.route('/api/anomaly_detail/<code>')
@@ -507,7 +510,7 @@ def api_anomaly_detail(code):
     capital_df = cache.get_cached_capital_flow(code, "DAY", start, end)
 
     if kline_df.empty:
-        return jsonify({"error": "No data"})
+        return jsonify(api_error(ApiErrorCode.KLINE_DATA_EMPTY, "无数据"))
 
     detector = AnomalyDetector()
     anomalies = detector.detect_all(kline_df, capital_df, ktype, code)
@@ -520,10 +523,10 @@ def api_anomaly_detail(code):
             break
 
     if not target_anomaly:
-        return jsonify({"error": "Anomaly not found"})
+        return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, "未找到该异常记录"))
 
     context = detector.find_anomaly_context(target_anomaly, kline_df, capital_df)
-    return jsonify(context)
+    return jsonify(api_success(context))
 
 
 # ===== 行业联动分析 API =====
@@ -546,7 +549,7 @@ def api_industry_analysis(code):
         plate_df = cache.get_stock_plates(code)
 
     if plate_df.empty:
-        return jsonify({"code": code, "plates": [], "error": "未找到板块信息"})
+        return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, "未找到板块信息", {"code": code, "plates": []}))
 
     plates = plate_df.to_dict('records')
 
@@ -566,14 +569,14 @@ def api_industry_analysis(code):
 
     stock_list = stock_df.to_dict('records') if not stock_df.empty else []
 
-    return jsonify(to_json_safe({
+    return jsonify(api_success(to_json_safe({
         "code": code,
         "plates": plates,
         "plate_code": plate_code,
         "plate_name": plate_name,
         "stock_count": len(stock_list),
         "stocks": stock_list[:20],  # 只返回前20只
-    }))
+    })))
 
 
 @app.route('/api/industry/<code>/analysis')
@@ -594,7 +597,7 @@ def api_industry_leader_analysis(code):
         plate_df = cache.get_stock_plates(code)
 
     if plate_df.empty:
-        return jsonify({"error": "未找到板块信息，请先获取板块数据"})
+        return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, "未找到板块信息，请先获取板块数据"))
 
     plate_code = plate_df.iloc[0]['plate_code']
 
@@ -611,12 +614,12 @@ def api_industry_leader_analysis(code):
         stock_list_df = cache.get_plate_stock_list(plate_code)
 
     if stock_list_df.empty:
-        return jsonify({"error": "无法获取板块成分股"})
+        return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, "无法获取板块成分股"))
 
     # 获取目标股票K线
     target_kline = cache.get_cached_kline(code, "K_DAY")
     if target_kline.empty:
-        return jsonify({"error": "目标股票无K线数据，请先获取数据"})
+        return jsonify(api_error(ApiErrorCode.KLINE_DATA_EMPTY, "目标股票无K线数据，请先获取数据"))
 
     # 获取目标股票资金流
     target_capital = cache.get_cached_capital_flow(code, "DAY")
@@ -638,12 +641,11 @@ def api_industry_leader_analysis(code):
             industry_capitals[member_code] = member_capital
 
     if not industry_klines:
-        return jsonify({
+        return jsonify(api_error(ApiErrorCode.KLINE_DATA_EMPTY, "成分股无K线数据", {
             "code": code,
             "plate_code": plate_code,
-            "error": "成分股无K线数据，请先批量获取数据",
             "member_codes": member_codes,
-        })
+        }))
 
     # 运行分析
     analyzer = IndustryAnalyzer()
@@ -664,7 +666,7 @@ def api_industry_leader_analysis(code):
     # 缓存结果
     cache.save_industry_analysis(code, plate_code, json.dumps(result, default=str))
 
-    return jsonify(to_json_safe(result))
+    return jsonify(api_success(to_json_safe(result)))
 
 
 @app.route('/api/industry/<code>/volume')
@@ -674,14 +676,14 @@ def api_industry_volume(code):
 
     plate_df = cache.get_stock_plates(code)
     if plate_df.empty:
-        return jsonify({"error": "无板块数据"})
+        return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, "无板块数据"))
 
     plate_code = plate_df.iloc[0]['plate_code']
     stock_list_df = cache.get_plate_stock_list(plate_code)
 
     target_kline = cache.get_cached_kline(code, "K_DAY")
     if target_kline.empty:
-        return jsonify({"error": "无K线数据"})
+        return jsonify(api_error(ApiErrorCode.KLINE_DATA_EMPTY, "无K线数据"))
 
     industry_klines = {}
     stock_col = 'stock_code' if 'stock_code' in stock_list_df.columns else 'code'
@@ -694,7 +696,7 @@ def api_industry_volume(code):
 
     analyzer = IndustryAnalyzer()
     result = analyzer.get_industry_volume_comparison(target_kline, industry_klines)
-    return jsonify(to_json_safe(result))
+    return jsonify(api_success(to_json_safe(result)))
 
 
 # ===== 多周期联合分析 API =====
@@ -708,12 +710,12 @@ def api_multi_period(code):
         from core.multi_period import MultiPeriodAnalyzer
         analyzer = MultiPeriodAnalyzer(cache)
         result = analyzer.analyze(code)
-        return jsonify(to_json_safe(result))
+        return jsonify(api_success(to_json_safe(result)))
     except ImportError:
-        return jsonify({"error": "multi_period module not available yet"})
+        return jsonify(api_error(ApiErrorCode.FEATURE_NOT_AVAILABLE, "多周期分析模块暂未开放"))
     except Exception as e:
         logger.error(f"Multi period analysis error: {e}")
-        return jsonify({"error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 # ===== 市场快照 API =====
@@ -725,7 +727,7 @@ def api_market_snapshot():
     code_list = body.get('code_list', [])
 
     if not code_list:
-        return jsonify({"error": "code_list is required"}), 400
+        return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "code_list is required"))
 
     # 格式化股票代码（确保有市场前缀）
     formatted_codes = []
@@ -754,16 +756,16 @@ def api_market_snapshot():
         ok, df = client.get_market_snapshot(formatted_codes)
         if ok and not df.empty:
             data = df.to_dict('records')
-            return jsonify(to_json_safe({
+            return jsonify(api_success(to_json_safe({
                 "code_list": formatted_codes,
                 "data": data,
                 "count": len(data)
-            }))
+            })))
         else:
-            return jsonify({"error": "Failed to get market snapshot", "code_list": formatted_codes}), 500
+            return jsonify(api_error(ApiErrorCode.EXTERNAL_SERVICE_ERROR, "获取市场快照失败", {"code_list": formatted_codes}))
     except Exception as e:
         logger.error(f"Market snapshot error: {e}")
-        return jsonify({"error": str(e)}), 500
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 # ===== 策略优化 API =====
@@ -797,7 +799,7 @@ def api_optimize(code):
     df = cache.get_cached_kline(code, ktype, start, end)
 
     if df.empty:
-        return jsonify({"error": "No data available. Please fetch kline data first."})
+        return jsonify(api_error(ApiErrorCode.KLINE_DATA_EMPTY, "无K线数据，请先获取数据"))
 
     try:
         from strategies.strategy_optimizer import StrategyOptimizer
@@ -808,7 +810,7 @@ def api_optimize(code):
         elif strategy == 'volume':
             result = optimizer.optimize_volume_strategy(df, metric=metric)
         else:
-            return jsonify({"error": f"Unknown strategy: {strategy}"})
+            return jsonify(api_error(ApiErrorCode.VALIDATION_ERROR, f"未知策略: {strategy}"))
 
         # 保存最优结果
         best = result.get('best_result', {})
@@ -825,12 +827,12 @@ def api_optimize(code):
                 params=json.dumps(result.get('best_params', {}))
             )
 
-        return jsonify(to_json_safe(result))
+        return jsonify(api_success(to_json_safe(result)))
     except ImportError:
-        return jsonify({"error": "strategy_optimizer module not available yet"})
+        return jsonify(api_error(ApiErrorCode.FEATURE_NOT_AVAILABLE, "策略优化模块暂未开放"))
     except Exception as e:
         logger.error(f"Optimization error: {e}")
-        return jsonify({"error": str(e)})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
 
 # ===== WebSocket & 调度器 API =====
@@ -838,27 +840,27 @@ def api_optimize(code):
 @app.route('/api/ws/status')
 def api_ws_status():
     """WebSocket 连接状态"""
-    return jsonify({"connected_clients": get_client_count()})
+    return jsonify(api_success({"connected_clients": get_client_count()}))
 
 
 @app.route('/api/scheduler/tasks')
 def api_scheduler_tasks():
     """列出所有调度任务"""
-    return jsonify({"tasks": scheduler.list_tasks()})
+    return jsonify(api_success({"tasks": scheduler.list_tasks()}))
 
 
 @app.route('/api/scheduler/start', methods=['POST'])
 def api_scheduler_start():
     """启动调度器"""
     scheduler.start()
-    return jsonify({"status": "started"})
+    return jsonify(api_success({"status": "started"}))
 
 
 @app.route('/api/scheduler/stop', methods=['POST'])
 def api_scheduler_stop():
     """停止调度器"""
     scheduler.stop()
-    return jsonify({"status": "stopped"})
+    return jsonify(api_success({"status": "stopped"}))
 
 
 @app.route('/api/scheduler/task', methods=['POST'])
@@ -869,7 +871,7 @@ def api_scheduler_add_task():
     task_type = data.get('task_type', 'interval')
 
     if not task_id:
-        return jsonify({"error": "task_id is required"}), 400
+        return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "task_id is required"))
 
     # 根据任务类型映射执行函数
     task_func_map = {
@@ -881,7 +883,7 @@ def api_scheduler_add_task():
     func_name = data.get('func', task_id)
     func = task_func_map.get(func_name)
     if not func:
-        return jsonify({"error": f"Unknown task function: {func_name}"}), 400
+        return jsonify(api_error(ApiErrorCode.VALIDATION_ERROR, f"未知任务函数: {func_name}"))
 
     if task_type == 'interval':
         interval = data.get('interval_seconds', 3600)
@@ -891,9 +893,9 @@ def api_scheduler_add_task():
         minute = data.get('minute', 30)
         scheduler.add_daily_task(task_id, func, hour, minute)
     else:
-        return jsonify({"error": f"Unknown task_type: {task_type}"}), 400
+        return jsonify(api_error(ApiErrorCode.VALIDATION_ERROR, f"未知任务类型: {task_type}"))
 
-    return jsonify({"status": "added", "task_id": task_id})
+    return jsonify(api_success({"status": "added", "task_id": task_id}))
 
 
 @app.route('/api/scheduler/task/<task_id>', methods=['DELETE'])
@@ -901,8 +903,8 @@ def api_scheduler_remove_task(task_id):
     """删除调度任务"""
     ok = scheduler.remove_task(task_id)
     if ok:
-        return jsonify({"status": "removed", "task_id": task_id})
-    return jsonify({"error": "task not found"}), 404
+        return jsonify(api_success({"status": "removed", "task_id": task_id}))
+    return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, "任务不存在"))
 
 
 # ===== 内置调度任务函数 =====

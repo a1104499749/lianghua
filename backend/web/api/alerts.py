@@ -5,10 +5,13 @@
 - DELETE /api/alert/rule/<id>     删除规则
 - PUT  /api/alert/rule/<id>/toggle  切换启用/禁用
 - GET  /api/alert/history        获取触发历史
+
+统一响应格式: {code, data, error}
 """
 import json
 import logging
 from flask import Blueprint, request, jsonify
+from .api_utils import api_success, api_error, ApiErrorCode
 
 logger = logging.getLogger(__name__)
 alert_bp = Blueprint('alerts', __name__)
@@ -41,7 +44,7 @@ def get_rules():
     code = request.args.get('code')
     engine = _get_engine()
     rules = engine.get_rules(code)
-    return jsonify({"rules": rules})
+    return jsonify(api_success({"rules": rules}))
 
 
 @alert_bp.route('/api/alert/rule', methods=['POST'])
@@ -52,8 +55,8 @@ def create_rule():
     result = engine.create_rule(data)
 
     if 'error' in result:
-        return jsonify(result), 400
-    return jsonify(result)
+        return jsonify(api_error(ApiErrorCode.BUSINESS_ERROR, result['error']))
+    return jsonify(api_success(result))
 
 
 @alert_bp.route('/api/alert/rule/<rule_id>', methods=['DELETE'])
@@ -63,8 +66,8 @@ def delete_rule(rule_id):
     result = engine.delete_rule(rule_id)
 
     if 'error' in result:
-        return jsonify(result), 400
-    return jsonify(result)
+        return jsonify(api_error(ApiErrorCode.BUSINESS_ERROR, result['error']))
+    return jsonify(api_success(result))
 
 
 @alert_bp.route('/api/alert/rule/<rule_id>/toggle', methods=['PUT'])
@@ -74,8 +77,8 @@ def toggle_rule(rule_id):
     result = engine.toggle_rule(rule_id)
 
     if 'error' in result:
-        return jsonify(result), 400
-    return jsonify(result)
+        return jsonify(api_error(ApiErrorCode.BUSINESS_ERROR, result['error']))
+    return jsonify(api_success(result))
 
 
 @alert_bp.route('/api/alert/history')
@@ -85,4 +88,4 @@ def get_alert_history():
     limit = int(request.args.get('limit', 100))
     engine = _get_engine()
     history = engine.get_alert_history(code, limit)
-    return jsonify({"history": history})
+    return jsonify(api_success({"history": history}))
