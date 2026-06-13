@@ -1,6 +1,11 @@
 /**
  * Announcement API service.
  * Fetches stock announcements from the backend API.
+ *
+ * TODO: Backend API `/api/announcement` is NOT implemented yet.
+ * This service is dead code — no component imports it.
+ * When implementing: backend should return
+ *   { code: 0, data: { code: string; total: number; items: Announcement[] }, message: "success" }
  */
 
 import apiClient from './apiClient';
@@ -19,7 +24,7 @@ export const announcementService = {
     pageSize: number = 20,
   ): Promise<AnnouncementListResponse> => {
     return apiClient.get<AnnouncementListResponse>(
-      `/api/alert/history`,
+      `/api/announcement`,
       { params: { code, page, page_size: pageSize } },
     );
   },

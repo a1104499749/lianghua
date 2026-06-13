@@ -12,10 +12,7 @@ import type {
 export const alertService = {
   /** Get all alert rules */
   getRules: (): Promise<AlertRule[]> =>
-    apiClient.get('/api/alert/rules').then((res: unknown) => {
-      const data = res as { rules: AlertRule[] };
-      return data.rules || [];
-    }),
+    apiClient.get<AlertRule[]>('/api/alert/rules'),
 
   /** Create a new alert rule */
   createRule: (rule: CreateAlertRequest): Promise<AlertRule> =>
@@ -31,8 +28,5 @@ export const alertService = {
 
   /** Get alert history */
   getHistory: (): Promise<AlertHistoryRecord[]> =>
-    apiClient.get('/api/alert/history').then((res: unknown) => {
-      const data = res as { history: AlertHistoryRecord[] };
-      return data.history || [];
-    }),
+    apiClient.get<AlertHistoryRecord[]>('/api/alert/history'),
 };

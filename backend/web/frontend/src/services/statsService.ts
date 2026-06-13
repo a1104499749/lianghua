@@ -92,15 +92,14 @@ export const statsService = {
   /**
    * 清理指定股票的所有统计结果
    */
-  clearStats: (code: string): Promise<{ code: number; data: { deleted_count: number; message: string } }> =>
+  clearStats: (code: string): Promise<{ deleted_count: number; message: string }> =>
     apiClient.delete(`/api/stats/${code}/clear`),
 
   /**
    * 重新计算并保存指定股票的所有统计结果
    */
   recalculateStats: (code: string, params?: { kline_type?: string; start?: string; end?: string }): Promise<{
-    code: number;
-    data: { cleared_count: number; results: Record<string, string>; message: string };
+    cleared_count: number; results: Record<string, string>; message: string;
   }> =>
     apiClient.post(`/api/stats/${code}/recalculate`, params || {}),
 };
