@@ -141,3 +141,39 @@
 - `web/ws.py`: WebSocket管理，包含进度推送函数
 - `data/BalanceStatement/process_pdf_statement.py`: PDF交割单处理脚本
 - `docs/DATA_FLOW_ANALYSIS.md`: 数据流分析文档，包含完整架构图和缓存策略
+
+## 信号检测与预警系统 v2.0 (2026-06-14 架构重构)
+- **文档**: `docs/技术指标信号检测与预警系统设计.md` v2.0
+- **核心理念**: 算法只写一份，多方消费（统计/预警/信号面板都用同一算法）
+- **三层架构**:
+  - L1 通用算法库: 7个算法 (MACross/VolumeAnomaly/MACD/Pattern/RSI/KDJ/SupportResist)
+  - L2 信号配置层: 信号 = 算法 + 筛选条件 + 参数，每股票独立配置
+  - L3 消费层: 统计模块/预警模块/信号面板
+- **MACrossDetector**: 一份代码输出所有MA对(5×10, 5×20, ..., 120×250)的全部交叉事件
+- **异步任务队列**: AlgorithmTaskQueue + ThreadPoolExecutor，切换股票自动取消旧任务
+- **WebSocket进度**: /ws/algorithm/progress 实时推送计算进度
+- **算法注册表**: ALGORITHM_REGISTRY，统一参数schema
+- **信号模板**: SIGNAL_TEMPLATES + CUSTOM_SIGNALS，支持参数化
+- **信号 = 算法 + filter表达式**: 不是专属类，而是算法事件的子集
+
+## Alphalens 范式调研 (2026-06-14)
+- **文档**: `docs/特征提取与规律发现——Alphalens范式调研与架构升级建议.md`
+- **对标产品**: AlphaLens(因子分析)、Qlib(表达式引擎)、Feature Store(offline/online分离)、DolphinDB(流批一体)
+- **核心差距**: v2.0缺少连续因子值(FactorValue)，只有离散事件，无法做IC/分层/衰减分析
+- **v3.0 建议**: 表达式引擎 + FactorValue中间层 + 五维分析(IC/分层/衰减/信号触发/换手率) + 离线/在线分离
+- **关键洞察**: 信号检测本质就是量化领域的 Feature Engineering + Factor Analysis
+- **不照搬**: 把AlphaLens/Qlib/Feature Store的设计逻辑化入v3.0，不是直接复制代码
+
+## 统一架构文档 v2.0 (2026-06-14 深度调研重写)
+- **文件**: `docs/信号预警与统计分析统一架构设计-v2.0.md` ← **当前主干设计文档**
+- **取代**: v1.0 统一架构文档 + 信号检测与预警 v2.0 + Alphalens调研建议
+- **核心升级**: Python类算法池 → 表达式引擎 + Factor Pipeline + Factor Store
+- **5个对标系统**: Qlib(表达式引擎)、Zipline(Factor/Filter/Event)、tsfresh(1200+特征分类)、Feature Store(四维索引)、Quant4.0(DAG)
+- **五层架构**: L1 Data(离线/在线) → L2 Expression Engine(表达式→AST) → L3 Factor Pipeline(DAG调度) → L4 Event Detector(Filter命中) → L5 Consumer(统计/预警/回测/选股)
+- **60个预置因子**: 6大类(价格动量16/K线形态8/成交量12/波动率10/技术指标10/事件信号10)，基于Qlib Alpha158分类
+- **30个基础算子**: MA/EMA/STD/SUM/MAX/MIN/CROSS_UP/CROSS_DOWN/RANK/ZSORE/CORR/IF等
+- **Factor Store四维索引**: (code, factor_id, time_key, params_hash)唯一确定一个因子值
+- **分钟线分档**: 1M/5M/15M/30M/60M/DAY 6档，框选≤5000根前端即时，>20000根后端查表
+- **数据追溯**: 任何数字 → factor_id → 表达式 → 依赖字段 → 原始K线
+- **开发计划**: 12 Phases，约28工作日，P0优先实现表达式引擎+预置因子库(Phase 1-5, ~13天)
+- **文档链**: v2.0 本文档 = 当前主干 | v1.0 旧文档 = deprecated | Alphalens调研 = v3.0远景参考
