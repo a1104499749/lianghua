@@ -419,7 +419,7 @@ def api_backtest(code):
         "status": "done"
     })
 
-    return jsonify(to_json_safe(result))
+    return jsonify(api_success(to_json_safe(result)))
 
 
 @app.route('/api/anomaly/<code>')

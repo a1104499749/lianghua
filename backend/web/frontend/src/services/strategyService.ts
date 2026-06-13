@@ -1,9 +1,12 @@
 /**
  * Strategy analysis API service.
  *
- * The backend does not expose a `/api/strategies` endpoint — the supported
- * strategies (ma_cross, multi_ma) are hardcoded in the backend and matched
- * here as a static list.
+ * TODO (P2): Strategies are hardcoded here (BUILTIN_STRATEGIES) because the
+ * backend does NOT expose a `/api/strategies` endpoint.
+ * Ideal fix: backend adds `GET /api/strategies`, frontend fetches dynamically.
+ *
+ * TODO (P2): `fetchStrategyAnalysis` calls `/api/backtest_results?code=&strategy_id=`
+ * which is a confusing endpoint name. Backend should expose `/api/strategy/analyze`.
  */
 
 import apiClient from './apiClient';
@@ -38,6 +41,8 @@ export const strategyService = {
 
   /**
    * Run strategy analysis for a given stock.
+   * TODO: Backend endpoint `/api/backtest_results?code=&strategy_id=` is confusing —
+   *   should be `/api/strategy/analyze` or similar. Backend change needed.
    * @param code Stock code
    * @param strategyId Strategy ID to analyze with
    */

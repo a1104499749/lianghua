@@ -12,10 +12,7 @@ export const backtestService = {
 
   /** Get list of backtest results */
   getBacktestResults: (): Promise<BacktestSummary[]> =>
-    apiClient.get('/api/backtest_results').then((res: unknown) => {
-      const data = res as { code: number; data: BacktestSummary[] };
-      return data.data || [];
-    }),
+    apiClient.get<BacktestSummary[]>('/api/backtest_results'),
 
   /** Run backtest for all stocks */
   runAllBacktest: (): Promise<{ message: string }> =>

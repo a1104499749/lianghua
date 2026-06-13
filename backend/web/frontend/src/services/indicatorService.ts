@@ -5,12 +5,10 @@
 import apiClient from './apiClient';
 import type { KLineCalcInput } from '../types/indicator';
 
-/** Indicator data response from backend */
+/** Indicator data response from backend (after apiClient unwraps) */
 export interface IndicatorDataResponse {
-  code: string;
-  indicator: string;
-  params: Record<string, number>;
-  data: KLineCalcInput[];
+  stock_code: string;
+  indicators: Record<string, any>;
 }
 
 export const indicatorService = {
@@ -21,6 +19,6 @@ export const indicatorService = {
     params?: Record<string, number>,
   ): Promise<IndicatorDataResponse> =>
     apiClient.get(`/api/indicator/${code}`, {
-      params: { indicator, ...params },
+      params: { indicators: indicator, ...params },
     }),
 };

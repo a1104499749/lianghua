@@ -6,6 +6,7 @@
 
 import logging
 from flask import Blueprint, request, jsonify
+from .api_utils import api_success, api_error, ApiErrorCode
 
 logger = logging.getLogger(__name__)
 trade_records_bp = Blueprint('trade_records', __name__)
@@ -41,11 +42,12 @@ def get_trades():
 
     Returns:
         JSON: {
-            "success": true,
+            "code": 0,
             "data": {
                 "trades": [...],
                 "total": 100
-            }
+            },
+            "message": "success"
         }
     """
     try:
@@ -62,22 +64,19 @@ def get_trades():
             limit=limit
         )
 
-        return jsonify({
-            "success": True,
-            "data": {
-                "trades": trades,
-                "total": len(trades),
-                "filters": {
-                    "code": code,
-                    "start_date": start_date,
-                    "end_date": end_date,
-                }
+        return jsonify(api_success({
+            "trades": trades,
+            "total": len(trades),
+            "filters": {
+                "code": code,
+                "start_date": start_date,
+                "end_date": end_date,
             }
-        })
+        }))
 
     except Exception as e:
         logger.error(f"获取交易记录失败: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
 
 
 @trade_records_bp.route('/api/trades/summary', methods=['GET'])
@@ -86,27 +85,25 @@ def get_trade_summary():
 
     Returns:
         JSON: {
-            "success": true,
+            "code": 0,
             "data": {
                 "total_count": 500,
                 "by_type": [...],
                 "by_stock": [...],
                 "date_range": {...}
-            }
+            },
+            "message": "success"
         }
     """
     try:
         cache = _get_cache()
         summary = cache.get_trade_summary()
 
-        return jsonify({
-            "success": True,
-            "data": summary
-        })
+        return jsonify(api_success(summary))
 
     except Exception as e:
         logger.error(f"获取交易摘要失败: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
 
 
 @trade_records_bp.route('/api/trades/stock/<code>', methods=['GET'])
@@ -121,7 +118,7 @@ def get_stock_trades(code):
 
     Returns:
         JSON: {
-            "success": true,
+            "code": 0,
             "data": {
                 "code": "601138",
                 "trades": [...],
@@ -133,7 +130,8 @@ def get_stock_trades(code):
                     "avg_buy_price": 25.5,
                     "avg_sell_price": 26.2
                 }
-            }
+            },
+            "message": "success"
         }
     """
     try:
@@ -163,18 +161,15 @@ def get_stock_trades(code):
             "net_amount": total_sell_amount - total_buy_amount,
         }
 
-        return jsonify({
-            "success": True,
-            "data": {
-                "code": code,
-                "trades": trades,
-                "stats": stats,
-            }
-        })
+        return jsonify(api_success({
+            "code": code,
+            "trades": trades,
+            "stats": stats,
+        }))
 
     except Exception as e:
         logger.error(f"获取股票交易记录失败: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
 
 
 @trade_records_bp.route('/api/trades/holdings', methods=['GET'])
@@ -186,11 +181,12 @@ def get_holdings():
 
     Returns:
         JSON: {
-            "success": true,
+            "code": 0,
             "data": {
                 "holdings": [...],
                 "total_value": 1000000
-            }
+            },
+            "message": "success"
         }
     """
     try:
@@ -201,18 +197,15 @@ def get_holdings():
 
         total_value = sum(h.get('market_value', 0) for h in holdings)
 
-        return jsonify({
-            "success": True,
-            "data": {
-                "holdings": holdings,
-                "total_value": total_value,
-                "count": len(holdings),
-            }
-        })
+        return jsonify(api_success({
+            "holdings": holdings,
+            "total_value": total_value,
+            "count": len(holdings),
+        }))
 
     except Exception as e:
         logger.error(f"获取持仓记录失败: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
 
 
 @trade_records_bp.route('/api/trades/kline_markers/<code>', methods=['GET'])
@@ -226,7 +219,7 @@ def get_kline_markers(code):
 
     Returns:
         JSON: {
-            "success": true,
+            "code": 0,
             "data": {
                 "markers": [
                     {
@@ -238,7 +231,8 @@ def get_kline_markers(code):
                     },
                     ...
                 ]
-            }
+            },
+            "message": "success"
         }
     """
     try:
@@ -286,18 +280,15 @@ def get_kline_markers(code):
                     "quantity": abs(quantity),
                 })
 
-        return jsonify({
-            "success": True,
-            "data": {
-                "code": code,
-                "markers": markers,
-                "total": len(markers),
-            }
-        })
+        return jsonify(api_success({
+            "code": code,
+            "markers": markers,
+            "total": len(markers),
+        }))
 
     except Exception as e:
         logger.error(f"获取K线标记数据失败: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
 
 
 @trade_records_bp.route('/api/trades/sync', methods=['POST'])
@@ -306,11 +297,12 @@ def sync_trades():
 
     Returns:
         JSON: {
-            "success": true,
+            "code": 0,
             "data": {
                 "transactions_synced": 500,
                 "holdings_synced": 10
-            }
+            },
+            "message": "同步完成: 交易记录 X 条, 持仓记录 Y 条"
         }
     """
     try:
@@ -343,12 +335,8 @@ def sync_trades():
                 result["holdings_synced"] = count
                 logger.info(f"同步持仓记录: {count} 条")
 
-        return jsonify({
-            "success": True,
-            "data": result,
-            "message": f"同步完成: 交易记录 {result['transactions_synced']} 条, 持仓记录 {result['holdings_synced']} 条"
-        })
+        return jsonify(api_success(result, f"同步完成: 交易记录 {result['transactions_synced']} 条, 持仓记录 {result['holdings_synced']} 条"))
 
     except Exception as e:
         logger.error(f"同步交易记录失败: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500

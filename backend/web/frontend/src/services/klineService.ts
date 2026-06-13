@@ -97,12 +97,13 @@ function transformStocks(data: unknown): StockInfo[] {
  *   {code: 0, data: [{code: "SH.600519", name: "贵州茅台"}, ...]}
  */
 function transformSearchResults(data: unknown): StockInfo[] {
-  const resp = data as BackendSearchResponse;
-  if (!resp || resp.code !== 0 || !Array.isArray(resp.data)) {
+  // apiClient already unwrapped: data = Array<{code: string; name: string}>
+  const results = data as Array<{ code: string; name: string }>;
+  if (!Array.isArray(results)) {
     console.warn('[klineService] searchStocks: unexpected response format, returning []');
     return [];
   }
-  return resp.data.map((item) => ({
+  return results.map((item) => ({
     code: item.code,
     name: item.name,
     market: extractMarket(item.code),
@@ -122,33 +123,31 @@ export const klineService = {
    * Returns latest prices, changes, volumes etc.
    */
   getMarketSnapshot: (codes: string[]): Promise<MarketSnapshotItem[]> =>
-    apiClient.post('/api/market_snapshot', { codes })
-      .then((res: unknown) => {
-        const response = res as { code: number; data?: MarketSnapshotItem[] };
-        return response.data || [];
-      }),
+    apiClient.post<MarketSnapshotItem[]>('/api/market_snapshot', { codes }),
 
   /**
    * Fetch K-line data for a stock.
    * Backend returns {code, type, data: [], error?}
    */
   getKLine: (code: string, params?: KLineParams): Promise<KLineDataPoint[]> =>
-    apiClient.get(`/api/kline/${code}`, { params })
-      .then((res: unknown) => {
-        const apiRes = res as KLineApiResponse;
-        if (apiRes.error) {
-          console.warn(`[KLine] ${code}: ${apiRes.error}`);
+    apiClient.get<KLineDataPoint[]>(`/api/kline/${code}`, { params })
+      .catch((err: any) => {
+        if (err.isApiError) {
+          console.warn(`[KLine] ${code}: ${err.message}`);
           return [];
         }
-        return apiRes.data || [];
+        throw err;
       }),
 
   /** Fetch K-line with moving averages */
   getKLineWithMA: (code: string, params?: KLineParams): Promise<KLineWithMAData[]> =>
-    apiClient.get(`/api/kline/${code}/with_ma`, { params })
-      .then((res: unknown) => {
-        const apiRes = res as KLineApiResponse;
-        return apiRes.data || [];
+    apiClient.get<KLineWithMAData[]>(`/api/kline/${code}/with_ma`, { params })
+      .catch((err: any) => {
+        if (err.isApiError) {
+          console.warn(`[KLine] ${code}: ${err.message}`);
+          return [];
+        }
+        throw err;
       }),
 
   /**
@@ -169,12 +168,12 @@ export const klineService = {
       code,
       ...(klineTypes ? { kline_types: klineTypes } : {}),
     })
-      .then((res: unknown) => {
-        const response = res as { code: number; error?: string };
-        if (response.code === 0) {
-          return { success: true };
+      .then(() => ({ success: true }))
+      .catch((err: any) => {
+        if (err.isApiError) {
+          return { success: false, error: err.message || 'Unknown error' };
         }
-        return { success: false, error: response.error || 'Unknown error' };
+        throw err;
       }),
 
   /**
@@ -188,19 +187,19 @@ export const klineService = {
     force?: boolean;
     skipRecentHours?: number;
   }): Promise<{ success: boolean; data?: Record<string, { count: number; status: string }>; error?: string }> =>
-    apiClient.post('/api/fetch_stock', {
+    apiClient.post<Record<string, { count: number; status: string }>>('/api/fetch_stock', {
       code: params.code,
       ...(params.klineTypes ? { kline_types: params.klineTypes } : {}),
       ...(params.start ? { start: params.start } : {}),
       ...(params.end ? { end: params.end } : {}),
       ...(params.force ? { force: params.force } : {}),
       ...(params.skipRecentHours ? { skip_recent_hours: params.skipRecentHours } : {}),
-    }).then((res: unknown) => {
-      const response = res as { code: number; data?: Record<string, { count: number; status: string }>; error?: string };
-      if (response.code === 0) {
-        return { success: true, data: response.data };
+    }).then((data) => ({ success: true, data }))
+    .catch((err: any) => {
+      if (err.isApiError) {
+        return { success: false, error: err.message || 'Unknown error' };
       }
-      return { success: false, error: response.error || 'Unknown error' };
+      throw err;
     }),
 
   /**
@@ -236,8 +235,5 @@ export const klineService = {
   getFetchStatus: (): Promise<{
     running: boolean; progress: number; total: number; current: string; errors: string[];
   }> =>
-    apiClient.get('/api/fetch_status').then((res: unknown) => {
-      const r = res as { code: number; data: unknown };
-      return r.data as { running: boolean; progress: number; total: number; current: string; errors: string[] };
-    }),
+    apiClient.get<{ running: boolean; progress: number; total: number; current: string; errors: string[] }>('/api/fetch_status'),
 };

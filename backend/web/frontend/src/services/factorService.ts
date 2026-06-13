@@ -17,10 +17,7 @@ import type {
 export const factorService = {
   /** Get list of available factors */
   getFactors: (): Promise<FactorInfo[]> =>
-    apiClient.get<{ success: boolean; data: FactorInfo[] }>('/api/factors/list').then((res) => {
-      if (Array.isArray(res)) return res;
-      return res?.data ?? [];
-    }),
+    apiClient.get<FactorInfo[]>('/api/factors/list'),
 
   /** Calculate factor values */
   calculate: (request: FactorCalcRequest): Promise<FactorValuePoint[]> =>

@@ -1,9 +1,9 @@
 /**
  * Risk management API service.
  *
- * The backend `/api/risk/config` returns a flat structure with 25+ fields
- * wrapped in `{ success, data: { ... } }`. This service transforms it
- * into the nested `RiskConfig` shape the UI expects.
+ * Backend `/api/risk/*` returns standard format: { code: 0, data: {...}, message: "success" }
+ * apiClient auto-unwraps to the `data` part.
+ * This service transforms the flat config from backend into nested `RiskConfig`.
  */
 
 import apiClient from './apiClient';
@@ -11,8 +11,8 @@ import type { RiskConfig, RiskPreset } from '../types/risk';
 import { DEFAULT_RISK_CONFIG } from '../types/risk';
 
 /** Convert the backend's flat risk config to the nested RiskConfig shape. */
-function transformRiskConfig(raw: any): RiskConfig {
-  const d = raw?.data ?? raw ?? {};
+function transformRiskConfig(raw: Record<string, unknown>): RiskConfig {
+  const d = (raw ?? {}) as any;
 
   return {
     stop_loss: {
@@ -76,22 +76,20 @@ function toBackendFormat(config: Partial<RiskConfig>): Record<string, unknown> {
 export const riskService = {
   /** Get current risk configuration */
   getConfig: async (): Promise<RiskConfig> => {
-    const raw = await apiClient.get('/api/risk/config');
+    const raw = await apiClient.get<Record<string, unknown>>('/api/risk/config');
     return transformRiskConfig(raw);
   },
 
   /** Update risk configuration */
   updateConfig: async (config: Partial<RiskConfig>): Promise<RiskConfig> => {
-    const raw = await apiClient.post('/api/risk/config', toBackendFormat(config));
+    const raw = await apiClient.post<Record<string, unknown>>('/api/risk/config', toBackendFormat(config));
     return transformRiskConfig(raw);
   },
 
   /** Reset to default risk configuration */
   resetConfig: async (): Promise<RiskConfig> => {
     await apiClient.post('/api/risk/reset');
-    // Backend reset endpoint returns { success, message } without config data,
-    // so re-fetch to get the actual reset config from the server.
-    const raw = await apiClient.get('/api/risk/config');
+    const raw = await apiClient.get<Record<string, unknown>>('/api/risk/config');
     return transformRiskConfig(raw);
   },
 
@@ -101,7 +99,7 @@ export const riskService = {
 
   /** Apply a risk preset */
   applyPreset: async (preset: RiskPreset): Promise<RiskConfig> => {
-    const raw = await apiClient.post('/api/risk/apply_preset', { preset });
+    const raw = await apiClient.post<Record<string, unknown>>('/api/risk/apply_preset', { preset });
     return transformRiskConfig(raw);
   },
 };

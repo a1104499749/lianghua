@@ -353,14 +353,14 @@ export default function StatsPanel() {
     if (!currentStock) return;
     try {
       const r = await clearMutation.mutateAsync(currentStock);
-      setSnackbar({ open: true, message: r.data?.message || '清理成功', severity: 'success' });
+      setSnackbar({ open: true, message: r.message || '清理成功', severity: 'success' });
     } catch { setSnackbar({ open: true, message: '清理失败', severity: 'error' }); }
   };
   const handleRecalc = async () => {
     if (!currentStock) return;
     try {
       const r = await recalcMutation.mutateAsync({ code: currentStock, params: { kline_type: granularity } });
-      setSnackbar({ open: true, message: r.data?.message || '重算完成', severity: 'success' });
+      setSnackbar({ open: true, message: r.message || '重算完成', severity: 'success' });
     } catch { setSnackbar({ open: true, message: '重算失败', severity: 'error' }); }
   };
 

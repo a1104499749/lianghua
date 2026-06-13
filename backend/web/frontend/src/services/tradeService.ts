@@ -2,8 +2,8 @@
  * Trade records API service.
  * Provides trade listings, summary, holdings, K-line markers, and sync.
  *
- * Backend wraps all responses in { success: true, data: <payload> }.
- * This service unwraps the envelope and normalises field names for the frontend.
+ * Backend `/api/trades/*` returns standard format: { code: 0, data: <payload>, message: "success" }
+ * apiClient auto-unwraps to the `data` part.
  */
 
 import apiClient from './apiClient';
@@ -75,20 +75,16 @@ function toDateParam(date?: string): string | undefined {
 export const tradeService = {
   /** Fetch trades with optional filtering and pagination. */
   getTrades: async (filter?: TradeFilter): Promise<TradeFilterResponse> => {
-    // Map frontend filter params to backend query params
     const params: Record<string, unknown> = {};
     if (filter?.code) params.code = filter.code;
     if (filter?.start_date) params.start_date = toDateParam(filter.start_date);
     if (filter?.end_date) params.end_date = toDateParam(filter.end_date);
     params.limit = filter?.pageSize ?? 50;
 
-    const raw = await apiClient.get<{ success: boolean; data: { trades: Record<string, unknown>[]; total: number; filters?: Record<string, unknown> } }>('/api/trades', { params });
+    const raw = await apiClient.get<{ trades: Record<string, unknown>[]; total: number; filters?: Record<string, unknown> }>('/api/trades', { params });
 
-    // Unwrap envelope
-    const payload = raw?.data ?? (raw as unknown as { trades: Record<string, unknown>[]; total: number });
-    const trades = Array.isArray(payload.trades) ? payload.trades.map(normaliseTrade) : [];
+    const trades = Array.isArray(raw.trades) ? raw.trades.map(normaliseTrade) : [];
 
-    // Client-side direction filter (backend doesn't support it)
     let filtered = trades;
     if (filter?.direction) {
       filtered = trades.filter((t) => t.direction === filter.direction);
@@ -99,7 +95,7 @@ export const tradeService = {
       total: filtered.length,
       page: filter?.page ?? 1,
       pageSize: filter?.pageSize ?? 50,
-      filters: payload.filters,
+      filters: raw.filters,
     };
   },
 
@@ -109,10 +105,10 @@ export const tradeService = {
     if (filter?.start_date) params.start_date = toDateParam(filter.start_date);
     if (filter?.end_date) params.end_date = toDateParam(filter.end_date);
 
-    const raw = await apiClient.get<{ success: boolean; data: Record<string, unknown> }>('/api/trades/summary', { params });
+    const raw = await apiClient.get<Record<string, unknown>>('/api/trades/summary', { params });
 
-    // Unwrap envelope
-    const payload = raw?.data ?? (raw as unknown as Record<string, unknown>);
+    // raw is already the data part (apiClient auto-unwrapped): { total_count, buy_count, sell_count, ... }
+    const payload = raw;
 
     // Compute buy_count / sell_count from by_type breakdown
     let buyCount = 0;
@@ -147,11 +143,9 @@ export const tradeService = {
 
   /** Get current holdings. */
   getHoldings: async (): Promise<HoldingRecord[]> => {
-    const raw = await apiClient.get<{ success: boolean; data: { holdings: Record<string, unknown>[]; total_value: number; count: number } }>('/api/trades/holdings');
+    const raw = await apiClient.get<{ holdings: Record<string, unknown>[]; total_value: number; count: number }>('/api/trades/holdings');
 
-    // Unwrap envelope
-    const payload = raw?.data ?? (raw as unknown as { holdings?: Record<string, unknown>[] });
-    const holdings = Array.isArray(payload) ? payload : (payload.holdings ?? []);
+    const holdings = Array.isArray(raw) ? raw : (raw.holdings ?? []);
 
     return holdings
       .filter((h) => {
@@ -185,19 +179,17 @@ export const tradeService = {
 
   /** Get K-line trade markers for chart overlay. */
   getKLineMarkers: async (code: string): Promise<TradeMarkersResponse> => {
-    // Backend route is /api/trades/kline_markers/<code>
-    const raw = await apiClient.get<{ success: boolean; data: TradeMarkersResponse }>('/api/trades/kline_markers/' + code);
-    const payload = raw?.data ?? (raw as unknown as TradeMarkersResponse);
+    const raw = await apiClient.get<TradeMarkersResponse>('/api/trades/kline_markers/' + code);
     return {
-      code: payload.code ?? code,
-      markers: Array.isArray(payload.markers) ? payload.markers : [],
+      code: raw.code ?? code,
+      markers: Array.isArray(raw.markers) ? raw.markers : [],
     };
   },
 
   /** Sync trades from data files to SQLite. */
   syncTrades: async (): Promise<{ message: string }> => {
-    const raw = await apiClient.post<{ success: boolean; message?: string; data?: Record<string, unknown> }>('/api/trades/sync');
-    return { message: (raw as { message?: string })?.message ?? '同步完成' };
+    const raw = await apiClient.post<{ message: string }>('/api/trades/sync');
+    return { message: raw.message ?? '同步完成' };
   },
 };
 
