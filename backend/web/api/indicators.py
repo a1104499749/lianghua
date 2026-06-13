@@ -9,6 +9,7 @@ import pandas as pd
 import logging
 from flask import Blueprint, request, jsonify
 from alerts.alert_evaluator import AlertEvaluator
+from .api_utils import api_success, api_error, ApiErrorCode
 
 logger = logging.getLogger(__name__)
 indicator_bp = Blueprint('indicators', __name__)
@@ -67,12 +68,12 @@ def get_indicators(code):
     params_str = request.args.get('params', '')
 
     if not indicators_str:
-        return jsonify({"error": "No indicators specified"})
+        return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "No indicators specified"))
 
     # 使用模块级缓存
     cache = get_cache()
     if cache is None:
-        return jsonify({"error": "Cache not initialized"})
+        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, "Cache not initialized"))
 
     kl_map = {
         "1m": "K_1M", "3m": "K_3M", "5m": "K_5M", "10m": "K_10M",
@@ -84,7 +85,7 @@ def get_indicators(code):
     df = cache.get_cached_kline(code, ktype)
 
     if df.empty:
-        return jsonify({"error": "No kline data", "indicators": {}})
+        return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, "No kline data"))
 
     # 解析指标列表
     indicator_list = [s.strip() for s in indicators_str.split(',') if s.strip()]
@@ -232,4 +233,4 @@ def get_indicators(code):
             logger.error(f"Calc indicator {ind} error: {e}")
             result[ind] = {'error': str(e)}
 
-    return jsonify({"code": code, "indicators": result})
+    return jsonify(api_success({"stock_code": code, "indicators": result}))

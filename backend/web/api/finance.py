@@ -127,15 +127,12 @@ def get_overview(code):
         cashflow = _cache.get_financial_cashflow(code, 5)
         profile = _cache.get_company_profile_data(code)
 
-        return jsonify({
-            "code": 0,
-            "data": {
-                "income": income,
-                "balance": balance,
-                "cashflow": cashflow,
-                "profile": profile
-            }
-        })
+        return jsonify(api_success({
+            "income": income,
+            "balance": balance,
+            "cashflow": cashflow,
+            "profile": profile
+        }))
     except Exception as e:
         logger.error(f"get_overview error: {e}")
         return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))

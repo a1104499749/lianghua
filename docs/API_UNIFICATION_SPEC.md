@@ -122,54 +122,54 @@
 
 ## 三、完整API清单
 
-### 3.1 内联路由 (app.py) - 核心功能
+### 3.1 内联路由 (app.py) - 核心功能 ✅ 已统一
 
 | 方法 | 路径 | 功能 | 模块 | 统一格式 |
 |------|------|------|------|---------|
 | GET | `/` | 主页（原版） | 页面 | N/A |
 | GET | `/react` | React页面 | 页面 | N/A |
 | GET | `/react/<path>` | React静态资源 | 静态 | N/A |
-| **GET** | **`/api/stocks`** | **获取股票列表** | 股票 | ⚠️ 待统一 |
-| **GET** | **`/api/kline/<code>`** | **K线数据** | K线 | ⚠️ 待统一 |
-| **GET** | **`/api/kline/<code>/with_ma`** | **K线+均线** | K线 | ⚠️ 待统一 |
-| **GET/POST** | **`/api/backtest/<code>`** | **执行回测** | 回测 | ⚠️ 待统一 |
-| **GET** | **`/api/anomaly/<code>`** | **异常检测** | 分析 | ⚠️ 待统一 |
-| **GET** | **`/api/capital_flow/<code>`** | **资金流向** | 资金 | ⚠️ 待统一 |
-| **GET** | **`/api/anomaly_detail/<code>`** | **异常详情** | 分析 | ⚠️ 待统一 |
-| **GET** | **`/api/industry/<code>`** | **行业分析** | 行业 | ⚠️ 待统一 |
-| **GET** | **`/api/industry/<code>/analysis`** | **龙头分析** | 行业 | ⚠️ 待统一 |
-| **GET** | **`/api/industry/<code>/volume`** | **板块放量** | 行业 | ⚠️ 待统一 |
-| **GET** | **`/api/multi_period/<code>`** | **多周期分析** | 分析 | ⚠️ 待统一 |
-| **POST** | **`/api/market_snapshot`** | **市场快照** | 市场 | ⚠️ 待统一 |
-| **GET/POST** | **`/api/optimize/<code>`** | **参数优化** | 优化 | ⚠️ 待统一 |
-| **GET** | **`/api/ws/status`** | **WebSocket状态** | 系统 | ⚠️ 待统一 |
-| **GET** | **`/api/scheduler/tasks`** | **调度任务列表** | 系统 | ⚠️ 待统一 |
-| **POST** | **`/api/scheduler/start`** | **启动调度器** | 系统 | ⚠️ 待统一 |
-| **POST** | **`/api/scheduler/stop`** | **停止调度器** | 系统 | ⚠️ 待统一 |
+| **GET** | **`/api/stocks`** | **获取股票列表** | 股票 | ✅ 已完成 |
+| **GET** | **`/api/kline/<code>`** | **K线数据** | K线 | ✅ 已完成 |
+| **GET** | **`/api/kline/<code>/with_ma`** | **K线+均线** | K线 | ✅ 已完成 |
+| **GET/POST** | **`/api/backtest/<code>`** | **执行回测** | 回测 | ✅ 已完成 |
+| **GET** | **`/api/anomaly/<code>`** | **异常检测** | 分析 | ✅ 已完成 |
+| **GET** | **`/api/capital_flow/<code>`** | **资金流向** | 资金 | ✅ 已完成 |
+| **GET** | **`/api/anomaly_detail/<code>`** | **异常详情** | 分析 | ✅ 已完成 |
+| **GET** | **`/api/industry/<code>`** | **行业分析** | 行业 | ✅ 已完成 |
+| **GET** | **`/api/industry/<code>/analysis`** | **龙头分析** | 行业 | ✅ 已完成 |
+| **GET** | **`/api/industry/<code>/volume`** | **板块放量** | 行业 | ✅ 已完成 |
+| **GET** | **`/api/multi_period/<code>`** | **多周期分析** | 分析 | ✅ 已完成 |
+| **POST** | **`/api/market_snapshot`** | **市场快照** | 市场 | ✅ 已完成 |
+| **GET/POST** | **`/api/optimize/<code>`** | **参数优化** | 优化 | ✅ 已完成 |
+| **GET** | **`/api/ws/status`** | **WebSocket状态** | 系统 | ✅ 已完成 |
+| **GET** | **`/api/scheduler/tasks`** | **调度任务列表** | 系统 | ✅ 已完成 |
+| **POST** | **`/api/scheduler/start`** | **启动调度器** | 系统 | ✅ 已完成 |
+| **POST** | **`/api/scheduler/stop`** | **停止调度器** | 系统 | ✅ 已完成 |
 
 **小计: 20 个API**
 
 ---
 
-### 3.2 指标蓝图 (indicators.py) - 技术指标
+### 3.2 指标蓝图 (indicators.py) - 技术指标 ✅ 已统一
 
 | 方法 | 路径 | 功能 | 统一格式 |
 |------|------|------|---------|
-| **GET** | **`/api/indicator/<code>`** | **获取指标数据** | ⚠️ 待统一 |
+| **GET** | **`/api/indicator/<code>`** | **获取指标数据** | ✅ 已完成 |
 
 **小计: 1 个API**
 
 ---
 
-### 3.3 预警蓝图 (alerts.py) - 预警管理
+### 3.3 预警蓝图 (alerts.py) - 预警管理 ✅ 已统一
 
 | 方法 | 路径 | 功能 | 统一格式 |
 |------|------|------|---------|
-| **GET** | **`/api/alert/rules`** | **获取规则列表** | ⚠️ 待统一 |
-| **POST** | **`/api/alert/rule`** | **创建规则** | ⚠️ 待统一 |
-| **DELETE** | **`/api/alert/rule/<id>`** | **删除规则** | ⚠️ 待统一 |
-| **PUT** | **`/api/alert/rule/<id>/toggle`** | **切换启用状态** | ⚠️ 待统一 |
-| **GET** | **`/api/alert/history`** | **预警历史** | ⚠️ 待统一 |
+| **GET** | **`/api/alert/rules`** | **获取规则列表** | ✅ 已完成 |
+| **POST** | **`/api/alert/rule`** | **创建规则** | ✅ 已完成 |
+| **DELETE** | **`/api/alert/rule/<id>`** | **删除规则** | ✅ 已完成 |
+| **PUT** | **`/api/alert/rule/<id>/toggle`** | **切换启用状态** | ✅ 已完成 |
+| **GET** | **`/api/alert/history`** | **预警历史** | ✅ 已完成 |
 
 **小计: 5 个API**
 
@@ -198,76 +198,76 @@
 
 ---
 
-### 3.5 数据操作蓝图 (data_ops.py) - 数据管理
+### 3.5 数据操作蓝图 (data_ops.py) - 数据管理 ✅ 已统一
 
 | 方法 | 路径 | 功能 | 统一格式 |
 |------|------|------|---------|
-| **POST** | **`/api/fetch_stock`** | **拉取单只股票** | ⚠️ 待统一 |
-| **POST** | **`/api/fetch_all`** | **全量拉取** | ⚠️ 待统一 |
-| **GET** | **`/api/fetch_status`** | **拉取状态** | ⚠️ 待统一 |
-| **POST** | **`/api/fetch_cancel`** | **取消拉取** | ⚠️ 待统一 |
-| **GET** | **`/api/data_coverage`** | **数据覆盖情况** | ⚠️ 待统一 |
-| **POST** | **`/api/backtest_all`** | **全量回测** | ⚠️ 待统一 |
+| **POST** | **`/api/fetch_stock`** | **拉取单只股票** | ✅ 已完成 |
+| **POST** | **`/api/fetch_all`** | **全量拉取** | ✅ 已完成 |
+| **GET** | **`/api/fetch_status`** | **拉取状态** | ✅ 已完成 |
+| **POST** | **`/api/fetch_cancel`** | **取消拉取** | ✅ 已完成 |
+| **GET** | **`/api/data_coverage`** | **数据覆盖情况** | ✅ 已完成 |
+| **POST** | **`/api/backtest_all`** | **全量回测** | ✅ 已完成 |
 
 **小计: 6 个API**
 
 ---
 
-### 3.6 风险蓝图 (risk.py) - 风控管理
+### 3.6 风险蓝图 (risk.py) - 风控管理 ✅ 已统一
 
 | 方法 | 路径 | 功能 | 统一格式 |
 |------|------|------|---------|
-| **GET** | **`/api/risk/config`** | **获取配置** | ⚠️ 待统一 |
-| **POST** | **`/api/risk/config`** | **更新配置** | ⚠️ 待统一 |
-| **POST** | **`/api/risk/reset`** | **重置配置** | ⚠️ 待统一 |
-| **GET** | **`/api/risk/presets`** | **预设方案** | ⚠️ 待统一 |
-| **POST** | **`/api/risk/apply_preset`** | **应用预设** | ⚠️ 待统一 |
+| **GET** | **`/api/risk/config`** | **获取配置** | ✅ 已完成 |
+| **POST** | **`/api/risk/config`** | **更新配置** | ✅ 已完成 |
+| **POST** | **`/api/risk/reset`** | **重置配置** | ✅ 已完成 |
+| **GET** | **`/api/risk/presets`** | **预设方案** | ✅ 已完成 |
+| **POST** | **`/api/risk/apply_preset`** | **应用预设** | ✅ 已完成 |
 
 **小计: 5 个API**
 
 ---
 
-### 3.7 因子蓝图 (factors.py) - 因子分析
+### 3.7 因子蓝图 (factors.py) - 因子分析 ✅ 已统一
 
 | 方法 | 路径 | 功能 | 统一格式 |
 |------|------|------|---------|
-| **GET** | **`/api/factors/list`** | **因子列表** | ⚠️ 待统一 |
-| **POST** | **`/api/factors/calculate`** | **计算因子** | ⚠️ 待统一 |
-| **POST** | **`/api/factors/ic_analysis`** | **IC分析** | ⚠️ 待统一 |
-| **POST** | **`/api/factors/layer_backtest`** | **分层回测** | ⚠️ 待统一 |
-| **POST** | **`/api/factors/factor_decay`** | **因子衰减** | ⚠️ 待统一 |
-| **POST** | **`/api/factors/pick_stocks`** | **多因子选股** | ⚠️ 待统一 |
-| **POST** | **`/api/factors/clear_cache`** | **清除缓存** | ⚠️ 待统一 |
+| **GET** | **`/api/factors/list`** | **因子列表** | ✅ 已完成 |
+| **POST** | **`/api/factors/calculate`** | **计算因子** | ✅ 已完成 |
+| **POST** | **`/api/factors/ic_analysis`** | **IC分析** | ✅ 已完成 |
+| **POST** | **`/api/factors/layer_backtest`** | **分层回测** | ✅ 已完成 |
+| **POST** | **`/api/factors/factor_decay`** | **因子衰减** | ✅ 已完成 |
+| **POST** | **`/api/factors/pick_stocks`** | **多因子选股** | ✅ 已完成 |
+| **POST** | **`/api/factors/clear_cache`** | **清除缓存** | ✅ 已完成 |
 
 **小计: 7 个API**
 
 ---
 
-### 3.8 交易记录蓝图 (trade_records.py) - 交易管理
+### 3.8 交易记录蓝图 (trade_records.py) - 交易管理 ✅ 已统一
 
 | 方法 | 路径 | 功能 | 统一格式 |
 |------|------|------|---------|
-| **GET** | **`/api/trades`** | **交易记录列表** | ⚠️ 待统一 |
-| **GET** | **`/api/trades/summary`** | **交易摘要** | ⚠️ 待统一 |
-| **GET** | **`/api/trades/stock/<code>`** | **股票交易记录** | ⚠️ 待统一 |
-| **GET** | **`/api/trades/holdings`** | **持仓记录** | ⚠️ 待统一 |
-| **GET** | **`/api/trades/kline_markers/<code>`** | **K线标记** | ⚠️ 待统一 |
-| **POST** | **`/api/trades/sync`** | **同步交易** | ⚠️ 待统一 |
+| **GET** | **`/api/trades`** | **交易记录列表** | ✅ 已完成 |
+| **GET** | **`/api/trades/summary`** | **交易摘要** | ✅ 已完成 |
+| **GET** | **`/api/trades/stock/<code>`** | **股票交易记录** | ✅ 已完成 |
+| **GET** | **`/api/trades/holdings`** | **持仓记录** | ✅ 已完成 |
+| **GET** | **`/api/trades/kline_markers/<code>`** | **K线标记** | ✅ 已完成 |
+| **POST** | **`/api/trades/sync`** | **同步交易** | ✅ 已完成 |
 
 **小计: 6 个API**
 
 ---
 
-### 3.9 财务蓝图 (finance.py) - 财务数据
+### 3.9 财务蓝图 (finance.py) - 财务数据 ✅ 已统一
 
 | 方法 | 路径 | 功能 | 统一格式 |
 |------|------|------|---------|
-| **GET** | **`/api/finance/<code>/income`** | **利润表** | ⚠️ 待统一 |
-| **GET** | **`/api/finance/<code>/balance`** | **资产负债表** | ⚠️ 待统一 |
-| **GET** | **`/api/finance/<code>/cashflow`** | **现金流量表** | ⚠️ 待统一 |
-| **GET** | **`/api/finance/<code>/profile`** | **公司概况** | ⚠️ 待统一 |
-| **POST** | **`/api/finance/<code>/sync`** | **同步财务** | ⚠️ 待统一 |
-| **GET** | **`/api/finance/<code>/overview`** | **综合概览** | ⚠️ 待统一 |
+| **GET** | **`/api/finance/<code>/income`** | **利润表** | ✅ 已完成 |
+| **GET** | **`/api/finance/<code>/balance`** | **资产负债表** | ✅ 已完成 |
+| **GET** | **`/api/finance/<code>/cashflow`** | **现金流量表** | ✅ 已完成 |
+| **GET** | **`/api/finance/<code>/profile`** | **公司概况** | ✅ 已完成 |
+| **POST** | **`/api/finance/<code>/sync`** | **同步财务** | ✅ 已完成 |
+| **GET** | **`/api/finance/<code>/overview`** | **综合概览** | ✅ 已完成 |
 
 **小计: 6 个API**
 
@@ -277,16 +277,16 @@
 
 | 模块 | API数量 | 已统一 | 待统一 | 完成率 |
 |------|---------|--------|--------|--------|
-| app.py (核心) | 20 | 0 | 20 | 0% |
-| indicators.py | 1 | 0 | 1 | 0% |
-| alerts.py | 5 | 0 | 5 | 0% |
+| app.py (核心) | 20 | 20 | 0 | **100%** ✅ |
+| indicators.py | 1 | 1 | 0 | **100%** ✅ |
+| alerts.py | 5 | 5 | 0 | **100%** ✅ |
 | stats.py | 14 | 14 | 0 | **100%** ✅ |
-| data_ops.py | 6 | 0 | 6 | 0% |
-| risk.py | 5 | 0 | 5 | 0% |
-| factors.py | 7 | 0 | 7 | 0% |
-| trade_records.py | 6 | 0 | 6 | 0% |
-| finance.py | 6 | 0 | 6 | 0% |
-| **总计** | **70** | **14** | **56** | **20%** |
+| data_ops.py | 6 | 6 | 0 | **100%** ✅ |
+| risk.py | 5 | 5 | 0 | **100%** ✅ |
+| factors.py | 7 | 7 | 0 | **100%** ✅ |
+| trade_records.py | 6 | 6 | 0 | **100%** ✅ |
+| finance.py | 6 | 6 | 0 | **100%** ✅ |
+| **总计** | **70** | **70** | **0** | **100%** ✅ |
 
 ---
 
@@ -383,17 +383,21 @@ function handleApiError(error: unknown): string {
 - [x] 重构前端apiClient (自动解包+统一错误处理)
 - [x] 统计模块 (stats.py) 14个API全部统一
 
-### Phase 2 (进行中)
-- [ ] 核心模块 (app.py) 20个API统一
-- [ ] 预警模块 (alerts.py) 5个API统一
+### Phase 2 (已完成)
+- [x] 核心模块 (app.py) 20个API统一
+- [x] 预警模块 (alerts.py) 5个API统一
 
-### Phase 3 (待执行)
-- [ ] 数据操作 (data_ops.py) 6个API统一
-- [ ] 因子分析 (factors.py) 7个API统一
-- [ ] 交易记录 (trade_records.py) 6个API统一
-- [ ] 财务数据 (finance.py) 6个API统一
-- [ ] 风控管理 (risk.py) 5个API统一
-- [ ] 技术指标 (indicators.py) 1个API统一
+### Phase 3 (已完成)
+- [x] 数据操作 (data_ops.py) 6个API统一
+- [x] 因子分析 (factors.py) 7个API统一
+- [x] 交易记录 (trade_records.py) 6个API统一
+- [x] 财务数据 (finance.py) 6个API统一
+- [x] 风控管理 (risk.py) 5个API统一
+- [x] 技术指标 (indicators.py) 1个API统一
+
+### Phase 4 (进行中)
+- [ ] 更新文档和测试
+- [ ] 端到端测试验证
 
 ---
 
@@ -412,6 +416,11 @@ function handleApiError(error: unknown): string {
 | `backend/web/frontend/src/services/statsService.ts` | 移除手动解包（使用apiClient自动解包）|
 | `backend/web/frontend/src/types/api.ts` | ApiResponse类型定义 |
 | `backend/web/api/stats.py` | 使用统一响应格式（已完成）|
+| `backend/web/api/indicators.py` | 使用统一响应格式（已完成）|
+| `backend/web/api/trade_records.py` | 使用统一响应格式（已完成）|
+| `backend/web/api/app.py` | 使用统一响应格式（已完成）|
+| `backend/web/api/finance.py` | 使用统一响应格式（已完成）|
+| `backend/web/frontend/src/services/indicatorService.ts` | 更新接口定义以匹配统一格式 |
 
 ---
 
