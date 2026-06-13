@@ -2,10 +2,10 @@
  * 统一API响应类型系统
  *
  * 设计原则：
- * 1. 后端所有API统一返回格式: {code: number, data: T, error?: string}
+ * 1. 后端所有API统一返回格式: {code: number, data: T, message?: string}
  * 2. 前端apiClient自动解包data字段
  * 3. code === 0 表示成功，其他值表示失败
- * 4. 统一错误处理和日志记录
+ * 4. 成功和错误都用 message 字段传递信息
  */
 
 // ===== 基础类型定义 =====
@@ -19,8 +19,8 @@ export interface ApiResponse<T = unknown> {
   code: number;
   /** 业务数据（仅code=0时有值）*/
   data: T;
-  /** 错误信息（仅code≠0时有值）*/
-  error?: string;
+  /** 信息（成功/错误都用此字段传递）*/
+  message?: string;
 }
 
 /**
@@ -127,11 +127,11 @@ export function createSuccessResponse<T>(data: T): ApiResponse<T> {
  */
 export function createErrorResponse<T = never>(
   errorCode: ApiErrorCode,
-  error: string,
+  message: string,
 ): ApiResponse<T> {
   return {
     code: errorCode,
     data: null as T,
-    error,
+    message,
   };
 }

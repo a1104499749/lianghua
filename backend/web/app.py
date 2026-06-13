@@ -42,6 +42,19 @@ from web.api.api_utils import api_success, api_error, ApiErrorCode, handle_api_e
 app = Flask(__name__, template_folder='templates', static_folder='static', static_url_path='/static')
 logger = logging.getLogger(__name__)
 
+# 去掉 werkzeug 请求日志自带的时间戳和 IP（硬编码在 log_message → sys.stderr）
+# 外层 Python logger 已提供毫秒级时间戳 + 完整格式
+# werkzeug>=3.0 是 Flask 3.x 的依赖，已包含在 requirements.txt 中
+try:
+    import werkzeug.serving
+
+    def _clean_log(self, format_str, *args):
+        sys.stderr.write(f"{(format_str % args)}\n")
+
+    werkzeug.serving.WSGIRequestHandler.log_message = _clean_log
+except ImportError:
+    logger.warning("werkzeug 未安装，跳过日志格式优化（不影响功能）")
+
 # 注册 API 蓝图
 from web.api.indicators import indicator_bp
 t_import_10 = time.time()
@@ -211,7 +224,7 @@ def api_kline(code):
 
     if not cached.empty:
         data = _normalize_kline_records(cached.to_dict('records'), ktype)
-        return jsonify(api_success({"code": code, "type": kline_type, "data": data, "source": "cache"}))
+        return jsonify(api_success({"type": kline_type, "data": data, "source": "cache"}))
 
     # 从 Futu API 获取
     try:
@@ -220,7 +233,7 @@ def api_kline(code):
         if ok and not df.empty:
             cache.save_kline(code, ktype, df)
             data = _normalize_kline_records(df.to_dict('records'), ktype)
-            return jsonify(api_success({"code": code, "type": kline_type, "data": data, "source": "api"}))
+            return jsonify(api_success({"type": kline_type, "data": data, "source": "api"}))
     except Exception as e:
         logger.error(f"Fetch kline error: {e}")
 
@@ -272,14 +285,13 @@ def api_kline_with_ma(code):
             return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
     if cached.empty:
-        return jsonify(api_success({"code": code, "data": []}))
+        return jsonify(api_success([]))
 
     # 添加均线
     result = add_ma_columns(cached, period_list, ma_type)
     data = _normalize_kline_records(result.to_dict('records'), ktype)
 
     return jsonify(api_success({
-        "code": code,
         "type": kline_type,
         "ma_type": ma_type,
         "periods": period_list,
@@ -377,7 +389,7 @@ def api_backtest(code):
             "detail": "多周期MA回测完成",
             "status": "done"
         })
-        return jsonify(api_success({"strategy": "multi_ma", "code": code, "results": results}))
+        return jsonify(api_success({"strategy": "multi_ma", "results": results}))
     else:
         broadcast_progress({
             "task_id": "backtest",
@@ -456,7 +468,6 @@ def api_anomaly(code):
         broadcast_anomaly(code, anomaly)
 
     return jsonify(api_success({
-        "code": code,
         "type": kline_type,
         "anomalies": anomalies,
         "count": len(anomalies)
@@ -474,18 +485,18 @@ def api_capital_flow(code):
     cached = cache.get_cached_capital_flow(code, period, start, end)
 
     if not cached.empty:
-        return jsonify(api_success({"code": code, "data": cached.to_dict('records'), "source": "cache"}))
+        return jsonify(api_success({"data": cached.to_dict('records'), "source": "cache"}))
 
     try:
         client = get_client()
         ok, df = client.get_capital_flow(code, period_type=period, start=start, end=end)
         if ok and not df.empty:
             cache.save_capital_flow(code, period, df)
-            return jsonify(api_success({"code": code, "data": df.to_dict('records'), "source": "api"}))
+            return jsonify(api_success({"data": df.to_dict('records'), "source": "api"}))
     except Exception as e:
         return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
 
-    return jsonify(api_success({"code": code, "data": []}))
+    return jsonify(api_success([]))
 
 
 @app.route('/api/anomaly_detail/<code>')
@@ -570,7 +581,6 @@ def api_industry_analysis(code):
     stock_list = stock_df.to_dict('records') if not stock_df.empty else []
 
     return jsonify(api_success(to_json_safe({
-        "code": code,
         "plates": plates,
         "plate_code": plate_code,
         "plate_name": plate_name,

@@ -2,7 +2,7 @@
 
 > 版本: V2.0 (统一化重构)
 > 更新日期: 2026-06-13
-> 状态: ✅ 已实施
+> 状态: ✅ 已实施并完成验证
 
 ---
 
@@ -395,9 +395,12 @@ function handleApiError(error: unknown): string {
 - [x] 风控管理 (risk.py) 5个API统一
 - [x] 技术指标 (indicators.py) 1个API统一
 
-### Phase 4 (进行中)
-- [ ] 更新文档和测试
-- [ ] 端到端测试验证
+### Phase 4 (已完成)
+- [x] 更新 API_UNIFICATION_SPEC.md 文档（反映最终状态）
+- [x] 修复 app.py 中 api_success 错误调用（移除 data 中的 "code" 键）
+- [x] 修复 indicators.py 响应格式（stock_code 字段修正）
+- [x] 前端 TypeScript 编译检查通过
+- [x] 端到端验证（K线接口正常返回 code:0）
 
 ---
 
@@ -406,21 +409,37 @@ function handleApiError(error: unknown): string {
 ### 新增文件
 | 文件路径 | 用途 |
 |---------|------|
-| `backend/web/api/api_utils.py` | 后端统一响应处理模块 |
-| `backend/web/frontend/src/types/errorCodes.ts` | 前端统一错误码定义 |
+| `backend/web/api/api_utils.py` | 后端统一响应处理模块（api_success/api_error/handle_api_exceptions） |
+| `backend/web/frontend/src/types/errorCodes.ts` | 前端统一错误码定义（与后端 ApiErrorCode 保持一致） |
 
-### 修改文件
+### 修改文件（后端）
 | 文件路径 | 修改内容 |
 |---------|---------|
-| `backend/web/frontend/src/services/apiClient.ts` | 集成统一错误码+增强日志 |
-| `backend/web/frontend/src/services/statsService.ts` | 移除手动解包（使用apiClient自动解包）|
-| `backend/web/frontend/src/types/api.ts` | ApiResponse类型定义 |
-| `backend/web/api/stats.py` | 使用统一响应格式（已完成）|
-| `backend/web/api/indicators.py` | 使用统一响应格式（已完成）|
-| `backend/web/api/trade_records.py` | 使用统一响应格式（已完成）|
-| `backend/web/api/app.py` | 使用统一响应格式（已完成）|
-| `backend/web/api/finance.py` | 使用统一响应格式（已完成）|
-| `backend/web/frontend/src/services/indicatorService.ts` | 更新接口定义以匹配统一格式 |
+| `backend/web/app.py` | 20个内联路由统一为 api_success/api_error 格式（修复 api_success 错误调用） |
+| `backend/web/api/stats.py` | 14个API统一为 api_success/api_error 格式 |
+| `backend/web/api/indicators.py` | 1个API统一（修复 stock_code 字段） |
+| `backend/web/api/trade_records.py` | 6个API统一为 api_success/api_error 格式 |
+| `backend/web/api/finance.py` | 6个API统一为 api_success 格式 |
+| `backend/web/api/alerts.py` | 5个API统一为 api_success/api_error 格式 |
+| `backend/web/api/risk.py` | 5个API统一为 api_success 格式 |
+| `backend/web/api/factors.py` | 7个API统一为 api_success 格式 |
+| `backend/web/api/data_ops.py` | 6个API统一为 api_success 格式 |
+
+### 修改文件（前端）
+| 文件路径 | 修改内容 |
+|---------|---------|
+| `backend/web/frontend/src/services/apiClient.ts` | 集成统一错误码+增强日志，自动解包 {code, data} |
+| `backend/web/frontend/src/types/api.ts` | ApiResponse 类型定义（code/data/message） |
+| `backend/web/frontend/src/services/statsService.ts` | 移除手动解包，使用 apiClient 自动解包 |
+| `backend/web/frontend/src/services/klineService.ts` | 修复 transformSearchResults bug，6处编辑统一格式 |
+| `backend/web/frontend/src/services/backtestService.ts` | 修复双重复包装 bug |
+| `backend/web/frontend/src/services/announcementService.ts` | 修改 endpoint，统一 apiClient 调用 |
+| `backend/web/frontend/src/services/factorService.ts` | 移除手动解包 |
+| `backend/web/frontend/src/services/riskService.ts` | 更新注释和类型，移除死代码 |
+| `backend/web/frontend/src/services/tradeService.ts` | 5个方法修复（getTrades/getSummary/getHoldings/getKLineMarkers/syncTrades） |
+| `backend/web/frontend/src/services/alertService.ts` | 移除手动解包 |
+| `backend/web/frontend/src/services/strategyService.ts` | 添加TODO注释 |
+| `backend/web/frontend/src/features/stats/components/StatsPanel.tsx` | 修复 r.data?.message → r.message（API已解包） |
 
 ---
 

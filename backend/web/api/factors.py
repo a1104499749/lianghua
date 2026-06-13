@@ -146,7 +146,6 @@ def calculate_factor():
         }
 
         return jsonify(api_success({
-            "code": code,
             "factor": factor_name,
             "values": values_list,
             "stats": _to_json_safe(stats),

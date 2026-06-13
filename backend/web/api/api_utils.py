@@ -2,10 +2,11 @@
 统一API响应处理模块
 
 设计原则：
-1. 所有API必须返回统一格式: {code, data, error}
+1. 所有API必须返回统一格式: {code, data, message}
 2. code=0 表示成功，其他值表示失败
-3. 前端apiClient自动解包data字段
-4. 统一错误码便于问题定位和日志分析
+3. 成功和错误都用 message 字段传递信息
+4. 前端apiClient自动解包data字段
+5. 统一错误码便于问题定位和日志分析
 
 使用方式：
     from api_utils import api_success, api_error, ApiErrorCode
@@ -15,6 +16,10 @@
 
     # 错误响应
     return api_error(ApiErrorCode.NOT_FOUND, "数据不存在")
+
+标准响应格式：
+    成功: {"code": 0, "data": ..., "message": "success"}
+    错误: {"code": 3001, "message": "资源不存在", "data": null}
 """
 
 from flask import jsonify
@@ -179,15 +184,15 @@ def api_error(code: int, message: Optional[str] = None, data: Any = None) -> dic
         data: 额外数据（可选）
 
     Returns:
-        标准响应字典: {code: xxx, error: "...", data: ...}
+        标准响应字典: {code: xxx, message: "...", data: ...}
 
     Example:
         return api_error(ApiErrorCode.STOCK_NOT_FOUND, "股票代码无效")
-        # → {"code": 3002, "error": "股票代码无效"}
+        # → {"code": 3002, "message": "股票代码无效"}
     """
     response = {
         "code": code,
-        "error": get_error_message(code, message),
+        "message": get_error_message(code, message),
     }
     if data is not None:
         response["data"] = data

@@ -127,10 +127,12 @@ export const klineService = {
 
   /**
    * Fetch K-line data for a stock.
-   * Backend returns {code, type, data: [], error?}
+   * 后端返回 {code:0, data:{type, data:[...], source}, message}
+   * apiClient 解包后得到 {type, data:[...], source}，提取内层 data 数组
    */
   getKLine: (code: string, params?: KLineParams): Promise<KLineDataPoint[]> =>
-    apiClient.get<KLineDataPoint[]>(`/api/kline/${code}`, { params })
+    apiClient.get<{ data: KLineDataPoint[] }>(`/api/kline/${code}`, { params })
+      .then((resp) => resp.data)
       .catch((err: any) => {
         if (err.isApiError) {
           console.warn(`[KLine] ${code}: ${err.message}`);
@@ -141,7 +143,8 @@ export const klineService = {
 
   /** Fetch K-line with moving averages */
   getKLineWithMA: (code: string, params?: KLineParams): Promise<KLineWithMAData[]> =>
-    apiClient.get<KLineWithMAData[]>(`/api/kline/${code}/with_ma`, { params })
+    apiClient.get<{ data: KLineWithMAData[] }>(`/api/kline/${code}/with_ma`, { params })
+      .then((resp) => resp.data)
       .catch((err: any) => {
         if (err.isApiError) {
           console.warn(`[KLine] ${code}: ${err.message}`);

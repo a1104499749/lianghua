@@ -574,7 +574,7 @@ ws://<host>:<port>/ws
 ### 4.7 数据统计 (stats_bp)
 
 来源: `web/api/stats.py`  
-响应格式: `{code: 0, data: ...}` 成功 / `{code: -1, error: ...}` 失败
+响应格式: `{code: 0, data: ..., message: "success"}` 成功 / `{code: xxx, message: "..."}` 失败
 
 ---
 
@@ -756,7 +756,7 @@ ws://<host>:<port>/ws
 ### 4.8 数据操作 (data_ops_bp)
 
 来源: `web/api/data_ops.py`  
-响应格式: `{code: 0, data: ...}` 成功 / `{code: -1, error: ...}` 失败
+响应格式: `{code: 0, data: ..., message: "success"}` 成功 / `{code: xxx, message: "..."}` 失败
 
 ---
 
@@ -823,7 +823,7 @@ ws://<host>:<port>/ws
 }
 ```
 
-**错误响应**: `{"code": -1, "error": "Fetch task already running"}`
+**错误响应**: `{"code": 4002, "message": "Fetch task already running"}`
 
 ---
 
@@ -876,7 +876,7 @@ ws://<host>:<port>/ws
 }
 ```
 
-**错误响应**: `{"code": -1, "error": "Backtest task already running"}`
+**错误响应**: `{"code": 4002, "message": "Backtest task already running"}`
 
 ---
 
@@ -1011,7 +1011,7 @@ ws://<host>:<port>/ws
 ### 4.9 风险管理 (risk_bp)
 
 来源: `web/api/risk.py`  
-响应格式: `{success: true, data: ...}` 成功 / `{success: false, error: ...}` 失败
+响应格式: `{code: 0, data: ...}` 成功 / `{code: <错误码>, error: ...}` 失败
 
 ---
 
@@ -1022,7 +1022,7 @@ ws://<host>:<port>/ws
 **响应**:
 ```json
 {
-  "success": true,
+  "code": 0,
   "data": {
     "stop_loss_enabled": true,
     "stop_loss_type": "fixed",
@@ -1100,9 +1100,9 @@ ws://<host>:<port>/ws
 }
 ```
 
-**响应**: `{"success": true, "message": "风控配置已更新"}`
+**响应**: `{"code": 0, "message": "风控配置已更新"}`
 
-**错误响应**: `{"success": false, "error": "无效的请求信息"}` (HTTP 400)
+**错误响应**: `{"code": 4001, "error": "无效的请求信息"}` (HTTP 400)
 
 ---
 
@@ -1112,7 +1112,7 @@ ws://<host>:<port>/ws
 
 **请求体**: 无
 
-**响应**: `{"success": true, "message": "风控配置已重置为默认值"}`
+**响应**: `{"code": 0, "message": "风控配置已重置为默认值"}`
 
 ---
 
@@ -1123,7 +1123,7 @@ ws://<host>:<port>/ws
 **响应**:
 ```json
 {
-  "success": true,
+  "code": 0,
   "data": {
     "conservative": { "name": "保守型", "description": "严格风控，低风险低收益", "config": {} },
     "balanced":     { "name": "均衡型", "description": "平衡风险与收益", "config": {} },
@@ -1159,16 +1159,16 @@ ws://<host>:<port>/ws
 |------|------|------|------|
 | `preset` | string | 是 | `conservative`, `balanced`, `aggressive`, `atr_based` |
 
-**响应**: `{"success": true, "message": "已应用预设方案: 均衡型"}`
+**响应**: `{"code": 0, "message": "已应用预设方案: 均衡型"}`
 
-**错误响应**: `{"success": false, "error": "未知的预设方案: xxx"}` (HTTP 400)
+**错误响应**: `{"code": 4001, "error": "未知的预设方案: xxx"}` (HTTP 400)
 
 ---
 
 ### 4.10 预警 (alert_bp)
 
 来源: `web/api/alerts.py`  
-响应格式: 无统一包装，直接返回数据对象或 `{error: ...}`
+响应格式: `{code: 0, data: ...}` 成功 / `{code: <错误码>, error: ...}` 失败
 
 ---
 
@@ -1185,16 +1185,20 @@ ws://<host>:<port>/ws
 **响应**:
 ```json
 {
-  "rules": [
-    {
-      "id": "rule_001",
-      "code": "SH.601138",
-      "name": "价格突破",
-      "type": "price_above",
-      "params": { "threshold": 25.0 },
-      "enabled": true
-    }
-  ]
+  "code": 0,
+  "data": {
+    "rules": [
+      {
+        "id": "rule_001",
+        "code": "SH.601138",
+        "name": "价格突破",
+        "type": "price_above",
+        "params": { "threshold": 25.0 },
+        "enabled": true
+      }
+    ]
+  },
+  "message": "success"
 }
 ```
 
@@ -1214,7 +1218,7 @@ ws://<host>:<port>/ws
 }
 ```
 
-**响应**: 成功时返回创建的规则对象；失败时返回 `{"error": "..."}`（HTTP 400）。
+**响应**: 成功时返回创建的规则对象；失败时返回 `{"code": 4001, "error": "..."}`（HTTP 400）。
 
 ---
 
@@ -1224,7 +1228,7 @@ ws://<host>:<port>/ws
 
 **路径参数**: `rule_id` - 规则 ID
 
-**响应**: 成功时返回确认信息；失败时返回 `{"error": "..."}`（HTTP 400）。
+**响应**: 成功时返回确认信息；失败时返回 `{"code": 4001, "error": "..."}`（HTTP 400）。
 
 ---
 
@@ -1234,7 +1238,7 @@ ws://<host>:<port>/ws
 
 **路径参数**: `rule_id` - 规则 ID
 
-**响应**: 返回更新后的规则状态；失败时返回 `{"error": "..."}`（HTTP 400）。
+**响应**: 返回更新后的规则状态；失败时返回 `{"code": 4001, "error": "..."}`（HTTP 400）。
 
 ---
 
@@ -1252,15 +1256,19 @@ ws://<host>:<port>/ws
 **响应**:
 ```json
 {
-  "history": [
-    {
-      "rule_id": "rule_001",
-      "rule_name": "价格突破",
-      "code": "SH.601138",
-      "trigger_time": "2024-06-15 14:30:00",
-      "trigger_data": { "price": 25.5 }
-    }
-  ]
+  "code": 0,
+  "data": {
+    "history": [
+      {
+        "rule_id": "rule_001",
+        "rule_name": "价格突破",
+        "code": "SH.601138",
+        "trigger_time": "2024-06-15 14:30:00",
+        "trigger_data": { "price": 25.5 }
+      }
+    ]
+  },
+  "message": "success"
 }
 ```
 
@@ -1269,7 +1277,7 @@ ws://<host>:<port>/ws
 ### 4.11 因子分析 (factors_bp)
 
 来源: `web/api/factors.py`  
-响应格式: `{success: true, data: ...}` 成功 / `{success: false, error: ...}` 失败
+响应格式: `{code: 0, data: ...}` 成功 / `{code: <错误码>, error: ...}` 失败
 
 ---
 
@@ -1282,7 +1290,7 @@ ws://<host>:<port>/ws
 **响应**:
 ```json
 {
-  "success": true,
+  "code": 0,
   "data": [
     { "name": "momentum_5", "display_name": "5日动量", "category": "technical", "description": "..." },
     { "name": "volatility_20", "display_name": "20日波动率", "category": "technical", "description": "..." }
@@ -1316,7 +1324,7 @@ ws://<host>:<port>/ws
 **响应**:
 ```json
 {
-  "success": true,
+  "code": 0,
   "data": {
     "code": "SH.601138",
     "factor": "momentum_5",
@@ -1336,8 +1344,8 @@ ws://<host>:<port>/ws
 ```
 
 **错误响应**:
-- `{"success": false, "error": "缺少必要参数: code, factor"}` (HTTP 400)
-- `{"success": false, "error": "无数据: SH.601138"}` (HTTP 404)
+- `{"code": 4001, "error": "缺少必要参数: code, factor"}` (HTTP 400)
+- `{"code": 4001, "error": "无数据: SH.601138"}` (HTTP 404)
 
 ---
 
@@ -1365,7 +1373,7 @@ IC（信息系数）分析，衡量因子预测能力。支持结果缓存。
 **响应**:
 ```json
 {
-  "success": true,
+  "code": 0,
   "data": {
     "code": "SH.601138",
     "factor": "momentum_5",
@@ -1416,7 +1424,7 @@ IC（信息系数）分析，衡量因子预测能力。支持结果缓存。
 **响应**:
 ```json
 {
-  "success": true,
+  "code": 0,
   "data": {
     "code": "SH.601138",
     "factor": "momentum_5",
@@ -1457,7 +1465,7 @@ IC（信息系数）分析，衡量因子预测能力。支持结果缓存。
 **响应**:
 ```json
 {
-  "success": true,
+  "code": 0,
   "data": {
     "code": "SH.601138",
     "factor": "momentum_5",
@@ -1500,7 +1508,7 @@ IC（信息系数）分析，衡量因子预测能力。支持结果缓存。
 **响应**:
 ```json
 {
-  "success": true,
+  "code": 0,
   "data": {
     "picks": [
       { "code": "SH.601138", "score": 1.5, "latest_close": 25.0 },
@@ -1518,8 +1526,8 @@ IC（信息系数）分析，衡量因子预测能力。支持结果缓存。
 ```
 
 **错误响应**:
-- `{"success": false, "error": "缺少因子配置"}` (HTTP 400)
-- `{"success": false, "error": "没有可用的股票数据，请先获取K线数据"}` (HTTP 404)
+- `{"code": 4001, "error": "缺少因子配置"}` (HTTP 400)
+- `{"code": 4001, "error": "没有可用的股票数据，请先获取K线数据"}` (HTTP 404)
 
 ---
 
@@ -1540,14 +1548,14 @@ IC（信息系数）分析，衡量因子预测能力。支持结果缓存。
 | `code` | string | 否 | 股票代码，不传则清除所有 |
 | `factor` | string | 否 | 因子名称，不传则清除所有 |
 
-**响应**: `{"success": true, "message": "已清除因子缓存 (code=SH.601138, factor=momentum_5)"}`
+**响应**: `{"code": 0, "message": "已清除因子缓存 (code=SH.601138, factor=momentum_5)"}`
 
 ---
 
 ### 4.12 交易记录 (trade_records_bp)
 
 来源: `web/api/trade_records.py`  
-响应格式: `{success: true, data: ...}` 成功 / `{success: false, error: ...}` 失败
+响应格式: `{code: 0, data: ...}` 成功 / `{code: <错误码>, error: ...}` 失败
 
 ---
 
@@ -1567,7 +1575,7 @@ IC（信息系数）分析，衡量因子预测能力。支持结果缓存。
 **响应**:
 ```json
 {
-  "success": true,
+  "code": 0,
   "data": {
     "trades": [
       {
@@ -1597,7 +1605,7 @@ IC（信息系数）分析，衡量因子预测能力。支持结果缓存。
 **响应**:
 ```json
 {
-  "success": true,
+  "code": 0,
   "data": {
     "total_count": 500,
     "by_type": [],
@@ -1624,7 +1632,7 @@ IC（信息系数）分析，衡量因子预测能力。支持结果缓存。
 **响应**:
 ```json
 {
-  "success": true,
+  "code": 0,
   "data": {
     "code": "SH.601138",
     "trades": [],
@@ -1658,7 +1666,7 @@ IC（信息系数）分析，衡量因子预测能力。支持结果缓存。
 **响应**:
 ```json
 {
-  "success": true,
+  "code": 0,
   "data": {
     "holdings": [
       {
@@ -1687,7 +1695,7 @@ IC（信息系数）分析，衡量因子预测能力。支持结果缓存。
 **响应**:
 ```json
 {
-  "success": true,
+  "code": 0,
   "data": {
     "code": "SH.601138",
     "markers": [
@@ -1730,7 +1738,7 @@ IC（信息系数）分析，衡量因子预测能力。支持结果缓存。
 **响应**:
 ```json
 {
-  "success": true,
+  "code": 0,
   "data": {
     "transactions_synced": 500,
     "holdings_synced": 10
@@ -1744,7 +1752,7 @@ IC（信息系数）分析，衡量因子预测能力。支持结果缓存。
 ### 4.13 财务数据 (finance_bp)
 
 来源: `web/api/finance.py`  
-响应格式: `{code: 0, data: ...}` 成功 / `{code: -1, message: ...}` 失败
+响应格式: `{code: 0, data: ..., message: "success"}` 成功 / `{code: xxx, message: "..."}` 失败
 
 ---
 
@@ -1861,7 +1869,7 @@ IC（信息系数）分析，衡量因子预测能力。支持结果缓存。
 }
 ```
 
-**错误响应**: `{"code": -1, "message": "Futu client not available"}`
+**错误响应**: `{"code": 6003, "message": "Futu client not available"}`
 
 ---
 
@@ -1889,7 +1897,7 @@ IC（信息系数）分析，衡量因子预测能力。支持结果缓存。
 ### 4.14 技术指标 (indicator_bp)
 
 来源: `web/api/indicators.py`  
-响应格式: 无统一包装，直接返回 `{code: "...", indicators: {...}}`
+响应格式: `{code: 0, data: ...}` 成功 / `{code: <错误码>, error: ...}` 失败
 
 ---
 
@@ -1937,22 +1945,26 @@ GET /api/indicator/SH.601138?type=day&indicators=MA,MACD,RSI&params=MA:5,10,20;M
 **响应**:
 ```json
 {
-  "code": "SH.601138",
-  "indicators": {
-    "MA": {
-      "5":  [{ "time_key": "2024-06-01", "value": 5.25 }],
-      "10": [{ "time_key": "2024-06-01", "value": 5.22 }],
-      "20": [{ "time_key": "2024-06-01", "value": 5.18 }]
-    },
-    "MACD": {
-      "dif":       [{ "time_key": "2024-06-01", "value": 0.05 }],
-      "dea":       [{ "time_key": "2024-06-01", "value": 0.03 }],
-      "histogram": [{ "time_key": "2024-06-01", "value": 0.02 }]
-    },
-    "RSI": {
-      "14": [{ "time_key": "2024-06-01", "value": 55.3 }]
+  "code": 0,
+  "data": {
+    "stock_code": "SH.601138",
+    "indicators": {
+      "MA": {
+        "5":  [{ "time_key": "2024-06-01", "value": 5.25 }],
+        "10": [{ "time_key": "2024-06-01", "value": 5.22 }],
+        "20": [{ "time_key": "2024-06-01", "value": 5.18 }]
+      },
+      "MACD": {
+        "dif":       [{ "time_key": "2024-06-01", "value": 0.05 }],
+        "dea":       [{ "time_key": "2024-06-01", "value": 0.03 }],
+        "histogram": [{ "time_key": "2024-06-01", "value": 0.02 }]
+      },
+      "RSI": {
+        "14": [{ "time_key": "2024-06-01", "value": 55.3 }]
+      }
     }
-  }
+  },
+  "message": "success"
 }
 ```
 
@@ -1974,8 +1986,8 @@ GET /api/indicator/SH.601138?type=day&indicators=MA,MACD,RSI&params=MA:5,10,20;M
 | ROC | `{roc, maroc}` |
 
 **错误响应**:
-- `{"error": "No indicators specified"}`
-- `{"error": "No kline data", "indicators": {}}`
+- `{"code": 2006, "error": "No indicators specified", "data": null}`
+- `{"code": 3003, "error": "No kline data", "data": {"indicators": {}}}`
 
 ---
 
@@ -1993,7 +2005,7 @@ GET /api/indicator/SH.601138?type=day&indicators=MA,MACD,RSI&params=MA:5,10,20;M
 
 **响应**:
 ```json
-{"connected_clients": 3}
+{"code": 0, "data": {"connected_clients": 3}, "message": "success"}
 ```
 
 ---
@@ -2084,44 +2096,55 @@ GET /api/indicator/SH.601138?type=day&indicators=MA,MACD,RSI&params=MA:5,10,20;M
 
 ## 5. 响应格式说明
 
-### 5.1 各模块响应格式差异
+### 5.1 统一响应格式（已统一）
 
-由于系统采用渐进式开发，不同 API 蓝图的响应包装格式存在不一致。调用时需注意区分:
+所有 API 蓝图现已统一为标准响应格式:
 
-| 模块 | 来源 | 成功格式 | 失败格式 |
-|------|------|----------|----------|
-| 股票与K线、回测、异常检测、行业联动、多周期、资金流、调度器、WS状态 | `app.py` 直接路由 | 无统一包装，直接返回数据 | `{"error": "..."}` |
-| 数据统计、统计标注、数据概览 | `stats_bp` | `{"code": 0, "data": ...}` | `{"code": -1, "error": "..."}` |
-| 数据操作（获取、回测、搜索等） | `data_ops_bp` | `{"code": 0, "data": ...}` | `{"code": -1, "error": "..."}` |
-| 财务数据 | `finance_bp` | `{"code": 0, "data": ...}` | `{"code": -1, "message": "..."}` |
-| 风险管理 | `risk_bp` | `{"success": true, "data": ...}` | `{"success": false, "error": "..."}` |
-| 因子分析 | `factors_bp` | `{"success": true, "data": ...}` | `{"success": false, "error": "..."}` |
-| 交易记录 | `trade_records_bp` | `{"success": true, "data": ...}` | `{"success": false, "error": "..."}` |
-| 预警 | `alert_bp` | 无包装，直接返回数据（如 `{"rules": [...]}` ） | `{"error": "..."}` (HTTP 400) |
-| 技术指标 | `indicator_bp` | `{"code": "...", "indicators": {...}}` | `{"error": "..."}` |
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `code` | number | 状态码: `0`=成功, 其他=失败（见错误码表） |
+| `data` | any | 业务数据（成功时返回） |
+| `message` | string | 信息描述（成功/错误都用此字段） |
 
-### 5.2 格式总结
+**成功响应示例**:
+```json
+{"code": 0, "data": {"stocks": [...]}, "message": "success"}
+```
 
-系统存在三种主要响应风格:
+**错误响应示例**:
+```json
+{"code": 3002, "message": "股票不存在"}
+```
 
-**风格 A: `{code: number, data: ...}`**
-- 使用模块: `stats_bp`、`data_ops_bp`、`finance_bp`
-- 成功: `{"code": 0, "data": ...}`
-- 失败: `{"code": -1, "error": ...}` 或 `{"code": -1, "message": ...}`
+### 5.2 错误码一览
 
-**风格 B: `{success: boolean, data: ...}`**
-- 使用模块: `risk_bp`、`factors_bp`、`trade_records_bp`
-- 成功: `{"success": true, "data": ...}`
-- 失败: `{"success": false, "error": ...}`
+| 范围 | 分类 | 示例 |
+|------|------|------|
+| 0 | 成功 | `SUCCESS = 0` |
+| 1xxx / 1001-2007 | 系统级/参数错误 | `INTERNAL_ERROR=1001`, `INVALID_PARAMS=2001` |
+| 3xxx | 数据不存在 | `NOT_FOUND=3001`, `DATA_NOT_FOUND=3003` |
+| 4xxx | 业务逻辑错误 | `BUSINESS_ERROR=4001`, `TASK_ALREADY_RUNNING=4002` |
+| 6xxx | 外部服务错误 | `FUTU_API_ERROR=6001`, `EXTERNAL_SERVICE_ERROR=6003` |
 
-**风格 C: 无信封（直接返回数据对象）**
-- 使用模块: `alert_bp`、`indicator_bp`、`app.py` 直接路由
-- 直接返回数据对象
-- 错误时返回 `{"error": "..."}`
+完整错误码定义见 `backend/web/api/api_utils.py` → `ApiErrorCode` 类。
 
-> **注意**: 前端调用时需要根据目标模块使用对应的响应判断逻辑。建议未来版本统一响应格式。
+### 5.3 各模块 API 清单
 
-### 5.3 K 线类型映射表
+| 模块 | 来源 | 路由前缀 | 说明 |
+|------|------|----------|------|
+| 核心路由 | `app.py` | `/api/stocks`, `/api/kline/*`, `/api/backtest/*` 等 | 股票、K线、回测、异常检测、行业分析等 |
+| 数据统计 | `stats_bp` | `/api/stats/*` | 量价统计、分时统计、标注、数据概览 |
+| 数据操作 | `data_ops_bp` | `/api/fetch_*`, `/api/backtest_all` 等 | 批量获取、回测、搜索、市场快照 |
+| 风险管理 | `risk_bp` | `/api/risk/*` | 风控配置 CRUD、预设方案 |
+| 因子分析 | `factors_bp` | `/api/factors/*` | 因子计算、IC分析、分层回测、多因子选股 |
+| 交易记录 | `trade_records_bp` | `/api/trades/*` | 交易查询、持仓、K线标记 |
+| 预警 | `alert_bp` | `/api/alert/*` | 预警规则 CRUD |
+| 技术指标 | `indicator_bp` | `/api/indicator/*` | MA/EMA/MACD/RSI/KDJ 等 15+ 指标 |
+| 财务数据 | `finance_bp` | `/api/finance/*` | 利润表、资产负债表、现金流量表 |
+
+> **注意**: 所有模块现在都遵循统一的 `{code, data, message}` 格式。前端 `apiClient` 会自动解包 `data` 字段。
+
+### 5.4 K 线类型映射表
 
 | 前端参数 | 内部标识 | 说明 |
 |----------|----------|------|

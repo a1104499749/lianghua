@@ -2,7 +2,7 @@
  * Axios API client with unified response handling.
  *
  * 核心功能：
- * 1. 自动解包后端统一格式 {code, data, error}
+ * 1. 自动解包后端统一格式 {code, data, message}
  * 2. 统一错误处理和日志记录
  * 3. 请求/响应拦截器
  *
@@ -10,7 +10,7 @@
  * {
  *   code: 0,          // 0=成功，其他=失败
  *   data: {...},       // 业务数据
- *   error?: "..."      // 错误信息（失败时）
+ *   message?: "..."    // 信息（成功/错误都用此字段）
  * }
  */
 
@@ -104,7 +104,7 @@ instance.interceptors.response.use(
       } else {
         // 业务错误：抛出ApiError（包含标准错误码）
         const errorMessage =
-          apiResponse.error ||
+          apiResponse.message ||
           getErrorMessage(apiResponse.code);
 
         logResponse(method, url, duration, false);
@@ -132,7 +132,7 @@ instance.interceptors.response.use(
     return body;
   },
 
-  (error: AxiosError<{ error?: string; message?: string; code?: number }>) => {
+  (error: AxiosError<{ message?: string; code?: number }>) => {
     const method = error.config?.method?.toUpperCase() || 'UNKNOWN';
     const url = error.config?.url || 'unknown';
 
@@ -149,7 +149,6 @@ instance.interceptors.response.use(
       // 尝试从统一格式中提取错误信息
       if (responseData && typeof responseData === 'object') {
         errorMessage =
-          responseData.error ||
           responseData.message ||
           `HTTP ${statusCode}`;
         apiCode = responseData.code ?? -1;
@@ -201,12 +200,12 @@ instance.interceptors.request.use((config) => {
  * Typed API client.
  *
  * 使用说明：
- * - 所有方法自动解包后端 {code, data, error} 格式
+ * - 所有方法自动解包后端 {code, data, message} 格式
  * - 返回值直接是 data 字段的内容（类型 T）
  * - 错误会自动转换为标准 Error 对象，包含 apiCode 属性
  *
  * @example
- * // 后端返回: {code: 0, data: {name: "test", price: 100}}
+ * // 后端返回: {code: 0, data: {name: "test", price: 100}, message: "success"}
  * const data = await apiClient.get<StockInfo>('/api/stocks/002475');
  * console.log(data.name);  // 直接访问，无需 .data.data
  */

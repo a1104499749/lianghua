@@ -113,7 +113,6 @@ def get_granularity_stats(code):
             })
 
         return jsonify(api_success({
-            "code": code,
             "granularity": granularity,
             "records": records,
             "count": len(records)
@@ -248,7 +247,6 @@ def clear_stats(code):
     try:
         deleted_count = _cache.clear_stat_results(code)
         return jsonify(api_success({
-            "code": code,
             "deleted_count": deleted_count,
             "message": f"成功清理 {deleted_count} 条统计结果"
         }))
@@ -301,7 +299,6 @@ def recalculate_stats(code):
             results["intraday_layered"] = "skipped (not intraday granularity)"
 
         return jsonify(api_success({
-            "code": code,
             "kline_type": kline_type,
             "cleared_count": deleted_count,
             "results": results,

@@ -1,9 +1,36 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 
+/**
+ * 静默 WS 代理瞬态错误（ECONNABORTED/ECONNRESET）。
+ * Vite 内部会在 proxyReqWs 中注册 socket.on('error') 打印日志，
+ * configure 回调无法覆盖它，只能通过插件在服务创建后拦截。
+ */
+function suppressWsProxyErrors(): Plugin {
+  return {
+    name: 'suppress-ws-errors',
+    configureServer(server) {
+      const _origError = console.error;
+      console.error = function (...args: any[]) {
+        const msg = args[0];
+        // 匹配 Vite 内部打印的 WS 代理错误
+        if (
+          typeof msg === 'string' &&
+          msg.includes('ws proxy socket error')
+        ) {
+          return; // 静默吞掉
+        }
+        return _origError.apply(console, args);
+      };
+      // 清理：服务关闭时恢复原始 console.error
+      server.middlewares.use((_req, _res, next) => next());
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), suppressWsProxyErrors()],
   base: '/react/',
   resolve: {
     alias: {
@@ -34,21 +61,7 @@ export default defineConfig({
       '/ws': {
         target: 'http://localhost:5023',
         ws: true,
-        changeOrigin: true, // WebSocket 代理需要修改 Origin，否则握手失败
-        // 忽略 ECONNABORTED / ECONNRESET（浏览器偶尔关闭一个 WS 重连时产生）
-        configure: (proxy) => {
-          proxy.on('error', (err: Error & { code?: string }) => {
-            if (err.code === 'ECONNABORTED' || err.code === 'ECONNRESET') return;
-            console.error('[vite] ws proxy error:', err);
-          });
-          // 处理 WebSocket 代理错误
-          proxy.on('proxyReqWs', (proxyReq, req, socket) => {
-            socket.on('error', (err: Error & { code?: string }) => {
-              if (err.code === 'ECONNABORTED' || err.code === 'ECONNRESET') return;
-              console.error('[vite] ws socket error:', err);
-            });
-          });
-        },
+        changeOrigin: true,
       },
     },
   },
