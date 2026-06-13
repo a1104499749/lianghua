@@ -3,21 +3,38 @@
 基于富途 OpenAPI 的模块化量化分析平台，支持多策略回测、参数优化、异常检测、行业联动分析，Web 实时可视化。
 
 ## 快速启动
-1. 生产模式（仅 Flask 服务）
+
+### 前置条件
+
+- [Python 3.10+](https://www.python.org/downloads/)（安装时勾选 "Add Python to PATH"）
+- [Node.js 18+](https://nodejs.org/)（开发模式需要，用于前端热更新）
+- [富途 OpenD](https://www.futunn.com/download/openAPI)（行情数据源，需登录运行）
+
+### 一键启动
+
+首次运行会自动创建虚拟环境、安装依赖，之后直接启动服务：
+
+- **生产模式**：
 ```bash
 python start.py
 ```
-2. 开发模式（Flask + Vite 热更新）
+
+- **开发模式**（Flask + Vite 热更新）：
 ```bash
 python start.py --dev
 ```
-```bash
-| `python start.py --port 8080` | 自定义端口 |
-| `start.bat` | Windows 双击启动 |
-| `python run.py` | 简单启动入口 |
-# 访问 http://127.0.0.1:5022
 
-```
+启动后访问 http://127.0.0.1:5022
+
+> 自动化流程：检测虚拟环境 → 创建 `.venv`（如不存在）→ 安装 Python 依赖 → 安装前端依赖（开发模式）→ 启动服务
+
+### 其他启动方式
+
+| 命令 | 说明 |
+|------|------|
+| `python start.py --port 8080` | 自定义端口 |
+| `python start.py --setup` | 强制重新安装依赖（修改 requirements.txt 后使用） |
+| `start.bat` | Windows 双击启动 |
 
 
 ## 架构
@@ -54,7 +71,7 @@ lianghua/
 │   ├── optimization/          # 优化结果 JSON
 │   └── analysis/              # 分析报告 JSON
 ├── tests/                     # 单元测试
-└── run.py                     # 启动入口
+└── start.py                   # 统一启动入口
 ```
 
 ## 核心特性

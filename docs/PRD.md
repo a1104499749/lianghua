@@ -29,7 +29,7 @@
 | KLineCalcInput.time vs time_key | tsc 5 处错误 | 统一字段名为 `time_key` |
 | TradeMarker.Omit 类型不匹配 | tsc 错误 | 修正为 `Omit<TradeMarker, 'time_key'>` |
 | KLineView.overlayRenderDataRef 缺失 | tsc 错误 | 补加 `useRef` 声明 |
-| Flask 后端未启动 | API 503 | `python run.py` 启动在 5023 端口 |
+| Flask 后端未启动 | API 503 | `python start.py` 启动在 5023 端口 |
 
 ---
 
@@ -266,7 +266,7 @@
 
 | Bug ID | 问题 | 修复 |
 |--------|------|------|
-| BUG-001 | Flask 后端 5023 端口未启动，所有 `/api/*` 返回 500 | 重启 `python run.py`，恢复 200 OK |
+| BUG-001 | Flask 后端 5023 端口未启动，所有 `/api/*` 返回 500 | 重启 `python start.py`，恢复 200 OK |
 | BUG-002 | `LeftPanel.tsx` 引用不存在 icon `AlertTriangle` + `BarChart3/Calculator/FileText/Briefcase/Activity/BookOpen` 缺失 | 全部替换为 MUI 5 实际存在的等价 icon（WarningAmber/BarChart/Calculate/Description/WorkOutline/Timeline/MenuBook） |
 | BUG-003 | 笔记未按时间排序、K 线未叠加 | `noteService.getNotes()` 增加 `updated_at desc` 排序；`Note` 类型扩展 `time_key`/`show_on_chart`/`chart_marker` 字段；`KLineView` 将 note 转 markers 紫色叠加 |
 | BUG-004 | tsc 类型错误 24 个（icon 缺失、SimpleIndicatorPoint 缺 time 字段、TradeMarker 类型错配、KLineView ref 引用错误） | 全量修复，`npx tsc --noEmit` 通过 0 错误 |

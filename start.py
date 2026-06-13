@@ -7,6 +7,9 @@ Usage:
     python start.py --dev          # Dev mode: Flask + Vite dev server (if node_modules exists)
     python start.py --dev --no-vite  # Dev mode but skip Vite
     python start.py --port 8080    # Custom Flask port
+
+Auto-setup: If not running inside a virtual environment, the script will
+automatically create .venv, install dependencies, and add venv packages to sys.path.
 """
 import argparse
 import logging
@@ -19,6 +22,115 @@ import sys
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 BACKEND_DIR = os.path.join(ROOT_DIR, "backend")
 FRONTEND_DIR = os.path.join(BACKEND_DIR, "web", "frontend")
+VENV_DIR = os.path.join(ROOT_DIR, ".venv")
+REQUIREMENTS = os.path.join(ROOT_DIR, "requirements.txt")
+SETUP_MARKER = os.path.join(VENV_DIR, ".setup-complete")
+
+# ---------------------------------------------------------------------------
+# Auto-setup: ensure .venv exists and deps are installed
+# ---------------------------------------------------------------------------
+
+def _venv_site_packages():
+    """Return the site-packages path inside .venv."""
+    if sys.platform == "win32":
+        return os.path.join(VENV_DIR, "Lib", "site-packages")
+    return os.path.join(VENV_DIR, "lib", f"python{sys.version_info.major}.{sys.version_info.minor}", "site-packages")
+
+
+def _venv_python():
+    """Return the path to the venv's Python executable."""
+    if sys.platform == "win32":
+        return os.path.join(VENV_DIR, "Scripts", "python.exe")
+    return os.path.join(VENV_DIR, "bin", "python")
+
+
+def _auto_setup():
+    """Create .venv and install deps if needed, then add venv site-packages to sys.path.
+
+    Instead of re-launching a new Python process, we inject the venv's
+    site-packages into sys.path so the current process can find all deps.
+    This avoids the overhead of spawning a second Python interpreter.
+    """
+    # Fast path: setup already completed, just add site-packages and go
+    if os.path.isfile(SETUP_MARKER) and "--setup" not in sys.argv:
+        sp = _venv_site_packages()
+        if sp not in sys.path:
+            sys.path.insert(0, sp)
+        return
+
+    need_create = not os.path.isdir(VENV_DIR)
+
+    # Step 1: Create .venv
+    if need_create:
+        print("[setup] Creating virtual environment (.venv) ...", flush=True)
+        subprocess.check_call([sys.executable, "-m", "venv", VENV_DIR])
+        print("[setup] Virtual environment created.")
+
+    venv_py = _venv_python()
+
+    # Step 1.5: Upgrade pip & install wheel (faster dep resolution & package installation)
+    if need_create:
+        print("[setup] Upgrading pip & installing wheel ...", flush=True)
+        MIRRORS = [
+            ("https://pypi.tuna.tsinghua.edu.cn/simple/", "pypi.tuna.tsinghua.edu.cn"),
+            ("https://pypi.org/simple/", "pypi.org"),
+        ]
+        for mirror_url, mirror_host in MIRRORS:
+            try:
+                subprocess.check_call([
+                    venv_py, "-m", "pip", "install",
+                    "-i", mirror_url, "--trusted-host", mirror_host,
+                    "--upgrade", "pip", "wheel",
+                ])
+                break
+            except subprocess.CalledProcessError:
+                continue
+
+    # Step 2: Install Python dependencies (try Chinese mirror first, fallback to pypi.org)
+    MIRRORS = [
+        ("https://pypi.tuna.tsinghua.edu.cn/simple/", "pypi.tuna.tsinghua.edu.cn"),
+        ("https://pypi.org/simple/", "pypi.org"),
+    ]
+    print("[setup] Installing Python dependencies (this may take a minute on first run) ...", flush=True)
+    installed = False
+    for mirror_url, mirror_host in MIRRORS:
+        try:
+            cmd = [
+                venv_py, "-m", "pip", "install",
+                "-i", mirror_url,
+                "--trusted-host", mirror_host,
+                "-r", REQUIREMENTS,
+            ]
+            subprocess.check_call(cmd)
+            installed = True
+            break
+        except subprocess.CalledProcessError:
+            print(f"[setup] Mirror {mirror_host} failed, trying next ...")
+    if not installed:
+        print("[setup] ERROR: All pip mirrors failed. Check your network connection.")
+        sys.exit(1)
+    print("[setup] Python dependencies installed.")
+
+    # Step 3: Install frontend dependencies (dev mode only)
+    if "--dev" in sys.argv and "--no-vite" not in sys.argv:
+        if not os.path.isdir(os.path.join(FRONTEND_DIR, "node_modules")):
+            npm_cmd = "npm.cmd" if sys.platform == "win32" else "npm"
+            print("[setup] Installing frontend dependencies (npm install, this may take a minute) ...", flush=True)
+            subprocess.check_call([npm_cmd, "install"], cwd=FRONTEND_DIR)
+            print("[setup] Frontend dependencies installed.")
+
+    # Step 4: Add venv site-packages to sys.path and mark setup complete
+    sp = _venv_site_packages()
+    if sp not in sys.path:
+        sys.path.insert(0, sp)
+
+    # Write marker so subsequent runs skip all checks
+    with open(SETUP_MARKER, "w") as f:
+        f.write("ok")
+
+
+# Run auto-setup before anything else
+_auto_setup()
 
 # backend/ 加入 sys.path，使得 config / core / strategies 等包可以被直接 import
 sys.path.insert(0, BACKEND_DIR)
@@ -110,6 +222,11 @@ def main():
         action="store_true",
         help="Skip the Vite dev server even in --dev mode.",
     )
+    parser.add_argument(
+        "--setup",
+        action="store_true",
+        help="Force re-run dependency setup (use after changing requirements.txt).",
+    )
     args = parser.parse_args()
 
     # ---- Logging ---------------------------------------------------------
@@ -117,6 +234,8 @@ def main():
         level=logging.INFO,
         format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
     )
+    # Suppress noisy futu SDK internal logs (connection retries, etc.)
+    logging.getLogger("futu").setLevel(logging.CRITICAL)
 
     # ---- Phase 1: Load config (fast) ------------------------------------
     print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 1/4: Loading config...")

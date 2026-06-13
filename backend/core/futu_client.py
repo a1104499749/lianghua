@@ -22,10 +22,29 @@ class FutuClient:
         self._quote_ctx = None
         self._last_request_time = 0
         self._min_interval = 0.1  # 最小请求间隔(秒)
+        self._opend_available = None  # None=未检测, True=可用, False=不可用
+
+    def _check_opend(self) -> bool:
+        """快速检测 OpenD 是否可用（TCP 连接测试，1s 超时）"""
+        import socket
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(1)
+            result = sock.connect_ex((self.host, self.port))
+            sock.close()
+            return result == 0
+        except Exception:
+            return False
 
     def _get_ctx(self):
-        """获取行情上下文（懒加载）"""
+        """获取行情上下文（懒加载，OpenD 不可用时快速失败）"""
         if self._quote_ctx is None:
+            # Quick TCP check before attempting Futu connection
+            if not self._check_opend():
+                raise ConnectionError(
+                    f"富途 OpenD 未运行或无法连接 ({self.host}:{self.port})，"
+                    f"请先启动 OpenD 后再使用行情相关功能"
+                )
             from futu import OpenQuoteContext
             self._quote_ctx = OpenQuoteContext(host=self.host, port=self.port)
             logger.info(f"Connected to Futu OpenD at {self.host}:{self.port}")

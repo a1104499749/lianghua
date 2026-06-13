@@ -987,7 +987,7 @@ CREATE TABLE IF NOT EXISTS stat_risk_metrics (
 ## 12. 部署计划
 
 ### 12.1 开发环境部署
-1. 本地运行Flask后端: `python run.py`
+1. 本地运行Flask后端: `python start.py`
 2. 本地运行React前端: `cd backend/web/frontend && npm run dev`
 3. 访问: `http://localhost:3000/react/`
 

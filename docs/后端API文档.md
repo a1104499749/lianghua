@@ -38,8 +38,7 @@ lianghua/
 ├── tests/             # 测试
 ├── docs/              # 文档
 ├── start.py           # 统一启动脚本
-├── start.bat          # Windows 启动脚本
-└── run.py             # 简单启动入口
+└── start.bat          # Windows 启动脚本
 ```
 
 ### 1.2 技术栈
@@ -65,7 +64,6 @@ lianghua/
 | `python start.py --dev` | 开发模式（Flask + Vite 热更新） |
 | `python start.py --port 8080` | 自定义端口 |
 | `start.bat` | Windows 双击启动 |
-| `python run.py` | 简单启动入口 |
 
 ### 2.2 双前端架构
 

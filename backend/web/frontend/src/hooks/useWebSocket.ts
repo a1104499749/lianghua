@@ -63,7 +63,9 @@ export function useWebSocket(options: UseWebSocketOptions = {}): UseWebSocketRet
     });
 
     if (autoConnect) {
-      wsService.connect();
+      // Small delay to let Vite dev server proxy fully initialize
+      const timer = setTimeout(() => wsService.connect(), 500);
+      return () => clearTimeout(timer);
     }
 
     return () => {
