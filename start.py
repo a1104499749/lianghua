@@ -236,6 +236,10 @@ def main():
     )
     # Suppress noisy futu SDK internal logs (connection retries, etc.)
     logging.getLogger("futu").setLevel(logging.CRITICAL)
+    # v1.1: 静默 werkzeug 访问日志（开发期干扰太强，每秒数十条 GET/200）
+    # 生产环境推荐使用 gunicorn/access log；开发环境直接关闭
+    # 用户研究主流做法（Flask/Django/FastAPI 均为 WARNING 及以上）
+    logging.getLogger("werkzeug").setLevel(logging.WARNING)
 
     # ---- Phase 1: Load config (fast) ------------------------------------
     print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 1/4: Loading config...")

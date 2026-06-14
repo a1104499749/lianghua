@@ -1,8 +1,10 @@
 """
 RSI 策略模块
-- RSI 指标计算
+- RSI 指标计算 - 保留向后兼容
 - 超买/超卖信号
 - RSIStrategy 策略类（可插拔）
+
+v1.1 改造：消费 factors.factor_lib 的 RSI_14 因子值（可选）
 """
 import numpy as np
 import pandas as pd
@@ -11,19 +13,24 @@ from typing import Dict, List
 from strategies.base import BaseStrategy
 
 
-def calc_rsi(close_series: pd.Series, period: int = 14) -> pd.Series:
+def calc_rsi(close_series: pd.Series, period: int = 14, rsi_series: pd.Series = None) -> pd.Series:
     """
     计算 RSI（相对强弱指标）
 
     使用指数加权移动平均（Wilder 平滑法）计算 RSI。
+    若提供 rsi_series（来自 factors.factor_lib 的 RSI_14），则直接返回。
 
     Args:
-        close_series: 收盘价序列
+        close_series: 收盘价序列（向后兼容时使用）
         period: RSI 计算周期（默认 14）
+        rsi_series: 已计算的 RSI 序列（来自 factor_lib）
 
     Returns:
         RSI 值序列（0~100）
     """
+    if rsi_series is not None:
+        return rsi_series.astype(float)
+
     delta = close_series.diff()
 
     gain = delta.where(delta > 0, 0.0)

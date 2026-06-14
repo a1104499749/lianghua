@@ -1,97 +1,1824 @@
-➜  Local:   http://localhost:3000/react/
-  ➜  Network: use --host to expose
-  ➜  press h + enter to show help
-2026-06-13 17:20:17,477 [web.ws] INFO: WebSocket client connected. Total: 1
-2026-06-13 17:20:17,505 [web.ws] INFO: WebSocket client connected. Total: 2
-2026-06-13 17:20:17,506 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 17:20:17] "GET /api/stocks HTTP/1.1" 200 -
-2026-06-13 17:20:17,511 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 17:20:17] "GET /api/trades/kline_markers/SH.600905 HTTP/1.1" 200 -
-2026-06-13 17:20:17,528 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 17:20:17] "GET /api/kline/SH.600905?type=day&limit=1 HTTP/1.1" 200 -
-2026-06-13 17:20:17,535 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 17:20:17] "GET /api/kline/SH.600905?type=day HTTP/1.1" 200 -
-2026-06-13 17:20:17,596 [web.ws] INFO: WebSocket client removed. Total: 1
-2026-06-13 17:20:17,596 [werkzeug] INFO: 127.0.0.1 - - [13/Jun/2026 17:20:17] "GET /ws HTTP/1.1" 200 -
-17:20:17 [vite] ws proxy socket error:
-Error: write ECONNABORTED
-    at afterWriteDispatched (node:internal/stream_base_commons:159:15)
-    at writeGeneric (node:internal/stream_base_commons:150:3)
-    at Socket._writeGeneric (node:net:966:11)
-    at Socket._write (node:net:978:8)
-    at writeOrBuffer (node:internal/streams/writable:570:12)
-    at _write (node:internal/streams/writable:499:10)
-    at Writable.write (node:internal/streams/writable:508:10)
-    at Socket.ondata (node:internal/streams/readable:1008:24)
-    at Socket.emit (node:events:508:28)
-    at addChunk (node:internal/streams/readable:559:12)
-    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
-    at Readable.push (node:internal/streams/readable:390:5)
-    at TCP.onStreamRead (node:internal/stream_base_commons:189:23)
-2026-06-13 17:20:19,878 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(1); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:20:19,879 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(2); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:20:27,947 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(3); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:20:27,948 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(4); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:20:36,007 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(6); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:20:36,008 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(5); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:20:44,060 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(8); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:20:44,060 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(7); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:20:52,111 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(9); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:20:52,111 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(10); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:21:00,150 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(12); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:21:00,165 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(11); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:21:08,200 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(13); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:21:08,215 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(14); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:21:13,918 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(15); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:21:16,258 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(16); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:21:16,274 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(17); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:21:21,956 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(18); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:21:24,300 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(19); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:21:24,315 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(20); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:21:30,023 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(21); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:21:32,345 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(22); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:21:32,361 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(23); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:21:38,087 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(24); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:21:40,389 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(25); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:21:40,419 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(26); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:21:46,131 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(27); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:21:48,441 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(28); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:21:48,473 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(29); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:21:54,191 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(30); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:21:56,495 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(31); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:21:56,527 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(32); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:22:02,254 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(33); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:22:04,555 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(34); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:22:04,586 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(35); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:22:10,315 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(36); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:22:12,620 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(37); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:22:12,636 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(38); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:22:18,372 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(39); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:22:20,672 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(40); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:22:20,688 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(41); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:22:26,442 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(42); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:22:28,740 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(43); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:22:28,754 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(44); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:22:34,501 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(45); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:22:36,796 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(46); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:22:36,810 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(47); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:22:42,569 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(48); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:22:44,851 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(49); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:22:44,852 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(50); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:22:50,632 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(51); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:22:52,920 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(52); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:22:52,921 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(53); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:22:58,690 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(54); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:23:00,969 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(56); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:23:00,970 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(55); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:23:06,749 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(57); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:23:09,017 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(59); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:23:09,018 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(58); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:23:14,813 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(60); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:23:17,082 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(61); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:23:17,083 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(62); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:23:22,883 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(63); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:23:25,117 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(64); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:23:25,117 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(65); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:23:30,942 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(66); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:23:33,171 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(67); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
-2026-06-13 17:23:33,171 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(68); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:23:38,990 | 24284 | 17108 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(69); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E3030A30>
-2026-06-13 17:23:41,213 | 24284 | 24528 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(70); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25408E0>
-2026-06-13 17:23:41,213 | 24284 | 13856 | [open_context_base.py:435] _connect_sync: Connect fail: conn=0(71); msg=WSAECONNREFUSED; context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x00000282E25CCD00>
+apiClient.ts:214  GET http://localhost:3000/api/events/presets 404 (NOT FOUND)
+dispatchXhrRequest @ xhr.js:225
+(匿名) @ xhr.js:17
+dispatchRequest @ dispatchRequest.js:48
+Promise.then
+_request @ Axios.js:197
+request @ Axios.js:41
+(匿名) @ Axios.js:245
+wrap @ bind.js:12
+(匿名) @ apiClient.ts:214
+(匿名) @ eventService.ts:152
+(匿名) @ FactorSummaryPanel.tsx:512
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performSyncWorkOnRoot @ react-dom.development.js:26115
+flushSyncCallbacks @ react-dom.development.js:12042
+commitRootImpl @ react-dom.development.js:26998
+commitRoot @ react-dom.development.js:26721
+finishConcurrentRender @ react-dom.development.js:26020
+performConcurrentWorkOnRoot @ react-dom.development.js:25848
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+commitRootImpl @ react-dom.development.js:26807
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+setTimeout
+systemSetTimeoutZero @ timeoutManager.ts:137
+(匿名) @ notifyManager.ts:41
+(匿名) @ notifyManager.ts:60
+(匿名) @ query.ts:700
+setData @ query.ts:239
+fetch @ query.ts:578
+await in fetch
+(匿名) @ queryObserver.ts:342
+setOptions @ queryObserver.ts:190
+(匿名) @ useBaseQuery.ts:127
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+commitRootImpl @ react-dom.development.js:26974
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+apiClient.ts:170 [API Error] GET /api/events/presets 
+  HTTP Status: 404 
+  API Code: -1 (未知错误) 
+  Message: HTTP 404: Request failed with status code 404
+(匿名) @ apiClient.ts:170
+Promise.then
+_request @ Axios.js:197
+request @ Axios.js:41
+(匿名) @ Axios.js:245
+wrap @ bind.js:12
+(匿名) @ apiClient.ts:214
+(匿名) @ eventService.ts:152
+(匿名) @ FactorSummaryPanel.tsx:512
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performSyncWorkOnRoot @ react-dom.development.js:26115
+flushSyncCallbacks @ react-dom.development.js:12042
+commitRootImpl @ react-dom.development.js:26998
+commitRoot @ react-dom.development.js:26721
+finishConcurrentRender @ react-dom.development.js:26020
+performConcurrentWorkOnRoot @ react-dom.development.js:25848
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+commitRootImpl @ react-dom.development.js:26807
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+setTimeout
+systemSetTimeoutZero @ timeoutManager.ts:137
+(匿名) @ notifyManager.ts:41
+(匿名) @ notifyManager.ts:60
+(匿名) @ query.ts:700
+setData @ query.ts:239
+fetch @ query.ts:578
+await in fetch
+(匿名) @ queryObserver.ts:342
+setOptions @ queryObserver.ts:190
+(匿名) @ useBaseQuery.ts:127
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+commitRootImpl @ react-dom.development.js:26974
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+apiClient.ts:214  GET http://localhost:3000/api/events/presets 404 (NOT FOUND)
+dispatchXhrRequest @ xhr.js:225
+(匿名) @ xhr.js:17
+dispatchRequest @ dispatchRequest.js:48
+Promise.then
+_request @ Axios.js:197
+request @ Axios.js:41
+(匿名) @ Axios.js:245
+wrap @ bind.js:12
+(匿名) @ apiClient.ts:214
+(匿名) @ eventService.ts:152
+(匿名) @ FactorSummaryPanel.tsx:512
+commitHookEffectListMount @ react-dom.development.js:23189
+invokePassiveEffectMountInDEV @ react-dom.development.js:25193
+invokeEffectsInDev @ react-dom.development.js:27390
+commitDoubleInvokeEffectsInDEV @ react-dom.development.js:27369
+flushPassiveEffectsImpl @ react-dom.development.js:27095
+flushPassiveEffects @ react-dom.development.js:27023
+performSyncWorkOnRoot @ react-dom.development.js:26115
+flushSyncCallbacks @ react-dom.development.js:12042
+commitRootImpl @ react-dom.development.js:26998
+commitRoot @ react-dom.development.js:26721
+finishConcurrentRender @ react-dom.development.js:26020
+performConcurrentWorkOnRoot @ react-dom.development.js:25848
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+commitRootImpl @ react-dom.development.js:26807
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+setTimeout
+systemSetTimeoutZero @ timeoutManager.ts:137
+(匿名) @ notifyManager.ts:41
+(匿名) @ notifyManager.ts:60
+(匿名) @ query.ts:700
+setData @ query.ts:239
+fetch @ query.ts:578
+await in fetch
+(匿名) @ queryObserver.ts:342
+setOptions @ queryObserver.ts:190
+(匿名) @ useBaseQuery.ts:127
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+commitRootImpl @ react-dom.development.js:26974
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+apiClient.ts:170 [API Error] GET /api/events/presets 
+  HTTP Status: 404 
+  API Code: -1 (未知错误) 
+  Message: HTTP 404: Request failed with status code 404
+(匿名) @ apiClient.ts:170
+Promise.then
+_request @ Axios.js:197
+request @ Axios.js:41
+(匿名) @ Axios.js:245
+wrap @ bind.js:12
+(匿名) @ apiClient.ts:214
+(匿名) @ eventService.ts:152
+(匿名) @ FactorSummaryPanel.tsx:512
+commitHookEffectListMount @ react-dom.development.js:23189
+invokePassiveEffectMountInDEV @ react-dom.development.js:25193
+invokeEffectsInDev @ react-dom.development.js:27390
+commitDoubleInvokeEffectsInDEV @ react-dom.development.js:27369
+flushPassiveEffectsImpl @ react-dom.development.js:27095
+flushPassiveEffects @ react-dom.development.js:27023
+performSyncWorkOnRoot @ react-dom.development.js:26115
+flushSyncCallbacks @ react-dom.development.js:12042
+commitRootImpl @ react-dom.development.js:26998
+commitRoot @ react-dom.development.js:26721
+finishConcurrentRender @ react-dom.development.js:26020
+performConcurrentWorkOnRoot @ react-dom.development.js:25848
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+commitRootImpl @ react-dom.development.js:26807
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+setTimeout
+systemSetTimeoutZero @ timeoutManager.ts:137
+(匿名) @ notifyManager.ts:41
+(匿名) @ notifyManager.ts:60
+(匿名) @ query.ts:700
+setData @ query.ts:239
+fetch @ query.ts:578
+await in fetch
+(匿名) @ queryObserver.ts:342
+setOptions @ queryObserver.ts:190
+(匿名) @ useBaseQuery.ts:127
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+commitRootImpl @ react-dom.development.js:26974
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+apiClient.ts:214  GET http://localhost:3000/api/events/presets 404 (NOT FOUND)
+dispatchXhrRequest @ xhr.js:225
+(匿名) @ xhr.js:17
+dispatchRequest @ dispatchRequest.js:48
+Promise.then
+_request @ Axios.js:197
+request @ Axios.js:41
+(匿名) @ Axios.js:245
+wrap @ bind.js:12
+(匿名) @ apiClient.ts:214
+(匿名) @ eventService.ts:152
+(匿名) @ FactorSummaryPanel.tsx:512
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performSyncWorkOnRoot @ react-dom.development.js:26115
+flushSyncCallbacks @ react-dom.development.js:12042
+commitRootImpl @ react-dom.development.js:26998
+commitRoot @ react-dom.development.js:26721
+finishConcurrentRender @ react-dom.development.js:26020
+performConcurrentWorkOnRoot @ react-dom.development.js:25848
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+commitRootImpl @ react-dom.development.js:26807
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+apiClient.ts:170 [API Error] GET /api/events/presets 
+  HTTP Status: 404 
+  API Code: -1 (未知错误) 
+  Message: HTTP 404: Request failed with status code 404
+(匿名) @ apiClient.ts:170
+Promise.then
+_request @ Axios.js:197
+request @ Axios.js:41
+(匿名) @ Axios.js:245
+wrap @ bind.js:12
+(匿名) @ apiClient.ts:214
+(匿名) @ eventService.ts:152
+(匿名) @ FactorSummaryPanel.tsx:512
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performSyncWorkOnRoot @ react-dom.development.js:26115
+flushSyncCallbacks @ react-dom.development.js:12042
+commitRootImpl @ react-dom.development.js:26998
+commitRoot @ react-dom.development.js:26721
+finishConcurrentRender @ react-dom.development.js:26020
+performConcurrentWorkOnRoot @ react-dom.development.js:25848
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+commitRootImpl @ react-dom.development.js:26807
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+apiClient.ts:214  GET http://localhost:3000/api/events/presets 404 (NOT FOUND)
+dispatchXhrRequest @ xhr.js:225
+(匿名) @ xhr.js:17
+dispatchRequest @ dispatchRequest.js:48
+Promise.then
+_request @ Axios.js:197
+request @ Axios.js:41
+(匿名) @ Axios.js:245
+wrap @ bind.js:12
+(匿名) @ apiClient.ts:214
+(匿名) @ eventService.ts:152
+(匿名) @ FactorSummaryPanel.tsx:512
+commitHookEffectListMount @ react-dom.development.js:23189
+invokePassiveEffectMountInDEV @ react-dom.development.js:25193
+invokeEffectsInDev @ react-dom.development.js:27390
+commitDoubleInvokeEffectsInDEV @ react-dom.development.js:27369
+flushPassiveEffectsImpl @ react-dom.development.js:27095
+flushPassiveEffects @ react-dom.development.js:27023
+performSyncWorkOnRoot @ react-dom.development.js:26115
+flushSyncCallbacks @ react-dom.development.js:12042
+commitRootImpl @ react-dom.development.js:26998
+commitRoot @ react-dom.development.js:26721
+finishConcurrentRender @ react-dom.development.js:26020
+performConcurrentWorkOnRoot @ react-dom.development.js:25848
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+commitRootImpl @ react-dom.development.js:26807
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+apiClient.ts:170 [API Error] GET /api/events/presets 
+  HTTP Status: 404 
+  API Code: -1 (未知错误) 
+  Message: HTTP 404: Request failed with status code 404
+(匿名) @ apiClient.ts:170
+Promise.then
+_request @ Axios.js:197
+request @ Axios.js:41
+(匿名) @ Axios.js:245
+wrap @ bind.js:12
+(匿名) @ apiClient.ts:214
+(匿名) @ eventService.ts:152
+(匿名) @ FactorSummaryPanel.tsx:512
+commitHookEffectListMount @ react-dom.development.js:23189
+invokePassiveEffectMountInDEV @ react-dom.development.js:25193
+invokeEffectsInDev @ react-dom.development.js:27390
+commitDoubleInvokeEffectsInDEV @ react-dom.development.js:27369
+flushPassiveEffectsImpl @ react-dom.development.js:27095
+flushPassiveEffects @ react-dom.development.js:27023
+performSyncWorkOnRoot @ react-dom.development.js:26115
+flushSyncCallbacks @ react-dom.development.js:12042
+commitRootImpl @ react-dom.development.js:26998
+commitRoot @ react-dom.development.js:26721
+finishConcurrentRender @ react-dom.development.js:26020
+performConcurrentWorkOnRoot @ react-dom.development.js:25848
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+commitRootImpl @ react-dom.development.js:26807
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+apiClient.ts:214  GET http://localhost:3000/api/events/presets 404 (NOT FOUND)
+dispatchXhrRequest @ xhr.js:225
+(匿名) @ xhr.js:17
+dispatchRequest @ dispatchRequest.js:48
+Promise.then
+_request @ Axios.js:197
+request @ Axios.js:41
+(匿名) @ Axios.js:245
+wrap @ bind.js:12
+(匿名) @ apiClient.ts:214
+(匿名) @ eventService.ts:152
+(匿名) @ SignalSubscriptionPanel.tsx:202
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+commitRootImpl @ react-dom.development.js:26974
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+apiClient.ts:170 [API Error] GET /api/events/presets 
+  HTTP Status: 404 
+  API Code: -1 (未知错误) 
+  Message: HTTP 404: Request failed with status code 404
+(匿名) @ apiClient.ts:170
+Promise.then
+_request @ Axios.js:197
+request @ Axios.js:41
+(匿名) @ Axios.js:245
+wrap @ bind.js:12
+(匿名) @ apiClient.ts:214
+(匿名) @ eventService.ts:152
+(匿名) @ SignalSubscriptionPanel.tsx:202
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+commitRootImpl @ react-dom.development.js:26974
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+apiClient.ts:214  GET http://localhost:3000/api/events/presets 404 (NOT FOUND)
+dispatchXhrRequest @ xhr.js:225
+(匿名) @ xhr.js:17
+dispatchRequest @ dispatchRequest.js:48
+Promise.then
+_request @ Axios.js:197
+request @ Axios.js:41
+(匿名) @ Axios.js:245
+wrap @ bind.js:12
+(匿名) @ apiClient.ts:214
+(匿名) @ eventService.ts:152
+(匿名) @ SignalSubscriptionPanel.tsx:202
+commitHookEffectListMount @ react-dom.development.js:23189
+invokePassiveEffectMountInDEV @ react-dom.development.js:25193
+invokeEffectsInDev @ react-dom.development.js:27390
+commitDoubleInvokeEffectsInDEV @ react-dom.development.js:27369
+flushPassiveEffectsImpl @ react-dom.development.js:27095
+flushPassiveEffects @ react-dom.development.js:27023
+commitRootImpl @ react-dom.development.js:26974
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+apiClient.ts:170 [API Error] GET /api/events/presets 
+  HTTP Status: 404 
+  API Code: -1 (未知错误) 
+  Message: HTTP 404: Request failed with status code 404
+(匿名) @ apiClient.ts:170
+Promise.then
+_request @ Axios.js:197
+request @ Axios.js:41
+(匿名) @ Axios.js:245
+wrap @ bind.js:12
+(匿名) @ apiClient.ts:214
+(匿名) @ eventService.ts:152
+(匿名) @ SignalSubscriptionPanel.tsx:202
+commitHookEffectListMount @ react-dom.development.js:23189
+invokePassiveEffectMountInDEV @ react-dom.development.js:25193
+invokeEffectsInDev @ react-dom.development.js:27390
+commitDoubleInvokeEffectsInDEV @ react-dom.development.js:27369
+flushPassiveEffectsImpl @ react-dom.development.js:27095
+flushPassiveEffects @ react-dom.development.js:27023
+commitRootImpl @ react-dom.development.js:26974
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+(匿名) @ react-dom.development.js:25690
+
+
+警告提示：
+
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1779638400
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1779033600
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1778688000
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1778083200
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1776700800
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1776096000
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1775491200
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1775059200
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1774454400
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1774195200
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1770220800
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1769961600
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1769356800
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1768752000
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1768406400
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1767888000
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1765123200
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+postMessage
+(匿名) @ scheduler.development.js:574
+(匿名) @ scheduler.development.js:538
+postMessage
+(匿名) @ scheduler.development.js:574
+requestHostCallback @ scheduler.development.js:588
+unstable_scheduleCallback @ scheduler.development.js:441
+scheduleCallback$1 @ react-dom.development.js:27576
+ensureRootIsScheduled @ react-dom.development.js:25722
+scheduleUpdateOnFiber @ react-dom.development.js:25570
+dispatchSetState @ react-dom.development.js:16708
+(匿名) @ KLineView.tsx:254
+handleCrosshairMove @ KLineChart.tsx:365
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+(匿名) @ lightweight-charts.development.mjs:13076
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_private__onPaneWidgetCrosshairMoved @ lightweight-charts.development.mjs:11246
+(匿名) @ lightweight-charts.development.mjs:173
+_internal_fire @ lightweight-charts.development.mjs:173
+_internal_setAndSaveCurrentPosition @ lightweight-charts.development.mjs:7058
+_private__setCrosshairPosition @ lightweight-charts.development.mjs:9989
+_internal_mouseEnterEvent @ lightweight-charts.development.mjs:9657
+_private__processMouseEvent @ lightweight-charts.development.mjs:8502
+_private__mouseEnterHandler @ lightweight-charts.development.mjs:8083
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1764604800
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1763568000
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1762704000
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1762272000
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1762099200
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1760889600
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1759939200
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1758470400
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1756742400
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1756137600
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1755014400
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1753718400
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1752681600
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1752076800
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1751904000
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1750694400
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1750003200
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1749398400
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1748361600
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1747324800
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1746979200
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1746547200
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1745942400
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1744905600
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1744732800
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1744214400
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1743955200
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1743436800
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1742745600
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1741536000
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1740672000
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1739462400
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1738857600
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+2timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1738771200
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1737388800
+(匿名) @ timeFormat.ts:25
+(匿名) @ KLineChart.tsx:92
+toLightweightMarkers @ KLineChart.tsx:91
+(匿名) @ KLineChart.tsx:575
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+performConcurrentWorkOnRoot @ react-dom.development.js:25748
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+(匿名) @ scheduler.development.js:533
+timeFormat.ts:25 [toLwcTime] Invalid timeKey: 1735574400

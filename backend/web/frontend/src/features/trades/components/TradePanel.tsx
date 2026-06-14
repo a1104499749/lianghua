@@ -5,15 +5,17 @@
  * Category filter chips visible in the UI for quick filtering.
  *
  * Fixed BUG: category/startDate/endDate changes now trigger applyFilter automatically.
+ * v1.1: 首载（数据库为空时）自动同步交易记录
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import CircularProgress from '@mui/material/CircularProgress';
 import Pagination from '@mui/material/Pagination';
+import Alert from '@mui/material/Alert';
 import { COLORS } from '@/config/constants';
 import { useStockStore } from '@/stores/useStockStore';
 import { useTrades, useTradeSummary, useHoldings, useSyncTrades } from '../hooks/useTrades';
@@ -51,6 +53,32 @@ export default function TradePanel() {
   const { data: summary } = useTradeSummary();
   const { data: holdings, isLoading: holdingsLoading } = useHoldings();
   const syncMutation = useSyncTrades();
+
+  // v1.1: 首载自动同步（数据库为空时从 JSON 文件同步）
+  const autoSyncedRef = useRef(false);
+  const [autoSyncMessage, setAutoSyncMessage] = useState<string>('');
+  useEffect(() => {
+    if (autoSyncedRef.current) return;
+    if (tradesLoading) return; // 等首次拉取完
+    if (!tradesData) return;
+    // 数据库为空（无任何交易）→ 触发自动同步
+    if (tradesData.trades.length === 0) {
+      autoSyncedRef.current = true;
+      setAutoSyncMessage('正在从对账单同步交易记录...');
+      syncMutation.mutate(undefined, {
+        onSuccess: (data: unknown) => {
+          const msg = (data as { message?: string })?.message || '同步完成';
+          setAutoSyncMessage(`✓ ${msg}`);
+          setTimeout(() => setAutoSyncMessage(''), 5000);
+        },
+        onError: (e: Error) => {
+          setAutoSyncMessage(`✗ 自动同步失败: ${e.message}`);
+        },
+      });
+    } else {
+      autoSyncedRef.current = true; // 有数据就不需要再尝试
+    }
+  }, [tradesData, tradesLoading, syncMutation]);
 
   // Filter state
   const [category, setCategory] = useState<string>('all');
@@ -181,6 +209,16 @@ export default function TradePanel() {
           同步
         </Button>
       </Box>
+
+      {/* v1.1: 首载自动同步提示 */}
+      {autoSyncMessage && (
+        <Alert
+          severity={autoSyncMessage.startsWith('✓') ? 'success' : autoSyncMessage.startsWith('✗') ? 'warning' : 'info'}
+          sx={{ fontSize: 11, py: 0.5 }}
+        >
+          {autoSyncMessage}
+        </Alert>
+      )}
 
       {/* Two-column layout: LEFT = filters, RIGHT = records */}
       <Box sx={{ display: 'flex', gap: 2, flex: 1, minHeight: 0, overflow: 'hidden' }}>

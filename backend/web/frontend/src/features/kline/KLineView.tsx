@@ -18,6 +18,7 @@ import { useNoteStore } from '@/stores/useNoteStore';
 import { klineService } from '@/services/klineService';
 import { noteService } from '@/services/noteService';
 import { useTradeMarkers } from '@/features/trades/hooks/useTrades';
+import { useEventMarkers, useSignalAlertListener } from '@/features/event/hooks/useEventMarkers';
 import KLineChart from './KLineChart';
 import type { OverlayStockRenderData } from './KLineChart';
 import KLineToolbar from './KLineToolbar';
@@ -27,6 +28,8 @@ import CrosshairTooltip from './components/CrosshairTooltip';
 import type { CrosshairTooltipHandle } from './components/CrosshairTooltip';
 import ChartTypeSelector from './components/ChartTypeSelector';
 import { useIndicatorCalculation } from './useIndicatorCalculation';
+import { useEventStore } from '@/stores/useEventStore';
+import { useEventTraceDialog } from '@/features/event/components/useEventTraceDialog';
 import { MarketRegistry } from './markets/MarketRegistry';
 import type { KLineDataPoint, OHLCVSnapshot, CrosshairDataPoint, TradeMarker, OverlayStockState } from '@/types/kline';
 import type { ChartTypeVariant } from '@/types/common';
@@ -96,9 +99,41 @@ export default function KLineView() {
     time_key: m.time,
     position: m.position as 'aboveBar' | 'belowBar' | 'inBar',
     color: m.color,
-    shape: m.shape as 'arrowUp' | 'arrowDown' | 'circle',
+    shape: m.shape as 'arrowUp' | 'arrowDown' | 'circle' | 'square',
     text: m.text,
   }));
+
+  // ── 因子系统：事件 markers 自动加载 + WebSocket 监听 ──
+  const {
+    markers: eventMarkers,
+    events: factorEvents,
+    focusedEvent,
+    focusEvent,
+    toggleOverlay,
+    overlayEnabled,
+  } = useEventMarkers();
+  useSignalAlertListener();
+
+  // 事件追溯弹窗（全局实例）
+  const { renderDialog, open: traceOpen } = useEventTraceDialog({
+    onLocateKLine: (timeKey) => {
+      // 简单实现：刷新 K线图（实际可通过 chart api 滚动）
+      console.log('[KLineView] locate to KLine:', timeKey);
+    },
+  });
+
+  // 转换 eventMarkers 为 TradeMarker 格式以复用 KLineChart 的 setMarkers
+  const eventMarkerForChart: TradeMarker[] = useMemo(
+    () =>
+      eventMarkers.map((m) => ({
+        time_key: m.time,
+        position: m.position,
+        color: m.color,
+        shape: m.shape,
+        text: m.text,
+      })),
+    [eventMarkers],
+  );
 
   // Load notes that should appear on chart (show_on_chart=true AND have time_key)
   useEffect(() => {
@@ -386,7 +421,7 @@ export default function KLineView() {
                   key={independentResults.map(r => r.id).join(',')}
                   data={klineData || []}
                   overlayLines={overlayLines}
-                  markers={[...tradeMarkers, ...noteMarkers]}
+                  markers={[...tradeMarkers, ...noteMarkers, ...eventMarkerForChart]}
                   chartType={chartType}
                   onCrosshairUpdate={handleCrosshairUpdate}
                   overlayStocks={overlayStockDataArray}
@@ -396,6 +431,7 @@ export default function KLineView() {
                 />
 
                 <CrosshairTooltip ref={tooltipRef} />
+                {renderDialog()}
               </Box>
             </Box>
           </ErrorBoundary>

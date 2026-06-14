@@ -75,14 +75,14 @@ export interface TradeFilter {
   pageSize?: number;
 }
 
-/** K-line trade markers */
+/** K-line trade markers (LWC v5: arrowUp/arrowDown/circle/square) */
 export interface TradeMarker {
   time: string;
-  position: 'aboveBar' | 'belowBar';
+  position: 'aboveBar' | 'belowBar' | 'inBar';
   color: string;
-  shape: 'arrowUp' | 'arrowDown';
+  shape: 'arrowUp' | 'arrowDown' | 'circle' | 'square';
   text: string;
-  price: number;
+  price?: number;
 }
 
 /** Trade markers response for chart overlay */

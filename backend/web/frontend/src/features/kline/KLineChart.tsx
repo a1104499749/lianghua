@@ -46,12 +46,12 @@ import './adapters';
 import type { IndicatorLineSeries } from './useIndicatorCalculation';
 import type { IndependentIndicatorResult } from './useIndicatorCalculation';
 
-/** Lightweight-charts compatible marker format */
+/** Lightweight-charts compatible marker format (LWC v5 supports these 4 shapes) */
 interface LWCMarker {
   time: string;
   position: 'aboveBar' | 'belowBar' | 'inBar';
   color: string;
-  shape: 'arrowUp' | 'arrowDown' | 'circle';
+  shape: 'arrowUp' | 'arrowDown' | 'circle' | 'square';
   text: string;
 }
 

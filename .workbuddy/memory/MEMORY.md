@@ -107,6 +107,25 @@
 - **WebSocket推送**: 进度更新、回测结果、预警通知、异常检测
 - **关键API**: /api/kline(带缓存穿透处理)、/api/indicator(基于缓存计算)、/api/fetch_all(批量获取)
 
+## 因子系统架构 (2026-06-14 最终定版，2026-06-13 对比优化)
+- **边界文档**: `docs/因子系统-架构与边界.md` — 因子≠事件≠信号≠评测、算法只写一份、数据边界
+- **规则文档**: `docs/因子系统-实操规则手册.md` — 29因子清单(6类)、10事件类型、11类统计、评测规则
+- **落地文档**: `docs/因子系统-项目落地实操指南.md` — 项目如何改造到因子系统(模块对照/DDL/API/实施路径)
+- **UI文档**: `docs/因子系统-消费端UI设计规范.md` — 8个消费端UI模块的边界/规则/交互/验收(不写时间)
+- **文档链**: 架构与边界(边界) + 实操规则手册(规则) + 项目落地实操指南(实施) + 消费端UI设计规范(前端) = 四合一
+- **核心改造**: factors/strategies/detectors/stats 四模块计算归一到 factor_lib.py；新建 event_engine.py + evaluation.py；废弃 anomaly_detector.py 和 stats_algorithms.py
+- **29因子**: A价格动量(8)+B K线形态(5)+C成交量(5)+D波动率(4)+E技术指标(5)+F资金流(2)
+- **依赖图**: 仅3条依赖链(BIAS→MA5, MACD_DEA→MACD_DIF, KDJ_D→KDJ_K)，26个因子独立可并行
+- **数据库**: 新增4张表(factor_value/event_log/event_evaluation/signal_subscription)
+- **实施**: 4 Phase 约17工作日 (Phase1因子层→Phase2事件引擎→Phase3策略+实时→Phase4前端)
+- **不动**: risk/、K线图表渲染、回测引擎框架、Flask-SQLite架构
+- **表达式引擎策略** (2026-06-13 新增): Phase A Python类(当前29因子+10事件) → Phase B TypeScript表达式引擎(未来)，架构已预留迁移接口，上层模块零改动
+- **2026-06-13 对比优化** (vs AI豆包版/Qcode版):
+  - 实操规则手册: 新增§2.5事件输出规范、§4.3 IC计算规则、§12因子可视化规则
+  - 落地实操指南: 新增§7.0表达式引擎分阶段策略
+  - 架构与边界: §9.3增强为两阶段描述
+  - UI设计规范: 无需修改（已完善）
+
 ## 交易记录模块 (2026-06-09 完成)
 - **数据来源**: `data/BalanceStatement/` 目录下的PDF交割单
 - **处理脚本**: `process_pdf_statement.py`，支持JSON+SQLite双写

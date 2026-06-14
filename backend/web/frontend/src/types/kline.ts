@@ -96,12 +96,12 @@ export interface CrosshairDataPoint {
   cursorPoint?: { x: number; y: number };
 }
 
-/** Trade marker annotation on the chart */
+/** Trade marker annotation on the chart (LWC v5: arrowUp/arrowDown/circle/square) */
 export interface TradeMarker {
   time_key: string;
   position: 'aboveBar' | 'belowBar' | 'inBar';
   color: string;
-  shape: 'arrowUp' | 'arrowDown' | 'circle';
+  shape: 'arrowUp' | 'arrowDown' | 'circle' | 'square';
   text: string;
 }
 

@@ -42,14 +42,20 @@ from web.api.api_utils import api_success, api_error, ApiErrorCode, handle_api_e
 app = Flask(__name__, template_folder='templates', static_folder='static', static_url_path='/static')
 logger = logging.getLogger(__name__)
 
+# 静默 werkzeug 访问日志（开发期噪声过大；保留 WARNING+ 异常请求）
+# 主流做法（Flask/Django/FastAPI）：开发期 setLevel(WARNING)，生产期走 gunicorn/access log
+logging.getLogger("werkzeug").setLevel(logging.WARNING)
+
 # 去掉 werkzeug 请求日志自带的时间戳和 IP（硬编码在 log_message → sys.stderr）
 # 外层 Python logger 已提供毫秒级时间戳 + 完整格式
+# 改为静默：直接 return，不再向 sys.stderr 写
 # werkzeug>=3.0 是 Flask 3.x 的依赖，已包含在 requirements.txt 中
 try:
     import werkzeug.serving
 
     def _clean_log(self, format_str, *args):
-        sys.stderr.write(f"{(format_str % args)}\n")
+        # v1.1: 开发期彻底静默（生产期建议改成走 access.log 文件）
+        return
 
     werkzeug.serving.WSGIRequestHandler.log_message = _clean_log
 except ImportError:
@@ -68,6 +74,9 @@ from web.api.risk import risk_bp
 t_import_14 = time.time()
 from web.api.factors import factors_bp, set_factors_cache
 t_import_15 = time.time()
+from web.api.events import events_bp, set_events_deps as set_events_deps_func
+from web.api.factors import factors_bp, set_factors_cache as set_factors_cache_func  # noqa
+t_import_15b = time.time()
 from web.api.trade_records import trade_records_bp, set_trade_cache
 t_import_16 = time.time()
 from web.api.finance import finance_bp, set_finance_deps
@@ -83,6 +92,7 @@ app.register_blueprint(stats_bp)
 app.register_blueprint(data_ops_bp)
 app.register_blueprint(risk_bp)
 app.register_blueprint(factors_bp)
+app.register_blueprint(events_bp)
 app.register_blueprint(trade_records_bp)
 app.register_blueprint(finance_bp)
 
@@ -1064,6 +1074,12 @@ def create_app():
     set_finance_deps(get_cache(), get_client)
     t4 = time.time()
     logger.info("[create_app] set_finance_deps: %.2fs", t4 - t3)
+
+    # 注入 events_bp 依赖 (data_cache + WebSocket 广播)
+    from web.api.events import set_events_deps
+    set_events_deps(get_cache(), broadcast_progress)
+    t4b = time.time()
+    logger.info("[create_app] set_events_deps: %.2fs", t4b - t4)
 
     # 初始化预警引擎
     from alerts.alert_engine import AlertEngine

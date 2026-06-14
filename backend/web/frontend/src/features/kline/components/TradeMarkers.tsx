@@ -30,12 +30,12 @@ import { COLORS } from '@/config/constants';
 import type { ChartTypeVariant } from '@/types/common';
 import type { TradeMarker } from '@/types/kline';
 
-/** Lightweight-charts compatible marker format */
+/** Lightweight-charts compatible marker format (LWC v5) */
 export interface LWCMarker {
   time: string;
   position: 'aboveBar' | 'belowBar' | 'inBar';
   color: string;
-  shape: 'arrowUp' | 'arrowDown' | 'circle';
+  shape: 'arrowUp' | 'arrowDown' | 'circle' | 'square';
   text: string;
 }
 

@@ -54,7 +54,6 @@ export type ActiveModule =
   | 'stats'
   | 'factor'
   | 'trades'
-  | 'dashboard'
   | 'finance';
 
 /** Chart display type variants (P2: expanded to 7 types) */

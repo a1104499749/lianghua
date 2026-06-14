@@ -1,8 +1,10 @@
 """
 MACD 策略模块
-- MACD 指标计算（DIF、DEA、MACD柱）
+- MACD 指标计算（DIF、DEA、MACD柱） - 保留向后兼容
 - 金叉/死叉信号
 - MACDStrategy 策略类（可插拔）
+
+v1.1 改造：消费 factors.factor_lib 的 MACD_DIF / MACD_DEA 因子值（可选）
 """
 import numpy as np
 import pandas as pd
@@ -16,15 +18,20 @@ def calc_macd(
     fast: int = 12,
     slow: int = 26,
     signal: int = 9,
+    factor_df: pd.DataFrame = None,
 ) -> pd.DataFrame:
     """
     计算 MACD 指标
 
+    若 factor_df 包含 MACD_DIF / MACD_DEA 列（来自 factors.factor_lib），则直接消费；
+    否则按 EMA 自算。
+
     Args:
-        close_series: 收盘价序列
+        close_series: 收盘价序列（向后兼容时使用）
         fast: 快线 EMA 周期（默认 12）
         slow: 慢线 EMA 周期（默认 26）
         signal: 信号线 EMA 周期（默认 9）
+        factor_df: 包含 MACD_DIF / MACD_DEA 列的因子 DataFrame（可选）
 
     Returns:
         DataFrame 包含三列：
@@ -32,6 +39,16 @@ def calc_macd(
         - macd_dea: DEA/信号线（DIF 的 EMA）
         - macd_hist: MACD 柱状图（(DIF - DEA) * 2）
     """
+    if factor_df is not None and 'MACD_DIF' in factor_df.columns and 'MACD_DEA' in factor_df.columns:
+        dif = factor_df['MACD_DIF'].astype(float)
+        dea = factor_df['MACD_DEA'].astype(float)
+        hist = (dif - dea) * 2
+        return pd.DataFrame({
+            "macd_dif": dif,
+            "macd_dea": dea,
+            "macd_hist": hist,
+        }, index=factor_df.index)
+
     ema_fast = close_series.ewm(span=fast, adjust=False).mean()
     ema_slow = close_series.ewm(span=slow, adjust=False).mean()
 

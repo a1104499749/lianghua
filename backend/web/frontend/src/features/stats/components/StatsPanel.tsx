@@ -1,4 +1,19 @@
 /**
+ * ⚠️ DEPRECATED - 旧统计分析面板（基于 stats_algorithms.py）
+ *
+ * 此组件已废弃，仅保留用于回退。新版面板请使用 FactorStatsPanel。
+ *
+ * 废弃原因（对齐 因子系统-项目落地实操指南 §6.6.1）：
+ * - 数据源走 stats_algorithms.py（被标记为废弃，见 §2.5）
+ * - 与因子系统架构脱节：重复计算已缓存的因子值
+ * - 与 FactorSummaryPanel 职责重叠
+ *
+ * 替代方案：
+ * - 路径：@/features/stats/components/FactorStatsPanel
+ * - 数据源：factor_value / event_evaluation / event_log 表
+ * - 路由：features/stats → FactorStatsPanel
+ * - 已废弃时间：2026-06-14
+ *
  * StatsPanel - 统计分析面板（P0-P3完整展示）
  *
  * 架构：

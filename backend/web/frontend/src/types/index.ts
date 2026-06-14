@@ -9,3 +9,7 @@ export * from './note';
 export * from './strategy';
 export * from './finance';
 export * from './trade';
+export * from './event';
+export * from './evaluation';
+export * from './subscription';
+export * from './factorValue';

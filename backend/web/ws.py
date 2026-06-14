@@ -136,3 +136,76 @@ def broadcast_alert(code: str, rule_name: str, rule_id: str,
         "trigger_data": trigger_data,
         "trigger_time": trigger_time
     })
+
+
+def broadcast_signal_alert(
+    code: str,
+    name: str,
+    kline_type: str,
+    feature_id: str,
+    sub_type: str,
+    direction: int,
+    params: dict,
+    time_key: str,
+    price: float,
+    factor_value: dict,
+    evaluations: dict,
+):
+    """推送因子系统事件信号 (signal_alert 格式，对齐实操手册 §7.5)
+
+    Args:
+        code: 股票代码
+        name: 股票名
+        kline_type: K线类型
+        feature_id: 事件ID (ma_cross / volume_spike ...)
+        sub_type: 子类型 (golden_cross / spike_3x ...)
+        direction: +1 / -1 / 0
+        params: 参数
+        time_key: 触发时间
+        price: 触发时收盘价
+        factor_value: 触发时各因子值快照
+        evaluations: 各持有期的评测结果 { "5": {sample_size, win_rate, ...}, ... }
+    """
+    broadcast({
+        "type": "signal_alert",
+        "data": {
+            "code": code,
+            "name": name,
+            "kline_type": kline_type,
+            "feature_id": feature_id,
+            "sub_type": sub_type,
+            "direction": direction,
+            "params": params or {},
+            "time_key": time_key,
+            "price": price,
+            "factor_value": factor_value or {},
+            "evaluations": evaluations or {},
+        }
+    })
+
+
+def broadcast_event_detected(
+    code: str,
+    name: str,
+    kline_type: str,
+    event_row: dict,
+    evaluations: dict = None,
+):
+    """推送事件检测结果（事件行直接转）
+
+    event_row 期望字段: time_key, feature_id, sub_type, direction,
+    params_hash, trigger_price, factor_values
+    """
+    broadcast_signal_alert(
+        code=code,
+        name=name,
+        kline_type=kline_type,
+        feature_id=event_row.get("feature_id", ""),
+        sub_type=event_row.get("sub_type", ""),
+        direction=int(event_row.get("direction", 0) or 0),
+        params={},
+        time_key=str(event_row.get("time_key", "")),
+        price=float(event_row.get("trigger_price", 0) or 0),
+        factor_value=event_row.get("factor_values", {}) or {},
+        evaluations=evaluations or {},
+    )

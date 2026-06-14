@@ -9,12 +9,17 @@ import { devtools, persist } from 'zustand/middleware';
 import type { KLinePeriod, ChartTypeVariant } from '@/types/common';
 import type { StockInfo } from '@/types/stock';
 import type { OverlayStockState } from '@/types/kline';
+import type { KlineType } from '@/types/event';
 
 interface StockState {
   /** Currently selected stock code (e.g. "SH.600519") */
   currentStock: string;
-  /** Currently selected K-line period */
+  /** Currently selected stock full info (含 name/market 等) */
+  currentStockInfo: StockInfo | null;
+  /** Currently selected K-line period (chart-level: 'day'/'week'/...) */
   currentPeriod: KLinePeriod;
+  /** Currently selected K-line type (API-level: 'K_DAY'/'K_WEEK'/...) */
+  currentKlineType: KlineType;
   /** User watchlist */
   watchlist: StockInfo[];
 
@@ -30,7 +35,9 @@ interface StockState {
 
   // Actions
   setCurrentStock: (code: string) => void;
+  setCurrentStockInfo: (info: StockInfo | null) => void;
   setCurrentPeriod: (period: KLinePeriod) => void;
+  setCurrentKlineType: (type: KlineType) => void;
   addToWatchlist: (stock: StockInfo) => void;
   removeFromWatchlist: (code: string) => void;
   isInWatchlist: (code: string) => boolean;
@@ -50,7 +57,9 @@ export const useStockStore = create<StockState>()(
     persist(
       (set, get) => ({
         currentStock: '',
+        currentStockInfo: null,
         currentPeriod: 'day',
+        currentKlineType: 'K_DAY',
         watchlist: [],
 
         chartType: 'candlestick',
@@ -62,8 +71,14 @@ export const useStockStore = create<StockState>()(
         setCurrentStock: (code) =>
           set({ currentStock: code }, false, 'setCurrentStock'),
 
+        setCurrentStockInfo: (info) =>
+          set({ currentStockInfo: info }, false, 'setCurrentStockInfo'),
+
         setCurrentPeriod: (period) =>
           set({ currentPeriod: period }, false, 'setCurrentPeriod'),
+
+        setCurrentKlineType: (type) =>
+          set({ currentKlineType: type }, false, 'setCurrentKlineType'),
 
         addToWatchlist: (stock) =>
           set(
@@ -143,6 +158,7 @@ export const useStockStore = create<StockState>()(
         partialize: (state) => ({
           currentStock: state.currentStock,
           currentPeriod: state.currentPeriod,
+          currentKlineType: state.currentKlineType,
           watchlist: state.watchlist,
           chartType: state.chartType,
         }),

@@ -10,7 +10,10 @@ import type { ChartTypeVariant, OverlayMode } from '@/types/common';
 export const COLORS = {
   bgPrimary: '#0d1117',
   bgSecondary: '#161b22',
+  bgDefault: '#0d1117',
+  bgPaper: '#161b22',
   bgCard: '#21262d',
+  bgHover: '#1c2129',
   accentPrimary: '#3b82f6',
   accentSecondary: '#8b5cf6',
   colorUp: '#f85149',

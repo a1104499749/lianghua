@@ -1,9 +1,11 @@
 """
 均线策略模块
-- SMA/EMA 均线计算
+- SMA/EMA 均线计算（向后兼容）
 - 金叉/死叉信号
 - 多周期联合分析
 - MACrossStrategy 策略类（可插拔）
+
+v1.1 改造：消费 factors.factor_lib 计算的因子值（可选）
 """
 import numpy as np
 import pandas as pd
@@ -56,6 +58,9 @@ def detect_ma_cross(
     """
     检测均线金叉/死叉
 
+    若 df 已包含 MA{fast_period} / MA{slow_period} 因子列（来自 factor_lib），则直接消费；
+    否则按 ma_type 自算。
+
     Args:
         df: 包含 close 列的 DataFrame
         fast_period: 快线周期
@@ -65,11 +70,18 @@ def detect_ma_cross(
     Returns:
         增加了 signal 列的 DataFrame (1=金叉买入, -1=死叉卖出, 0=无信号)
     """
-    calc_fn = calc_ema if ma_type == "EMA" else calc_sma
+    fast_col = f"MA{fast_period}"
+    slow_col = f"MA{slow_period}"
 
     df = df.copy()
-    df['fast_ma'] = calc_fn(df['close'], fast_period)
-    df['slow_ma'] = calc_fn(df['close'], slow_period)
+    # 优先消费 factor_lib 的因子值
+    if fast_col in df.columns and slow_col in df.columns:
+        df['fast_ma'] = df[fast_col].astype(float)
+        df['slow_ma'] = df[slow_col].astype(float)
+    else:
+        calc_fn = calc_ema if ma_type == "EMA" else calc_sma
+        df['fast_ma'] = calc_fn(df['close'], fast_period)
+        df['slow_ma'] = calc_fn(df['close'], slow_period)
 
     # 判断金叉死叉
     df['fast_above'] = (df['fast_ma'] > df['slow_ma']).astype(int)
@@ -152,7 +164,11 @@ def generate_ma_signals(
         time_val = df.iloc[i].get('time_key', df.iloc[i].get('time', ''))
         price = df['close'].iloc[i]
         volume = df['volume'].iloc[i]
-        vol_ma = df['vol_ma20'].iloc[i]
+        # 优先消费 factor_lib 的 VOL_MA20 因子，否则自算
+        if 'VOL_MA20' in df.columns:
+            vol_ma = df['VOL_MA20'].iloc[i]
+        else:
+            vol_ma = df['vol_ma20'].iloc[i]
 
         reason_parts = []
 

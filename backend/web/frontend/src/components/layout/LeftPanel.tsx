@@ -38,8 +38,8 @@ import {
   Shield,
   Calculate,
   WorkOutline,
-  Dashboard,
   AccountBalance,
+  Assessment,
 } from '@mui/icons-material';
 
 /** Tab definition for the top navigation */
@@ -54,16 +54,16 @@ const BUILT_IN_TABS: PortfolioTab[] = [
   { id: 'holdings', label: '持仓' },
 ];
 
-/** 9 functional module navigation items (per UI布局.md §3.4) */
+/** 9 functional module navigation items (per 消费端UI设计规范.md) */
 const MODULES = [
   { id: 'indicators', label: 'K线分析', icon: TrendingUp },
   { id: 'backtest', label: '策略回测', icon: BarChart },
   { id: 'alerts', label: '预警系统', icon: WarningAmber },
-  { id: 'stats', label: '统计分析', icon: PieChart },
-  { id: 'risk', label: '风险管理', icon: Shield },
+  { id: 'stats', label: '因子统计', icon: PieChart },
   { id: 'factor', label: '因子分析', icon: Calculate },
+  { id: 'evaluation', label: '信号评测', icon: Assessment },
+  { id: 'risk', label: '风险管理', icon: Shield },
   { id: 'trades', label: '交易记录', icon: WorkOutline },
-  { id: 'dashboard', label: '仪表盘', icon: Dashboard },
   { id: 'finance', label: '财务数据', icon: AccountBalance },
 ] as const;
 

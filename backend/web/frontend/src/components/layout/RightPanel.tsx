@@ -1,12 +1,13 @@
 /**
- * RightPanel - Lightweight side panel (320px) with two horizontal action buttons.
+ * RightPanel - Lightweight side panel (320px) with horizontal action tabs.
  *
- * Per UI布局.md §6, the right panel contains exactly two functions
- * displayed as horizontal side-by-side buttons:
+ * Per UI布局.md §6 and 消费端UI设计规范.md §7, the right panel contains
+ * three tabs:
  *   1. 快捷操作 (Quick Actions) - one-click data fetch
  *   2. 用户笔记 (User Notes) - note management
+ *   3. 信号订阅 (Signal Subscription) - signal configuration (新增)
  *
- * Clicking a button toggles its corresponding content panel below.
+ * Clicking a tab toggles its corresponding content panel below.
  */
 
 import { useState } from 'react';
@@ -17,12 +18,14 @@ import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import DownloadIcon from '@mui/icons-material/Download';
 import EditNoteIcon from '@mui/icons-material/EditNote';
+import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { LAYOUT, COLORS } from '@/config/constants';
 import DataFetchPanel from './DataFetchPanel';
 import NotesPanel from './NotesPanel';
+import SignalSubscriptionPanel from '@/features/event/components/SignalSubscriptionPanel';
 
-type PanelKey = 'fetch' | 'notes' | null;
+type PanelKey = 'fetch' | 'notes' | 'signals' | null;
 
 export default function RightPanel() {
   const [activePanel, setActivePanel] = useState<PanelKey>(null);
@@ -86,51 +89,36 @@ export default function RightPanel() {
           <IconButton size="small" onClick={() => { setCollapsed(false); setActivePanel('notes'); }} sx={{ color: COLORS.textSecondary }}>
             <EditNoteIcon fontSize="small" />
           </IconButton>
+          <IconButton size="small" onClick={() => { setCollapsed(false); setActivePanel('signals'); }} sx={{ color: COLORS.textSecondary }}>
+            <NotificationsActiveIcon fontSize="small" />
+          </IconButton>
         </Box>
       ) : (
         <>
-          {/* Two horizontal buttons */}
-          <Box sx={{ display: 'flex', gap: 1, p: 1.5 }}>
-            <Button
-              variant={activePanel === 'fetch' ? 'contained' : 'outlined'}
-              size="small"
-              startIcon={<DownloadIcon sx={{ fontSize: 16 }} />}
+          {/* Three horizontal buttons */}
+          <Box sx={{ display: 'flex', gap: 0.75, p: 1.5, flexWrap: 'wrap' }}>
+            <TabButton
+              active={activePanel === 'fetch'}
+              icon={<DownloadIcon sx={{ fontSize: 14 }} />}
+              label="快捷操作"
               onClick={() => togglePanel('fetch')}
-              sx={{
-                flex: 1,
-                fontSize: 12,
-                textTransform: 'none',
-                py: 0.75,
-                borderColor: activePanel === 'fetch' ? 'primary.main' : COLORS.borderColor,
-                ...(activePanel === 'fetch'
-                  ? { bgcolor: `${COLORS.accentPrimary}20`, color: COLORS.accentPrimary }
-                  : { color: COLORS.textSecondary, '&:hover': { borderColor: COLORS.accentPrimary, bgcolor: `${COLORS.accentPrimary}08` } }),
-              }}
-            >
-              快捷操作
-            </Button>
-            <Button
-              variant={activePanel === 'notes' ? 'contained' : 'outlined'}
-              size="small"
-              startIcon={<EditNoteIcon sx={{ fontSize: 16 }} />}
+            />
+            <TabButton
+              active={activePanel === 'notes'}
+              icon={<EditNoteIcon sx={{ fontSize: 14 }} />}
+              label="用户笔记"
               onClick={() => togglePanel('notes')}
-              sx={{
-                flex: 1,
-                fontSize: 12,
-                textTransform: 'none',
-                py: 0.75,
-                borderColor: activePanel === 'notes' ? 'primary.main' : COLORS.borderColor,
-                ...(activePanel === 'notes'
-                  ? { bgcolor: `${COLORS.accentPrimary}20`, color: COLORS.accentPrimary }
-                  : { color: COLORS.textSecondary, '&:hover': { borderColor: COLORS.accentPrimary, bgcolor: `${COLORS.accentPrimary}08` } }),
-              }}
-            >
-              用户笔记
-            </Button>
+            />
+            <TabButton
+              active={activePanel === 'signals'}
+              icon={<NotificationsActiveIcon sx={{ fontSize: 14 }} />}
+              label="信号订阅"
+              onClick={() => togglePanel('signals')}
+            />
           </Box>
 
           {/* Panel content area */}
-          <Box sx={{ flex: 1, overflow: 'auto' }}>
+          <Box sx={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
             <Collapse in={activePanel === 'fetch'} timeout={200}>
               {activePanel === 'fetch' && (
                 <Box sx={{ px: 1.5, pb: 1.5 }}>
@@ -142,6 +130,13 @@ export default function RightPanel() {
               {activePanel === 'notes' && (
                 <Box sx={{ px: 1.5, pb: 1.5, height: '100%' }}>
                   <NotesPanel />
+                </Box>
+              )}
+            </Collapse>
+            <Collapse in={activePanel === 'signals'} timeout={200}>
+              {activePanel === 'signals' && (
+                <Box sx={{ height: '100%' }}>
+                  <SignalSubscriptionPanel />
                 </Box>
               )}
             </Collapse>
@@ -166,5 +161,40 @@ export default function RightPanel() {
         </>
       )}
     </Box>
+  );
+}
+
+function TabButton({
+  active,
+  icon,
+  label,
+  onClick,
+}: {
+  active: boolean;
+  icon: React.ReactNode;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      variant={active ? 'contained' : 'outlined'}
+      size="small"
+      startIcon={icon}
+      onClick={onClick}
+      sx={{
+        flex: '1 1 auto',
+        minWidth: 0,
+        fontSize: 11,
+        textTransform: 'none',
+        py: 0.5,
+        px: 0.75,
+        borderColor: active ? COLORS.accentPrimary : COLORS.borderColor,
+        ...(active
+          ? { bgcolor: `${COLORS.accentPrimary}20`, color: COLORS.accentPrimary }
+          : { color: COLORS.textSecondary, '&:hover': { borderColor: COLORS.accentPrimary, bgcolor: `${COLORS.accentPrimary}08` } }),
+      }}
+    >
+      {label}
+    </Button>
   );
 }
