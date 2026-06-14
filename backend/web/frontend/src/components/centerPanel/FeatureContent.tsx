@@ -2,28 +2,58 @@
  * FeatureContent - Dynamic feature panel rendered below K-line chart.
  * Switches content based on the active module selected in LeftPanel navigation.
  * All feature panels are lazy-loaded for code splitting.
+ *
+ * v1.1: 每个面板用 LazyBoundary 包裹，单个失败不会拖垮整个面板区域。
  */
 
-import { Suspense, lazy } from 'react';
+import { Suspense } from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import { COLORS } from '@/config/constants';
 import { useAppStore } from '@/stores/useAppStore';
+import { withLazyBoundary } from '@/components/common/LazyBoundary';
 
-// Lazy-loaded feature panels
-const IndicatorConfig = lazy(() => import('@/features/indicators/IndicatorConfig'));
-const BacktestPanel = lazy(() => import('@/features/backtest/components/BacktestPanel'));
-const AlertPanel = lazy(() => import('@/features/alert/components/AlertPanel'));
-const FactorStatsPanel = lazy(() => import('@/features/stats/components/FactorStatsPanel'));
-const RiskPanel = lazy(() => import('@/features/risk/components/RiskPanel'));
-const FactorPanel = lazy(() => import('@/features/factor/components/FactorPanel'));
-const TradePanel = lazy(() => import('@/features/trades/components/TradePanel'));
-const FinancePanel = lazy(() => import('@/features/finance/components/FinancePanel'));
-const EvaluationPanel = lazy(() => import('@/features/event/components/EvaluationPanel'));
+// Lazy-loaded feature panels (每个都包裹 LazyBoundary)
+const IndicatorConfig = withLazyBoundary(
+  () => import('@/features/indicators/IndicatorConfig'),
+  'K线分析',
+);
+const BacktestPanel = withLazyBoundary(
+  () => import('@/features/backtest/components/BacktestPanel'),
+  '策略回测',
+);
+const AlertPanel = withLazyBoundary(
+  () => import('@/features/alert/components/AlertPanel'),
+  '预警系统',
+);
+const FactorStatsPanel = withLazyBoundary(
+  () => import('@/features/stats/components/FactorStatsPanel'),
+  '因子统计',
+);
+const RiskPanel = withLazyBoundary(
+  () => import('@/features/risk/components/RiskPanel'),
+  '风险管理',
+);
+const FactorPanel = withLazyBoundary(
+  () => import('@/features/factor/components/FactorPanel'),
+  '因子分析',
+);
+const TradePanel = withLazyBoundary(
+  () => import('@/features/trades/components/TradePanel'),
+  '交易记录',
+);
+const FinancePanel = withLazyBoundary(
+  () => import('@/features/finance/components/FinancePanel'),
+  '财务数据',
+);
+const EvaluationPanel = withLazyBoundary(
+  () => import('@/features/event/components/EvaluationPanel'),
+  '信号评测',
+);
 
 /** Mapping from LeftPanel module IDs to their feature panel components. */
-const PANEL_MAP: Record<string, { label: string; Component: React.LazyExoticComponent<React.ComponentType> }> = {
+const PANEL_MAP: Record<string, { label: string; Component: React.ComponentType }> = {
   indicators: { label: 'K线分析', Component: IndicatorConfig },
   backtest: { label: '策略回测', Component: BacktestPanel },
   alerts: { label: '预警系统', Component: AlertPanel },

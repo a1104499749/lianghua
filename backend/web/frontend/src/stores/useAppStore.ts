@@ -11,6 +11,7 @@ import { devtools } from 'zustand/middleware';
 import type { ToastType } from '@/types/common';
 import type { Announcement } from '@/types/announcement';
 import type { StrategyInfo } from '@/types/strategy';
+import { notify } from './useNotificationStore';
 
 interface Toast {
   id: string;
@@ -109,23 +110,12 @@ export const useAppStore = create<AppState>()(
         ),
 
       addToast: (message, type = 'info') => {
-        const id = `toast-${++toastCounter}`;
-        set(
-          (state) => ({
-            toasts: [...state.toasts, { id, message, type }],
-          }),
-          false,
-          'addToast',
-        );
-        setTimeout(() => {
-          set(
-            (state) => ({
-              toasts: state.toasts.filter((t) => t.id !== id),
-            }),
-            false,
-            'removeToast/auto',
-          );
-        }, 4000);
+        // v1.1: 委托给 useNotificationStore（顶栏时间线渲染）
+        const fn = (notify[type] ?? notify.info) as (
+          m: string,
+          o?: Parameters<typeof notify.info>[1],
+        ) => string;
+        fn(message, { source: 'app-store', durationMs: 4000 });
       },
 
       removeToast: (id) =>

@@ -441,6 +441,15 @@ class DataCache:
                 updated_at TEXT DEFAULT (datetime('now'))
             )
         """)
+        # v1.1.1 修复：先清理历史遗留的重复订阅行（保留 id 最大的），再创建唯一索引
+        # 老版本无 UNIQUE 约束时同一 (code, kline_type, feature_id, sub_type, params_hash) 会插入多行
+        cursor.execute("""
+            DELETE FROM signal_subscription
+            WHERE id NOT IN (
+                SELECT MAX(id) FROM signal_subscription
+                GROUP BY code, kline_type, feature_id, sub_type, params_hash
+            )
+        """)
         # 唯一索引：同一 (code, kline_type, feature_id, sub_type, params_hash) 只允许一条 enabled=1 的记录
         # v1.1 修复：之前无 UNIQUE 约束导致重复订阅会 INSERT OR REPLACE 出新行
         cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_ss_unique ON signal_subscription(code, kline_type, feature_id, sub_type, params_hash)")

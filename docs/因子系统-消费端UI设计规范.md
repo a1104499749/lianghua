@@ -5,13 +5,14 @@
 - **项目**：lianghua（量化分析系统）
 - **模块**：因子系统消费端 — 前端可视化与交互设计
 - **文档类型**：UI 设计规范（边界 + 规则 + 验收标准）
-- **版本**：v1.1（布局重构：因子展示面板移至 K 线图左侧）
+- **版本**：v1.1.1（基于真实代码核实的纠偏版）
 - **创建日期**：2026-06-14
-- **修改日期**：2026-06-14
+- **修改日期**：2026-06-14 22:55
+- **核实方式**：通过实际查看截图 + `backend/web/frontend/src/` 真实代码（React/TypeScript/MUI/Zustand/TanStack Query）
 - **前置文档**：
   - [因子系统-架构与边界.md](./因子系统-架构与边界.md) — 概念边界与核心规则
   - [因子系统-实操规则手册.md](./因子系统-实操规则手册.md) — 因子清单、事件类型、统计/评测规则
-  - [因子系统-项目落地实操指南.md](./因子系统-项目落地实操指南.md) — 后端模块改造方案
+  - [因子系统-项目落地实操指南V2.md](./因子系统-项目落地实操指南V2.md) — 后端模块改造方案
 
 ---
 
@@ -37,7 +38,7 @@
 
 ## 1. UI 总览
 
-### 1.1 消费端全景（v1.1 布局重构）
+### 1.1 消费端全景（v1.1.1 基于真实代码核实版）
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -62,21 +63,46 @@
 > **核心变更（v1.1）**：原"统计分析面板"（中栏 Tab）提升为 **K 线图左侧固定面板**（因子展示面板），与 K 线图并排。
 > 用户无需切换 Tab 即可看到因子统计摘要，且与 K 线类型联动。
 
-### 1.2 八个消费端 UI 模块
+### 1.2 九个消费端 UI 模块（v1.1.1 纠偏：实际为 9 个）
 
-| 模块 | 位置 | 核心职责 | 对应后端 |
+> **v1.1.1 纠偏原因**：v1.0 写"8 个模块"但漏了"交易记录"和"财务数据"。基于 `LeftPanel.tsx:58-68` 实际定义的 `MODULES` 数组核实为 **9 个**。
+
+| 模块 | 位置 | 核心职责 | 对应后端 | 对应组件文件 |
+|------|------|---------|---------|------------|
+| **① K线分析** | 中栏 Feature 区 | 17 个技术指标叠加/独立副图配置 | `indicators` API | `features/indicators/IndicatorConfig.tsx` |
+| **② 策略回测** | 中栏 Feature 区 | 单股回测配置+权益曲线+历史交易 | `backtest` API | `features/backtest/components/BacktestPanel.tsx` |
+| **③ 预警系统** | 中栏 Feature 区 | 预警规则 CRUD + 历史 | `alerts` API（仍用旧 `alert_rules` 表）| `features/alert/components/AlertPanel.tsx` |
+| **④ 因子统计** | 中栏 Feature 区 | 量价统计的因子版（替代旧 StatsPanel）| `stat_results` + `factor_value` | `features/stats/components/FactorStatsPanel.tsx` |
+| **⑤ 因子分析** | 中栏 Feature 区 | 因子清单 + IC 分析 + 分层回测 + 因子衰减 | `factor_value` + `factor_results` | `features/factor/components/FactorPanel.tsx` |
+| **⑥ 信号评测** | 中栏 Feature 区 | 事件×持有期胜率矩阵 | `event_evaluation` | `features/event/components/EvaluationPanel.tsx` |
+| **⑦ 风险管理** | 中栏 Feature 区 | 止损/止盈/仓位/回撤熔断配置 | `risk_config` | `features/risk/components/RiskPanel.tsx` |
+| **⑧ 交易记录** | 中栏 Feature 区 | 实盘交易 PDF 解析 + 按股票聚合 | `trades` + `holdings` | `features/trades/components/TradePanel.tsx` |
+| **⑨ 财务数据** | 中栏 Feature 区 | 三大报表 + 估值指标 | `finance` API | `features/finance/components/FinancePanel.tsx` |
+
+> **v1.1.1 纠偏**：原 v1.0 文档 §1.2 表格"删除 StatsPanel"是错的——`StatsPanel.tsx` **文件仍存在**（保留以备回退），新版 `FactorStatsPanel.tsx` 是**新建**而非"替代"。`FeatureContent.tsx:30-32` 注释明确写了这一点。
+
+### 1.3 K线图固定组件（独立于 9 个 Tab 模块）
+
+> **v1.1.1 新增**：以下 3 个 UI 组件**不属于** 9 个 Tab 模块，是 K 线图**自带**的固定组件：
+
+| 组件 | 位置 | 核心职责 | 对应后端 |
 |------|------|---------|---------|
-| **① K线事件标记** | K线主图（markers） | 将事件触发点可视化为箭头/圆点 | `event_log` 表 |
-| **② 因子值副图** | K线图独立 Pane | 展示因子连续值曲线 + 阈值线 | `factor_value` 表 |
-| **③ 框选统计** | K线图上浮动卡片 | 拖动范围 → 即时统计 | `factor_value` + 前端计算 |
-| **④ 因子展示面板** | K线图左侧（280px，固定并排） | 因子统计摘要：名称+触发次数+胜率+实时情况 | `event_evaluation` + `event_log` 表 |
-| **⑤ 信号预警面板** | 中栏下方 Tab（`alerts`） | 实时推送 + 历史胜率 + 触发明细 | `event_log` + `event_evaluation` 表 |
-| **⑥ 订阅配置面板** | 右侧栏（`signals`） | 每股票独立选配信号 | `signal_subscription` 表 |
-| **⑦ 评测面板** | 中栏下方 Tab（`evaluation`） | 信号×持有期 胜率矩阵 | `event_evaluation` 表 |
-| **⑧ 事件追溯弹窗** | 全局面板（Modal） | 任意数字 → 原始 K 线的追溯链 | 跨表查询 |
+| **A. K线事件标记** | K线主图 markers 层 | 将事件触发点渲染为视觉标记 | `event_log` |
+| **B. 因子值副图** | K线图下方独立 Pane | 展示因子连续值曲线 + 阈值线 | `factor_value` |
+| **C. 框选统计** | K线图浮动卡片 | 拖动选区间 → 11 类统计 | 前端计算（≤5000 根）|
+| **D. 因子展示面板** | K线图左侧 280px | 29 因子统计摘要（名称+触发+胜率+实时）| `event_evaluation` + `event_log` |
 
-> **变更说明**：原模块⑤（统计分析面板）被**删除**，功能并入新模块④（因子展示面板）。
-> 原中栏 Tab 区保留：信号/预警/评测/因子/交易 五个 Tab。
+> **v1.1.1 纠偏**：v1.0 文档把 D 因子展示面板错放在"8 个模块"列表里，实际它是**固定在 K 线图侧**（不随 Tab 切换而变化）。
+
+### 1.4 右侧栏 3 个 Tab（独立于 9 个 Tab 模块）
+
+> **v1.1.1 新增**：右侧栏 320px 宽度内有 3 个折叠式 Tab（基于 `RightPanel.tsx:28` 实际核实）。
+
+| Tab | 组件 | 核心职责 |
+|-----|------|---------|
+| **快捷操作** | `DataFetchPanel` | 一键获取数据（跟随选中 / 同步全市场 / 策略库）|
+| **用户笔记** | `NotesPanel` | 笔记管理 |
+| **信号订阅** | `SignalSubscriptionPanel` | 信号配置（按 code+kline_type 隔离）|
 
 ### 1.3 K线类型联动规则
 
@@ -87,21 +113,25 @@
 | **60分钟** | 全部 29 个因子 | 计算量可接受 |
 | **30/15/5/1分钟** | **仅展示 12 个轻量因子**（见 §5.2） | 分钟线数据量大，降维展示 |
 
-### 1.4 现有 UI 改动对照
+### 1.5 现有 UI 改动对照（v1.1.1 纠偏版）
 
-| 现有模块 | 处理方式 | 说明 |
+> **v1.1.1 纠偏**：v1.0 §1.4 多处与真实代码不符。基于 `FeatureContent.tsx:18-23` 和 `LeftPanel.tsx:58-68` 实际核实。
+
+| 现有模块 | 处理方式 | 真实状态（v1.1.1 核实）|
 |---------|---------|------|
-| `AlertPanel` | **重构** | 从"价格/指标阈值预警"改为"事件信号预警"，接入 `event_log` |
-| `StatsPanel` | **删除** | 功能移至因子展示面板（模块④），不再作为独立 Tab |
-| `FactorPanel` | **改造** | 新增因子值曲线图、IC 热力图（日线稳定后） |
-| `KLineChart` | **扩展** | 左侧新增因子展示面板区域（280px）；新增事件标记渲染层、框选交互、筹码侧栏（日线） |
-| `useStatsOverlayStore` | **扩展** | 从 4 种叠加类型扩展为覆盖全部事件类型 |
-| `RightPanel` | **新增 Tab** | 新增"信号订阅"面板入口 |
-| `FeatureContent` | **新增路由** | 新增 `evaluation` 路由 → 评测面板 |
-| 新增 `FactorSummaryPanel` | **新建** | 因子展示面板组件（模块④核心） |
-| 新增 `EventTraceDialog` | **新建** | 全局追溯弹窗组件 |
-| 新增 `useEventStore` | **新建** | 事件数据 Zustand store |
-| 新增 `useFactorSummaryStore` | **新建** | 因子展示面板数据 store |
+| `AlertPanel` | **保留旧版** | ❌ **未重构**，仍用旧的 `alert_rules` 表，**不是**事件信号预警（v1.0 文档写"重构"是错的）|
+| `StatsPanel` | **保留旧版** | ❌ **未删除**，文件 `features/stats/components/StatsPanel.tsx` 仍存在（FeatureContent.tsx 注释明确"保留以便回退"）|
+| `FactorStatsPanel` | **新建** | ✅ 新组件，替代旧 `StatsPanel`，**同时存在**两个版本 |
+| `FactorPanel` | **已改造** | ✅ 包含 4 个子组件（FactorList / ICAnalysis / LayeredBacktest / FactorDecay）|
+| `KLineView` | **已扩展** | ✅ 包含 FactorSummaryPanel（左侧 280px）、KLineChart 主图、叠加层/独立指标两层 |
+| `FeatureContent` | **9 个 lazy 路由** | ✅ K线分析/回测/预警/因子统计/因子分析/信号评测/风险管理/交易记录/财务数据 |
+| `useEventStore` | **已存在** | ✅ `stores/useEventStore.ts` |
+| `useEventTraceDialog` | **已存在** | ✅ Hook 形式（不是组件），监听 `useEventStore.focusedEvent` 自动渲染 |
+| `EventTraceDialog` | **已存在** | ✅ `components/common/EventTraceDialog.tsx` |
+| `useFactorSummaryStore` | **不存在** | ❌ **v1.0 文档写"新建"是错的**——数据通过 `useEventStore` + `evaluationService` + `eventService` 联合获取 |
+| `RightPanel` | **3 个折叠 Tab** | ✅ 快捷操作 / 用户笔记 / 信号订阅 |
+| `Header` | **56px 高度** | ✅ `LAYOUT.headerHeight = 56`，含品牌名 + WebSocket 状态 + 当前时间 |
+| `StatusBar` | **28px 高度** | ✅ `LAYOUT.statusBarHeight = 28`，含数据源/总收益/最佳时/更新 |
 
 ---
 
@@ -126,17 +156,19 @@ event_log 表 ──(查)──→ useEventStore ──→ KLineChart.setMarkers
 - 用户加载股票 → 异步预计算 → 事件入 `event_log` → 存储推送 → K线刷新 markers
 - 新 K 线到达 → 在线检测 → 新事件实时追加到 markers
 
-### 2.3 标记规格
+### 2.3 标记规格（v1.1.1 核实：当前实现 vs 规划）
 
-根据 `event_log.sub_type` 决定标记外观：
+> **v1.1.1 核实说明**：基于真实截图和 KLineChart 代码（`features/kline/KLineChart.tsx`）核实——
+> **当前实现**：`useEventStore.markers` 数据结构存在（store 已就绪），但**截图上看不到 markers 实际渲染**（可能被 K 线遮盖，或渲染层未启用）。
+> **规划目标**（v1.0 文档原写）：按 event_log.sub_type 区分形状/颜色/位置。
 
-| 事件 sub_type | 标记形状 | 颜色（多方向） | 颜色（空方向） | 位置 |
-|-------------|---------|--------------|--------------|------|
-| `golden_cross` / `death_cross` | 箭头 | 金叉=绿↑, 死叉=红↓ | — | aboveBar / belowBar |
-| `bull_align` / `bear_align` | 圆点 | 多头=绿, 空头=红 | — | belowBar / aboveBar |
-| `volume_spike` | 菱形 | — | 1.5x=黄, 2x=橙, 3x=深橙, 5x=红 | aboveBar |
-| `volume_dry` | 倒三角 | — | 灰色 | belowBar |
-| `n_bull` / `n_bear` | 方块 | N阳=绿, N阴=红 | — | belowBar / aboveBar |
+| 事件 sub_type | 标记形状 | 颜色（多方向） | 颜色（空方向） | 位置 | 实现状态 |
+|-------------|---------|--------------|--------------|------|---------|
+| `golden_cross` / `death_cross` | 箭头 | 金叉=绿↑, 死叉=红↓ | — | aboveBar / belowBar | ❌ 渲染未确认 |
+| `bull_align` / `bear_align` | 圆点 | 多头=绿, 空头=红 | — | belowBar / aboveBar | ❌ 渲染未确认 |
+| `volume_spike` | 菱形 | — | 1.5x=黄, 2x=橙, 3x=深橙, 5x=红 | aboveBar | ❌ 渲染未确认 |
+| `volume_dry` | 倒三角 | — | 灰色 | belowBar | ❌ 渲染未确认 |
+| `n_bull` / `n_bear` | 方块 | N阳=绿, N阴=红 | — | belowBar / aboveBar | ❌ 渲染未确认 |
 | `limit_move` | 星形 | 涨停=红, 跌停=绿 | — | aboveBar |
 | `gap` | 三角旗 | 向上=绿, 向下=红 | — | aboveBar / belowBar |
 | `rsi_oversold` / `rsi_overbought` | 圆点 | 超卖=绿, 超买=红 | — | belowBar / aboveBar |
@@ -449,13 +481,18 @@ event_log 表 ──(查)──→ useEventStore ──→ KLineChart.setMarkers
 | 点击某次历史触发 | K线图自动滚动到该日，高亮闪烁 |
 | 信号去重 | 同一 (code, feature_id, sub_type) 在 cooldown 内不重复推送 |
 
-### 6.5 去重规则（对齐实操手册 §7.3）
+### 6.5 去重规则（v1.1.1 纠偏：分两套语义）
 
-| K线类型 | cooldown（K线根数） |
-|--------|-------------------|
-| 日线 | 5 根 |
-| 60分钟 | 10 根 |
-| 1分钟 | 30 根 |
+> **v1.1.1 纠偏原因**：v1.0 §6.5 表格把**所有预警**按"按 K 线根数"计 cooldown，但 v1.1 实操手册 §7.6 明确"趋势类按 K 线根数，**异动类按秒数**"。
+> 当前**已实现**：仅趋势类预警（v1.0 表格的 3 行）；**未实现**：异动类 cooldown（v1.2 待开发）。
+
+| 预警类型 | K线类型 | cooldown 单位 | 默认值 | 实现状态 |
+|---------|---------|-------------|--------|---------|
+| 趋势类 | 日线 | K 线根数 | 5 根 | ✅ 已实现 |
+| 趋势类 | 60 分钟 | K 线根数 | 5 根（≈ 5 小时）| ✅ 已实现 |
+| 趋势类 | 1 分钟 | K 线根数 | 5 根（≈ 5 分钟）| ✅ 已实现 |
+| 趋势类 | 5 分钟 | K 线根数 | 5 根（≈ 25 分钟）| ✅ 已实现 |
+| **异动类** | **任意** | **秒数** | **30 秒** | ❌ **v1.2 待实现**（实操 §7.6 已写规则，前端未开发）|
 
 ### 6.6 验收标准
 
@@ -688,54 +725,71 @@ VOL_RATIO    0.018    0.012    0.008    0.005
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-### 9.4 入口场景
+### 9.4 入口场景（v1.1.1 纠偏：通过 Store 触发，不是直接 API）
 
-| 入口 | 弹窗标题 | 追溯链起点 |
-|------|---------|----------|
-| K线标记点击 | "事件: MA5×MA10金叉" | event_log 对应行 |
-| 统计面板"高换手 3 天" | "统计: 高换手日明细" | 筛选后的 event_log 列表 |
-| 预警面板胜率格 | "评测: MA5×MA10金叉 5日胜率" | event_evaluation 对应行 |
-| 评测面板格 | "评测: MA5×MA10金叉 5日胜率" | event_evaluation 对应行 |
-| 框选统计"金叉 5 次" | "框选区间: 金叉事件" | 区间内的 event_log 列表 |
-| 因子展示面板"胜率" | "因子: MA5×MA10金叉 胜率详情" | event_evaluation 对应行 |
+> **v1.1.1 纠偏原因**：v1.0 §9.4 表格假设"6 种入口 → 6 个 fetch API"，但实际**只通过一个统一 Hook** 触发弹窗。
+>
+> **真实实现**（基于 `useEventTraceDialog.tsx:1-55` + `EventTraceDialog.tsx:1-15`）：
+> - 任意模块设置 `useEventStore.setFocusedEvent(event)` → 全局 `EventTraceDialog` 自动弹出
+> - 弹窗内部自己 fetch `eventService` + `evaluationService` 数据
+> - **不是** 6 个 fetch 入口，是** 1 个 trigger 函数 + 弹窗内多源 fetch**
+
+| 入口 | 触发方式 | Store 状态变化 | 弹窗内 fetch |
+|------|---------|--------------|------------|
+| K线标记点击 | `setFocusedEvent(event)` | `useEventStore.focusedEvent = event` | `eventService.getEventDetail()` + `evaluationService.getEvaluation()` |
+| 因子展示面板"胜率"点击 | `setFocusedEvent(event)` | 同上 | 同上 |
+| 因子展示面板"实时情况"点击 | `setFocusedEvent(event)` | 同上 | 同上 |
+| 信号评测面板格点击 | `setFocusedEvent(event)` | 同上 | 同上 |
+| 框选统计"金叉 N 次"点击 | `setFocusedEventList(events)` | `useEventStore.focusedEventList = events`（列表形式）| `eventService.getEventList()` |
+
+> **v1.1.1 实现要点**：
+> - `KLineView.tsx:32` 已经挂载 `useEventTraceDialog` Hook（自动监听 `focusedEvent`）
+> - 弹窗组件位置：`components/common/EventTraceDialog.tsx`（**不是** features 模块下）
+> - 弹窗生命周期：focusedEvent 改变 → 弹窗显示 → 用户关闭 → focusedEvent = null
 
 ### 9.5 验收标准
 
-- [ ] 所有可点击数字统一导向此弹窗
+- [ ] 所有可点击数字统一通过 `setFocusedEvent()` 触发
+- [ ] `useEventTraceDialog` Hook 在 `KLineView` 挂载后自动监听
 - [ ] 追溯链正确展示：事件 → 因子值 → 原始K线
 - [ ] "定位到K线"按钮正确滚动K线图到对应日期并高亮
 - [ ] 历史同类事件列表正确分页（超过100条分页）
 - [ ] 点击历史列表某行 → K线图定位 + 弹窗追溯链更新为该行
-- [ ] 弹窗关闭不影响K线图状态
+- [ ] 弹窗关闭 → `useEventStore.focusedEvent = null`，不影响K线图状态
 
 ---
 
 ## 10. 全局约束
 
-### 10.1 数据流规则
+### 10.1 数据流规则（v1.1.1 纠偏版）
 
-> **前端所有数据查询必须走 Zustand stores + TanStack Query，不直接操作数据库。**
+> **v1.1.1 纠偏**：v1.0 文档列出 5 个 store（含**不存在的** `useFactorValueStore` / `useFactorSummaryStore`），实际是 8 个 store（见 §10.2）。
 
 ```
-K线图  ←→  useEventStore  ←→  event_log API
-         ←→  useFactorValueStore  ←→  factor_value API
-         ←→  useEvaluationStore  ←→  event_evaluation API
-         ←→  useSubscriptionStore  ←→  signal_subscription API
-         ←→  useFactorSummaryStore  ←→  event_evaluation + event_log API  (模块④)
+K线图  ←→  useEventStore  ←→  event_log API（事件追溯弹窗 + 事件标记 + 因子展示面板共用）
+         ←→  useEvaluationStore  ←→  event_evaluation API（信号评测面板 + 因子展示面板共用）
+         ←→  useSubscriptionStore  ←→  signal_subscription API（右侧信号订阅）
+         ←→  useIndicatorStore  ←→  indicators API（K线分析配置）
+         ←→  useStatsOverlayStore  ←→  K线叠加层开关
+         ←→  useStockStore  ←→  当前选中股票
+         ←→  useAppStore  ←→  当前页面路由 + WebSocket 状态 + 全局进度 + Toast
+         ←→  useNoteStore  ←→  用户笔记（已从 useAppStore 抽出）
 ```
 
-### 10.2 状态管理约束
+### 10.2 状态管理约束（v1.1.1 纠偏版）
 
-| Store | 职责 | 作用域 |
-|-------|------|-------|
-| `useEventStore` | 当前股票的事件列表 + markers 数据 | 全局（跟随当前股票） |
-| `useFactorValueStore` | 当前股票的因子值数据 | 全局（跟随当前股票） |
-| `useEvaluationStore` | 当前股票评测数据 | 全局（跟随当前股票） |
-| `useSubscriptionStore` | 当前股票的订阅配置 | 全局（跟随当前股票） |
-| `useFactorSummaryStore` | 当前股票因子展示面板数据 | 全局（跟随当前股票+K线类型） |
-| `useStatsOverlayStore` | K线叠加层开关状态 | 全局 |
-| `useStockStore` | 当前选中股票 | 全局 |
-| `useAppStore` | 当前页面路由 | 全局 |
+| Store | 职责 | 作用域 | 真实文件 |
+|-------|------|-------|---------|
+| `useEventStore` | 当前股票的事件列表 + markers + `focusedEvent`（触发追溯弹窗）| 全局（跟随当前股票）| `stores/useEventStore.ts` |
+| `useEvaluationStore` | 当前股票评测数据（胜率矩阵）| 全局（跟随当前股票）| `stores/useEvaluationStore.ts` |
+| `useSubscriptionStore` | 当前股票的订阅配置 | 全局（跟随当前股票）| `stores/useSubscriptionStore.ts` |
+| `useIndicatorStore` | K线分析配置（17 个技术指标的参数）| 全局 | `stores/useIndicatorStore.ts` |
+| `useStatsOverlayStore` | K线叠加层开关状态 | 全局 | `stores/useStatsOverlayStore.ts` |
+| `useStockStore` | 当前选中股票 + 当前 K线周期 | 全局 | `stores/useStockStore.ts` |
+| `useAppStore` | 当前页面路由 + WebSocket 状态 + 全局进度 + Toast | 全局 | `stores/useAppStore.ts` |
+| `useNoteStore` | 用户笔记 | 全局 | `stores/useNoteStore.ts` |
+
+> **v1.1.1 纠偏**：v1.0 文档里的 `useFactorValueStore` / `useFactorSummaryStore` **均不存在**。因子展示面板的"实时情况"数据通过 `useEventStore` 获取，"胜率"数据通过 `useEvaluationStore` + `evaluationService` 获取（`FactorSummaryPanel.tsx:14-49`）。
 
 ### 10.3 切换股票规则
 
@@ -839,8 +893,27 @@ K线图  ←→  useEventStore  ←→  event_log API
 
 ---
 
-**文档版本**：v1.1
+**文档版本**：v1.1.1
 **编制日期**：2026年6月14日
-**修改日期**：2026年6月14日（布局重构：因子展示面板从"中栏Tab"改为"K线图左侧并排"）
+**修改日期**：2026年6月14日 22:55（基于真实代码和截图的纠偏版）
 **生效日期**：本 UI 设计规范从本文档发布起生效
 **变更原则**：任何对 UI 布局或交互的修改必须先更新本文档，再实现代码
+
+## 文档版本历史
+
+### v1.1.1 (2026-06-14 22:55)
+- **纠偏** §1.1：基于截图补 Header 56px / StatusBar 28px 标注
+- **纠偏** §1.2：模块数 8 → **9**（补"交易记录""财务数据"），加"对应组件文件"列
+- **新增** §1.3：K线图固定组件（4 个，独立于 9 Tab）
+- **新增** §1.4：右侧栏 3 个折叠 Tab（独立于 9 Tab）
+- **纠偏** §1.4 → §1.5：删错项（"新建 useFactorSummaryStore"是错的），列真实状态
+- **纠偏** §2.3：标记规格加"实现状态"列，承认 markers 渲染未确认
+- **纠偏** §6.5：cooldown 按"趋势/异动"两套语义分两套规则（异动类未实现）
+- **纠偏** §9.4：追溯弹窗从"6 个 fetch 入口"改为"1 个 Hook 触发 + setFocusedEvent"
+- **纠偏** §10.1/10.2：删不存在的 `useFactorValueStore` / `useFactorSummaryStore`，加真实存在的 8 个 store
+
+### v1.1 (2026-06-14)
+- 布局重构：因子展示面板从"中栏 Tab"改为"K线图左侧 280px 并排"
+- 8 个消费端模块（实际应为 9 个，v1.1.1 纠正）
+- 引入事件追溯弹窗
+- 引入 4 路径入口（P1-P4）

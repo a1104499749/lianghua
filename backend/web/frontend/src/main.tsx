@@ -7,6 +7,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { queryClient } from '@/config/queryClient';
 import { theme } from '@/theme/theme';
 import App from './App';
+import { NotificationProvider } from '@/components/common/NotificationProvider';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
@@ -15,7 +16,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-          <App />
+          <NotificationProvider>
+            <App />
+          </NotificationProvider>
         </BrowserRouter>
       </ThemeProvider>
     </QueryClientProvider>
