@@ -2,13 +2,144 @@
 预警条件评估器
 - 计算技术指标（MA, EMA, MACD, RSI, KDJ, BOLL）
 - 评估条件表达式（>, <, >=, <=, ==, cross_above, cross_below）
+- V2 §2.4 算法只写一份：优先查 factor_results，降级自算 calc_xxx
 """
+import hashlib
+import json
+import logging
 import numpy as np
 import pandas as pd
-import logging
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 
 logger = logging.getLogger(__name__)
+
+# ============================================================
+# V2 §2.4 算法只写一份：indicator -> factor_id 映射
+# 异动类 (abnormal_jump / volume_surge / order_sweep / price_limit) 不查 factor_results
+# ============================================================
+INDICATOR_TO_FACTOR_ID_MAP: Dict[str, str] = {
+    # 趋势类 → 查 factor_results
+    "MA": "MA5",
+    "MA5": "MA5",
+    "MA10": "MA10",
+    "MA20": "MA20",
+    "MA60": "MA60",
+    "EMA": "MA20",  # 退化映射
+    "MACD": "MACD_DIF",
+    "MACD_DIF": "MACD_DIF",
+    "MACD_DEA": "MACD_DEA",
+    "RSI": "RSI_14",
+    "RSI_14": "RSI_14",
+    "KDJ": "KDJ_K",
+    "KDJ_K": "KDJ_K",
+    "KDJ_D": "KDJ_D",
+    "BOLL": "MA20",  # 布林带中轨即 MA
+    "ATR": "ATR_14",
+    "ATR_14": "ATR_14",
+    "OBV": "VOL_MA20",  # 退化映射
+    "WR": "KDJ_K",  # WR 与 KDJ 高度相关
+    "CCI": "STD_20",
+    "DMI": "MA20",  # 退化映射
+    "SAR": "MA20",  # 退化映射
+    "VWAP": "MA20",  # 退化映射
+    "BIAS": "BIAS_5",
+    "TRIX": "ROC_5",
+    "DMA": "MA10",
+    "ROC": "ROC_5",
+    "ROC_5": "ROC_5",
+    "ROC_20": "ROC_20",
+    "VOLUME": "VOL_MA5",
+    "PRICE": "CLOSE_POS_60",
+    "CHANGE_RATE": "ROC_5",
+    "TURNOVER_RATE": "MAIN_INFLOW_RATIO_5",
+}
+
+# 不走 factor_results 缓存的 indicator（异动类/盘内类）
+INDICATOR_NOT_CACHEABLE = {
+    "abnormal_jump", "volume_surge", "order_sweep", "price_limit",
+}
+
+
+def _hash_params(params: dict) -> str:
+    """与 factor_lib.hash_params 保持一致"""
+    if not params:
+        return ""
+    canonical = json.dumps(params, sort_keys=True, ensure_ascii=False)
+    return hashlib.md5(canonical.encode()).hexdigest()[:12]
+
+
+def _try_query_factor_value(
+    indicator: str,
+    df: pd.DataFrame,
+    code: str = "",
+    kline_type: str = "K_DAY",
+    db_path: Optional[str] = None,
+) -> Optional[Tuple[float, Optional[float]]]:
+    """从 factor_value 表查询最新一根 K 线的因子值
+
+    Args:
+        db_path: 可选，DB 路径（默认用 _default_db_path()）
+
+    Returns:
+        (current_value, prev_value) 或 None
+    """
+    try:
+        from core.data_cache import _default_db_path
+        import sqlite3
+        import os
+
+        indicator_up = indicator.upper() if isinstance(indicator, str) else ""
+        if indicator_up in INDICATOR_NOT_CACHEABLE:
+            return None
+        factor_id = INDICATOR_TO_FACTOR_ID_MAP.get(indicator_up)
+        if not factor_id:
+            return None
+
+        if df is None or df.empty:
+            return None
+        if "time_key" not in df.columns:
+            return None
+
+        # 取最后两根 K 线的时间
+        time_keys = df["time_key"].astype(str).tolist()
+        if not time_keys:
+            return None
+        latest_tk = time_keys[-1][:19]
+        prev_tk = time_keys[-2][:19] if len(time_keys) >= 2 else None
+
+        if db_path is None:
+            db_path = _default_db_path()
+        if not os.path.exists(db_path):
+            return None
+
+        conn = sqlite3.connect(db_path)
+        try:
+            cur = conn.execute("""
+                SELECT value FROM factor_value
+                WHERE code=? AND kline_type=? AND factor_id=? AND params_hash='' AND time_key=?
+                LIMIT 1
+            """, (code, kline_type, factor_id, latest_tk))
+            row = cur.fetchone()
+            if not row or row[0] is None:
+                return None
+            current = float(row[0])
+
+            prev = None
+            if prev_tk:
+                cur = conn.execute("""
+                    SELECT value FROM factor_value
+                    WHERE code=? AND kline_type=? AND factor_id=? AND params_hash='' AND time_key=?
+                    LIMIT 1
+                """, (code, kline_type, factor_id, prev_tk))
+                prow = cur.fetchone()
+                if prow and prow[0] is not None:
+                    prev = float(prow[0])
+            return (current, prev)
+        finally:
+            conn.close()
+    except Exception as e:
+        logger.debug(f"_try_query_factor_value({indicator}) error: {e}")
+        return None
 
 
 class AlertEvaluator:
@@ -246,18 +377,45 @@ class AlertEvaluator:
     # ===== 指标值获取 =====
 
     @staticmethod
-    def get_indicator_value(df: pd.DataFrame, indicator: str, params: Dict = None) -> Optional[float]:
+    def get_indicator_value(df: pd.DataFrame, indicator: str, params: Dict = None,
+                            code: str = "", kline_type: str = "K_DAY",
+                            use_cache: bool = True, db_path: Optional[str] = None) -> Optional[float]:
         """
         获取最新一根K线的指标值
+
+        V2 §2.4 算法只写一份：
+        - 第 1 步：优先从 factor_value 表查（缓存命中）
+        - 第 2 步：未命中降级到 calc_xxx（保留向后兼容）
 
         Args:
             df: K线数据（需包含 open, high, low, close, volume）
             indicator: 指标名称 (MA, EMA, MACD, RSI, KDJ, BOLL, VOLUME, PRICE)
             params: 指标参数 (如 {'period': 20})
+            code: 股票代码（用于缓存查询，可选）
+            kline_type: K线类型（默认 K_DAY）
+            use_cache: 是否优先查询缓存（V2 §2.4 改造点）
+            db_path: 可选，DB 路径（默认 _default_db_path()）
 
         Returns:
             最新指标值，无法计算返回 None
         """
+        from core.cache_monitor import get_indicator_cache_monitor, get_cache_monitor
+
+        cache_mon = get_indicator_cache_monitor()
+        cache_table_mon = get_cache_monitor()
+
+        # ===== 第 1 步：查 factor_value 缓存（V2 §2.4.1） =====
+        if use_cache and indicator and indicator.upper() not in INDICATOR_NOT_CACHEABLE:
+            cached = _try_query_factor_value(indicator, df, code=code, kline_type=kline_type, db_path=db_path)
+            if cached is not None:
+                current_cached, _ = cached
+                cache_mon.record_hit(indicator)
+                cache_table_mon.record_hit("factor_value")
+                return current_cached
+            else:
+                cache_mon.record_miss(indicator)
+                cache_table_mon.record_miss("factor_value")
+
         if df.empty:
             return None
 
@@ -437,7 +595,8 @@ class AlertEvaluator:
             return False
 
     @staticmethod
-    def evaluate_rule(df: pd.DataFrame, conditions: List[Dict], logic: str = 'AND') -> Dict[str, Any]:
+    def evaluate_rule(df: pd.DataFrame, conditions: List[Dict], logic: str = 'AND',
+                      code: str = "", kline_type: str = "K_DAY") -> Dict[str, Any]:
         """
         评估一条预警规则的所有条件
 
@@ -445,6 +604,8 @@ class AlertEvaluator:
             df: K线数据
             conditions: 条件列表 [{'indicator': 'MA', 'operator': '>', 'value': '20', 'params': {}}]
             logic: 'AND' 或 'OR'
+            code: 股票代码（用于缓存查询，可选，V2 §2.4 增补）
+            kline_type: K线类型（默认 K_DAY，V2 §2.4 增补）
 
         Returns:
             {'triggered': bool, 'details': [...]}
@@ -474,14 +635,18 @@ class AlertEvaluator:
             except (ValueError, TypeError):
                 threshold = 0.0
 
-            # 获取当前值
-            current_val = AlertEvaluator.get_indicator_value(df, indicator, params)
+            # 获取当前值（V2 §2.4 优先查缓存）
+            current_val = AlertEvaluator.get_indicator_value(
+                df, indicator, params, code=code, kline_type=kline_type
+            )
 
             # 获取前一个值（用于 cross 判断）
             prev_val = None
             if operator in ('cross_above', 'cross_below') and len(df) >= 2:
                 prev_df = df.iloc[:-1]
-                prev_val = AlertEvaluator.get_indicator_value(prev_df, indicator, params)
+                prev_val = AlertEvaluator.get_indicator_value(
+                    prev_df, indicator, params, code=code, kline_type=kline_type
+                )
 
             # 评估
             met = AlertEvaluator.evaluate_condition(current_val, operator, threshold, prev_val)

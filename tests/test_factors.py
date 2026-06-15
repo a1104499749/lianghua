@@ -397,8 +397,13 @@ class TestFactorRegistry(unittest.TestCase):
     """测试因子注册表"""
 
     def test_registry_contains_technical_factors(self):
-        """注册表应包含技术因子"""
-        expected = ['momentum_5', 'rsi_14', 'macd', 'volatility_20']
+        """注册表应包含技术因子（V2 §1.2 命名规范：全大写 + 下划线）"""
+        # 旧版名 → 新版名（V2 §1.2）
+        # momentum_5 -> MA5 / ROC_5
+        # rsi_14 -> RSI_14
+        # macd -> MACD_DIF
+        # volatility_20 -> STD_20
+        expected = ['MA5', 'RSI_14', 'MACD_DIF', 'STD_20']
         for name in expected:
             self.assertIn(name, FACTOR_REGISTRY, f"注册表缺少 {name}")
 

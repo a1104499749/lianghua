@@ -321,7 +321,7 @@ def subscribe():
         return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "code, feature_id required")), 400
 
     # 计算 params_hash
-    from factors.factor_lib import hash_params as fp_hash
+    from factors.factor_lib import hash_params
     from core.event_engine import expand_subtype_by_direction
 
     # v1.1.1: 按 direction 展开 sub_type（both → long+short）
@@ -329,7 +329,7 @@ def subscribe():
     if not expanded:
         expanded = [(sub_type, direction)]  # 兜底
 
-    params_hash = fp_hash(params)
+    params_hash = hash_params(params)
     params_json = json.dumps(params, ensure_ascii=False, sort_keys=True)
 
     try:
@@ -412,7 +412,7 @@ def apply_preset():
     if not preset:
         return jsonify(api_error(ApiErrorCode.NOT_FOUND, f"预设不存在: {preset_id}")), 404
 
-    from factors.factor_lib import hash_params as fp_hash
+    from factors.factor_lib import hash_params
 
     try:
         conn = _get_db()
@@ -420,7 +420,7 @@ def apply_preset():
         applied = 0
         for item in preset['items']:
             params = item.get('params', {})
-            params_hash = fp_hash(params)
+            params_hash = hash_params(params)
             params_json = json.dumps(params, ensure_ascii=False, sort_keys=True)
             cursor.execute("""
                 INSERT INTO signal_subscription
@@ -488,10 +488,15 @@ def _start_precompute_async(code: str, kline_type: str, factor_ids=None, compute
     1. 写入 precompute_task 表（pending）
     2. 后台线程中执行因子计算 + 事件检测 + 评测
     3. 实时通过 WebSocket 推送进度
+
+    写入派生表（factor_value / event_log / event_evaluation）必须通过 service 层
     """
     from factors.factor_lib import FactorScheduler, FACTOR_REGISTRY
     from core.event_engine import EventEngine
     from core.evaluation import evaluate_events
+    from core.services import (
+        get_factor_service, get_event_service, get_evaluation_service,
+    )
     import threading
     import pandas as pd
 
@@ -518,6 +523,10 @@ def _start_precompute_async(code: str, kline_type: str, factor_ids=None, compute
         return None
 
     def _run_task():
+        # service 层实例（线程内创建，独立于 web/api 层单例）
+        factor_svc = get_factor_service(_cache)
+        event_svc = get_event_service(_cache)
+        eval_svc = get_evaluation_service(_cache)
         try:
             # 更新为 running
             conn = _get_db()
@@ -547,25 +556,19 @@ def _start_precompute_async(code: str, kline_type: str, factor_ids=None, compute
                 conn.close()
                 return
 
-            # 2. 写 factor_value 表
+            # 2. 通过 service 写 factor_value 表（V2 §2.12.3 架构门禁：必须走 service）
             for fid in factor_ids:
                 if fid not in factor_df.columns:
                     done += 1
                     continue
                 values = factor_df[fid]
-                rows = []
+                written = 0
                 for idx, val in values.items():
                     if pd.isna(val):
                         continue
                     t = str(factor_df.loc[idx, "time_key"]) if "time_key" in factor_df.columns else str(idx)
-                    rows.append((code, kline_type, fid, "", t, float(val)))
-                if rows:
-                    conn.executemany("""
-                        INSERT OR REPLACE INTO factor_value
-                        (code, kline_type, factor_id, params_hash, time_key, value)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                    """, rows)
-                conn.commit()
+                    if factor_svc.save(code, kline_type, fid, float(val), t):
+                        written += 1
                 done += 1
                 progress = int(done / total * 100) if total else 100
                 conn.execute("UPDATE precompute_task SET progress=? WHERE task_id=?", (progress, task_id))
@@ -576,7 +579,7 @@ def _start_precompute_async(code: str, kline_type: str, factor_ids=None, compute
                         "task_id": task_id,
                         "code": code,
                         "progress": progress,
-                        "detail": f"计算因子 {fid}",
+                        "detail": f"计算因子 {fid} (写入 {written} 条)",
                     })
 
             # 3. 检测事件
@@ -591,47 +594,40 @@ def _start_precompute_async(code: str, kline_type: str, factor_ids=None, compute
                 engine = EventEngine(factor_df, code=code)
                 events_df = engine.detect_all()
 
-                # 4. 写 event_log 表
+                # 4. 通过 service 写 event_log 表（V2 §2.12.3 架构门禁：必须走 service）
                 if events_df is not None and not events_df.empty:
-                    rows = []
                     for _, ev in events_df.iterrows():
-                        rows.append((
-                            code, kline_type,
-                            ev.get("feature_id", ""), ev.get("sub_type", ""),
-                            int(ev.get("direction", 0)), ev.get("params_hash", ""),
-                            json.dumps({}),
-                            str(ev.get("time_key", "")),
-                            float(ev.get("trigger_price", 0) or 0),
-                            json.dumps(ev.get("factor_values", {}), ensure_ascii=False),
-                        ))
-                    conn.executemany("""
-                        INSERT OR IGNORE INTO event_log
-                        (code, kline_type, feature_id, sub_type, direction,
-                         params_hash, params_json, time_key, trigger_price, factor_values)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """, rows)
-                    conn.commit()
+                        event_svc.save(
+                            code=code, kline_type=kline_type,
+                            feature_id=ev.get("feature_id", ""),
+                            sub_type=ev.get("sub_type", ""),
+                            direction=int(ev.get("direction", 0)),
+                            params_hash=ev.get("params_hash", ""),
+                            time_key=str(ev.get("time_key", "")),
+                            trigger_price=float(ev.get("trigger_price", 0) or 0),
+                            factor_values=ev.get("factor_values", {}) or {},
+                            params_json="{}",
+                        )
 
-                # 5. 评测
+                # 5. 通过 service 写 event_evaluation 表（V2 §2.12.3 架构门禁：必须走 service）
                 try:
                     evaluation_results = evaluate_events(events_df if events_df is not None else pd.DataFrame(), factor_df, kline_type=kline_type)
                     for stats in evaluation_results.values():
-                        conn.execute("""
-                            INSERT OR REPLACE INTO event_evaluation
-                            (code, kline_type, feature_id, sub_type, params_hash, hold_period,
-                             sample_size, win_count, win_rate, avg_return, median_return,
-                             max_return, min_return, profit_loss_ratio, updated_at)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
-                        """, (
-                            code, kline_type,
-                            stats["feature_id"], stats["sub_type"], stats["params_hash"],
-                            stats["hold_period"],
-                            stats["sample_size"], stats["win_count"], stats["win_rate"],
-                            stats["avg_return"], stats["median_return"],
-                            stats["max_return"], stats["min_return"],
-                            stats["profit_loss_ratio"],
-                        ))
-                    conn.commit()
+                        eval_svc.save(
+                            code=code, kline_type=kline_type,
+                            feature_id=stats["feature_id"],
+                            sub_type=stats["sub_type"],
+                            params_hash=stats["params_hash"],
+                            hold_period=stats["hold_period"],
+                            sample_size=stats["sample_size"],
+                            win_count=stats["win_count"],
+                            win_rate=stats["win_rate"],
+                            avg_return=stats["avg_return"],
+                            median_return=stats.get("median_return"),
+                            max_return=stats.get("max_return"),
+                            min_return=stats.get("min_return"),
+                            profit_loss_ratio=stats.get("profit_loss_ratio"),
+                        )
                 except Exception as e:
                     logger.warning(f"Evaluation skipped: {e}")
 

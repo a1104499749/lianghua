@@ -21,11 +21,10 @@ DEFAULT_STOCKS = {
 
 def load_stocks():
     """从 stocks.json 加载股票列表，不存在则使用 DEFAULT_STOCKS"""
-    import json as _json
     if os.path.exists(STOCKS_FILE):
         try:
             with open(STOCKS_FILE, "r", encoding="utf-8") as f:
-                data = _json.load(f)
+                data = json.load(f)
             if data:
                 return data
         except Exception:
@@ -35,10 +34,9 @@ def load_stocks():
 
 def save_stocks(stocks_dict):
     """保存股票列表到 stocks.json"""
-    import json as _json
     os.makedirs(os.path.dirname(STOCKS_FILE), exist_ok=True)
     with open(STOCKS_FILE, "w", encoding="utf-8") as f:
-        _json.dump(stocks_dict, f, ensure_ascii=False, indent=2)
+        json.dump(stocks_dict, f, ensure_ascii=False, indent=2)
 
 
 # 运行时股票列表（动态加载）
@@ -100,9 +98,6 @@ KLINE_TYPE_PRIORITY = [
 
 # 长周期K线类型 — 数据量小（上市20年 ≈ 1000根周线/240根月线/80根季线/20根年线），默认全量拉取
 LONG_PERIOD_TYPES = {'K_WEEK', 'K_MON', 'K_QUARTER', 'K_YEAR'}
-
-# 向后兼容
-COMMON_KLINE_TYPES = KLINE_TYPE_PRIORITY
 
 # ===== 均线配置 =====
 MA_PERIODS = [5, 10, 20, 30, 60, 120, 250]

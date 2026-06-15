@@ -9,7 +9,7 @@
 import json
 import logging
 from flask import Blueprint, request, jsonify
-from .api_utils import api_success, api_error, ApiErrorCode
+from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
 
 logger = logging.getLogger(__name__)
 finance_bp = Blueprint('finance', __name__)
@@ -119,23 +119,20 @@ def sync_financials(code):
 
 
 @finance_bp.route('/api/finance/<code>/overview')
+@handle_api_exceptions
 def get_overview(code):
     """综合财务概览"""
-    try:
-        income = _cache.get_financial_income(code, 5)
-        balance = _cache.get_financial_balance(code, 5)
-        cashflow = _cache.get_financial_cashflow(code, 5)
-        profile = _cache.get_company_profile_data(code)
+    income = _cache.get_financial_income(code, 5)
+    balance = _cache.get_financial_balance(code, 5)
+    cashflow = _cache.get_financial_cashflow(code, 5)
+    profile = _cache.get_company_profile_data(code)
 
-        return jsonify(api_success({
-            "income": income,
-            "balance": balance,
-            "cashflow": cashflow,
-            "profile": profile
-        }))
-    except Exception as e:
-        logger.error(f"get_overview error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
+    return jsonify(api_success({
+        "income": income,
+        "balance": balance,
+        "cashflow": cashflow,
+        "profile": profile
+    }))
 
 
 def _parse_financial_records(data: dict) -> list:

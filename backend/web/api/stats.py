@@ -29,13 +29,37 @@ def set_stats_deps(cache, futu_client_getter):
 
 @stats_bp.route('/api/stats/<code>')
 def get_stock_stats(code):
-    """获取股票量价统计"""
+    """获取股票量价统计
+
+    V2 §2.11.1 改造：
+    1. 先查 stat_results 缓存
+    2. 未命中再计算（默认入库）
+    """
+    from core.cache_monitor import get_cache_monitor
     kline_type = request.args.get('granularity', request.args.get('kline_type', 'K_DAY'))
     start = request.args.get('start')
     end = request.args.get('end')
+    time_key = f"{start or 'start'}_{end or 'end'}"
+    cache_mon = get_cache_monitor()
 
     try:
+        # 第 1 步：先查 stat_results 缓存
+        cached_df = _cache.get_stat_results(code, "price_volume", kline_type, start, end)
+        if cached_df is not None and not cached_df.empty:
+            for _, row in cached_df.iterrows():
+                if row.get("time_key", "").endswith(time_key) or row.get("time_key", "") == time_key:
+                    try:
+                        cached_data = json.loads(row.get("data_json", "{}"))
+                        cached_data["source"] = "cache"
+                        cache_mon.record_hit("stat_results")
+                        return jsonify(api_success(cached_data))
+                    except Exception:
+                        break
+        cache_mon.record_miss("stat_results")
+
+        # 第 2 步：未命中再计算（默认 save_result=True 自动入库）
         result = _cache.compute_price_volume_stats(code, kline_type, start, end)
+        result["source"] = "computed"
         return jsonify(api_success(result))
     except Exception as e:
         logger.error(f"Stats error for {code}: {e}")

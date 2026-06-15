@@ -23,7 +23,7 @@ import json
 import hashlib
 import numpy as np
 import pandas as pd
-from typing import Optional
+from typing import Optional, Dict, List
 
 
 # ============================================================
@@ -413,6 +413,69 @@ class FactorScheduler:
             spec = self.registry[fid]
             result[fid] = spec["compute"](result)
         return result
+
+
+# ============================================================
+# V2 §2.8 L2 基础设施层：批量因子计算
+# ============================================================
+
+def compute_batch(
+    codes_dict: Dict[str, pd.DataFrame],
+    factor_ids: List[str] = None,
+    n_workers: int = 4,
+) -> Dict[str, Dict[str, "pd.Series"]]:
+    """L2 基础设施层：N 只股票并行算因子
+
+    性能目标：N=50 时 < 8s（ThreadPoolExecutor）
+
+    Args:
+        codes_dict: Dict[code, DataFrame]
+        factor_ids: 要计算的因子列表，None 表示全部
+        n_workers: 并行 worker 数
+
+    Returns:
+        Dict[code, Dict[factor_id, pd.Series(time_key -> value)]]
+    """
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    if not codes_dict:
+        return {}
+
+    scheduler = FactorScheduler()
+    target_factors = factor_ids or list(scheduler.registry.keys())
+
+    def _compute_one(code_df):
+        code, df = code_df
+        if df is None or df.empty:
+            return code, {}
+        try:
+            factor_df = scheduler.compute(df, target_factors)
+            return code, {
+                fid: factor_df[fid] for fid in target_factors
+                if fid in factor_df.columns
+            }
+        except Exception as e:
+            import logging
+            logging.getLogger(__name__).warning(f"compute_batch {code} error: {e}")
+            return code, {}
+
+    result: Dict[str, Dict[str, pd.Series]] = {}
+    with ThreadPoolExecutor(max_workers=max(1, n_workers)) as executor:
+        futures = {
+            executor.submit(_compute_one, (code, df)): code
+            for code, df in codes_dict.items()
+        }
+        for fut in as_completed(futures):
+            try:
+                code, factors = fut.result()
+                result[code] = factors
+            except Exception as e:
+                code = futures[fut]
+                result[code] = {}
+                import logging
+                logging.getLogger(__name__).warning(f"compute_batch {code} future error: {e}")
+
+    return result
 
 
 # ============================================================

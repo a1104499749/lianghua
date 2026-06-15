@@ -17,7 +17,7 @@ _BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _BACKEND_DIR not in sys.path:
     sys.path.insert(0, _BACKEND_DIR)
 
-from config import STOCKS, FUTU_HOST, FUTU_PORT, WEB_HOST, WEB_PORT, DB_PATH, load_stocks
+from config import STOCKS, FUTU_HOST, FUTU_PORT, WEB_HOST, WEB_PORT, DB_PATH, KL_TYPE_MAP, load_stocks
 t_import_1 = time.time()
 from core.futu_client import FutuClient
 t_import_2 = time.time()
@@ -74,13 +74,15 @@ from web.api.risk import risk_bp
 t_import_14 = time.time()
 from web.api.factors import factors_bp, set_factors_cache
 t_import_15 = time.time()
-from web.api.events import events_bp, set_events_deps as set_events_deps_func
-from web.api.factors import factors_bp, set_factors_cache as set_factors_cache_func  # noqa
-t_import_15b = time.time()
+from web.api.events import events_bp
 from web.api.trade_records import trade_records_bp, set_trade_cache
 t_import_16 = time.time()
 from web.api.finance import finance_bp, set_finance_deps
 t_import_17 = time.time()
+# V2 因子系统新增 API
+from web.api.factor_v2 import factor_v2_bp, register_factor_v2_blueprint
+from web.api.trace import trace_bp, register_trace_blueprint
+t_import_v2 = time.time()
 
 logger.info("[import] config: %.2fs, futu_client: %.2fs, data_cache: %.2fs, backtest: %.2fs, scheduler: %.2fs, strategy: %.2fs, anomaly: %.2fs, industry: %.2fs, ws: %.2fs",
             t_import_1 - t_import_start, t_import_2 - t_import_1, t_import_3 - t_import_2, t_import_4 - t_import_3, t_import_5 - t_import_4, t_import_6 - t_import_5, t_import_7 - t_import_6, t_import_8 - t_import_7, t_import_9 - t_import_8)
@@ -95,6 +97,10 @@ app.register_blueprint(factors_bp)
 app.register_blueprint(events_bp)
 app.register_blueprint(trade_records_bp)
 app.register_blueprint(finance_bp)
+
+# V2 因子系统新增蓝图（在 app 创建后再注入 cache，所以延后注册）
+# 这里仅占位，注册延后到 data_cache 初始化之后
+# register_factor_v2_blueprint 和 register_trace_blueprint 会在 get_cache() 时被调用
 
 
 def to_json_safe(obj):
@@ -183,6 +189,9 @@ def get_cache():
         set_factors_cache(data_cache)
         # 设置trade_records模块的缓存
         set_trade_cache(data_cache)
+        # V2 因子系统：注册新蓝图
+        register_factor_v2_blueprint(app, data_cache)
+        register_trace_blueprint(app, data_cache)
     return data_cache
 
 
@@ -220,13 +229,7 @@ def api_kline(code):
     start = request.args.get('start') or request.args.get('start_date')
     end = request.args.get('end') or request.args.get('end_date')
 
-    kl_map = {
-        "1m": "K_1M", "3m": "K_3M", "5m": "K_5M", "10m": "K_10M",
-        "15m": "K_15M", "30m": "K_30M", "60m": "K_60M", "120m": "K_120M",
-        "day": "K_DAY", "week": "K_WEEK", "month": "K_MON",
-        "quarter": "K_QUARTER", "year": "K_YEAR",
-    }
-    ktype = kl_map.get(kline_type, "K_DAY")
+    ktype = KL_TYPE_MAP.get(kline_type, "K_DAY")
 
     # 先查缓存 — no date params = return ALL cached data
     cache = get_cache()
@@ -273,13 +276,7 @@ def api_kline_with_ma(code):
         start = (datetime.now() - timedelta(days=days)).strftime('%Y-%m-%d')
         end = datetime.now().strftime('%Y-%m-%d')
 
-    kl_map = {
-        "1m": "K_1M", "3m": "K_3M", "5m": "K_5M", "10m": "K_10M",
-        "15m": "K_15M", "30m": "K_30M", "60m": "K_60M", "120m": "K_120M",
-        "day": "K_DAY", "week": "K_WEEK", "month": "K_MON",
-        "quarter": "K_QUARTER", "year": "K_YEAR",
-    }
-    ktype = kl_map.get(kline_type, "K_DAY")
+    ktype = KL_TYPE_MAP.get(kline_type, "K_DAY")
 
     cache = get_cache()
     cached = cache.get_cached_kline(code, ktype, start, end)
@@ -330,13 +327,7 @@ def api_backtest(code):
         start = request.args.get('start', '2020-01-01')
         end = request.args.get('end', datetime.now().strftime('%Y-%m-%d'))
 
-    kl_map = {
-        "1m": "K_1M", "3m": "K_3M", "5m": "K_5M", "10m": "K_10M",
-        "15m": "K_15M", "30m": "K_30M", "60m": "K_60M", "120m": "K_120M",
-        "day": "K_DAY", "week": "K_WEEK", "month": "K_MON",
-        "quarter": "K_QUARTER", "year": "K_YEAR",
-    }
-    ktype = kl_map.get(kline_type, "K_DAY")
+    ktype = KL_TYPE_MAP.get(kline_type, "K_DAY")
 
     cache = get_cache()
     
@@ -451,13 +442,7 @@ def api_anomaly(code):
     vol_mult = float(request.args.get('vol_mult', 3.0))
     price_thresh = float(request.args.get('price_thresh', 0.05))
 
-    kl_map = {
-        "1m": "K_1M", "3m": "K_3M", "5m": "K_5M", "10m": "K_10M",
-        "15m": "K_15M", "30m": "K_30M", "60m": "K_60M", "120m": "K_120M",
-        "day": "K_DAY", "week": "K_WEEK", "month": "K_MON",
-        "quarter": "K_QUARTER", "year": "K_YEAR",
-    }
-    ktype = kl_map.get(kline_type, "K_DAY")
+    ktype = KL_TYPE_MAP.get(kline_type, "K_DAY")
 
     cache = get_cache()
     start = (datetime.now() - timedelta(days=180)).strftime('%Y-%m-%d')
@@ -515,13 +500,7 @@ def api_anomaly_detail(code):
     anomaly_time = request.args.get('time', '')
     kline_type = request.args.get('type', 'day')
 
-    kl_map = {
-        "1m": "K_1M", "3m": "K_3M", "5m": "K_5M", "10m": "K_10M",
-        "15m": "K_15M", "30m": "K_30M", "60m": "K_60M", "120m": "K_120M",
-        "day": "K_DAY", "week": "K_WEEK", "month": "K_MON",
-        "quarter": "K_QUARTER", "year": "K_YEAR",
-    }
-    ktype = kl_map.get(kline_type, "K_DAY")
+    ktype = KL_TYPE_MAP.get(kline_type, "K_DAY")
 
     cache = get_cache()
     start = (datetime.now() - timedelta(days=180)).strftime('%Y-%m-%d')
@@ -807,13 +786,7 @@ def api_optimize(code):
         start = request.args.get('start', '2020-01-01')
         end = request.args.get('end', datetime.now().strftime('%Y-%m-%d'))
 
-    kl_map = {
-        "1m": "K_1M", "3m": "K_3M", "5m": "K_5M", "10m": "K_10M",
-        "15m": "K_15M", "30m": "K_30M", "60m": "K_60M", "120m": "K_120M",
-        "day": "K_DAY", "week": "K_WEEK", "month": "K_MON",
-        "quarter": "K_QUARTER", "year": "K_YEAR",
-    }
-    ktype = kl_map.get(kline_type, "K_DAY")
+    ktype = KL_TYPE_MAP.get(kline_type, "K_DAY")
 
     cache = get_cache()
     df = cache.get_cached_kline(code, ktype, start, end)

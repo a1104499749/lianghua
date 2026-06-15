@@ -1,9 +1,27 @@
-"""公共测试工具：构造 K 线 / 资金流 DataFrame"""
+"""
+Tests directory conftest.py
+1) Sets up sys.path so `from core.xxx import yyy` works
+2) Provides shared K-line / capital-flow DataFrame factories
+"""
+import os
+import sys
+from pathlib import Path
+
 import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
 
+# ---- 1) path setup ---------------------------------------------------
+_TESTS_DIR = Path(__file__).resolve().parent
+_PROJECT_ROOT = _TESTS_DIR.parent
+_BACKEND_DIR = _PROJECT_ROOT / "backend"
 
+for p in (str(_PROJECT_ROOT), str(_BACKEND_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+
+# ---- 2) shared factories --------------------------------------------
 def make_kline_df(n: int = 60, start_price: float = 10.0, trend: str = "up") -> pd.DataFrame:
     """
     构造 n 根日 K 线 DataFrame。

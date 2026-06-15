@@ -476,6 +476,69 @@ class DataCache:
         """)
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_pt_status ON precompute_task(status, created_at)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_pt_code ON precompute_task(code, kline_type)")
+
+        # ===== V2 因子系统新增表 =====
+
+        # 6. 盘中实时因子库（盘后/盘中双轨，expires=30s）
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS realtime_factor (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                code TEXT NOT NULL,
+                kline_type TEXT NOT NULL,
+                feature_id TEXT NOT NULL,
+                params_hash TEXT NOT NULL DEFAULT '',
+                tick_time TEXT NOT NULL,
+                value REAL,
+                raw_data TEXT,
+                computed_at TEXT DEFAULT (datetime('now')),
+                expires_at TEXT NOT NULL,
+                UNIQUE(code, kline_type, feature_id, params_hash, tick_time)
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_realtime_expires ON realtime_factor(expires_at)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_realtime_code ON realtime_factor(code, kline_type, feature_id, tick_time)")
+
+        # 7. 组合预警表（多只股票共享一组信号）
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS portfolio (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL UNIQUE,
+                codes TEXT NOT NULL,
+                kline_type TEXT NOT NULL DEFAULT 'K_DAY',
+                signal_config TEXT,
+                created_at TEXT DEFAULT (datetime('now')),
+                updated_at TEXT DEFAULT (datetime('now'))
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_portfolio_name ON portfolio(name)")
+
+        # 8. event_log 增加 portfolio_id 列（迁移）
+        try:
+            cursor.execute("SELECT portfolio_id FROM event_log LIMIT 1")
+        except Exception:
+            logger.info("Migrating event_log table: adding portfolio_id column...")
+            cursor.execute("ALTER TABLE event_log ADD COLUMN portfolio_id INTEGER REFERENCES portfolio(id)")
+            # 注意：commit 由调用方 _init_db 统一处理
+            logger.info("Migration completed: portfolio_id column added to event_log")
+
+        # 9. batch_progress 表（V2 批量任务进度跟踪）
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS batch_progress (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                task_id TEXT UNIQUE NOT NULL,
+                total INTEGER NOT NULL DEFAULT 0,
+                completed INTEGER NOT NULL DEFAULT 0,
+                failed INTEGER NOT NULL DEFAULT 0,
+                current_code TEXT,
+                eta_seconds INTEGER,
+                status TEXT NOT NULL DEFAULT 'running',
+                error TEXT,
+                created_at TEXT DEFAULT (datetime('now')),
+                updated_at TEXT DEFAULT (datetime('now'))
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_batch_progress_status ON batch_progress(status, created_at)")
+
         logger.info("Factor system tables initialized")
 
     # ===== K线缓存操作 =====
@@ -1103,11 +1166,13 @@ class DataCache:
 
     def compute_price_volume_stats(self, code: str, kline_type: str = "K_DAY",
                                     start: str = None, end: str = None,
-                                    save_result: bool = False) -> dict:
+                                    save_result: bool = True) -> dict:
         """
         计算量价统计数据
         返回按量和按价的统计结果
         使用 stats_algorithms.py 中的统计算法库
+
+        V2 §2.11.5: 默认 save_result=True（自动入库）
         """
         df = self.get_cached_kline(code, kline_type, start, end)
         if df.empty:
@@ -1133,7 +1198,7 @@ class DataCache:
             "risk_metrics": algorithm_stats.get("risk_metrics", {}),
         }
 
-        # 持久化保存统计结果
+        # V2 §2.11.5: 默认入库
         if save_result:
             time_key = f"{start or 'start'}_{end or 'end'}"
             self.save_stat_result(code, "price_volume", kline_type, time_key, stats)
@@ -1896,3 +1961,733 @@ class DataCache:
             return {}
         finally:
             conn.close()
+
+    # ===================================================================
+    # V2 因子系统：4 路径写入入口 + L1/L2/L3 批量基础设施
+    # (V2 §2.7, §2.8, §2.6, §4)
+    # ===================================================================
+
+    # ---------- factor_value 基础操作 ----------
+
+    def save_factor_value(self, code: str, kline_type: str, factor_id: str,
+                          params_hash: str, time_key: str, value: float) -> bool:
+        """factor_value 写入单条记录（内部用，业务层禁止直接调用）"""
+        try:
+            conn = self._get_conn()
+            conn.execute("""
+                INSERT OR REPLACE INTO factor_value
+                (code, kline_type, factor_id, params_hash, time_key, value, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
+            """, (code, kline_type, factor_id, params_hash, time_key, value))
+            conn.commit()
+            conn.close()
+            return True
+        except Exception as e:
+            logger.error(f"save_factor_value error: {e}")
+            return False
+
+    def get_factor_value_series(self, code: str, kline_type: str,
+                                 factor_id: str, params_hash: str = "",
+                                 start: str = None, end: str = None) -> dict:
+        """读取单只股票某因子的时间序列"""
+        conn = self._get_conn()
+        try:
+            query = "SELECT time_key, value FROM factor_value WHERE code=? AND kline_type=? AND factor_id=? AND params_hash=?"
+            params = [code, kline_type, factor_id, params_hash]
+            if start:
+                query += " AND time_key >= ?"
+                params.append(start)
+            if end:
+                query += " AND time_key <= ?"
+                params.append(end)
+            query += " ORDER BY time_key ASC"
+            cursor = conn.execute(query, params)
+            rows = cursor.fetchall()
+            return {r[0]: r[1] for r in rows}
+        finally:
+            conn.close()
+
+    def has_factor_value(self, code: str, kline_type: str, factor_id: str,
+                         params_hash: str, time_key: str) -> bool:
+        """判断某 (code, kline_type, factor_id, params_hash, time_key) 是否已存在"""
+        conn = self._get_conn()
+        try:
+            cursor = conn.execute("""
+                SELECT 1 FROM factor_value
+                WHERE code=? AND kline_type=? AND factor_id=? AND params_hash=? AND time_key=?
+                LIMIT 1
+            """, (code, kline_type, factor_id, params_hash, time_key))
+            return cursor.fetchone() is not None
+        finally:
+            conn.close()
+
+    # ---------- P1: 点击单股入口 (V2 §2.7) ----------
+
+    def save_factor_on_click(self, code: str, kline_type: str,
+                               factor_ids: list = None) -> int:
+        """P1: 用户点击新股票时调用，仅写入当日缺失的因子，不重算已有结果
+
+        Args:
+            code: 股票代码
+            kline_type: K线类型
+            factor_ids: 要写入的因子ID列表，None 表示写入所有29 因子
+
+        Returns:
+            实际写入的记录数
+        """
+        if factor_ids is None:
+            factor_ids = list(_factor_ids_default())
+
+        # 先在当前 cache 上拿 K 线（保证看到测试数据或实例数据）
+        df = self.get_cached_kline(code, kline_type)
+        if df is None or df.empty:
+            return 0
+
+        from factors.factor_lib import FactorScheduler
+        scheduler = FactorScheduler()
+        try:
+            factor_df = scheduler.compute(df, factor_ids)
+        except Exception as e:
+            logger.warning(f"save_factor_on_click {code} compute error: {e}")
+            return 0
+
+        conn = self._get_conn()
+        count = 0
+        try:
+            for fid in factor_ids:
+                if fid not in factor_df.columns:
+                    continue
+                series = factor_df[fid]
+                if series is None or (hasattr(series, "empty") and series.empty):
+                    continue
+                for tk_idx, val in series.items():
+                    if val is None or (isinstance(val, float) and val != val):  # NaN
+                        continue
+                    # 优先从 DataFrame 查 time_key 列，否则用索引
+                    if "time_key" in factor_df.columns:
+                        try:
+                            tk_str = str(factor_df.loc[tk_idx, "time_key"])[:19]
+                        except Exception:
+                            tk_str = str(tk_idx)[:19]
+                    else:
+                        tk_str = str(tk_idx)[:19]
+                    # 仅写入当日缺失的
+                    if not self.has_factor_value(code, kline_type, fid, "", tk_str):
+                        conn.execute("""
+                            INSERT OR REPLACE INTO factor_value
+                            (code, kline_type, factor_id, params_hash, time_key, value, created_at)
+                            VALUES (?, ?, ?, '', ?, ?, datetime('now'))
+                        """, (code, kline_type, fid, tk_str, float(val)))
+                        count += 1
+            conn.commit()
+            return count
+        finally:
+            conn.close()
+
+    # ---------- P2: 盘后定时入口 (V2 §2.7) ----------
+
+    def save_factor_post_close(self, codes: list, kline_type: str,
+                                factor_ids: list = None) -> int:
+        """P2: 全量覆盖当日因子，盘后权威
+
+        Args:
+            codes: 股票代码列表
+            kline_type: K线类型
+            factor_ids: 要计算的因子列表，None 表示全部 29 因子
+
+        Returns:
+            实际写入的记录数
+        """
+        if factor_ids is None:
+            factor_ids = list(_factor_ids_default())
+        from factors.factor_lib import FactorScheduler
+        scheduler = FactorScheduler()
+        total = 0
+        for code in codes:
+            try:
+                df = self.get_cached_kline(code, kline_type)
+                if df is None or df.empty:
+                    continue
+                factor_df = scheduler.compute(df, factor_ids)
+                for fid in factor_ids:
+                    if fid not in factor_df.columns:
+                        continue
+                    series = factor_df[fid]
+                    if series is None or (hasattr(series, "empty") and series.empty):
+                        continue
+                    for tk_idx, val in series.items():
+                        if val is None or (isinstance(val, float) and val != val):  # NaN
+                            continue
+                        if "time_key" in factor_df.columns:
+                            try:
+                                tk_str = str(factor_df.loc[tk_idx, "time_key"])[:19]
+                            except Exception:
+                                tk_str = str(tk_idx)[:19]
+                        else:
+                            tk_str = str(tk_idx)[:19]
+                        if self.save_factor_value(code, kline_type, fid, "", tk_str, float(val)):
+                            total += 1
+            except Exception as e:
+                logger.warning(f"save_factor_post_close {code} error: {e}")
+        return total
+
+    # ---------- P3: 盘中推送入口 (V2 §2.7 + §2.6) ----------
+
+    def save_realtime_factor(self, code: str, kline_type: str, feature_id: str,
+                              value: float, tick_time: str,
+                              params_hash: str = "", raw_data: str = None,
+                              ttl_seconds: int = 30) -> bool:
+        """P3: 写入盘中库（expires=30s，可配置）
+
+        Args:
+            code: 股票代码
+            kline_type: K线类型
+            feature_id: 因子/事件ID
+            value: 因子值
+            tick_time: tick 时间戳
+            params_hash: 参数 hash
+            raw_data: 异动检测需要的额外字段
+            ttl_seconds: 过期时间(秒)，默认 30s
+
+        Returns:
+            写入是否成功
+        """
+        from datetime import datetime, timedelta
+        try:
+            # 使用 UTC 时间与 SQLite 的 datetime('now') 保持一致
+            now_utc = datetime.utcnow()
+            expires_at = (now_utc + timedelta(seconds=ttl_seconds)).strftime("%Y-%m-%d %H:%M:%S")
+            conn = self._get_conn()
+            conn.execute("""
+                INSERT OR REPLACE INTO realtime_factor
+                (code, kline_type, feature_id, params_hash, tick_time, value, raw_data, computed_at, expires_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), ?)
+            """, (code, kline_type, feature_id, params_hash, tick_time, value, raw_data, expires_at))
+            conn.commit()
+            conn.close()
+            return True
+        except Exception as e:
+            logger.error(f"save_realtime_factor error: {e}")
+            return False
+
+    def get_realtime_factor(self, code: str, kline_type: str, feature_id: str,
+                             params_hash: str = "") -> list:
+        """获取某只股票某因子的盘中实时值（仅返回未过期的）"""
+        conn = self._get_conn()
+        try:
+            cursor = conn.execute("""
+                SELECT tick_time, value, raw_data FROM realtime_factor
+                WHERE code=? AND kline_type=? AND feature_id=? AND params_hash=?
+                  AND expires_at > datetime('now')
+                ORDER BY tick_time DESC LIMIT 100
+            """, (code, kline_type, feature_id, params_hash))
+            return [{"tick_time": r[0], "value": r[1], "raw_data": r[2]} for r in cursor.fetchall()]
+        finally:
+            conn.close()
+
+    def cleanup_expired_realtime_factors(self) -> int:
+        """清理过期的盘中因子（expires_at < now）"""
+        conn = self._get_conn()
+        try:
+            cursor = conn.execute("DELETE FROM realtime_factor WHERE expires_at < datetime('now')")
+            deleted = cursor.rowcount
+            conn.commit()
+            return deleted
+        finally:
+            conn.close()
+
+    # ---------- P4: 组合预警入口 (V2 §2.7) ----------
+
+    def save_factor_for_portfolio(self, portfolio_id: int,
+                                   kline_type: str = None) -> int:
+        """P4: 批量写库多只股票（复用 P2 写库路径）
+
+        Args:
+            portfolio_id: 组合ID
+            kline_type: K线类型，None 表示使用组合自身配置
+
+        Returns:
+            写入的记录数
+        """
+        portfolio = self.get_portfolio(portfolio_id)
+        if not portfolio:
+            logger.warning(f"Portfolio {portfolio_id} not found")
+            return 0
+        codes = portfolio.get("codes_list", [])
+        if not codes:
+            return 0
+        kt = kline_type or portfolio.get("kline_type", "K_DAY")
+        return self.save_factor_post_close(codes, kt)
+
+    # ---------- L1: 批量 K 线预加载 (V2 §2.8) ----------
+
+    def get_cached_kline_batch(self, codes: list, kline_type: str,
+                                start: str = None, end: str = None) -> dict:
+        """L1 基础设施层：一次 SQL 拉取 N 只股票的 K 线
+
+        Args:
+            codes: 股票代码列表
+            kline_type: K线类型
+            start: 起始时间
+            end: 结束时间
+
+        Returns:
+            Dict[code, pd.DataFrame] - 字典形式返回各股票 K 线
+        """
+        if not codes:
+            return {}
+        conn = self._get_conn()
+        try:
+            # 一次 SQL IN 拉取全部
+            placeholders = ",".join(["?"] * len(codes))
+            query = f"""
+                SELECT * FROM kline_cache
+                WHERE code IN ({placeholders}) AND kline_type=?
+            """
+            params = list(codes) + [kline_type]
+            if start:
+                query += " AND time_key >= ?"
+                params.append(start)
+            if end:
+                query += " AND time_key <= ?"
+                params.append(end)
+            query += " ORDER BY code, time_key ASC"
+            df = pd.read_sql_query(query, conn, params=params)
+            if df.empty:
+                return {code: pd.DataFrame() for code in codes}
+            # 拆分到各 code
+            result = {}
+            for code in codes:
+                sub = df[df["code"] == code].copy()
+                result[code] = sub.reset_index(drop=True)
+            return result
+        finally:
+            conn.close()
+
+    # ---------- L3: 批量因子写库 (V2 §2.8) ----------
+
+    def save_factor_result_batch(self, results: dict) -> int:
+        """L3 基础设施层：批量入库因子结果（executemany + 事务）
+
+        Args:
+            results: Dict[code, Dict[factor_id, pd.Series(time_key -> value)]]
+
+        Returns:
+            写入的记录数
+        """
+        if not results:
+            return 0
+        conn = self._get_conn()
+        try:
+            batch_data = []
+            for code, factors in results.items():
+                for fid, series in factors.items():
+                    if series is None or (hasattr(series, "empty") and series.empty):
+                        continue
+                    for tk, val in series.items():
+                        if val is None or (isinstance(val, float) and val != val):
+                            continue
+                        batch_data.append((code, fid, "", str(tk)[:19], float(val)))
+
+            if not batch_data:
+                return 0
+            # executemany 批量插入
+            conn.executemany("""
+                INSERT OR REPLACE INTO factor_value
+                (code, kline_type, factor_id, params_hash, time_key, value, created_at)
+                VALUES (?, 'K_DAY', ?, ?, ?, ?, datetime('now'))
+            """, [(c, fid, ph, tk, v) for c, fid, ph, tk, v in batch_data])
+            count = len(batch_data)
+            conn.commit()
+            return count
+        except Exception as e:
+            logger.error(f"save_factor_result_batch error: {e}")
+            conn.rollback()
+            return 0
+        finally:
+            conn.close()
+
+    # ---------- 组合管理 (V2 §4) ----------
+
+    def save_portfolio(self, name: str, codes: list, kline_type: str = "K_DAY",
+                        signal_config: dict = None) -> int:
+        """创建/更新组合
+
+        Returns:
+            portfolio_id
+        """
+        import json
+        codes_json = json.dumps(codes, ensure_ascii=False)
+        config_json = json.dumps(signal_config or {}, ensure_ascii=False)
+        conn = self._get_conn()
+        try:
+            conn.execute("""
+                INSERT OR REPLACE INTO portfolio
+                (name, codes, kline_type, signal_config, created_at, updated_at)
+                VALUES (?, ?, ?, ?,
+                  COALESCE((SELECT created_at FROM portfolio WHERE name=?), datetime('now')),
+                  datetime('now'))
+            """, (name, codes_json, kline_type, config_json, name))
+            cursor = conn.execute("SELECT id FROM portfolio WHERE name=?", (name,))
+            row = cursor.fetchone()
+            portfolio_id = row[0] if row else 0
+            conn.commit()
+            return portfolio_id
+        finally:
+            conn.close()
+
+    def get_portfolio(self, portfolio_id: int) -> dict:
+        """获取组合详情"""
+        import json
+        conn = self._get_conn()
+        try:
+            cursor = conn.execute("SELECT * FROM portfolio WHERE id=?", (portfolio_id,))
+            row = cursor.fetchone()
+            if not row:
+                return {}
+            columns = [d[0] for d in cursor.description]
+            result = dict(zip(columns, row))
+            try:
+                result["codes_list"] = json.loads(result.get("codes") or "[]")
+            except Exception:
+                result["codes_list"] = []
+            try:
+                result["signal_config_dict"] = json.loads(result.get("signal_config") or "{}")
+            except Exception:
+                result["signal_config_dict"] = {}
+            return result
+        finally:
+            conn.close()
+
+    def list_portfolios(self) -> list:
+        """列出所有组合"""
+        import json
+        conn = self._get_conn()
+        try:
+            cursor = conn.execute("SELECT * FROM portfolio ORDER BY created_at DESC")
+            columns = [d[0] for d in cursor.description]
+            result = []
+            for row in cursor.fetchall():
+                item = dict(zip(columns, row))
+                try:
+                    item["codes_list"] = json.loads(item.get("codes") or "[]")
+                except Exception:
+                    item["codes_list"] = []
+                result.append(item)
+            return result
+        finally:
+            conn.close()
+
+    def delete_portfolio(self, portfolio_id: int) -> bool:
+        """删除组合"""
+        conn = self._get_conn()
+        try:
+            conn.execute("DELETE FROM portfolio WHERE id=?", (portfolio_id,))
+            conn.commit()
+            return True
+        except Exception as e:
+            logger.error(f"delete_portfolio error: {e}")
+            return False
+        finally:
+            conn.close()
+
+    def get_portfolio_events(self, portfolio_id: int, limit: int = 200) -> list:
+        """获取组合内所有股票的事件（V2 §4 API）"""
+        portfolio = self.get_portfolio(portfolio_id)
+        if not portfolio:
+            return []
+        codes = portfolio["codes_list"]
+        if not codes:
+            return []
+        conn = self._get_conn()
+        try:
+            placeholders = ",".join(["?"] * len(codes))
+            cursor = conn.execute(f"""
+                SELECT * FROM event_log
+                WHERE code IN ({placeholders})
+                ORDER BY time_key DESC LIMIT ?
+            """, codes + [limit])
+            columns = [d[0] for d in cursor.description]
+            return [dict(zip(columns, row)) for row in cursor.fetchall()]
+        finally:
+            conn.close()
+
+    # ---------- 批量任务进度 ----------
+
+    def init_batch_progress(self, task_id: str, total: int) -> None:
+        """初始化批量任务进度"""
+        conn = self._get_conn()
+        try:
+            conn.execute("""
+                INSERT OR REPLACE INTO batch_progress
+                (task_id, total, completed, failed, status, created_at, updated_at)
+                VALUES (?, ?, 0, 0, 'running', datetime('now'), datetime('now'))
+            """, (task_id, total))
+            conn.commit()
+        finally:
+            conn.close()
+
+    def update_batch_progress(self, task_id: str, completed: int = None,
+                                failed: int = None, current_code: str = None,
+                                eta_seconds: int = None, status: str = None) -> None:
+        """更新批量任务进度"""
+        conn = self._get_conn()
+        try:
+            updates = ["updated_at=datetime('now')"]
+            params = []
+            if completed is not None:
+                updates.append("completed=?")
+                params.append(completed)
+            if failed is not None:
+                updates.append("failed=?")
+                params.append(failed)
+            if current_code is not None:
+                updates.append("current_code=?")
+                params.append(current_code)
+            if eta_seconds is not None:
+                updates.append("eta_seconds=?")
+                params.append(eta_seconds)
+            if status is not None:
+                updates.append("status=?")
+                params.append(status)
+            params.append(task_id)
+            conn.execute(f"UPDATE batch_progress SET {', '.join(updates)} WHERE task_id=?", params)
+            conn.commit()
+        finally:
+            conn.close()
+
+    def get_batch_progress(self, task_id: str) -> dict:
+        """获取批量任务进度"""
+        conn = self._get_conn()
+        try:
+            cursor = conn.execute("SELECT * FROM batch_progress WHERE task_id=?", (task_id,))
+            row = cursor.fetchone()
+            if not row:
+                return {}
+            columns = [d[0] for d in cursor.description]
+            return dict(zip(columns, row))
+        finally:
+            conn.close()
+
+    # ---------- 因子值表清理 ----------
+
+    def cleanup_old_factor_values(self, days: int = 30) -> int:
+        """清理过期的因子值（V2 §2.11.3：factor_results 不清理，但可清理临时结果）"""
+        conn = self._get_conn()
+        try:
+            cursor = conn.execute("""
+                DELETE FROM factor_results
+                WHERE expires_at IS NOT NULL AND expires_at < datetime('now', '-' || ? || ' days')
+            """, (days,))
+            deleted = cursor.rowcount
+            conn.commit()
+            return deleted
+        finally:
+            conn.close()
+
+    # ---------- event_log 写入 ----------
+
+    def save_event_log(self, code: str, kline_type: str, feature_id: str,
+                        sub_type: str, direction: int, params_hash: str,
+                        time_key: str, trigger_price: float = None,
+                        factor_values: dict = None, params_json: str = "{}",
+                        portfolio_id: int = None) -> int:
+        """写入 event_log 单条记录（service 层调用）"""
+        import json
+        conn = self._get_conn()
+        try:
+            fv_json = json.dumps(factor_values or {}, ensure_ascii=False, default=str)
+            cursor = conn.execute("""
+                INSERT OR IGNORE INTO event_log
+                (code, kline_type, feature_id, sub_type, direction, params_hash, params_json,
+                 time_key, trigger_price, factor_values, portfolio_id, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+            """, (code, kline_type, feature_id, sub_type, direction, params_hash,
+                  params_json, time_key, trigger_price, fv_json, portfolio_id))
+            conn.commit()
+            return cursor.lastrowid
+        finally:
+            conn.close()
+
+    def save_event_evaluation(self, code: str, kline_type: str, feature_id: str,
+                                sub_type: str, params_hash: str, hold_period: int,
+                                sample_size: int, win_count: int, win_rate: float,
+                                avg_return: float, median_return: float = None,
+                                max_return: float = None, min_return: float = None,
+                                profit_loss_ratio: float = None,
+                                event_ids: list = None) -> int:
+        """写入/更新 event_evaluation 单条记录（service 层调用）"""
+        import json
+        event_ids_json = json.dumps(event_ids or [], ensure_ascii=False)
+        conn = self._get_conn()
+        try:
+            conn.execute("""
+                INSERT OR REPLACE INTO event_evaluation
+                (code, kline_type, feature_id, sub_type, params_hash, hold_period,
+                 sample_size, win_count, win_rate, avg_return, median_return,
+                 max_return, min_return, profit_loss_ratio, event_ids_json,
+                 created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                  COALESCE((SELECT created_at FROM event_evaluation
+                            WHERE code=? AND kline_type=? AND feature_id=? AND sub_type=?
+                              AND params_hash=? AND hold_period=?),
+                           datetime('now')),
+                  datetime('now'))
+            """, (code, kline_type, feature_id, sub_type, params_hash, hold_period,
+                  sample_size, win_count, win_rate, avg_return, median_return,
+                  max_return, min_return, profit_loss_ratio, event_ids_json,
+                  code, kline_type, feature_id, sub_type, params_hash, hold_period))
+            conn.commit()
+            # 返回主键
+            cursor = conn.execute("""
+                SELECT id FROM event_evaluation
+                WHERE code=? AND kline_type=? AND feature_id=? AND sub_type=?
+                  AND params_hash=? AND hold_period=?
+            """, (code, kline_type, feature_id, sub_type, params_hash, hold_period))
+            row = cursor.fetchone()
+            return row[0] if row else 0
+        finally:
+            conn.close()
+
+    # ---------- 因子值溯源（V2 §2.10）----------
+
+    def get_event_evaluation_by_id(self, evaluation_id: int) -> dict:
+        """通过主键获取评测结果"""
+        conn = self._get_conn()
+        try:
+            cursor = conn.execute("SELECT * FROM event_evaluation WHERE id=?", (evaluation_id,))
+            row = cursor.fetchone()
+            if not row:
+                return {}
+            columns = [d[0] for d in cursor.description]
+            return dict(zip(columns, row))
+        finally:
+            conn.close()
+
+    def get_event_log_by_ids(self, event_ids: list) -> list:
+        """通过 ID 列表获取事件"""
+        if not event_ids:
+            return []
+        conn = self._get_conn()
+        try:
+            placeholders = ",".join(["?"] * len(event_ids))
+            cursor = conn.execute(f"SELECT * FROM event_log WHERE id IN ({placeholders})", event_ids)
+            columns = [d[0] for d in cursor.description]
+            return [dict(zip(columns, row)) for row in cursor.fetchall()]
+        finally:
+            conn.close()
+
+    def get_kline_by_triple(self, code: str, kline_type: str, time_key: str) -> dict:
+        """通过 (code, kline_type, time_key) 唯一键获取 K 线"""
+        conn = self._get_conn()
+        try:
+            cursor = conn.execute("""
+                SELECT * FROM kline_cache WHERE code=? AND kline_type=? AND time_key=? LIMIT 1
+            """, (code, kline_type, time_key))
+            row = cursor.fetchone()
+            if not row:
+                return {}
+            columns = [d[0] for d in cursor.description]
+            return dict(zip(columns, row))
+        finally:
+            conn.close()
+
+    def get_event_log_by_triple(self, code: str, kline_type: str,
+                                 feature_id: str, sub_type: str,
+                                 params_hash: str, time_key: str) -> dict:
+        """通过 (code, kline_type, feature_id, sub_type, params_hash, time_key) 获取单条事件"""
+        conn = self._get_conn()
+        try:
+            cursor = conn.execute("""
+                SELECT * FROM event_log
+                WHERE code=? AND kline_type=? AND feature_id=? AND sub_type=?
+                  AND params_hash=? AND time_key=? LIMIT 1
+            """, (code, kline_type, feature_id, sub_type, params_hash, time_key))
+            row = cursor.fetchone()
+            if not row:
+                return {}
+            columns = [d[0] for d in cursor.description]
+            return dict(zip(columns, row))
+        finally:
+            conn.close()
+
+    def get_factor_value_at(self, code: str, kline_type: str, factor_id: str,
+                             time_key: str, params_hash: str = "") -> float:
+        """获取某根 K 线的某因子值（用于追溯）"""
+        conn = self._get_conn()
+        try:
+            cursor = conn.execute("""
+                SELECT value FROM factor_value
+                WHERE code=? AND kline_type=? AND factor_id=? AND params_hash=? AND time_key=?
+                LIMIT 1
+            """, (code, kline_type, factor_id, params_hash, time_key))
+            row = cursor.fetchone()
+            return row[0] if row else None
+        finally:
+            conn.close()
+
+
+# ===================================================================
+# 内部辅助函数（避免循环导入）
+# ===================================================================
+
+def _factor_ids_default():
+    """默认 29 因子列表（V2 §1.2 与实操手册 §1.2 对齐）"""
+    try:
+        from factors.factor_lib import FACTOR_REGISTRY
+        return list(FACTOR_REGISTRY.keys())
+    except Exception:
+        return [
+            "MA5", "MA10", "MA20", "MA60", "ROC_5", "ROC_20", "BIAS_5", "CLOSE_POS_60",
+            "KLEN", "KMID", "KUP", "KLOW", "DOJI",
+            "VOL_MA5", "VOL_MA20", "VOL_RATIO_5", "VOL_RATIO_20", "VOL_TREND_5_20",
+            "ATR_14", "STD_20", "HL_RATIO", "MAX_DD_20",
+            "RSI_14", "MACD_DIF", "MACD_DEA", "KDJ_K", "KDJ_D",
+            "MAIN_INFLOW_5", "MAIN_INFLOW_RATIO_5"
+        ]
+
+
+def _compute_factor_inline(code: str, kline_type: str, factor_id: str):
+    """行内计算单只股票的单因子（返回 pd.Series）"""
+    try:
+        from core.data_cache import DataCache
+        cache = DataCache(_default_db_path())
+        df = cache.get_cached_kline(code, kline_type)
+        if df.empty:
+            return None
+        from factors.factor_lib import FactorScheduler
+        scheduler = FactorScheduler()
+        result = scheduler.compute(df, [factor_id])
+        return result[factor_id] if factor_id in result.columns else None
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.warning(f"_compute_factor_inline({code}, {factor_id}) error: {e}")
+        return None
+
+
+def _compute_factors_inline(code: str, kline_type: str, factor_ids: list) -> dict:
+    """行内计算单只股票的多个因子"""
+    try:
+        from core.data_cache import DataCache
+        cache = DataCache(_default_db_path())
+        df = cache.get_cached_kline(code, kline_type)
+        if df.empty:
+            return {}
+        from factors.factor_lib import FactorScheduler
+        scheduler = FactorScheduler()
+        result = scheduler.compute(df, factor_ids)
+        return {fid: result[fid] for fid in factor_ids if fid in result.columns}
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.warning(f"_compute_factors_inline({code}) error: {e}")
+        return {}
+
+
+def _default_db_path() -> str:
+    """从 config 读取 DB_PATH"""
+    try:
+        from config import DB_PATH
+        return DB_PATH
+    except Exception:
+        import os
+        return os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "lianghua.db")

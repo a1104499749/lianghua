@@ -13,8 +13,8 @@ import threading
 from datetime import datetime, timedelta
 import pandas as pd
 from flask import Blueprint, request, jsonify
-from config import STOCK_CODES, BACKTEST_CONFIG, COMMON_KLINE_TYPES, KL_TYPE_MAP, KLINE_TYPE_PRIORITY, LONG_PERIOD_TYPES, load_stocks, save_stocks
-from .api_utils import api_success, api_error, ApiErrorCode
+from config import STOCK_CODES, BACKTEST_CONFIG, KLINE_TYPE_PRIORITY, KL_TYPE_MAP, LONG_PERIOD_TYPES, load_stocks, save_stocks
+from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
 
 logger = logging.getLogger(__name__)
 data_ops_bp = Blueprint('data_ops', __name__)
@@ -68,13 +68,13 @@ def fetch_single_stock():
     """获取单只股票数据（智能拉取：检查数据库缺口，只拉取缺失数据）
     支持参数:
       - code: 股票代码（必填）
-      - kline_types: K线类型列表（可选，默认 COMMON_KLINE_TYPES）
+      - kline_types: K线类型列表（可选，默认 KLINE_TYPE_PRIORITY）
       - start / end: 日期范围（可选）
       - force: 为 true 时忽略数据库检查，强制重新获取（可选，默认 false）
     """
     data = request.get_json() or {}
     code = data.get('code')
-    kline_types = data.get('kline_types', COMMON_KLINE_TYPES)
+    kline_types = data.get('kline_types', KLINE_TYPE_PRIORITY)
     start = data.get('start', (datetime.now() - timedelta(days=365)).strftime('%Y-%m-%d'))
     end = data.get('end', datetime.now().strftime('%Y-%m-%d'))
     force = bool(data.get('force', False))
@@ -199,7 +199,12 @@ def fetch_single_stock():
                             logger.debug(f"[SmartFetch] Today supplement failed for {code}/{ktype}: {supp_err}")
                     
                     if ok and not df.empty:
-                        count = _cache.save_kline(code, ktype, df)
+                        # V2 §2.12.4: kline_cache 走 KlineService（数据从 Futu 进入的唯一路径）
+                        try:
+                            from core.services import get_kline_service
+                            count = get_kline_service(_cache).save_from_futu(code, ktype, df)
+                        except Exception:
+                            count = _cache.save_kline(code, ktype, df)
                         _cache.log_fetch(code, ktype, count)
                         total_count += count
                         if _broadcast_progress:
@@ -235,7 +240,12 @@ def fetch_single_stock():
                 
                 ok, df = client.get_history_kline(code, start=fetch_start, end=fetch_end, ktype=ktype)
                 if ok and not df.empty:
-                    count = _cache.save_kline(code, ktype, df)
+                    # V2 §2.12.4: kline_cache 走 KlineService
+                    try:
+                        from core.services import get_kline_service
+                        count = get_kline_service(_cache).save_from_futu(code, ktype, df)
+                    except Exception:
+                        count = _cache.save_kline(code, ktype, df)
                     _cache.log_fetch(code, ktype, count)
                     results[ktype] = {"count": count, "status": "success"}
                     if _broadcast_progress:
@@ -461,7 +471,12 @@ def fetch_all_stocks():
                             logger.debug(f"[FetchAll] Today supplement failed for {code}/{ktype}: {supp_err}")
                     
                     if ok and not df.empty:
-                        count = _cache.save_kline(code, ktype, df)
+                        # V2 §2.12.4: kline_cache 走 KlineService
+                        try:
+                            from core.services import get_kline_service
+                            count = get_kline_service(_cache).save_from_futu(code, ktype, df)
+                        except Exception:
+                            count = _cache.save_kline(code, ktype, df)
                         _cache.log_fetch(code, ktype, count)
                     else:
                         _cache.log_fetch(code, ktype, 0, "failed", "No data")
@@ -510,6 +525,7 @@ def cancel_fetch():
 
 
 @data_ops_bp.route('/api/data_coverage')
+@handle_api_exceptions
 def get_data_coverage():
     """Get data coverage status for all stocks and K-line types
     
@@ -521,32 +537,28 @@ def get_data_coverage():
       - total: 覆盖记录总数
     """
     code = request.args.get('code')  # Optional: filter by single stock
-    try:
-        # Get fetch log for recent fetches
-        fetch_log = _cache.get_fetch_log(code=code, limit=200)
+    # Get fetch log for recent fetches
+    fetch_log = _cache.get_fetch_log(code=code, limit=200)
 
-        # Build coverage map: keep the most recent entry per (code, kline_type)
-        coverage = {}
-        if not fetch_log.empty:
-            for _, row in fetch_log.iterrows():
-                key = f"{row['code']}_{row['kline_type']}"
-                existing = coverage.get(key)
-                if existing is None or row['fetch_time'] > existing['last_fetch']:
-                    coverage[key] = {
-                        'code': row['code'],
-                        'kline_type': row['kline_type'],
-                        'last_fetch': row['fetch_time'],
-                        'record_count': row['record_count'],
-                        'status': row['status'],
-                    }
+    # Build coverage map: keep the most recent entry per (code, kline_type)
+    coverage = {}
+    if not fetch_log.empty:
+        for _, row in fetch_log.iterrows():
+            key = f"{row['code']}_{row['kline_type']}"
+            existing = coverage.get(key)
+            if existing is None or row['fetch_time'] > existing['last_fetch']:
+                coverage[key] = {
+                    'code': row['code'],
+                    'kline_type': row['kline_type'],
+                    'last_fetch': row['fetch_time'],
+                    'record_count': row['record_count'],
+                    'status': row['status'],
+                }
 
-        return jsonify(api_success({
-            "data": list(coverage.values()),
-            "total": len(coverage)
-        }))
-    except Exception as e:
-        logger.error(f"Data coverage error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
+    return jsonify(api_success({
+        "data": list(coverage.values()),
+        "total": len(coverage)
+    }))
 
 
 # ===== 一键回测 =====
@@ -662,16 +674,14 @@ def get_backtest_status():
 
 
 @data_ops_bp.route('/api/backtest_results')
+@handle_api_exceptions
 def get_backtest_results():
     """获取回测结果"""
     code = request.args.get('code')
     strategy = request.args.get('strategy')
-    try:
-        df = _cache.get_backtest_results(strategy, code)
-        records = df.to_dict('records') if not df.empty else []
-        return jsonify(api_success(records))
-    except Exception as e:
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
+    df = _cache.get_backtest_results(strategy, code)
+    records = df.to_dict('records') if not df.empty else []
+    return jsonify(api_success(records))
 
 
 @data_ops_bp.route('/api/kline_types')
@@ -736,126 +746,114 @@ def search_stocks():
 # ===== 股票数据统计 =====
 
 @data_ops_bp.route('/api/data_stats/<code>')
+@handle_api_exceptions
 def get_data_stats(code):
     """
     获取股票数据统计信息
     返回各K线类型的数据条数、最新/最早日期等
     """
-    try:
-        stats = _cache.get_stock_data_stats(code)
-        return jsonify(api_success(stats))
-    except Exception as e:
-        logger.error(f"Get data stats error for {code}: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
+    stats = _cache.get_stock_data_stats(code)
+    return jsonify(api_success(stats))
 
 
 # ===== 删除股票 =====
 
 @data_ops_bp.route('/api/stocks/<code>', methods=['DELETE'])
+@handle_api_exceptions
 def delete_stock(code):
     """
     删除股票及其所有相关数据
     1. 调用 _cache.delete_stock_cascade 删除数据库数据
     2. 从 stocks.json 配置中移除
     """
+    # 1. 删除数据库中的所有相关数据
+    deleted = _cache.delete_stock_cascade(code)
+
+    # 2. 从 stocks.json 配置中移除（config 写失败不影响主流程）
     try:
-        # 1. 删除数据库中的所有相关数据
-        deleted = _cache.delete_stock_cascade(code)
-        
-        # 2. 从 stocks.json 配置中移除
-        try:
-            stocks = load_stocks()
-            # 根据 code 查找对应的 stock name
-            stock_name = None
-            for name, info in stocks.items():
-                if info.get('code') == code:
-                    stock_name = name
-                    break
-            
-            if stock_name:
-                del stocks[stock_name]
-                save_stocks(stocks)
-                logger.info(f"Removed {stock_name} ({code}) from stocks.json")
-        except Exception as config_err:
-            logger.warning(f"Failed to remove {code} from stocks.json: {config_err}")
-            # 不影响数据库删除的成功
-        
-        return jsonify(api_success({
-            "message": f"股票 {code} 及其所有数据已删除",
-            "deleted": deleted
-        }))
-    except Exception as e:
-        logger.error(f"Delete stock error for {code}: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
+        stocks = load_stocks()
+        stock_name = None
+        for name, info in stocks.items():
+            if info.get('code') == code:
+                stock_name = name
+                break
+
+        if stock_name:
+            del stocks[stock_name]
+            save_stocks(stocks)
+            logger.info(f"Removed {stock_name} ({code}) from stocks.json")
+    except Exception as config_err:
+        logger.warning(f"Failed to remove {code} from stocks.json: {config_err}")
+
+    return jsonify(api_success({
+        "message": f"股票 {code} 及其所有数据已删除",
+        "deleted": deleted
+    }))
 
 
 # ===== 市场快照（实时行情） =====
 
 @data_ops_bp.route('/api/market_snapshot', methods=['GET', 'POST'])
+@handle_api_exceptions
 def market_snapshot():
     """
     获取股票实时行情快照
-    
+
     GET: ?codes=SH.601138,SZ.002594
     POST: { "codes": ["SH.601138", "SZ.002594"] }
-    
+
     返回每只股票的: 最新价, 涨跌幅, 涨跌额, 成交量, 成交额, 开盘价, 昨收价, 最高, 最低
-    
+
     限制: 最多400只股票/次, 60次/30秒
     """
-    try:
-        codes = []
-        if request.method == 'POST':
-            body = request.get_json() or {}
-            codes = body.get('codes', [])
-        else:
-            codes_str = request.args.get('codes', '')
-            if codes_str:
-                codes = [c.strip() for c in codes_str.split(',') if c.strip()]
-        
-        if not codes:
-            return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "No stock codes provided"))
-        
-        # Futu API 限制: 最多400只/次
-        codes = codes[:400]
-        
-        client = _futu_client_getter()
-        ok, df = client.get_market_snapshot(codes)
-        
-        if not ok or df.empty:
-            return jsonify(api_error(ApiErrorCode.EXTERNAL_SERVICE_ERROR, "Failed to get market snapshot", []))
-        
-        results = []
-        for _, row in df.iterrows():
-            code = str(row.get('code', ''))
-            name = str(row.get('name', ''))
-            last_price = float(row.get('last_price', 0))
-            prev_close = float(row.get('last_close', row.get('prev_close_price', 0)))
-            open_price = float(row.get('open_price', row.get('open', 0)))
-            high_price = float(row.get('high_price', row.get('high', 0)))
-            low_price = float(row.get('low_price', row.get('low', 0)))
-            volume = float(row.get('volume', 0))
-            turnover = float(row.get('turnover', 0))
-            
-            change = last_price - prev_close if prev_close > 0 else 0
-            change_percent = (change / prev_close * 100) if prev_close > 0 else 0
-            
-            results.append({
-                'code': code,
-                'name': name,
-                'price': last_price,
-                'open': open_price,
-                'high': high_price,
-                'low': low_price,
-                'prevClose': prev_close,
-                'change': round(change, 4),
-                'changePercent': round(change_percent, 2),
-                'volume': volume,
-                'turnover': turnover,
-            })
-        
-        return jsonify(api_success(results))
-    
-    except Exception as e:
-        logger.error(f"Market snapshot error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e), []))
+    codes = []
+    if request.method == 'POST':
+        body = request.get_json() or {}
+        codes = body.get('codes', [])
+    else:
+        codes_str = request.args.get('codes', '')
+        if codes_str:
+            codes = [c.strip() for c in codes_str.split(',') if c.strip()]
+
+    if not codes:
+        return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "No stock codes provided"))
+
+    # Futu API 限制: 最多400只/次
+    codes = codes[:400]
+
+    client = _futu_client_getter()
+    ok, df = client.get_market_snapshot(codes)
+
+    if not ok or df.empty:
+        return jsonify(api_error(ApiErrorCode.EXTERNAL_SERVICE_ERROR, "Failed to get market snapshot", []))
+
+    results = []
+    for _, row in df.iterrows():
+        code = str(row.get('code', ''))
+        name = str(row.get('name', ''))
+        last_price = float(row.get('last_price', 0))
+        prev_close = float(row.get('last_close', row.get('prev_close_price', 0)))
+        open_price = float(row.get('open_price', row.get('open', 0)))
+        high_price = float(row.get('high_price', row.get('high', 0)))
+        low_price = float(row.get('low_price', row.get('low', 0)))
+        volume = float(row.get('volume', 0))
+        turnover = float(row.get('turnover', 0))
+
+        change = last_price - prev_close if prev_close > 0 else 0
+        change_percent = (change / prev_close * 100) if prev_close > 0 else 0
+
+        results.append({
+            'code': code,
+            'name': name,
+            'price': last_price,
+            'open': open_price,
+            'high': high_price,
+            'low': low_price,
+            'prevClose': prev_close,
+            'change': round(change, 4),
+            'changePercent': round(change_percent, 2),
+            'volume': volume,
+            'turnover': turnover,
+        })
+
+    return jsonify(api_success(results))

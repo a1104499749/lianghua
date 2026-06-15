@@ -777,7 +777,7 @@ ws://<host>:<port>/ws
 | 字段 | 类型 | 必填 | 默认值 | 说明 |
 |------|------|------|--------|------|
 | `code` | string | 是 | - | 股票代码 |
-| `kline_types` | string[] | 否 | `COMMON_KLINE_TYPES` | K 线类型列表 |
+| `kline_types` | string[] | 否 | `KLINE_TYPE_PRIORITY` | K 线类型列表 |
 | `start` | string | 否 | 一年前 | 起始日期 |
 | `end` | string | 否 | 今天 | 结束日期 |
 
