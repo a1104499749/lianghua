@@ -18,6 +18,7 @@ import Pagination from '@mui/material/Pagination';
 import Alert from '@mui/material/Alert';
 import { COLORS } from '@/config/constants';
 import { useStockStore } from '@/stores/useStockStore';
+import { useAppStore } from '@/stores/useAppStore';
 import { useTrades, useTradeSummary, useHoldings, useSyncTrades } from '../hooks/useTrades';
 import tradeService from '@/services/tradeService';
 import type { TradeRecord, HoldingRecord, TradeFilter, ByStockItem, TradeCategory, TradeView } from '@/types/trade';
@@ -54,6 +55,15 @@ export default function TradePanel() {
   const { data: holdings, isLoading: holdingsLoading } = useHoldings();
   const syncMutation = useSyncTrades();
 
+  /**
+   * Internal state for "查看明细" drill-down.
+   * Decouples the by-stock detail filter from the global `currentStock`
+   * (which is owned by KLineView and used for the chart's primary symbol).
+   * Clicking "查看明细" sets this code and switches to the details view;
+   * the table then fetches trades filtered by this code only.
+   */
+  const [detailCode, setDetailCode] = useState<string | null>(null);
+
   // v1.1: 首载自动同步（数据库为空时从 JSON 文件同步）
   const autoSyncedRef = useRef(false);
   const [autoSyncMessage, setAutoSyncMessage] = useState<string>('');
@@ -88,6 +98,14 @@ export default function TradePanel() {
   const [filteredData, setFilteredData] = useState<FilteredTradeResponse | null>(null);
   const [filterLoading, setFilterLoading] = useState(false);
   const [useFilter, setUseFilter] = useState(false);
+
+  // Detail (single-stock) trades query — triggered only when drill-down is active
+  const {
+    data: detailTradesData,
+    isLoading: detailLoading,
+  } = useTrades(
+    detailCode ? { code: detailCode, pageSize: PAGE_SIZE } : { pageSize: 0 },
+  );
 
   // By-stock data state
   const [byStockData, setByStockData] = useState<ByStockItem[]>([]);
@@ -172,25 +190,51 @@ export default function TradePanel() {
   }, []);
 
   // Handle view detail button click in ByStockTable
+  // Switches to the details view and drills down to the clicked stock.
+  // Uses internal `detailCode` state (not the global currentStock) so the
+  // K-line chart's primary symbol is not affected by table drill-downs.
   const handleViewDetail = useCallback((code: string) => {
     setCategory('all');
     setStartDate('');
     setEndDate('');
-    setPage(1);
-    // Switch to trades view with this stock's code
-    // Note: we need to set currentStock in the store
-    useStockStore.getState().setCurrentStock(code);
+    setUseFilter(false);
+    setDetailCode(code);
     setView('details');
   }, []);
 
-  // Display data: use filtered if active, otherwise fallback to React Query data
-  const displayTrades = useFilter && filteredData
-    ? filteredData.trades
-    : tradesData?.trades ?? [];
-  const totalPages = useFilter && filteredData
-    ? Math.ceil(filteredData.total / PAGE_SIZE)
-    : 1;
-  const displayLoading = useFilter ? filterLoading : tradesLoading;
+  /**
+   * Handle "K线叠加" button click in ByStockTable.
+   * Switches the K-line chart's primary symbol to the clicked stock and
+   * navigates to the K-line module so the user immediately sees the chart.
+   * Also clears any active drill-down so the trade table returns to its
+   * normal "by-stock" state.
+   */
+  const handleViewKline = useCallback((code: string, _name: string) => {
+    setDetailCode(null);
+    useStockStore.getState().setCurrentStock(code);
+    useAppStore.getState().setCurrentPage('indicators');
+  }, []);
+
+  // Display data resolution:
+  //   1) detailCode active     → server-filtered trades for that code
+  //   2) useFilter active      → user-applied category / date filter
+  //   3) default               → unfiltered recent trades
+  const detailTrades: TradeRecord[] = detailTradesData?.trades ?? [];
+  const displayTrades = detailCode
+    ? detailTrades
+    : useFilter && filteredData
+      ? filteredData.trades
+      : tradesData?.trades ?? [];
+  const totalPages = detailCode
+    ? 1
+    : useFilter && filteredData
+      ? Math.ceil(filteredData.total / PAGE_SIZE)
+      : 1;
+  const displayLoading = detailCode
+    ? detailLoading
+    : useFilter
+      ? filterLoading
+      : tradesLoading;
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, height: '100%' }}>
@@ -258,7 +302,11 @@ export default function TradePanel() {
             <Button
               size="small"
               variant={view === 'details' ? 'contained' : 'outlined'}
-              onClick={() => setView('details')}
+              onClick={() => {
+                setView('details');
+                // Switching to details manually clears any drill-down filter
+                setDetailCode(null);
+              }}
               sx={{ flex: 1, fontSize: 11 }}
             >
               交易明细
@@ -280,6 +328,34 @@ export default function TradePanel() {
               按股票统计
             </Button>
           </Box>
+
+          {/* Drill-down banner: shown when viewing a single stock's detail */}
+          {view === 'details' && detailCode && (
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 1,
+                p: 0.75,
+                borderRadius: 1,
+                bgcolor: `${COLORS.accentPrimary}10`,
+                border: `1px solid ${COLORS.accentPrimary}40`,
+                flexShrink: 0,
+              }}
+            >
+              <Typography sx={{ fontSize: 11, color: COLORS.textPrimary }}>
+                正在查看 <strong style={{ fontFamily: 'monospace' }}>{detailCode}</strong> 的交易明细（共 {displayTrades.length} 笔）
+              </Typography>
+              <Button
+                size="small"
+                onClick={() => setDetailCode(null)}
+                sx={{ fontSize: 11, minWidth: 0, px: 1 }}
+              >
+                返回全部
+              </Button>
+            </Box>
+          )}
 
           <Divider />
 
@@ -344,6 +420,7 @@ export default function TradePanel() {
                 <ByStockTable
                   data={byStockData}
                   onViewDetail={handleViewDetail}
+                  onViewKline={handleViewKline}
                 />
               ) : (
                 <EmptyState text="暂无按股票统计数据" />

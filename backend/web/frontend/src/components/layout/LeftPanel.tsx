@@ -1,12 +1,13 @@
 /**
- * LeftPanel - Stock list + holdings + search + OHLCV snapshot + 9-module navigation.
+ * LeftPanel - Stock list + holdings + search + OHLCV snapshot + 6-module navigation.
  * Width: 240px.
  *
  * Structure:
  *   - Tab navigation: 自选股 / 持仓 / custom portfolios
  *   - StockList or HoldingsList based on active tab (collapsible)
  *   - OHLCV snapshot for active stock
- *   - 9 functional module navigation items
+ *   - 6 functional module navigation items (K线工作台 / 因子中心 / 策略实验室 /
+ *     风险仪表盘 / 交易账本 / 财务看板)
  */
 
 import { useState, useEffect, useCallback } from 'react';
@@ -32,13 +33,10 @@ import { klineService } from '@/services/klineService';
 import type { StockInfo } from '@/types/stock';
 import {
   TrendingUp,
-  BarChart,
-  WarningAmber,
-  PieChart,
+  Science,
+  Biotech,
   Shield,
-  Calculate,
-  WorkOutline,
-  AccountBalance,
+  AccountBalanceWallet,
   Assessment,
 } from '@mui/icons-material';
 
@@ -54,17 +52,18 @@ const BUILT_IN_TABS: PortfolioTab[] = [
   { id: 'holdings', label: '持仓' },
 ];
 
-/** 9 functional module navigation items (per 消费端UI设计规范.md) */
+/**
+ * 6 functional module navigation items per docs/ui/03_UI详细设计与实施路线图.md §1.1.
+ * Replaces the previous 9-module layout (split: stats / factor / evaluation / alerts
+ * were consolidated into the 因子中心 hub).
+ */
 const MODULES = [
-  { id: 'indicators', label: 'K线分析', icon: TrendingUp },
-  { id: 'backtest', label: '策略回测', icon: BarChart },
-  { id: 'alerts', label: '预警系统', icon: WarningAmber },
-  { id: 'stats', label: '因子统计', icon: PieChart },
-  { id: 'factor', label: '因子分析', icon: Calculate },
-  { id: 'evaluation', label: '信号评测', icon: Assessment },
-  { id: 'risk', label: '风险管理', icon: Shield },
-  { id: 'trades', label: '交易记录', icon: WorkOutline },
-  { id: 'finance', label: '财务数据', icon: AccountBalance },
+  { id: 'indicators',  label: 'K线工作台',  icon: TrendingUp },
+  { id: 'factor-hub',  label: '因子中心',    icon: Biotech },
+  { id: 'backtest',    label: '策略实验室',  icon: Science },
+  { id: 'risk',        label: '风险仪表盘',  icon: Shield },
+  { id: 'trades',      label: '交易账本',    icon: AccountBalanceWallet },
+  { id: 'finance',     label: '财务看板',    icon: Assessment },
 ] as const;
 
 export default function LeftPanel() {

@@ -5,10 +5,12 @@ Virtual Bar - 维护"未完成 K 线"的状态机 (V2 §5.2)
 - 累积 tick 数据到 current_bar
 - 检测 4 类异动事件
 - 提供 K 线收盘时的定稿方法
+- 异动类事件 cooldown 去重（实操手册 v1.1 §7.6 / 消费端规范 v1.1.1 §6.5）
 """
 from __future__ import annotations
 
 import logging
+import time as _time
 from typing import Optional, List, Dict, Any
 from datetime import datetime
 import pandas as pd
@@ -23,7 +25,15 @@ class VirtualBar:
     - 盘前（9:30 前）→ 当前 tick 累积成新 K 线
     - 盘中（9:30-15:00）→ 当前 K 线累积 ticks，每 3s 检测一次
     - 收盘（15:00 后）→ 当前 K 线定稿写入盘后库
+
+    Cooldown（异动类去重）：
+    - 同一 (sub_type, direction) 在 30s 内不重复触发
+    - 实操手册 v1.1 §7.6 / 消费端 UI 规范 v1.1.1 §6.5
+    - 解决 `virtual_bar.py:on_tick()` 异动事件无 cooldown 去重 的问题
     """
+
+    # 异动类 cooldown 秒数（按秒数计）
+    ABNORMAL_COOLDOWN_SECONDS = 30
 
     def __init__(self, code: str, kline_type: str):
         self.code = code
@@ -38,6 +48,27 @@ class VirtualBar:
         self.jump_threshold_pct: float = 3.0  # 单 tick 价格变化 > 3%
         self.volume_surge_multiplier: float = 5.0  # 5 分钟均量倍数
         self.order_sweep_ratio: float = 0.8  # 主动买入占比 > 80%
+        # 异动类 cooldown 状态：(sub_type, direction) -> last_trigger_monotonic_ts
+        # 用 monotonic 时钟避免 wall clock 跳变影响
+        self._last_abnormal_ts: Dict[tuple, float] = {}
+
+    def _cooldown_blocked(self, sub_type: str, direction: int) -> bool:
+        """判断当前异动事件是否在 cooldown 窗口内
+
+        Returns:
+            True  → 仍处于 cooldown，应丢弃
+            False → 不在 cooldown，允许触发
+        """
+        key = (sub_type, direction)
+        now = _time.monotonic()
+        last = self._last_abnormal_ts.get(key)
+        if last is None:
+            return False
+        return (now - last) < self.ABNORMAL_COOLDOWN_SECONDS
+
+    def _mark_cooldown(self, sub_type: str, direction: int) -> None:
+        """记录 cooldown 触发时间戳"""
+        self._last_abnormal_ts[(sub_type, direction)] = _time.monotonic()
 
     def on_tick(self, tick: Dict[str, Any]) -> List[Dict[str, Any]]:
         """处理一个 tick，返回触发的异动事件列表
@@ -106,89 +137,99 @@ class VirtualBar:
             change_pct = abs((price - self.last_close) / self.last_close * 100)
             if change_pct >= self.jump_threshold_pct:
                 direction = 1 if price > self.last_close else -1
-                events.append({
-                    "code": self.code,
-                    "kline_type": self.kline_type,
-                    "sub_type": "abnormal_jump",
-                    "value": change_pct,
-                    "tick_time": timestamp,
-                    "direction": direction,
-                    "raw_data": {
-                        "last_close": self.last_close,
-                        "current_price": price,
-                        "change_pct": change_pct,
-                    }
-                })
+                if not self._cooldown_blocked("abnormal_jump", direction):
+                    self._mark_cooldown("abnormal_jump", direction)
+                    events.append({
+                        "code": self.code,
+                        "kline_type": self.kline_type,
+                        "sub_type": "abnormal_jump",
+                        "value": change_pct,
+                        "tick_time": timestamp,
+                        "direction": direction,
+                        "raw_data": {
+                            "last_close": self.last_close,
+                            "current_price": price,
+                            "change_pct": change_pct,
+                        }
+                    })
 
         # 3. 检测 volume_surge
         if self.volume_5min_ma > 0 and volume > 0:
             ratio = volume / self.volume_5min_ma if self.volume_5min_ma > 0 else 0
             if ratio >= self.volume_surge_multiplier:
-                events.append({
-                    "code": self.code,
-                    "kline_type": self.kline_type,
-                    "sub_type": "volume_surge",
-                    "value": ratio,
-                    "tick_time": timestamp,
-                    "direction": 0,
-                    "raw_data": {
-                        "current_volume": volume,
-                        "5min_avg_volume": self.volume_5min_ma,
-                        "ratio": ratio,
-                    }
-                })
+                if not self._cooldown_blocked("volume_surge", 0):
+                    self._mark_cooldown("volume_surge", 0)
+                    events.append({
+                        "code": self.code,
+                        "kline_type": self.kline_type,
+                        "sub_type": "volume_surge",
+                        "value": ratio,
+                        "tick_time": timestamp,
+                        "direction": 0,
+                        "raw_data": {
+                            "current_volume": volume,
+                            "5min_avg_volume": self.volume_5min_ma,
+                            "ratio": ratio,
+                        }
+                    })
 
         # 4. 检测 order_sweep
         if self.current_bar and self.current_bar["volume"] > 0:
             sweep_ratio = self.current_bar["active_buy_vol"] / self.current_bar["volume"]
             if sweep_ratio >= self.order_sweep_ratio:
-                events.append({
-                    "code": self.code,
-                    "kline_type": self.kline_type,
-                    "sub_type": "order_sweep",
-                    "value": sweep_ratio,
-                    "tick_time": timestamp,
-                    "direction": 1,
-                    "raw_data": {
-                        "active_buy_vol": self.current_bar["active_buy_vol"],
-                        "total_volume": self.current_bar["volume"],
-                        "ratio": sweep_ratio,
-                    }
-                })
+                if not self._cooldown_blocked("order_sweep", 1):
+                    self._mark_cooldown("order_sweep", 1)
+                    events.append({
+                        "code": self.code,
+                        "kline_type": self.kline_type,
+                        "sub_type": "order_sweep",
+                        "value": sweep_ratio,
+                        "tick_time": timestamp,
+                        "direction": 1,
+                        "raw_data": {
+                            "active_buy_vol": self.current_bar["active_buy_vol"],
+                            "total_volume": self.current_bar["volume"],
+                            "ratio": sweep_ratio,
+                        }
+                    })
 
         # 5. 检测 price_limit（涨跌停 - 简化版：变化率 >= 9.5%）
         if self.last_close is not None and self.last_close > 0:
             change_pct = (price - self.last_close) / self.last_close * 100
             if change_pct >= 9.5:
-                events.append({
-                    "code": self.code,
-                    "kline_type": self.kline_type,
-                    "sub_type": "price_limit",
-                    "value": change_pct,
-                    "tick_time": timestamp,
-                    "direction": 1,
-                    "raw_data": {
-                        "last_close": self.last_close,
-                        "current_price": price,
-                        "change_pct": change_pct,
-                        "limit_type": "limit_up",
-                    }
-                })
+                if not self._cooldown_blocked("price_limit", 1):
+                    self._mark_cooldown("price_limit", 1)
+                    events.append({
+                        "code": self.code,
+                        "kline_type": self.kline_type,
+                        "sub_type": "price_limit",
+                        "value": change_pct,
+                        "tick_time": timestamp,
+                        "direction": 1,
+                        "raw_data": {
+                            "last_close": self.last_close,
+                            "current_price": price,
+                            "change_pct": change_pct,
+                            "limit_type": "limit_up",
+                        }
+                    })
             elif change_pct <= -9.5:
-                events.append({
-                    "code": self.code,
-                    "kline_type": self.kline_type,
-                    "sub_type": "price_limit",
-                    "value": change_pct,
-                    "tick_time": timestamp,
-                    "direction": -1,
-                    "raw_data": {
-                        "last_close": self.last_close,
-                        "current_price": price,
-                        "change_pct": change_pct,
-                        "limit_type": "limit_down",
-                    }
-                })
+                if not self._cooldown_blocked("price_limit", -1):
+                    self._mark_cooldown("price_limit", -1)
+                    events.append({
+                        "code": self.code,
+                        "kline_type": self.kline_type,
+                        "sub_type": "price_limit",
+                        "value": change_pct,
+                        "tick_time": timestamp,
+                        "direction": -1,
+                        "raw_data": {
+                            "last_close": self.last_close,
+                            "current_price": price,
+                            "change_pct": change_pct,
+                            "limit_type": "limit_down",
+                        }
+                    })
 
         return events
 
@@ -229,3 +270,4 @@ class VirtualBar:
         self.recent_volumes = []
         self.tick_count = 0
         self.last_tick_time = None
+        self._last_abnormal_ts.clear()

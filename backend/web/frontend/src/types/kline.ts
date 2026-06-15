@@ -105,6 +105,23 @@ export interface TradeMarker {
   text: string;
 }
 
+/** Risk marker source categorization — controls marker color in the chart. */
+export type RiskMarkerKind = 'stop_loss' | 'take_profit' | 'position_limit' | 'drawdown' | 'event';
+
+/** Risk event marker shown on the K-line (stop-loss trigger, take-profit, etc.). */
+export interface RiskMarker {
+  /** Unique id (e.g. risk-rule id + time_key) */
+  id: string;
+  time_key: string;
+  kind: RiskMarkerKind;
+  /** Human-readable label, e.g. "止损触发 -3.5%" */
+  text: string;
+  /** Optional override; defaults are derived from `kind`. */
+  color?: string;
+  shape?: TradeMarker['shape'];
+  position?: TradeMarker['position'];
+}
+
 /** Overlay stock state for chart comparison */
 export interface OverlayStockState {
   code: string;

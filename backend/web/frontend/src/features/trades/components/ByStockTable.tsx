@@ -3,12 +3,11 @@
  *
  * Features:
  * - Columns: 代码, 名称, 交易次数, 买入金额, 卖出金额, 净额, 操作
- * - "查看明细" button: view trade details for this stock
- * - "K线叠加" button: disabled (future feature)
+ * - "查看明细" button: drill into this stock's trade records
+ * - "K线叠加" button: switch to K-line workspace centered on this stock
  */
 
 import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -16,7 +15,7 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Button from '@mui/material/Button';
-import Tooltip from '@mui/material/Tooltip';
+import ShowChartIcon from '@mui/icons-material/ShowChart';
 import { COLORS } from '@/config/constants';
 import type { ByStockItem } from '@/types/trade';
 
@@ -25,8 +24,8 @@ interface ByStockTableProps {
   data: ByStockItem[];
   /** Callback when user clicks "查看明细" */
   onViewDetail: (code: string) => void;
-  /** Callback when user clicks "K线叠加" (future) */
-  onViewKline?: (code: string) => void;
+  /** Callback when user clicks "K线叠加" — switches the K-line chart's primary symbol */
+  onViewKline: (code: string, name: string) => void;
 }
 
 /**
@@ -96,19 +95,15 @@ export function ByStockTable({ data, onViewDetail, onViewKline }: ByStockTablePr
                     >
                       查看明细
                     </Button>
-                    <Tooltip title="即将推出" placement="top">
-                      <span>
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          disabled
-                          onClick={() => onViewKline?.(item.code)}
-                          sx={{ fontSize: 10, py: 0.25, minWidth: 48, height: 24 }}
-                        >
-                          K线叠加
-                        </Button>
-                      </span>
-                    </Tooltip>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      startIcon={<ShowChartIcon sx={{ fontSize: 12 }} />}
+                      onClick={() => onViewKline(item.code, item.name)}
+                      sx={{ fontSize: 10, py: 0.25, minWidth: 48, height: 24 }}
+                    >
+                      K线叠加
+                    </Button>
                   </Box>
                 </TableCell>
               </TableRow>

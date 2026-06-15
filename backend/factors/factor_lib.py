@@ -25,6 +25,8 @@ import numpy as np
 import pandas as pd
 from typing import Optional, Dict, List
 
+import talib
+
 
 # ============================================================
 # A. 价格动量 (8个)
@@ -176,18 +178,14 @@ def compute_vol_trend_5_20(df: pd.DataFrame) -> pd.Series:
 # ============================================================
 
 def compute_atr_14(df: pd.DataFrame) -> pd.Series:
-    """14日真实波幅 (Wilder 平滑)"""
-    high = df['high'].astype(float)
-    low = df['low'].astype(float)
-    close = df['close'].astype(float)
-    prev_close = close.shift(1)
-    tr1 = high - low
-    tr2 = (high - prev_close).abs()
-    tr3 = (low - prev_close).abs()
-    tr = pd.concat([tr1, tr2, tr3], axis=1).max(axis=1)
-    # Wilder 平滑: alpha = 1/14
-    atr = tr.ewm(alpha=1.0 / 14, min_periods=14, adjust=False).mean()
-    return atr
+    """14日真实波幅 (直接调用 TA-Lib ATR)"""
+    atr = talib.ATR(
+        df['high'].astype(float).values,
+        df['low'].astype(float).values,
+        df['close'].astype(float).values,
+        14
+    )
+    return pd.Series(atr, index=df.index)
 
 
 def compute_std_20(df: pd.DataFrame) -> pd.Series:
@@ -222,58 +220,43 @@ def compute_max_dd_20(df: pd.DataFrame) -> pd.Series:
 # ============================================================
 
 def compute_rsi_14(df: pd.DataFrame, period: int = 14) -> pd.Series:
-    """14日 RSI (Wilder 平滑)"""
-    close = df['close'].astype(float)
-    delta = close.diff()
-    gain = delta.where(delta > 0, 0.0)
-    loss = (-delta).where(delta < 0, 0.0)
-    avg_gain = gain.ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean()
-    avg_loss = loss.ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean()
-    rs = avg_gain / avg_loss.replace(0, np.nan)
-    rsi = 100.0 - 100.0 / (1.0 + rs)
-    return rsi.fillna(100.0)
+    """14日 RSI (直接调用 TA-Lib)"""
+    rsi = talib.RSI(df['close'].astype(float).values, period)
+    return pd.Series(rsi, index=df.index)
 
 
 def compute_macd_dif(df: pd.DataFrame, fast: int = 12, slow: int = 26) -> pd.Series:
-    """MACD 快线 = EMA12 - EMA26"""
-    close = df['close'].astype(float)
-    ema_fast = close.ewm(span=fast, adjust=False).mean()
-    ema_slow = close.ewm(span=slow, adjust=False).mean()
-    return ema_fast - ema_slow
+    """MACD 快线 = TA-Lib MACD[0]"""
+    dif, _, _ = talib.MACD(df['close'].astype(float).values, fast, slow, 9)
+    return pd.Series(dif, index=df.index)
 
 
 def compute_macd_dea(df: pd.DataFrame, signal: int = 9) -> pd.Series:
-    """MACD 慢线 = EMA(DIF, 9)（依赖 MACD_DIF 因子）"""
-    if 'MACD_DIF' in df.columns:
-        dif = df['MACD_DIF']
-    else:
-        dif = compute_macd_dif(df)
-    return dif.ewm(span=signal, adjust=False).mean()
+    """MACD 慢线 = TA-Lib MACD[1] (signal line)"""
+    _, dea, _ = talib.MACD(df['close'].astype(float).values, 12, 26, signal)
+    return pd.Series(dea, index=df.index)
 
 
 def compute_kdj_k(df: pd.DataFrame, n: int = 9, m1: int = 3) -> pd.Series:
-    """KDJ K 值"""
-    high = df['high'].astype(float)
-    low = df['low'].astype(float)
-    close = df['close'].astype(float)
-    lowest_low = low.rolling(window=n, min_periods=n).min()
-    highest_high = high.rolling(window=n, min_periods=n).max()
-    hl_range = highest_high - lowest_low
-    rsv = ((close - lowest_low) / hl_range.replace(0, np.nan)) * 100
-    rsv = rsv.fillna(50)
-    # K = SMA(RSV, 3, 1) = ewm(alpha=1/3)
-    k = rsv.ewm(alpha=1.0 / m1, adjust=False).mean()
-    return k
+    """KDJ K 值 (直接调用 TA-Lib STOCH)"""
+    k, _ = talib.STOCH(
+        df['high'].astype(float).values,
+        df['low'].astype(float).values,
+        df['close'].astype(float).values,
+        n, m1, 0, 3, 0  # fastk_period=n, slowk_period=m1, slowk_matype=0, slowd_period=3, slowd_matype=0
+    )
+    return pd.Series(k, index=df.index)
 
 
 def compute_kdj_d(df: pd.DataFrame, m2: int = 3) -> pd.Series:
-    """KDJ D 值（依赖 KDJ_K 因子）"""
-    if 'KDJ_K' in df.columns:
-        k = df['KDJ_K']
-    else:
-        k = compute_kdj_k(df)
-    d = k.ewm(alpha=1.0 / m2, adjust=False).mean()
-    return d
+    """KDJ D 值 (直接调用 TA-Lib STOCH)"""
+    _, d = talib.STOCH(
+        df['high'].astype(float).values,
+        df['low'].astype(float).values,
+        df['close'].astype(float).values,
+        9, 3, 0, m2, 0  # fastk_period=9, slowk_period=3, slowk_matype=0, slowd_period=m2, slowd_matype=0
+    )
+    return pd.Series(d, index=df.index)
 
 
 # ============================================================

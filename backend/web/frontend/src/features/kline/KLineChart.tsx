@@ -33,7 +33,7 @@ import {
   type SeriesDefinition,
   type DeepPartial,
 } from 'lightweight-charts';
-import type { KLineDataPoint, TradeMarker, CrosshairDataPoint, CrosshairIndicatorValue } from '@/types/kline';
+import type { KLineDataPoint, TradeMarker, CrosshairDataPoint, CrosshairIndicatorValue, RiskMarker } from '@/types/kline';
 import CrosshairLabels, { type CrosshairLabelsHandle, type CrosshairLabelItem } from './components/CrosshairLabels';
 import { DEFAULT_KLINE_CONFIG } from '@/types/kline';
 import { COLORS } from '@/config/constants';
@@ -48,7 +48,7 @@ import type { IndependentIndicatorResult } from './useIndicatorCalculation';
 
 /** Lightweight-charts compatible marker format (LWC v5 supports these 4 shapes) */
 interface LWCMarker {
-  time: string;
+  time: Time;
   position: 'aboveBar' | 'belowBar' | 'inBar';
   color: string;
   shape: 'arrowUp' | 'arrowDown' | 'circle' | 'square';
@@ -69,6 +69,8 @@ interface KLineChartProps {
   showVolume?: boolean;
   overlayLines?: IndicatorLineSeries[];
   markers?: TradeMarker[];
+  /** Risk event markers (stop-loss / take-profit / position-limit) — distinct color band. */
+  riskMarkers?: RiskMarker[];
   chartType?: ChartTypeVariant;
   chartContainerRef?: React.RefObject<HTMLDivElement>;
   onCrosshairUpdate?: (data: CrosshairDataPoint | null) => void;
@@ -86,15 +88,40 @@ interface KLineChartProps {
 
 /**
  * Convert TradeMarker[] to lightweight-charts marker format.
+ * `time` is a polymorphic LWC Time (string for daily+, UTCTimestamp for intraday),
+ * so we keep its inferred type and let LWC narrow internally.
  */
 function toLightweightMarkers(markers: TradeMarker[]): LWCMarker[] {
   return markers.map((m) => ({
-    time: toLwcTime(m.time_key) as string,
+    time: toLwcTime(m.time_key),
     position: m.position,
     color: m.color,
     shape: m.shape,
     text: m.text,
   }));
+}
+
+/** Per-kind default visual style for risk markers. */
+const RISK_MARKER_STYLE: Record<RiskMarker['kind'], { color: string; shape: TradeMarker['shape']; position: TradeMarker['position'] }> = {
+  stop_loss:     { color: '#ef4444', shape: 'arrowDown', position: 'aboveBar' },
+  take_profit:   { color: '#22c55e', shape: 'arrowUp',   position: 'belowBar' },
+  position_limit:{ color: '#f59e0b', shape: 'square',    position: 'aboveBar' },
+  drawdown:      { color: '#dc2626', shape: 'circle',    position: 'aboveBar' },
+  event:         { color: '#a855f7', shape: 'circle',    position: 'aboveBar' },
+};
+
+/** Project RiskMarker[] onto the standard TradeMarker shape used by LWC. */
+export function riskToTradeMarkers(markers: RiskMarker[]): TradeMarker[] {
+  return markers.map((m) => {
+    const style = RISK_MARKER_STYLE[m.kind] ?? RISK_MARKER_STYLE.event;
+    return {
+      time_key: m.time_key,
+      color: m.color ?? style.color,
+      shape: m.shape ?? style.shape,
+      position: m.position ?? style.position,
+      text: m.text,
+    };
+  });
 }
 
 /**
@@ -145,6 +172,7 @@ const KLineChart: React.FC<KLineChartProps> = ({
   showVolume = true,
   overlayLines = [],
   markers = [],
+  riskMarkers = [],
   chartType = 'candlestick',
   chartContainerRef,
   onCrosshairUpdate,
@@ -203,7 +231,10 @@ const KLineChart: React.FC<KLineChartProps> = ({
   const viewportFetchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   const visibleRangeRef = useRef<{ high: number; low: number } | undefined>(undefined);
-  
+
+  // ── Stats overlay (subscription hoisted to top so marker effect can read it) ──
+  const statsOverlayData = useStatsOverlayStore((s) => s.overlayData);
+
   // T02: Get adapter via registry
   const adapter = useMemo(
     () => ChartTypeRegistry.get(chartType),
@@ -560,23 +591,42 @@ const KLineChart: React.FC<KLineChartProps> = ({
     volumeSeriesRef.current.setData(volumeData);
   }, [data, chartReady]);
   
-  // ── Trade markers update ───────────────────────────────────────────────
+  // ════════════════════════════════════════════════════════════════════
+  // Main series markers (consolidated): trade + event + volume spike + risk
+  // ════════════════════════════════════════════════════════════════════
+  // Single source of truth for all markers on the main series.
+  // Combines:
+  //   - markers prop: trade markers + event markers (KLineView merges them)
+  //   - volumeSpikeMarkers: stats overlay signal (toggleable)
+  //   - riskMarkers: risk events (stop-loss / take-profit / position limit)
+  // Previous bug: two separate useEffect hooks both called setMarkers,
+  // causing volume spike markers to overwrite event/trade markers (and vice versa).
   useEffect(() => {
     const series = mainSeriesRef.current;
-    if (!series) return;
-    
-    if (!markers || markers.length === 0) {
+    if (!series || !chartReady) return;
+
+    const { showVolumeSpikes, volumeSpikeMarkers } = statsOverlayData;
+
+    const combined: TradeMarker[] = [...(markers || [])];
+    if (showVolumeSpikes && volumeSpikeMarkers.length > 0) {
+      combined.push(...toTradeMarkers(volumeSpikeMarkers));
+    }
+    if (riskMarkers.length > 0) {
+      combined.push(...riskToTradeMarkers(riskMarkers));
+    }
+
+    if (combined.length === 0) {
       if ('setMarkers' in (series as unknown as object)) {
         (series as unknown as { setMarkers: (m: LWCMarker[]) => void }).setMarkers([]);
       }
       return;
     }
-    
-    const lwcMarkers = toLightweightMarkers(markers);
+
+    const lwcMarkers = toLightweightMarkers(combined);
     if ('setMarkers' in (series as unknown as object)) {
       (series as unknown as { setMarkers: (m: LWCMarker[]) => void }).setMarkers(lwcMarkers);
     }
-  }, [markers, chartReady]);
+  }, [markers, riskMarkers, statsOverlayData.showVolumeSpikes, statsOverlayData.volumeSpikeMarkers, chartReady]);
   
   // ── Overlay indicator lines (pane 0) ─────────────────────────────────
   useEffect(() => {
@@ -689,7 +739,6 @@ const KLineChart: React.FC<KLineChartProps> = ({
   // ════════════════════════════════════════════════════════════════════
   // ── Stats Overlay: Support/Resistance (priceLine) ─────────────────
   // ════════════════════════════════════════════════════════════════════
-  const statsOverlayData = useStatsOverlayStore((s) => s.overlayData);
   useEffect(() => {
     const chart = chartRef.current;
     const mainSeries = mainSeriesRef.current;
@@ -754,32 +803,6 @@ const KLineChart: React.FC<KLineChartProps> = ({
       }
     }
   }, [statsOverlayData.showSupportResistance, statsOverlayData.supportLevels, statsOverlayData.resistanceLevels, chartReady]);
-
-  // ════════════════════════════════════════════════════════════════════
-  // ── Stats Overlay: Volume Spike Markers ────────────────────────────
-  // ════════════════════════════════════════════════════════════════════
-  useEffect(() => {
-    const mainSeries = mainSeriesRef.current;
-    if (!mainSeries || !chartReady) return;
-
-    const { showVolumeSpikes, volumeSpikeMarkers } = statsOverlayData;
-
-    if (!showVolumeSpikes || volumeSpikeMarkers.length === 0) {
-      // Clear spike markers when disabled
-      if ('setMarkers' in (mainSeries as unknown as object)) {
-        (mainSeries as unknown as { setMarkers: (m: LWCMarker[]) => void }).setMarkers([]);
-      }
-      return;
-    }
-
-    // Convert volume spike markers to LWC format and set
-    const spikeTradeMarkers = toTradeMarkers(volumeSpikeMarkers);
-    const lwcMarkers = toLightweightMarkers([...(markers || []), ...spikeTradeMarkers]);
-
-    if ('setMarkers' in (mainSeries as unknown as object)) {
-      (mainSeries as unknown as { setMarkers: (m: LWCMarker[]) => void }).setMarkers(lwcMarkers);
-    }
-  }, [statsOverlayData.showVolumeSpikes, statsOverlayData.volumeSpikeMarkers, markers, chartReady]);
 
   // ════════════════════════════════════════════════════════════════════
   // ── Stats Overlay: MA Lines (overlay Line series) ──────────────────

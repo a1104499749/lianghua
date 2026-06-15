@@ -29,6 +29,7 @@ import type { CrosshairTooltipHandle } from './components/CrosshairTooltip';
 import ChartTypeSelector from './components/ChartTypeSelector';
 import { useIndicatorCalculation } from './useIndicatorCalculation';
 import { useEventStore } from '@/stores/useEventStore';
+import { useRiskStore } from '@/stores/useRiskStore';
 import { useEventTraceDialog } from '@/features/event/components/useEventTraceDialog';
 import { MarketRegistry } from './markets/MarketRegistry';
 import type { KLineDataPoint, OHLCVSnapshot, CrosshairDataPoint, TradeMarker, OverlayStockState } from '@/types/kline';
@@ -121,6 +122,10 @@ export default function KLineView() {
       console.log('[KLineView] locate to KLine:', timeKey);
     },
   });
+
+  // 订阅风险事件 markers（止损/止盈/仓位超限/回撤等）
+  // 通过 store 订阅确保 UI 跟随状态变化而重渲染
+  const riskMarkers = useRiskStore((s) => s.riskMarkers);
 
   // 转换 eventMarkers 为 TradeMarker 格式以复用 KLineChart 的 setMarkers
   const eventMarkerForChart: TradeMarker[] = useMemo(
@@ -422,6 +427,7 @@ export default function KLineView() {
                   data={klineData || []}
                   overlayLines={overlayLines}
                   markers={[...tradeMarkers, ...noteMarkers, ...eventMarkerForChart]}
+                  riskMarkers={riskMarkers}
                   chartType={chartType}
                   onCrosshairUpdate={handleCrosshairUpdate}
                   overlayStocks={overlayStockDataArray}

@@ -1,13 +1,15 @@
 /**
  * AppLayout - Main three-column layout container.
  * Structure: Header + (LeftPanel | CenterPanel | RightPanel) + GlobalTaskProgress + StatusBar
+ *
+ * v1.1: RightPanel → RightPanelContent (智能上下文，6 态状态机)
  */
 
 import Box from '@mui/material/Box';
 import Header from './Header';
 import LeftPanel from './LeftPanel';
 import CenterPanel from './CenterPanel';
-import RightPanel from './RightPanel';
+import RightPanelContent from './RightPanelContent';
 import StatusBar from './StatusBar';
 import GlobalTaskProgress from './GlobalTaskProgress';
 
@@ -30,7 +32,7 @@ export default function AppLayout() {
       >
         <LeftPanel />
         <CenterPanel />
-        <RightPanel />
+        <RightPanelContent />
       </Box>
       <GlobalTaskProgress />
       <StatusBar />

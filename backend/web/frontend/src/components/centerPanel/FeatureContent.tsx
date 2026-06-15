@@ -23,21 +23,13 @@ const BacktestPanel = withLazyBoundary(
   () => import('@/features/backtest/components/BacktestPanel'),
   '策略回测',
 );
-const AlertPanel = withLazyBoundary(
-  () => import('@/features/alert/components/AlertPanel'),
-  '预警系统',
-);
-const FactorStatsPanel = withLazyBoundary(
-  () => import('@/features/stats/components/FactorStatsPanel'),
-  '因子统计',
+const FactorHub = withLazyBoundary(
+  () => import('@/features/factor-hub/FactorHub'),
+  '因子中心',
 );
 const RiskPanel = withLazyBoundary(
   () => import('@/features/risk/components/RiskPanel'),
   '风险管理',
-);
-const FactorPanel = withLazyBoundary(
-  () => import('@/features/factor/components/FactorPanel'),
-  '因子分析',
 );
 const TradePanel = withLazyBoundary(
   () => import('@/features/trades/components/TradePanel'),
@@ -47,24 +39,16 @@ const FinancePanel = withLazyBoundary(
   () => import('@/features/finance/components/FinancePanel'),
   '财务数据',
 );
-const EvaluationPanel = withLazyBoundary(
-  () => import('@/features/event/components/EvaluationPanel'),
-  '信号评测',
-);
 
 /** Mapping from LeftPanel module IDs to their feature panel components. */
 const PANEL_MAP: Record<string, { label: string; Component: React.ComponentType }> = {
-  indicators: { label: 'K线分析', Component: IndicatorConfig },
-  backtest: { label: '策略回测', Component: BacktestPanel },
-  alerts: { label: '预警系统', Component: AlertPanel },
-  // ✅ v1.1: 统计分析面板重写为 FactorStatsPanel，数据源改为 factor_value / event_evaluation
-  // 原 StatsPanel（基于 stats_algorithms.py 的旧实现）已废弃，但保留文件以便回退
-  stats: { label: '因子统计', Component: FactorStatsPanel },
-  risk: { label: '风险管理', Component: RiskPanel },
-  factor: { label: '因子分析', Component: FactorPanel },
-  evaluation: { label: '信号评测', Component: EvaluationPanel },
-  trades: { label: '交易记录', Component: TradePanel },
-  finance: { label: '财务数据', Component: FinancePanel },
+  // 6 modules per docs/ui/03_UI详细设计与实施路线图.md §1.1
+  indicators:  { label: 'K线工作台', Component: IndicatorConfig },
+  'factor-hub':{ label: '因子中心',   Component: FactorHub },
+  backtest:    { label: '策略实验室', Component: BacktestPanel },
+  risk:        { label: '风险仪表盘', Component: RiskPanel },
+  trades:      { label: '交易账本',   Component: TradePanel },
+  finance:     { label: '财务看板',   Component: FinancePanel },
 };
 
 function LoadingFallback() {

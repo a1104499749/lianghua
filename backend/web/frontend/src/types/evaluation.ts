@@ -41,7 +41,7 @@ export interface ListEvaluationsResponse {
   count: number;
 }
 
-/** 评测矩阵（用于 EvaluationPanel 展示） */
+/** 评测矩阵（用于消费端展示） */
 export interface EvaluationMatrixCell {
   hold_period: number;
   sample_size: number;
