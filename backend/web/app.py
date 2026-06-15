@@ -82,6 +82,8 @@ t_import_17 = time.time()
 # V2 因子系统新增 API
 from web.api.factor_v2 import factor_v2_bp, register_factor_v2_blueprint
 from web.api.trace import trace_bp, register_trace_blueprint
+# Phase 4 增强 API（风险仪表盘 / 财务看板 / 交易账本业绩 / 策略列表）
+from web.api.analysis import analysis_bp, set_analysis_deps
 t_import_v2 = time.time()
 
 logger.info("[import] config: %.2fs, futu_client: %.2fs, data_cache: %.2fs, backtest: %.2fs, scheduler: %.2fs, strategy: %.2fs, anomaly: %.2fs, industry: %.2fs, ws: %.2fs",
@@ -1047,6 +1049,11 @@ def create_app():
     set_finance_deps(get_cache(), get_client)
     t4 = time.time()
     logger.info("[create_app] set_finance_deps: %.2fs", t4 - t3)
+
+    # Phase 4: 注入 analysis 依赖
+    set_analysis_deps(get_cache(), get_client)
+    t4a = time.time()
+    logger.info("[create_app] set_analysis_deps: %.2fs", t4a - t4)
 
     # 注入 events_bp 依赖 (data_cache + WebSocket 广播)
     from web.api.events import set_events_deps

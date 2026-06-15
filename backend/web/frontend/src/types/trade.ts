@@ -16,9 +16,6 @@ export type TradeCategory =
   | 'fee'            // 手续费, 印花税
   | 'other';         // 其他
 
-/** Trade view type for TradePanel */
-export type TradeView = 'details' | 'holdings' | 'by_stock';
-
 /** Single trade record */
 export interface TradeRecord {
   id: string;
@@ -46,16 +43,6 @@ export interface TradeSummary {
 
 /** Trade stats grouped by stock (backend response) */
 export interface TradeByStock {
-  code: string;
-  name: string;
-  trade_count: number;
-  buy_amount: number;
-  sell_amount: number;
-  net_amount: number;
-}
-
-/** Trade stats grouped by stock (frontend display) */
-export interface ByStockItem {
   code: string;
   name: string;
   trade_count: number;
@@ -126,4 +113,33 @@ export interface PnlResult {
   weightedAvgCost: number;
   unrealizedPnl: number;
   unrealizedPnlPct: number;
+}
+
+/** Trade performance 4-Gauge response (Phase 4) */
+export interface TradePerformance {
+  total_pnl: number;
+  win_rate: number;
+  max_drawdown_pct: number;
+  annual_return_pct: number;
+  total_closed_trades: number;
+  winning_trades: number;
+  losing_trades: number;
+  thresholds: {
+    win_rate: number;
+    max_drawdown: number;
+  };
+}
+
+/** Monthly PnL data point (Phase 4 heatmap) */
+export interface MonthlyPnl {
+  year_month: string;
+  pnl: number;
+  trade_count: number;
+}
+
+/** Monthly PnL response (Phase 4 heatmap) */
+export interface MonthlyPnlResponse {
+  months: MonthlyPnl[];
+  min_pnl: number;
+  max_pnl: number;
 }

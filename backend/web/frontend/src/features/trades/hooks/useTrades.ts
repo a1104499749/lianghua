@@ -1,9 +1,12 @@
 /**
  * useTrades - Hook for trade record operations.
+ *
+ * v1.1: Phase 4 — 新增 useTradePerformance / useMonthlyPnl。
  */
 
 import { useApiQuery, useApiMutation } from '@/hooks/useApi';
 import { tradeService } from '@/services/tradeService';
+import analysisService from '@/services/analysisService';
 import type { TradeFilter } from '@/types/trade';
 import { STALE_TIMES } from '@/config/constants';
 
@@ -53,5 +56,25 @@ export function useSyncTrades() {
     {
       invalidateKeys: [['trades', 'list'], ['trades', 'summary'], ['trades', 'holdings']],
     }
+  );
+}
+
+// ── Phase 4 ─────────────────────────────────────────────────────
+
+/** Phase 4: 业绩 4-Gauge */
+export function useTradePerformance() {
+  return useApiQuery(
+    ['trades', 'performance'],
+    () => analysisService.getTradePerformance(),
+    { staleTime: STALE_TIMES.trades }
+  );
+}
+
+/** Phase 4: 月度盈亏热力图 */
+export function useMonthlyPnl() {
+  return useApiQuery(
+    ['trades', 'monthly-pnl'],
+    () => analysisService.getMonthlyPnl(),
+    { staleTime: STALE_TIMES.trades }
   );
 }

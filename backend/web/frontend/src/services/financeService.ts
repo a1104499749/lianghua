@@ -35,4 +35,12 @@ export const financeService = {
   /** Sync financial data from Futu */
   syncFinance: (code: string): Promise<{ message: string }> =>
     apiClient.post(`/api/finance/${code}/sync`),
+
+  // ── Phase 4: dashboard endpoints ──
+  getMetrics: async (code: string) =>
+    (await import('./analysisService')).default.getFinanceMetrics(code),
+  getTrend: async (code: string, metric: string) =>
+    (await import('./analysisService')).default.getFinanceTrend(code, metric as never),
+  getPeerComparison: async (code: string, peers?: string[]) =>
+    (await import('./analysisService')).default.getPeerComparison(code, peers),
 };

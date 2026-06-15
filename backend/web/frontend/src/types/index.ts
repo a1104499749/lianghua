@@ -7,6 +7,7 @@
 export * from './announcement';
 export * from './note';
 export * from './strategy';
+export * from './strategy-plugin';
 export * from './finance';
 export * from './trade';
 export * from './event';

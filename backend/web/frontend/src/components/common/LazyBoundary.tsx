@@ -6,8 +6,8 @@
  * 抛出 "Failed to fetch dynamically imported module"，从而白屏整个应用。
  *
  * 用法：
- *   const BacktestPanel = withLazyBoundary(
- *     () => import('@/features/backtest/components/BacktestPanel')
+ *   const StrategyLab = withLazyBoundary(
+ *     () => import('@/features/backtest/StrategyLab')
  *   );
  *
  * 失败时显示局部占位 + 重试按钮，不影响其它面板的渲染。

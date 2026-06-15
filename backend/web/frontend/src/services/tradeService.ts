@@ -191,6 +191,12 @@ export const tradeService = {
     const raw = await apiClient.post<{ message: string }>('/api/trades/sync');
     return { message: raw.message ?? '同步完成' };
   },
+
+  // ── Phase 4: dashboard endpoints ──
+  getPerformance: async () =>
+    (await import('./analysisService')).default.getTradePerformance(),
+  getMonthlyPnl: async () =>
+    (await import('./analysisService')).default.getMonthlyPnl(),
 };
 
 export default tradeService;

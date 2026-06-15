@@ -1,10 +1,12 @@
 /**
  * useRisk - Hook for risk management operations.
+ *
+ * v1.1: 新增 useRiskDashboard() 接入 /api/risk/dashboard。
  */
 
 import { useApiQuery, useApiMutation } from '@/hooks/useApi';
 import { riskService } from '@/services/riskService';
-import type { RiskConfig, RiskPreset } from '@/types/risk';
+import type { RiskConfig, RiskPreset, RiskDashboard } from '@/types/risk';
 import { STALE_TIMES } from '@/config/constants';
 
 /** Get current risk configuration */
@@ -52,5 +54,14 @@ export function useApplyRiskPreset() {
     {
       invalidateKeys: [['risk', 'config']],
     }
+  );
+}
+
+/** Phase 4: 风险仪表盘 4-Gauge 数据 */
+export function useRiskDashboard() {
+  return useApiQuery<RiskDashboard>(
+    ['risk', 'dashboard'],
+    () => riskService.getDashboard(),
+    { staleTime: STALE_TIMES.risk }
   );
 }

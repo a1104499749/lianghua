@@ -81,3 +81,58 @@ export interface FinanceTrendPoint {
   value: number;
   secondary_value?: number;
 }
+
+/** Finance metric key (Phase 4 dashboard) */
+export type FinanceMetricKey =
+  | 'revenue'
+  | 'net_profit'
+  | 'roe'
+  | 'gross_margin'
+  | 'operating_cashflow';
+
+/** Finance metric card data (Phase 4 dashboard) */
+export interface FinanceMetricCard {
+  key: FinanceMetricKey;
+  label: string;
+  value: number;
+  unit: string;
+  display_value: string;
+  yoy_pct: number;
+  qoq_pct: number;
+}
+
+/** Finance metrics response (Phase 4 dashboard) */
+export interface FinanceMetricsResponse {
+  code: string;
+  report_date: string;
+  metrics: FinanceMetricCard[];
+}
+
+/** Finance trend response (Phase 4 dashboard) */
+export interface FinanceTrendResponse {
+  code: string;
+  metric: FinanceMetricKey;
+  points: FinanceTrendPoint[];
+}
+
+/** Peer comparison row (Phase 4 dashboard) */
+export interface FinancePeerRow {
+  code: string;
+  name: string;
+  is_target: boolean;
+  revenue: number;
+  net_profit: number;
+  roe_pct: number;
+  roa_pct: number;
+  gross_margin_pct: number;
+  pe: number;
+  pb: number;
+  pe_percentile: number;
+}
+
+/** Peer comparison response (Phase 4 dashboard) */
+export interface FinancePeerResponse {
+  code: string;
+  industry_median_pe: number;
+  rows: FinancePeerRow[];
+}

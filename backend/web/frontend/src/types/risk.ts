@@ -107,3 +107,18 @@ export const RISK_PRESETS: Record<RiskPreset, RiskConfig> = {
     drawdown: { max_drawdown_pct: 20, consecutive_loss_limit: 4, cooldown_days: 5 },
   },
 };
+
+/** Risk dashboard 4-Gauge response (Phase 4) */
+export interface RiskDashboard {
+  total_exposure_pct: number;
+  concentration_pct: number;
+  stop_loss_triggered_pct: number;
+  active_alerts: number;
+  position_count: number;
+  total_market_value: number;
+  thresholds: {
+    exposure: number;
+    concentration: number;
+    stop_loss: number;
+  };
+}

@@ -1,5 +1,14 @@
 # 项目长期记忆
 
+## ⚠️ 项目命名规范
+
+- **项目名**: `lianghua`（不是"梁华"）
+- **全称**: lianghua 量化分析系统
+- **禁止**: 在文档/代码/对话中使用"梁华"指代本项目
+- **原因**: "梁华"是错误的项目名，正确名称是文件夹名/代码库名 `lianghua`
+
+---
+
 ## 个人回测平台 (lianghua)
 - 技术栈: Python Flask + flask-sock + SQLite + pandas/numpy/scipy
 - 前端(旧版): 原生JS + TradingView Lightweight Charts v4 + Chart.js v4 + CSS3 Variables 深色主题

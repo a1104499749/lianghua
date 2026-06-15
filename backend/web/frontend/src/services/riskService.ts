@@ -102,4 +102,8 @@ export const riskService = {
     const raw = await apiClient.post<Record<string, unknown>>('/api/risk/apply_preset', { preset });
     return transformRiskConfig(raw);
   },
+
+  // ── Phase 4: dashboard endpoint ──
+  getDashboard: async () =>
+    (await import('./analysisService')).default.getRiskDashboard(),
 };
