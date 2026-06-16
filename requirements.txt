@@ -1,9 +1,32 @@
+# === 核心运行时 ===
 futu-api
 pandas
 numpy
-flask
-flask-sock
 scipy
 apscheduler>=3.10.0
-werkzeug>=3.0
-TA-Lib>=0.6.8  # 需要 TA-Lib C 库，Windows 下使用预编译 wheel
+
+# === Web 框架 (Flask → FastAPI 迁移完成) ===
+fastapi>=0.100.0
+uvicorn[standard]>=0.20.0
+websockets>=12.0
+pydantic>=2.0
+
+# === 分析引擎 (双库架构: SQLite 事务 + DuckDB 分析) ===
+duckdb>=1.0.0
+
+# === 向量化回测 (研究阶段参数快速扫描) ===
+vectorbt>=1.0.0
+
+# === 量化分析报告 (PnL / 风险归因 / 绩效统计) ===
+quantstats>=0.0.62
+
+# === 可选: TA-Lib 技术指标 ===
+# 需要 TA-Lib C 库预装，Windows 下使用预编译 wheel
+TA-Lib>=0.6.8
+
+# === 测试与代码质量 ===
+pytest>=7.0
+pytest-asyncio>=0.21
+httpx>=0.24          # FastAPI TestClient 底层依赖
+vulture>=2.10        # 死代码检测
+

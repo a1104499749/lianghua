@@ -58,7 +58,7 @@ def _get_cache():
 
 def _get_client():
     if _futu_client_getter is None:
-        from web.app import get_client
+        from web.main import get_client
         return get_client()
     return _futu_client_getter()
 

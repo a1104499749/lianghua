@@ -1,0 +1,105 @@
+# vulture 配置文件 - 死代码检测白名单
+#
+# vulture 默认把所有未引用的代码标记为"死代码"。
+# 但对 FastAPI/pytest/APScheduler 等装饰器模式，vulture 误报率高，
+# 通过本配置告诉它哪些是"故意未引用"的。
+#
+# 文档: https://github.com/jendrikseipp/vulture
+#
+# 运行命令: vulture backend/ --config .vulture.toml --min-confidence 60
+# CI 集成: 见 .github/workflows/ci.yml
+
+# 排除不需要扫描的目录（命令行参数 --exclude 也能实现，配置文件中保留以文档化）
+# exclude_patterns = [
+#     "*/_deprecated/*",
+#     "*/node_modules/*",
+#     "*/.venv/*",
+# ]
+
+# 误报白名单：装饰器名匹配以下模式时，跳过报告
+ignore_decorators = [
+    # FastAPI
+    "app.get",
+    "app.post",
+    "app.put",
+    "app.delete",
+    "app.websocket",
+    "router.get",
+    "router.post",
+    "router.put",
+    "router.delete",
+    "router.websocket",
+    # 依赖注入
+    "set_*",
+    # pytest
+    "pytest.fixture",
+    # Python 内置
+    "property",
+    "staticmethod",
+    "classmethod",
+    "abstractmethod",
+    "dataclass",
+    "field",
+    # Pydantic
+    "validator",
+    "field_validator",
+    "model_validator",
+    "computed_field",
+    # APScheduler
+    "task",
+    "scheduled_job",
+    "cron",
+    "interval",
+]
+
+# 误报白名单：名称匹配以下模式时，跳过报告
+ignore_names = [
+    # 测试
+    "Test*",
+    "test_*",
+    "*_test",
+    "mock_*",
+    "Mock*",
+    "*Fixture",
+    "*_fixture",
+    # 抽象基类
+    "Base*",
+    "I*",
+    "Abstract*",
+    # 异常
+    "*Error",
+    "*Exception",
+    "*Warning",
+    # Pydantic 模型
+    "*Request",
+    "*Response",
+    "*Schema",
+    "*BaseModel",
+    # FastAPI 路由函数
+    "api_*",
+    # 内部
+    "__*__",
+    # 配置
+    "STOCKS",
+    "FUTU_HOST",
+    "FUTU_PORT",
+    "WEB_HOST",
+    "WEB_PORT",
+    "DB_PATH",
+    "KL_TYPE_MAP",
+    "load_stocks",
+    # React hooks
+    "use*",
+    # 入口
+    "main",
+    "app",
+]
+
+# 误报白名单：变量名匹配以下模式
+ignore_variables = [
+    "_*",
+    "self",
+    "cls",
+    "args",
+    "kwargs",
+]

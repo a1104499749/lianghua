@@ -101,18 +101,64 @@ lianghua/
 /api/analysis/*           → analysis.py
 ```
 
-### 4.4 已知架构问题（开发时需注意）
+### 4.4 已知架构约束（开发时需注意）
 
-- ❌ `/api/market_snapshot` 在 `app.py` 和 `data_ops_bp` 中重复定义（路由冲突）
-- ❌ `/api/factors/list` 在 `factors_bp` 和 `events_bp` 中重复定义（路由冲突）
-- ❌ `analysis_bp` 已 import 但未 register_blueprint（前端调用全部 404）
-- ⚠️ 37 个后端端点在前端无对应 Service 函数
+> 本节列出的"问题"已在 FastAPI 迁移 v2.0 中**全部修复**。保留此处作为变更记录。
 
-## 5. 未来迁移方向：FastAPI + orval
+- ✅ **已修复**: `/api/market_snapshot` 重复定义 → 统一在 `web/api/market.py`
+- ✅ **已修复**: `/api/factors/list` 重复定义 → 统一在 `web/api/factors.py`
+- ✅ **已修复**: `analysis_bp` 未注册 → 已在 `web/main.py` 通过 `app.include_router(analysis_router)`
+- ✅ **已修复**: 37 个端点无前端 Service → 已迁移到 orval hooks（[frontend/src/api/generated.ts](file:///i:/Project/lianghua/backend/web/frontend/src/api/generated.ts)）
+- ✅ **已删除**: `backend/web/app.py` Flask 兼容层（3 处 import 已迁移到 `web.main`）
+- ✅ **已删除**: `backend/web/templates/index.html`（无任何引用）
 
-项目计划从 Flask 迁移到 FastAPI，并引入 orval 自动生成前端类型和 API 客户端。详细方案见 `|docs/API_ARCHITECTURE_ANALYSIS.md|`。
+**当前架构状态**: 详见 [docs/API架构升级/API升级总结-v2.0.md](file:///i:/Project/lianghua/docs/API架构升级/API升级总结-v2.0.md) 与 [docs/API架构升级/项目结构清理报告-v1.md](file:///i:/Project/lianghua/docs/API架构升级/项目结构清理报告-v1.md)。
 
-**迁移阶段的新代码要求**：
-- 新增 API 优先使用 Pydantic 模型定义请求/响应结构
-- 前端新 Service 优先考虑未来对接 orval 生成的 Hooks
-- 保持向后兼容的统一响应格式 `{code, data, message}`
+## 5. 已完成的技术栈升级（v2.0）
+
+项目已完成从 Flask + 手写 Service 到 **FastAPI + orval** 的全量迁移。详细方案与过程见 [docs/API架构升级/API升级总结-v2.0.md](file:///i:/Project/lianghua/docs/API架构升级/API升级总结-v2.0.md)。
+
+### 5.1 升级后约束（必须遵循）
+
+- ✅ **统一响应格式**: `{code, data, message}` 通过 `api_success(data)` / `api_error(code, msg)`
+- ✅ **后端**: FastAPI + Pydantic v2 + Uvicorn + WebSocket（FastAPI 原生）
+- ✅ **前端**: React 18 + TypeScript 5.5 + Vite 5 + MUI 5 + React Query 5 + Zustand 5
+- ✅ **代码生成**: OpenAPI 3.1 → orval 8.17 → `frontend/src/api/generated.ts`
+- ✅ **Lint/Format**: Biome 2.5（`npm run lint|format|check`）
+- ✅ **包管理**: pnpm 9+（Windows 兼容 `pnpm.cmd`）
+- ✅ **数据库**: SQLite（事务）+ DuckDB（分析）双库架构
+- ✅ **回测**: vectorbt（研究阶段）+ 自研引擎（生产）
+- ✅ **错误码**: 前后端完全一致（参考 [api_utils.py](file:///i:/Project/lianghua/backend/web/api/api_utils.py)）
+
+### 5.2 严禁事项（违反即拒绝 merge）
+
+- ❌ 禁止新增 Flask 路由或 Blueprint
+- ❌ 禁止手写 `xxxService.ts`（数据获取必须走 orval hook）
+- ❌ 禁止写向后兼容代码（兼容层、桥接函数、`@deprecated` 包装）
+- ❌ 禁止直接 `import sqlite3` / `import futu` 在业务代码中
+- ❌ 禁止 POST 端点 body 参数不加 `Body()` 注解
+- ❌ 禁止用 `from web.app import`（已删除兼容层，统一 `from web.main import`）
+- ❌ 禁止用旧版 `api_error()` 不含 `data` 字段
+- ❌ 禁止在 `services/` 目录新增文件（仅 `apiClient.ts` + `wsService.ts`）
+
+### 5.3 开发流程
+
+参考 [docs/API架构升级/开发流程注意事项-v1.md](file:///i:/Project/lianghua/docs/API架构升级/开发流程注意事项-v1.md)。关键点：
+
+1. **改 Pydantic schema** → 启动 `start.py --dev` → orval 自动重新生成 → 前端自动同步
+2. **新增 API** → `backend/web/api/{module}.py` 加 `APIRouter` + Pydantic
+3. **前端调用** → `import { useXxxApiXxx } from '@/api/generated'`
+4. **业务转换** → 放 `frontend/src/lib/transforms/{module}.ts` 纯函数
+5. **本地存储** → 放 `frontend/src/lib/storage/{name}Storage.ts` 静态方法
+
+## 6. 文档与技能索引
+
+| 文档 | 用途 | 维护时机 |
+|------|------|---------|
+| [docs/API架构升级/API升级总结-v2.0.md](file:///i:/Project/lianghua/docs/API架构升级/API升级总结-v2.0.md) | 升级全过程总结 | 升级完成后 |
+| [docs/API架构升级/项目结构清理报告-v1.md](file:///i:/Project/lianghua/docs/API架构升级/项目结构清理报告-v1.md) | 当前物理结构 + 未用文件清单 | 结构审计时 |
+| [docs/API架构升级/开发流程注意事项-v1.md](file:///i:/Project/lianghua/docs/API架构升级/开发流程注意事项-v1.md) | 升级后开发规范 | 流程变更时 |
+| [docs/api-inventory.md](file:///i:/Project/lianghua/docs/api-inventory.md) | 123 端点清单 | 端点增删时 |
+| [docs/conversation-log.md](file:///i:/Project/lianghua/docs/conversation-log.md) | AI 对话日志（持续追加） | 每次对话结束 |
+| `.trae/rules/01-backend-python.md` | 后端 Python 规范 | 规范变更时 |
+| `.trae/rules/02-frontend-react.md` | 前端 React 规范 | 规范变更时 |

@@ -199,6 +199,51 @@ def _start_vite():
 
 
 # ---------------------------------------------------------------------------
+# Analytics toolchain initialization
+# ---------------------------------------------------------------------------
+
+def _init_analytics_toolchain():
+    """Initialize DuckDB analytics engine and vectorbt screener.
+
+    These are optional components. If unavailable, the system still starts
+    normally but with degraded analytics performance (falls back to SQLite).
+    """
+    # DuckDB 分析引擎
+    try:
+        from core.duckdb_analytics import get_analytics_db
+        adb = get_analytics_db()
+        health = adb.health_check()
+        if health.get("available"):
+            rows = health.get("tables_accessible", 0)
+            logger.info(
+                "DuckDB analytics: ready (v%s, %s rows accessible)",
+                health.get("version", "?"), rows,
+            )
+            print(f"  [OK] DuckDB analytics engine v{health.get('version', '?')} ({rows} rows)")
+        else:
+            logger.warning("DuckDB analytics: unavailable (%s)", health.get("error", "unknown"))
+            print("  [SKIP] DuckDB analytics: unavailable, using SQLite fallback")
+    except Exception as e:
+        logger.warning("DuckDB analytics init failed: %s", e)
+        print(f"  [SKIP] DuckDB analytics: {e}")
+
+    # vectorbt 向量化回测
+    try:
+        from research.vectorbt_screener import VectorBTScreener
+        screener = VectorBTScreener()
+        health = screener.health_check()
+        if health.get("available"):
+            logger.info("vectorbt screener: ready (v%s)", health.get("version", "?"))
+            print(f"  [OK] vectorbt screener v{health.get('version', '?')}")
+        else:
+            logger.warning("vectorbt screener: unavailable")
+            print("  [SKIP] vectorbt screener: not installed")
+    except Exception as e:
+        logger.warning("vectorbt screener init failed: %s", e)
+        print(f"  [SKIP] vectorbt screener: {e}")
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
@@ -288,6 +333,11 @@ def main():
     # ---- Phase 2: Prepare backend (slow ~1.5s) -------------------------
     print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 2/4: Preparing FastAPI backend (may take 1-2s)...")
     _kill_port(port)  # Kill any process using the target port
+
+    # ---- Phase 2.5: Initialize analytics toolchain (non-blocking) ---------
+    # DuckDB 分析引擎 + vectorbt 向量化回测 — 可选组件，不影响核心功能
+    print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 2.5/4: Initializing analytics toolchain...")
+    _init_analytics_toolchain()
 
     # ---- Phase 3: Load strategy registry (fast if lazy-loaded) ------------
     print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 3/4: Loading strategy registry...")

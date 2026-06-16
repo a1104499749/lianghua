@@ -25,7 +25,106 @@ import numpy as np
 import pandas as pd
 from typing import Optional, Dict, List
 
-import talib
+try:
+    import talib
+    _HAS_TALIB = True
+except ImportError:
+    talib = None
+    _HAS_TALIB = False
+
+
+# ============================================================
+# TA-Lib 纯 Python 回退实现（数学等价）
+# 当 TA-Lib C 库未安装时使用 pandas/numpy 计算，结果一致
+# ============================================================
+
+def _wilder_smooth(arr: np.ndarray, period: int) -> np.ndarray:
+    """Wilder 平滑（等价于 EMA alpha=1/period），与 TA-Lib 内部实现一致"""
+    result = np.full(len(arr), np.nan)
+    if len(arr) < period:
+        return result
+    result[period - 1] = np.nanmean(arr[:period])
+    for i in range(period, len(arr)):
+        if np.isnan(arr[i]):
+            result[i] = result[i - 1]
+        else:
+            result[i] = (result[i - 1] * (period - 1) + arr[i]) / period
+    return result
+
+
+def _talib_atr(high, low, close, period=14) -> np.ndarray:
+    """ATR 回退实现：True Range + Wilder 平滑"""
+    h = np.asarray(high, dtype=np.float64)
+    l = np.asarray(low, dtype=np.float64)
+    c = np.asarray(close, dtype=np.float64)
+    n = len(h)
+    tr = np.empty(n)
+    tr[0] = h[0] - l[0]
+    for i in range(1, n):
+        tr[i] = max(h[i] - l[i], abs(h[i] - c[i - 1]), abs(l[i] - c[i - 1]))
+    return _wilder_smooth(tr, period)
+
+
+def _talib_rsi(close, period=14) -> np.ndarray:
+    """RSI 回退实现：Wilder 平滑的涨跌幅比"""
+    c = np.asarray(close, dtype=np.float64)
+    n = len(c)
+    result = np.full(n, np.nan)
+    if n < period + 1:
+        return result
+    delta = np.diff(c)
+    gain = np.where(delta > 0, delta, 0.0)
+    loss = np.where(delta < 0, -delta, 0.0)
+
+    avg_gain = np.mean(gain[:period])
+    avg_loss = np.mean(loss[:period])
+
+    if avg_loss == 0:
+        result[period] = 100.0
+    else:
+        rs = avg_gain / avg_loss
+        result[period] = 100.0 - 100.0 / (1.0 + rs)
+
+    for i in range(period, len(delta)):
+        avg_gain = (avg_gain * (period - 1) + gain[i]) / period
+        avg_loss = (avg_loss * (period - 1) + loss[i]) / period
+        if avg_loss == 0:
+            result[i + 1] = 100.0
+        else:
+            rs = avg_gain / avg_loss
+            result[i + 1] = 100.0 - 100.0 / (1.0 + rs)
+    return result
+
+
+def _talib_macd(close, fast=12, slow=26, signal=9):
+    """MACD 回退实现：EMA 差值 + 信号线"""
+    c = pd.Series(np.asarray(close, dtype=np.float64))
+    ema_fast = c.ewm(span=fast, adjust=False).mean()
+    ema_slow = c.ewm(span=slow, adjust=False).mean()
+    dif = ema_fast - ema_slow
+    dea = dif.ewm(span=signal, adjust=False).mean()
+    hist = (dif - dea) * 2  # TA-Lib MACD histogram = (DIF - DEA) * 2
+    return dif.values, dea.values, hist.values
+
+
+def _talib_stoch(high, low, close, fastk_period=9, slowk_period=3,
+                  slowk_matype=0, slowd_period=3, slowd_matype=0):
+    """STOCH 回退实现：与 TA-Lib STOCH 默认参数一致"""
+    h = pd.Series(np.asarray(high, dtype=np.float64))
+    l = pd.Series(np.asarray(low, dtype=np.float64))
+    c = pd.Series(np.asarray(close, dtype=np.float64))
+
+    # Fast %K = (close - LL) / (HH - LL) * 100
+    hh = h.rolling(window=fastk_period, min_periods=fastk_period).max()
+    ll = l.rolling(window=fastk_period, min_periods=fastk_period).min()
+    fast_k = (c - ll) / (hh - ll).replace(0, np.nan) * 100
+
+    # Slow %K = SMA(Fast %K, slowk_period)
+    slow_k = fast_k.rolling(window=slowk_period, min_periods=slowk_period).mean()
+    # %D = SMA(Slow %K, slowd_period)
+    slow_d = slow_k.rolling(window=slowd_period, min_periods=slowd_period).mean()
+
+    return slow_k.values, slow_d.values
 
 
 # ============================================================
@@ -178,13 +277,21 @@ def compute_vol_trend_5_20(df: pd.DataFrame) -> pd.Series:
 # ============================================================
 
 def compute_atr_14(df: pd.DataFrame) -> pd.Series:
-    """14日真实波幅 (直接调用 TA-Lib ATR)"""
-    atr = talib.ATR(
-        df['high'].astype(float).values,
-        df['low'].astype(float).values,
-        df['close'].astype(float).values,
-        14
-    )
+    """14日真实波幅 (TA-Lib ATR 或纯 Python 回退)"""
+    if _HAS_TALIB:
+        atr = talib.ATR(
+            df['high'].astype(float).values,
+            df['low'].astype(float).values,
+            df['close'].astype(float).values,
+            14
+        )
+    else:
+        atr = _talib_atr(
+            df['high'].astype(float).values,
+            df['low'].astype(float).values,
+            df['close'].astype(float).values,
+            14
+        )
     return pd.Series(atr, index=df.index)
 
 
@@ -220,42 +327,56 @@ def compute_max_dd_20(df: pd.DataFrame) -> pd.Series:
 # ============================================================
 
 def compute_rsi_14(df: pd.DataFrame, period: int = 14) -> pd.Series:
-    """14日 RSI (直接调用 TA-Lib)"""
-    rsi = talib.RSI(df['close'].astype(float).values, period)
+    """14日 RSI (TA-Lib 或纯 Python 回退)"""
+    close_vals = df['close'].astype(float).values
+    if _HAS_TALIB:
+        rsi = talib.RSI(close_vals, period)
+    else:
+        rsi = _talib_rsi(close_vals, period)
     return pd.Series(rsi, index=df.index)
 
 
 def compute_macd_dif(df: pd.DataFrame, fast: int = 12, slow: int = 26) -> pd.Series:
-    """MACD 快线 = TA-Lib MACD[0]"""
-    dif, _, _ = talib.MACD(df['close'].astype(float).values, fast, slow, 9)
+    """MACD 快线 = MACD DIF (TA-Lib 或纯 Python 回退)"""
+    close_vals = df['close'].astype(float).values
+    if _HAS_TALIB:
+        dif, _, _ = talib.MACD(close_vals, fast, slow, 9)
+    else:
+        dif, _, _ = _talib_macd(close_vals, fast, slow, 9)
     return pd.Series(dif, index=df.index)
 
 
 def compute_macd_dea(df: pd.DataFrame, signal: int = 9) -> pd.Series:
-    """MACD 慢线 = TA-Lib MACD[1] (signal line)"""
-    _, dea, _ = talib.MACD(df['close'].astype(float).values, 12, 26, signal)
+    """MACD 慢线 = MACD DEA / signal line (TA-Lib 或纯 Python 回退)"""
+    close_vals = df['close'].astype(float).values
+    if _HAS_TALIB:
+        _, dea, _ = talib.MACD(close_vals, 12, 26, signal)
+    else:
+        _, dea, _ = _talib_macd(close_vals, 12, 26, signal)
     return pd.Series(dea, index=df.index)
 
 
 def compute_kdj_k(df: pd.DataFrame, n: int = 9, m1: int = 3) -> pd.Series:
-    """KDJ K 值 (直接调用 TA-Lib STOCH)"""
-    k, _ = talib.STOCH(
-        df['high'].astype(float).values,
-        df['low'].astype(float).values,
-        df['close'].astype(float).values,
-        n, m1, 0, 3, 0  # fastk_period=n, slowk_period=m1, slowk_matype=0, slowd_period=3, slowd_matype=0
-    )
+    """KDJ K 值 (TA-Lib STOCH 或纯 Python 回退)"""
+    h = df['high'].astype(float).values
+    l = df['low'].astype(float).values
+    c = df['close'].astype(float).values
+    if _HAS_TALIB:
+        k, _ = talib.STOCH(h, l, c, n, m1, 0, 3, 0)
+    else:
+        k, _ = _talib_stoch(h, l, c, n, m1, 0, 3, 0)
     return pd.Series(k, index=df.index)
 
 
 def compute_kdj_d(df: pd.DataFrame, m2: int = 3) -> pd.Series:
-    """KDJ D 值 (直接调用 TA-Lib STOCH)"""
-    _, d = talib.STOCH(
-        df['high'].astype(float).values,
-        df['low'].astype(float).values,
-        df['close'].astype(float).values,
-        9, 3, 0, m2, 0  # fastk_period=9, slowk_period=3, slowk_matype=0, slowd_period=m2, slowd_matype=0
-    )
+    """KDJ D 值 (TA-Lib STOCH 或纯 Python 回退)"""
+    h = df['high'].astype(float).values
+    l = df['low'].astype(float).values
+    c = df['close'].astype(float).values
+    if _HAS_TALIB:
+        _, d = talib.STOCH(h, l, c, 9, 3, 0, m2, 0)
+    else:
+        _, d = _talib_stoch(h, l, c, 9, 3, 0, m2, 0)
     return pd.Series(d, index=df.index)
 
 

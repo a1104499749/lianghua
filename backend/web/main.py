@@ -358,7 +358,6 @@ logger.info("FastAPI app created: all routers registered")
 
 # 静态资源路径
 STATIC_DIR = Path(__file__).parent / "static"
-TEMPLATES_DIR = Path(__file__).parent / "templates"
 
 
 @app.get("/", include_in_schema=False)

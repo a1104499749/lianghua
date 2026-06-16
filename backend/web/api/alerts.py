@@ -32,7 +32,7 @@ def set_alert_engine(engine):
 def _get_engine():
     global _alert_engine
     if _alert_engine is None:
-        from web.app import get_cache, get_client
+        from web.main import get_cache, get_client
         from alerts.alert_engine import AlertEngine
         _alert_engine = AlertEngine(
             data_cache=get_cache(),
