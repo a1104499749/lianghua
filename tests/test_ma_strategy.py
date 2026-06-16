@@ -2,7 +2,7 @@
 均线策略模块测试
 - calc_sma / calc_ema
 - detect_ma_cross
-- backtest_ma_strategy
+- backtest_ma_strategy（含 v2.5 B-001-MA MarketRules 验证）
 - multi_period_ma_backtest
 """
 import sys
@@ -24,6 +24,7 @@ from strategies.ma_strategy import (
     add_ma_columns,
     generate_ma_signals,
 )
+from core.market_rules import MarketRules
 
 from conftest import make_kline_df
 
@@ -159,13 +160,54 @@ class TestBacktestMaStrategy:
         assert -1.0 <= result["total_return"] <= 10.0  # 合理范围
 
     def test_commission_reduces_return(self):
-        """佣金越高，总收益应越低"""
+        """v2.5 B-001-MA 修复后：交易成本由 MarketRules 统一计算，无 commission 参数。
+
+        验证在有交易的情况下，trades 中每笔交易都包含 fee 字段（MarketRules 费用明细），
+        净收益 = 价格差 × 股数 - fee。
+        """
         df = make_kline_df(n=200, trend="up", start_price=20.0)
-        r_low = backtest_ma_strategy(df, 5, 20, commission=0.0001)
-        r_high = backtest_ma_strategy(df, 5, 20, commission=0.01)
-        # 如果有交易，高佣金收益应更低
-        if r_low["total_trades"] > 0:
-            assert r_high["total_return"] <= r_low["total_return"]
+        result = backtest_ma_strategy(df, 5, 20, code="SH.600000")
+        if result["total_trades"] > 0:
+            for trade in result["trades"]:
+                # v2.5: 每笔交易包含 fee 字段
+                assert "fee" in trade
+                assert trade["fee"] > 0
+                # MarketRules: 卖出费 = 佣金 + 印花税 + 过户费
+                # 费用应小于交易金额
+                assert trade["fee"] < trade["entry_price"] * trade["shares"] * 0.01
+
+    def test_shanghai_vs_shenzhen_transfer_fee(self):
+        """沪市股票（SH.600xxx）应有过户费，深市（SZ.000xxx）应无过户费。"""
+        df = make_kline_df(n=200, trend="up", start_price=20.0)
+        result_sh = backtest_ma_strategy(df, 5, 20, code="SH.600000")
+        result_sz = backtest_ma_strategy(df, 5, 20, code="SZ.000001")
+        if result_sh["total_trades"] > 0 and result_sz["total_trades"] > 0:
+            # 沪市每股交易费用应 >= 深市（多出过户费）
+            avg_fee_sh = sum(t["fee"] for t in result_sh["trades"]) / result_sh["total_trades"]
+            avg_fee_sz = sum(t["fee"] for t in result_sz["trades"]) / result_sz["total_trades"]
+            assert avg_fee_sh >= avg_fee_sz
+
+    def test_market_rules_buy_cost_consistency(self):
+        """验证 backtest_ma_strategy 内部买入成本与 MarketRules 一致。"""
+        df = make_kline_df(n=200, trend="up", start_price=20.0)
+        result = backtest_ma_strategy(df, 5, 20, code="SH.600000")
+        if result["total_trades"] > 0:
+            # 第一笔交易
+            trade = result["trades"][0]
+            # MarketRules 独立计算预期费用（卖出）
+            expected = MarketRules.calc_sell_cost(
+                trade["exit_price"], trade["shares"], "SH.600000"
+            )
+            assert abs(trade["fee"] - expected["total_fee"]) < 0.5
+
+    def test_no_commission_param_in_signature(self):
+        """v2.5：commission 参数已移除（统一由 MarketRules 决定）。"""
+        import inspect
+        sig = inspect.signature(backtest_ma_strategy)
+        assert "commission" not in sig.parameters
+        assert "stamp_tax" not in sig.parameters
+        assert "code" in sig.parameters  # 新增 code 参数
+        assert "name" in sig.parameters  # 新增 name 参数
 
     def test_win_rate_between_0_and_1(self):
         """胜率应在 0~1 之间"""

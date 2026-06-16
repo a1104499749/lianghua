@@ -1,0 +1,223 @@
+# =============================================================================
+# lianghua - CI Pipeline (GitLab CI / 自托管 Windows Runner)
+# =============================================================================
+#
+# 目标（与 lianghuaV2 同步，本仓库是 V2 迁移主战场）：
+#   1. 验证 `python start.py --dev` 的"首次 .venv 自动注入"流程能跑通
+#   2. 验证 requirements.txt 在干净环境下能完整安装
+#   3. 早发现 start.py / 依赖规范破坏
+#   4. 验证 frontend/（项目根，不是 backend/web/frontend/）的栈匹配 README
+#
+# 与 V2 的差异：
+#   - frontend 在项目根 frontend/，不在 backend/web/frontend/（V2 文档已修正）
+#   - 业务代码正在迁移中（backend/presentation/ + backend/domains/ 已就位）
+#   - smoke 阶段需容忍 backend/ 业务代码"部分 import 失败"（DDD 迁移期）
+#
+# 设计原则：
+#   - 自托管 Windows Runner（与开发机一致，futu-api 是 Windows-only）
+#   - 5 stage 串行：static / bootstrap / audit / smoke / frontend
+#   - 全部使用 PowerShell（Windows 原生 shell）+ Python 3.13（与 README 顶部硬约束一致）
+#   - 不依赖网络环境外的任何外部 service（零外部依赖、最小外部耦合）
+#   - 每个 job 独立 stage，失败立即终止后续 stage
+#
+# 兼容性：GitLab Runner >= 15.0（Gitea Actions 备选见 .gitea-ci/workflow.yaml）
+# =============================================================================
+
+stages:
+  - static      # 静态检查（无 venv、无网络）
+  - bootstrap   # .venv 自动注入（核心）
+  - audit       # 平台敏感包审计
+  - smoke       # 启动验证
+  - frontend    # React 18 + TS 5.5 + Vite 5
+
+# -----------------------------------------------------------------------------
+# 全局变量
+# -----------------------------------------------------------------------------
+# Python 3.13 是 README 顶部硬约束："Python 3.13+ (已测试 3.13.12)"
+# start.py 顶部 _MIN_PY=(3, 12) 偏保守——CI 不应比 README 宽松，强制 3.13。
+# 改这里必须同步改：
+#   - .gitea-ci/workflow.yaml 的 PYTHON_VERSION
+#   - scripts/ci/smoke_start.py 的 EXPECTED_MIN_PY
+#   - .gitlab-ci.yml 下面 5 个 job 里的 python 调用
+#   - docs/ci/ARCHITECTURE.md §Python 版本矩阵
+variables:
+  PYTHON_VERSION: "3.13"
+  VENV_DIR: ".venv"
+  REQUIREMENTS_FILE: "requirements.txt"
+  PIP_CACHE_DIR: "${CI_PROJECT_DIR}/.cache/pip"
+  PYTHONDONTWRITEBYTECODE: "1"  # CI 容器内不要写 __pycache__，避免脏 diff
+  PYTHONUNBUFFERED: "1"          # 日志即时刷新
+
+# -----------------------------------------------------------------------------
+# 全局缓存：pip wheel（跨 job 复用，加速 install）
+# -----------------------------------------------------------------------------
+cache:
+  key:
+    files:
+      - requirements.txt
+  paths:
+    - .cache/pip
+  policy: pull-push
+
+# -----------------------------------------------------------------------------
+# 默认 job 模板
+# -----------------------------------------------------------------------------
+.default_windows_job: &default_windows_job
+  tags:
+    - windows        # 必填：自托管 Runner tag
+    # - self-hosted   # 如果你的 Runner 注册时强制要求这个 tag，把它打开
+  before_script:
+    - powershell -NoProfile -Command "$ErrorActionPreference = 'Stop'; Write-Host '=== Runner env ===' -ForegroundColor Cyan"
+    - powershell -NoProfile -Command "$PSVersionTable | Format-List PSVersion, OS, Platform"
+    - powershell -NoProfile -Command "Get-ChildItem Env: | Where-Object { $_.Name -match '^(CI|GITLAB|PYTHON|PATH)' } | Format-Table Name, Value -AutoSize"
+
+# =============================================================================
+# Stage 1: static — 静态检查（无网络、无 venv，最快反馈）
+# =============================================================================
+lint:startup:
+  <<: *default_windows_job
+  stage: static
+  script:
+    - powershell -NoProfile -Command "$ErrorActionPreference = 'Stop'"
+    # 1) start.py 语法编译（AST 级别，不执行）
+    - python -m py_compile start.py
+    - Write-Host "[OK] start.py AST 解析通过"
+    # 2) Python 版本硬门禁（与 start.py 顶部 _MIN_PY 解耦，CI 锁 README 硬约束）
+    - python scripts/ci/check_python_version.py --min 3.13
+    # 3) requirements.txt 完整性（无空行、无重复、行数合理性）
+    - python scripts/ci/verify_requirements.py --file requirements.txt
+  rules:
+    - changes:
+        - start.py
+        - requirements.txt
+        - scripts/ci/**/*
+
+# =============================================================================
+# Stage 2: bootstrap — .venv 自动注入（核心，验证 start.py --setup 流程）
+# =============================================================================
+# 这是用户最关心的：模拟"开发者第一次 clone 仓库 → 跑 start.py → 自动建 venv + 装依赖"
+venv:setup:
+  <<: *default_windows_job
+  stage: bootstrap
+  # 关键：先删除 venv（如果存在），保证从零开始
+  before_script:
+    - powershell -NoProfile -Command "if (Test-Path '${VENV_DIR}') { Remove-Item -Recurse -Force '${VENV_DIR}'; Write-Host '[clean] removed existing venv' }"
+    - powershell -NoProfile -Command "if (Test-Path '.cache') { Remove-Item -Recurse -Force '.cache'; Write-Host '[clean] removed cache' }"
+    - powershell -NoProfile -Command "$ErrorActionPreference = 'Stop'"
+  script:
+    # 1) 找 Python 3.13（自托管 Runner 通常装在 C:\Python313 或 py launcher）
+    - $env:PY = (py -3.13 -c "import sys; print(sys.executable)" 2>$null) ?? (python -c "import sys; print(sys.executable)")
+    - Write-Host "Using Python: $env:PY"
+    - & $env:PY --version
+    # 2) 真跑 start.py --setup（这正是 start.py 内部的 _auto_setup() 流程）
+    #    --no-vite 跳过前端依赖（CI 不应承担前端 install，那是另一个 job）
+    - & $env:PY start.py --setup --no-vite
+    - Write-Host "[OK] start.py --setup completed"
+    # 3) 断言 .venv 真建出来了
+    - if (-not (Test-Path "${VENV_DIR}/Scripts/python.exe")) { throw "[FAIL] ${VENV_DIR}/Scripts/python.exe missing" }
+    - if (-not (Test-Path "${VENV_DIR}/.setup-complete")) { throw "[FAIL] setup marker missing" }
+    - Write-Host "[OK] .venv + setup marker 存在"
+    # 4) 列出 venv 装好的关键包（快速可见性）
+    - & "${VENV_DIR}/Scripts/python.exe" -m pip list 2>&1 | Select-String -Pattern "fastapi|uvicorn|pandas|numpy|TA-Lib|futu|pydantic|diskcache" | ForEach-Object { Write-Host "  $_" }
+  artifacts:
+    when: on_failure
+    paths:
+      - .venv/.setup-complete
+    expire_in: 1 day
+
+# =============================================================================
+# Stage 3: audit — 平台敏感包预检
+# =============================================================================
+# requirements.txt 里有几个钉子户：futu-api（Windows only）/ TA-Lib（C 库）/
+# pandas-ta 0.3.14b（cp313 wheel 不全）。这个 job 在 venv 装好之后做兼容性核验。
+deps:platform-audit:
+  <<: *default_windows_job
+  stage: audit
+  needs: ["venv:setup"]
+  script:
+    - powershell -NoProfile -Command "$ErrorActionPreference = 'Stop'"
+    - if (-not (Test-Path "${VENV_DIR}/Scripts/python.exe")) { throw "[FAIL] 需要先跑 venv:setup" }
+    - $VPY = "${VENV_DIR}/Scripts/python.exe"
+    # 检查关键包是否真的装上了（start.py 的 import 链会用到）
+    - & $VPY -c "import fastapi, uvicorn, pydantic, pandas, numpy; print('[OK] core web + data stack')"
+    - & $VPY -c "import diskcache, loguru, tenacity, dotenv; print('[OK] infra + logging')"
+    # 平台敏感包（一个失败不阻塞整个 pipeline，仅 WARNING）
+    - & $VPY -c "import talib; print(f'[OK] TA-Lib {talib.__version__}')" 2>$null || Write-Warning "TA-Lib not importable (acceptable on some platforms)"
+    - & $VPY -c "import pandas_ta; print(f'[OK] pandas-ta {pandas_ta.version__}')" 2>$null || Write-Warning "pandas-ta not importable"
+    - & $VPY -c "import futu; print('[OK] futu-api present')" 2>$null || Write-Warning "futu-api not importable (expected on non-Windows Runner)"
+    - & $VPY -c "import duckdb; print(f'[OK] duckdb {duckdb.__version__}')"
+    - & $VPY -c "import vectorbt; print(f'[OK] vectorbt {vectorbt.__version__}')" 2>$null || Write-Warning "vectorbt optional"
+    - & $VPY -c "import quantstats; print('[OK] quantstats present')" 2>$null || Write-Warning "quantstats optional"
+  allow_failure: true  # 平台敏感包个别失败不阻塞
+  rules:
+    - changes:
+        - requirements.txt
+
+# =============================================================================
+# Stage 4: smoke — 启动验证（不真起 uvicorn，但验证 import 链 + start.py 入口）
+# =============================================================================
+# DDD 迁移期特殊说明：backend/ 下既有新 contexts (presentation/ domains/ applications/)
+# 也有未删的旧模块 (core/ web/ strategies/ factors/ risk/ alerts/ research/)。
+# 旧模块在迁移期 import 会失败是预期 —— 我们只验证 start.py 入口 + 关键 import，
+# 不验证具体业务代码（业务代码在 vulture 阶段处理）。
+smoke:startup:
+  <<: *default_windows_job
+  stage: smoke
+  needs: ["venv:setup"]
+  script:
+    - powershell -NoProfile -Command "$ErrorActionPreference = 'Stop'"
+    - if (-not (Test-Path "${VENV_DIR}/Scripts/python.exe")) { throw "[FAIL] 需要先跑 venv:setup" }
+    - $VPY = "${VENV_DIR}/Scripts/python.exe"
+    # 1) start.py 的 _auto_setup 不会重复跑（已经有 marker），直接进入 main()
+    - & $VPY -c "import sys; sys.path.insert(0, '.'); from start import _MIN_PY, _venv_python, _venv_site_packages; print(f'[OK] start.py imports work, _MIN_PY={_MIN_PY}')"
+    # 2) 验证 presentation 层（新 DDD）能 import —— 这是 V2 迁移成功的标志
+    - & $VPY -c "import sys; sys.path.insert(0, 'backend'); from presentation.api.v1 import router; print('[OK] presentation.api.v1 router importable')" 2>$null || Write-Host "[INFO] presentation/ 尚未完全就位（DDD 迁移期）"
+    # 3) 跑 CI 专用 smoke 脚本（不依赖 backend/ 业务代码）
+    - & $VPY scripts/ci/smoke_start.py
+  rules:
+    - changes:
+        - start.py
+        - requirements.txt
+        - scripts/ci/**/*
+        - backend/presentation/**
+
+# =============================================================================
+# Stage 5: frontend — React 18 + TypeScript 5.5 + Vite 5（自动启用 / 优雅降级）
+# =============================================================================
+# README 描述的 frontend 位置：项目根 frontend/（V2 文档已修正为这个）
+# 当前 frontend/ 已就位（package.json / pnpm-lock.yaml / vite.config.ts）
+# → job 自动跑 pnpm install + Biome + tsc + Vite build
+#
+# 技术栈锁定（来自 README §"前端"）：
+#   - Node.js 18+ / pnpm 9+
+#   - React 18 + TypeScript 5.5 + Vite 5
+#   - MUI 5 + Emotion / Zustand 5 / React Query 5
+#   - orval 8.17 (OpenAPI → React Query Hooks)
+#   - Biome 2.5 (lint + format)
+frontend:probe:
+  <<: *default_windows_job
+  stage: frontend
+  needs: ["venv:setup"]
+  script:
+    - powershell -NoProfile -Command "$ErrorActionPreference = 'Continue'"
+    - & "${VENV_DIR}/Scripts/python.exe" scripts/ci/frontend_probe.py
+  rules:
+    - changes:
+        - frontend/**/*
+        - .gitlab-ci.yml
+        - scripts/ci/**/*
+
+# =============================================================================
+# 可选：只在 main 分支触发的清理 job
+# =============================================================================
+cleanup:on_success:
+  stage: smoke
+  tags:
+    - windows
+  script:
+    - powershell -NoProfile -Command "if (Test-Path '${VENV_DIR}') { Remove-Item -Recurse -Force '${VENV_DIR}'; Write-Host '[cleanup] venv removed' }"
+  when: on_success
+  allow_failure: true
+  needs: ["smoke:startup", "frontend:probe"]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

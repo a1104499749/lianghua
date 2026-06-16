@@ -215,3 +215,170 @@ def test_l3_save_factor_result_batch(temp_cache):
 
     n = cache.save_factor_result_batch(results)
     assert n >= 30 * 2, f"L3 应写入至少 60 条 (实际: {n})"
+
+
+# ============================================================
+# D-002 测试: SQLite/DuckDB 双库一致性 + 降级路径
+# ============================================================
+
+class TestD2CacheConsistency:
+    """D-002: K线缓存一致性测试
+
+    验证:
+    1. SQLite 写入 → AnalyticsDB（SQLite fallback）查询结果一致
+    2. AnalyticsDB.query_batch_kline_summary 与 DataCache.get_data_summary 维度匹配
+    3. DuckDB 不可用时降级路径仍能工作
+    4. ATTACH 失败时返回空 DataFrame 而非崩溃
+    """
+
+    def test_sqlite_fallback_returns_same_data(self):
+        """SQLite fallback 路径应能查询 kline_cache 数据"""
+        import tempfile as _tf
+        from core.data_cache import DataCache
+        from core.duckdb_analytics import AnalyticsDB
+
+        tmp = _tf.NamedTemporaryFile(suffix=".db", delete=False)
+        tmp.close()
+        try:
+            # 用一个不存在的路径强制 DuckDB 初始化失败 → fallback SQLite
+            cache = DataCache(tmp.name)
+            _seed_kline(cache, "SH600519", "K_DAY", 30)
+
+            adb = AnalyticsDB(tmp.name)
+            # 强制使用 SQLite fallback
+            adb._duckdb_available = False
+
+            df = adb.query_batch_kline_summary(["SH600519"], "K_DAY")
+            assert len(df) == 1
+            assert int(df.iloc[0]["count"]) == 30
+        finally:
+            try:
+                os.unlink(tmp.name)
+            except Exception:
+                pass
+
+    def test_health_check_returns_engine_info(self):
+        """health_check 应返回引擎信息（含 fallback 标识）"""
+        from core.duckdb_analytics import AnalyticsDB
+
+        adb = AnalyticsDB(":memory:")  # SQLite 数据库不存在
+        result = adb.health_check()
+        assert "available" in result
+        assert "engine" in result
+        # 不存在时，fallback 标识可能为 sqlite_fallback（如果 duckdb 可用但 ATTACH 失败）
+        assert result["engine"] in ("duckdb", "sqlite_fallback")
+
+    def test_query_kline_statistics_fallback(self):
+        """K线统计查询在 fallback 路径下应返回数据"""
+        from core.duckdb_analytics import AnalyticsDB
+
+        # 用临时 db 路径（不写入）
+        adb = AnalyticsDB("/nonexistent/path/test.db")
+        # fallback 路径会尝试用 sqlite3 连接，连接失败应返回空 DataFrame
+        df = adb.query_kline_statistics("SH600519", "K_DAY", 10)
+        # 在 sqlite connect 失败时返回空 DataFrame
+        assert isinstance(df, pd.DataFrame)
+
+    def test_query_monthly_volume_empty_codes(self):
+        """空 codes 列表应直接返回空 DataFrame 而不报错"""
+        from core.duckdb_analytics import AnalyticsDB
+
+        adb = AnalyticsDB(":memory:")
+        df = adb.query_monthly_volume([])
+        assert df.empty
+
+    def test_query_data_summary_returns_dict(self):
+        """query_data_summary 应返回 dict 包含 table_row_counts"""
+        from core.duckdb_analytics import AnalyticsDB
+
+        adb = AnalyticsDB("/nonexistent/test.db")
+        summary = adb.query_data_summary()
+        assert isinstance(summary, dict)
+        # 即使数据库不存在，summary 也应有 keys
+        assert "kline_data" in summary
+        assert "table_row_counts" in summary
+
+    def test_close_is_idempotent(self):
+        """close() 应可重复调用而不抛异常"""
+        from core.duckdb_analytics import AnalyticsDB
+
+        adb = AnalyticsDB(":memory:")
+        adb.close()
+        adb.close()  # 第二次应不抛异常
+        assert adb._conn is None
+        assert not adb._duckdb_available
+
+    def test_analytics_db_attaches_existing_sqlite(self):
+        """AnalyticsDB 应能 ATTACH 一个有效的 SQLite 数据库"""
+        try:
+            import duckdb
+        except ImportError:
+            pytest.skip("duckdb not installed")
+
+        import tempfile as _tf
+        from core.data_cache import DataCache
+        from core.duckdb_analytics import AnalyticsDB
+
+        tmp = _tf.NamedTemporaryFile(suffix=".db", delete=False)
+        tmp.close()
+        try:
+            cache = DataCache(tmp.name)
+            _seed_kline(cache, "SH600519", "K_DAY", 30)
+
+            adb = AnalyticsDB(tmp.name)
+            if adb.available:
+                # DuckDB 路径：批量概要查询
+                df = adb.query_batch_kline_summary(["SH600519"], "K_DAY")
+                assert len(df) == 1
+                assert int(df.iloc[0]["count"]) == 30
+            else:
+                pytest.skip("DuckDB init failed (fallback path covered elsewhere)")
+        finally:
+            try:
+                os.unlink(tmp.name)
+            except Exception:
+                pass
+
+    def test_consistency_between_cache_and_analytics_summary(self):
+        """DataCache 与 AnalyticsDB 摘要数据应一致（双库一致性）"""
+        from core.duckdb_analytics import AnalyticsDB
+
+        cache, db_path = _make_temp_cache_with_data(["SH1", "SH2", "SH3"], 30)
+
+        try:
+            adb = AnalyticsDB(db_path)
+            adb._duckdb_available = False  # 强制 SQLite fallback
+
+            # AnalyticsDB 摘要
+            df_summary = adb.query_batch_kline_summary(["SH1", "SH2", "SH3"], "K_DAY")
+            # DataCache 摘要
+            data_summary = cache.get_data_summary()
+
+            # 行数应一致
+            if not df_summary.empty:
+                total_from_analytics = int(df_summary["count"].sum())
+                # 从 data_summary 提取 kline 总数（字段名是 "type" 而非 "kline_type"）
+                kline_data = data_summary.get("kline_data", [])
+                total_from_cache = sum(
+                    item.get("count", 0) for item in kline_data
+                    if item.get("type") == "K_DAY"
+                )
+                assert total_from_analytics == total_from_cache, (
+                    f"AnalyticsDB={total_from_analytics} vs DataCache={total_from_cache}"
+                )
+        finally:
+            try:
+                os.unlink(db_path)
+            except Exception:
+                pass
+
+
+def _make_temp_cache_with_data(codes, n=30):
+    """辅助函数：创建带 K 线数据的临时 DataCache"""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+    tmp.close()
+    from core.data_cache import DataCache
+    cache = DataCache(tmp.name)
+    for c in codes:
+        _seed_kline(cache, c, "K_DAY", n)
+    return cache, tmp.name

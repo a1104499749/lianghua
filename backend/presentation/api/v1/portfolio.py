@@ -1,0 +1,93 @@
+"""
+portfolio API 路由（v2.7 DDD presentation/api/v1/portfolio.py）
+
+模拟下单 / 撮合 / 订单 / 持仓 / 资金。调用 applications/portfolio/ 应用服务。
+"""
+from __future__ import annotations
+
+from fastapi import APIRouter, Body
+
+from presentation.deps import get_portfolio_app_service, to_json_safe
+from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
+
+router = APIRouter(prefix="/portfolio", tags=["portfolio"])
+
+
+@router.post("/orders/submit", summary="提交订单（含风控校验，DDD）")
+@handle_api_exceptions
+async def submit_order(payload: dict = Body(default_factory=dict)):
+    code = payload.get("code", "")
+    side = payload.get("side", "buy")
+    shares = int(payload.get("shares", 0))
+    price = float(payload.get("price", 0.0))
+    order_type = payload.get("order_type", "market")
+    time_key = payload.get("time_key", "")
+    if not code or shares <= 0 or price <= 0:
+        return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code/shares/price")
+
+    svc = get_portfolio_app_service()
+    result = svc.submit_order_with_risk_check(
+        code=code, side=side, shares=shares, price=price,
+        order_type=order_type, time_key=time_key,
+    )
+    return api_success(result)
+
+
+@router.post("/orders/execute", summary="撮合执行订单（DDD）")
+@handle_api_exceptions
+async def execute_order(payload: dict = Body(default_factory=dict)):
+    order_id = payload.get("order_id", "")
+    current_price = float(payload.get("current_price", 0.0))
+    current_date = payload.get("current_date", "")
+    is_shanghai = bool(payload.get("is_shanghai", True))
+    if not order_id or current_price <= 0:
+        return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: order_id/current_price")
+
+    svc = get_portfolio_app_service()
+    result = svc.execute_order(
+        order_id=order_id,
+        current_price=current_price,
+        current_date=current_date,
+        is_shanghai=is_shanghai,
+    )
+    return api_success(result)
+
+
+@router.post("/orders/cancel", summary="撤销订单（DDD）")
+@handle_api_exceptions
+async def cancel_order(payload: dict = Body(default_factory=dict)):
+    order_id = payload.get("order_id", "")
+    if not order_id:
+        return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: order_id")
+
+    svc = get_portfolio_app_service()
+    result = svc.cancel_order(order_id=order_id)
+    return api_success(result)
+
+
+@router.get("/orders", summary="查询订单列表（DDD）")
+@handle_api_exceptions
+async def list_orders(
+    code: str = "",
+    status: str = "",
+    limit: int = 100,
+):
+    svc = get_portfolio_app_service()
+    orders = svc.list_orders(code=code or None, status=status or None, limit=limit)
+    return api_success({"orders": orders, "count": len(orders)})
+
+
+@router.get("/trades", summary="查询成交记录（DDD）")
+@handle_api_exceptions
+async def list_trades(code: str = "", limit: int = 100):
+    svc = get_portfolio_app_service()
+    trades = svc.list_trades(code=code or None, limit=limit)
+    return api_success({"trades": trades, "count": len(trades)})
+
+
+@router.get("/status", summary="组合状态（DDD）")
+@handle_api_exceptions
+async def portfolio_status():
+    svc = get_portfolio_app_service()
+    status = svc.get_portfolio_status()
+    return api_success(status)

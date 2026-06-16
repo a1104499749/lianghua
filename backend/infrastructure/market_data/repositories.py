@@ -1,0 +1,135 @@
+"""
+市场数据 SQLite 仓储实现（v2.5 DDD infrastructure/market_data/repositories.py）
+
+实现 IMarketDataRepository 接口，纯 DDD 干净实现。
+"""
+from __future__ import annotations
+
+import sqlite3
+from pathlib import Path
+from typing import List, Optional
+
+import pandas as pd
+
+from domains.market_data.repositories import IMarketDataRepository
+
+
+class InMemoryMarketDataRepository(IMarketDataRepository):
+    """内存版仓储（用于测试与离线场景）"""
+
+    def __init__(self):
+        self._kline: dict = {}  # (code, kline_type) -> DataFrame
+        self._stocks: dict = {}
+
+    def get_kline(self, code, kline_type="K_DAY", start=None, end=None, adjust="NONE") -> pd.DataFrame:
+        df = self._kline.get((code, kline_type), pd.DataFrame()).copy()
+        if start and "time_key" in df.columns:
+            df = df[df["time_key"] >= start]
+        if end and "time_key" in df.columns:
+            df = df[df["time_key"] <= end]
+        return df.reset_index(drop=True)
+
+    def save_kline(self, code, kline_type, df) -> int:
+        self._kline[(code, kline_type)] = df.copy()
+        return len(df)
+
+    def list_codes(self) -> List[str]:
+        return list({k[0] for k in self._kline.keys()})
+
+    def get_stock(self, code) -> Optional[dict]:
+        return self._stocks.get(code)
+
+    def save_stock(self, stock) -> int:
+        self._stocks[stock["code"]] = stock
+        return 1
+
+
+class SQLiteMarketDataRepository(IMarketDataRepository):
+    """SQLite 仓储（DDD 纯净实现）"""
+
+    def __init__(self, db_path: str = "data/quant_cache.db"):
+        self.db_path = db_path
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+        self._init_schema()
+
+    def _init_schema(self):
+        conn = self._connect()
+        try:
+            conn.executescript("""
+                CREATE TABLE IF NOT EXISTS kline (
+                    code TEXT NOT NULL,
+                    kline_type TEXT NOT NULL,
+                    time_key TEXT NOT NULL,
+                    open REAL, high REAL, low REAL, close REAL,
+                    volume REAL, turnover REAL,
+                    adjust_type TEXT DEFAULT 'NONE',
+                    PRIMARY KEY (code, kline_type, time_key, adjust_type)
+                );
+                CREATE TABLE IF NOT EXISTS stocks (
+                    code TEXT PRIMARY KEY,
+                    name TEXT, market TEXT, lot_size INTEGER,
+                    is_active INTEGER DEFAULT 1, industry TEXT, list_date TEXT
+                );
+            """)
+            conn.commit()
+        finally:
+            conn.close()
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def get_kline(self, code, kline_type="K_DAY", start=None, end=None, adjust="NONE") -> pd.DataFrame:
+        sql = "SELECT * FROM kline WHERE code=? AND kline_type=? AND adjust_type=?"
+        params = [code, kline_type, adjust]
+        if start:
+            sql += " AND time_key >= ?"
+            params.append(start)
+        if end:
+            sql += " AND time_key <= ?"
+            params.append(end)
+        sql += " ORDER BY time_key"
+        with self._connect() as conn:
+            return pd.read_sql_query(sql, conn, params=params)
+
+    def save_kline(self, code, kline_type, df) -> int:
+        if df is None or len(df) == 0:
+            return 0
+        rows = []
+        for _, r in df.iterrows():
+            rows.append((
+                code, kline_type, str(r.get("time_key", "")),
+                r.get("open"), r.get("high"), r.get("low"), r.get("close"),
+                r.get("volume"), r.get("turnover", 0),
+                r.get("adjust_type", "NONE"),
+            ))
+        with self._connect() as conn:
+            conn.executemany(
+                "INSERT OR REPLACE INTO kline (code, kline_type, time_key, open, high, low, close, volume, turnover, adjust_type) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                rows,
+            )
+            conn.commit()
+        return len(rows)
+
+    def list_codes(self) -> List[str]:
+        with self._connect() as conn:
+            return [r["code"] for r in conn.execute("SELECT DISTINCT code FROM kline")]
+
+    def get_stock(self, code) -> Optional[dict]:
+        with self._connect() as conn:
+            r = conn.execute("SELECT * FROM stocks WHERE code=?", (code,)).fetchone()
+            return dict(r) if r else None
+
+    def save_stock(self, stock) -> int:
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO stocks (code, name, market, lot_size, is_active, industry, list_date) VALUES (?,?,?,?,?,?,?)",
+                (
+                    stock["code"], stock.get("name", ""), stock.get("market", ""),
+                    stock.get("lot_size", 100), int(stock.get("is_active", True)),
+                    stock.get("industry"), stock.get("list_date"),
+                ),
+            )
+            conn.commit()
+        return 1

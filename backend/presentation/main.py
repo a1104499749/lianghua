@@ -1,0 +1,89 @@
+"""
+FastAPI 应用入口（v2.7 DDD presentation/main.py）
+
+- 纯 DDD 路径：lifespan 初始化 application services
+- API 路径：/api/v1/*
+- WebSocket：/ws
+- 健康检查：/api/v1/meta/health
+
+无 set_xxx_deps 兼容代码（v2 §2.2 ADR-006）。
+"""
+from __future__ import annotations
+
+import logging
+import os
+import sys
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+# 把 backend/ 与项目根加入 sys.path
+_BACKEND_DIR = os.path.abspath(os.path.dirname(__file__))
+if _BACKEND_DIR not in sys.path:
+    sys.path.insert(0, _BACKEND_DIR)
+_PROJECT_ROOT = os.path.dirname(_BACKEND_DIR)
+if _PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, _PROJECT_ROOT)
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """应用生命周期：启动时初始化 application services（DDD 路径）"""
+    # 强制预实例化所有应用服务（确保启动时一切就绪）
+    from presentation.deps import (
+        get_market_data_app_service,
+        get_factor_app_service,
+        get_strategy_app_service,
+        get_backtest_app_service,
+        get_portfolio_app_service,
+        get_alert_app_service,
+        get_report_app_service,
+        get_risk_app_service,
+    )
+    get_market_data_app_service()
+    get_factor_app_service()
+    get_strategy_app_service()
+    get_backtest_app_service()
+    get_portfolio_app_service()
+    get_alert_app_service()
+    get_report_app_service()
+    get_risk_app_service()
+    logger.info("DDD application services initialized")
+    yield
+    # 关闭时清理（目前单例无需特殊处理）
+
+
+def create_app() -> FastAPI:
+    """构造 FastAPI 应用"""
+    app = FastAPI(
+        title="lianghua Quant API",
+        version="2.7.0",
+        description="DDD 架构量化分析后端（v2.7 DDD 纯净版）",
+        lifespan=lifespan,
+    )
+
+    # CORS（开发期开放）
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    # 注册 v1 API 路由（全部 /api/v1/*）
+    from presentation.api import register_v1_routes
+    register_v1_routes(app)
+
+    # 注册 WebSocket
+    from presentation.ws import ws_router
+    app.include_router(ws_router)
+
+    return app
+
+
+app = create_app()

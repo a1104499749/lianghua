@@ -1,0 +1,179 @@
+# =============================================================================
+# lianghua - Gitea Actions 备选
+# =============================================================================
+#
+# 与 .gitlab-ci.yml 保持语义一致。Gitea Actions 语法几乎照抄 GitHub Actions，
+# 自托管 Runner 通过 label 匹配。
+#
+# 启用方式：把本文件软链/重命名为 .gitea/workflows/ci.yaml（Gitea 标准路径）
+# 或在仓库设置里启用 Gitea Actions。
+#
+# 维护原则：与 .gitlab-ci.yml 共享同一组 scripts/ci/*.py，不要在这里复制脚本
+# =============================================================================
+
+name: lianghua-ci
+
+on:
+  push:
+    branches: [main, master, develop]
+    paths:
+      - 'start.py'
+      - 'requirements.txt'
+      - 'scripts/ci/**'
+      - '.gitea-ci/**'
+      - 'backend/presentation/**'
+  pull_request:
+    branches: [main, master, develop]
+
+env:
+  PYTHON_VERSION: "3.13"
+  VENV_DIR: ".venv"
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Job 1: 静态检查
+  # ---------------------------------------------------------------------------
+  lint:
+    name: "Lint (start.py + requirements.txt)"
+    runs-on: [self-hosted, windows]   # 自托管 Windows Runner
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show runner info
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Write-Host "=== Runner env ===" -ForegroundColor Cyan
+          $PSVersionTable | Format-List PSVersion, OS, Platform
+
+      - name: AST check start.py
+        shell: pwsh
+        run: python -m py_compile start.py
+
+      - name: Python version gate
+        shell: pwsh
+        run: python scripts/ci/check_python_version.py --min 3.13
+
+      - name: requirements.txt sanity
+        shell: pwsh
+        run: python scripts/ci/verify_requirements.py --file requirements.txt
+
+  # ---------------------------------------------------------------------------
+  # Job 2: 核心 —— 模拟"首次 clone → start.py 自动建 venv"
+  # ---------------------------------------------------------------------------
+  venv-bootstrap:
+    name: "Bootstrap .venv (start.py --setup)"
+    runs-on: [self-hosted, windows]
+    needs: [lint]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Clean previous venv
+        shell: pwsh
+        run: |
+          if (Test-Path "${{ env.VENV_DIR }}") {
+            Remove-Item -Recurse -Force "${{ env.VENV_DIR }}"
+            Write-Host "[clean] removed existing venv"
+          }
+
+      - name: Locate Python 3.13
+        id: find-python
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          try {
+            $py = py -3.13 -c "import sys; print(sys.executable)" 2>$null
+          } catch {}
+          if (-not $py) { $py = python -c "import sys; print(sys.executable)" }
+          Write-Host "Using Python: $py"
+          "$py" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+        env:
+          GITHUB_OUTPUT: $GITHUB_OUTPUT
+
+      - name: Run start.py --setup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PY = "${{ steps.find-python.outputs.line }}"
+          & $PY --version
+          & $PY start.py --setup --no-vite
+          Write-Host "[OK] start.py --setup completed"
+
+      - name: Assert venv artifacts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $marker = "${{ env.VENV_DIR }}/.setup-complete"
+          $venvPy = "${{ env.VENV_DIR }}/Scripts/python.exe"
+          if (-not (Test-Path $marker)) { throw "[FAIL] setup marker missing: $marker" }
+          if (-not (Test-Path $venvPy))  { throw "[FAIL] venv python missing: $venvPy" }
+          Write-Host "[OK] .venv structure verified"
+
+  # ---------------------------------------------------------------------------
+  # Job 3: 平台敏感包审计
+  # ---------------------------------------------------------------------------
+  deps-audit:
+    name: "Deps platform audit"
+    runs-on: [self-hosted, windows]
+    needs: [venv-bootstrap]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Audit platform-sensitive packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $VPY = "${{ env.VENV_DIR }}/Scripts/python.exe"
+          & $VPY -c "import fastapi, uvicorn, pydantic, pandas, numpy; print('[OK] core stack')"
+          & $VPY -c "import diskcache, loguru, tenacity, dotenv; print('[OK] infra')"
+          & $VPY -c "import duckdb; print(f'[OK] duckdb {duckdb.__version__}')"
+          # 平台敏感包：失败仅警告，不阻塞
+          & $VPY -c "import talib"        2>$null || Write-Host "::warning::TA-Lib not importable"
+          & $VPY -c "import pandas_ta"    2>$null || Write-Host "::warning::pandas-ta not importable"
+          & $VPY -c "import futu"         2>$null || Write-Host "::warning::futu-api not importable (non-Windows)"
+          & $VPY -c "import vectorbt"     2>$null || Write-Host "::warning::vectorbt optional"
+          & $VPY -c "import quantstats"   2>$null || Write-Host "::warning::quantstats optional"
+        continue-on-error: false   # 核心包失败必须阻塞，警告通过 ::warning:: 标注
+
+  # ---------------------------------------------------------------------------
+  # Job 4: 启动 smoke（start.py import 链 + presentation 层探测）
+  # ---------------------------------------------------------------------------
+  smoke:
+    name: "Smoke test (start.py import chain)"
+    runs-on: [self-hosted, windows]
+    needs: [venv-bootstrap]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify start.py import chain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $VPY = "${{ env.VENV_DIR }}/Scripts/python.exe"
+          & $VPY -c "import sys; sys.path.insert(0, '.'); from start import _MIN_PY, _venv_python; print(f'[OK] _MIN_PY={_MIN_PY}')"
+          & $VPY -c "import sys; sys.path.insert(0, 'backend'); from presentation.api.v1 import router; print('[OK] presentation.api.v1 router importable')" 2>$null || Write-Host "::notice::presentation/ 尚未完全就位（DDD 迁移期）"
+          & $VPY scripts/ci/smoke_start.py
+
+  # ---------------------------------------------------------------------------
+  # Job 5: frontend probe (auto-validates stack when code lands)
+  # ---------------------------------------------------------------------------
+  frontend-probe:
+    name: "Frontend probe (React 18 + TS 5.5 + Vite 5)"
+    runs-on: [self-hosted, windows]
+    needs: [venv-bootstrap]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Probe frontend existence + stack
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $VPY = "${{ env.VENV_DIR }}/Scripts/python.exe"
+          & $VPY scripts/ci/frontend_probe.py

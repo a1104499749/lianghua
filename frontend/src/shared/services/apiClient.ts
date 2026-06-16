@@ -1,0 +1,127 @@
+/**
+ * apiClient - Centralized HTTP client (Migrated from V2 to v2 path).
+ *
+ * Features:
+ *   - Base URL from env (VITE_API_BASE_URL, default http://127.0.0.1:5023)
+ *   - Request interceptor: inject X-Request-ID
+ *   - Response interceptor: unwrap {code, data, message} envelope
+ *   - Error normalization: throw ApiError with typed code
+ *
+ * All domain API clients (market-data, factor, strategy, etc.) consume this.
+ * Frontend NEVER talks to multiple base URLs.
+ */
+import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios';
+
+export const API_ERROR_CODES = {
+  NETWORK: 'NETWORK_ERROR',
+  TIMEOUT: 'TIMEOUT',
+  UNAUTHORIZED: 'UNAUTHORIZED',     // reserved (no auth in v2, but ApiError type is ready)
+  NOT_FOUND: 'NOT_FOUND',
+  VALIDATION: 'VALIDATION_ERROR',
+  EXTERNAL: 'EXTERNAL_SERVICE_ERROR',
+  UNKNOWN: 'UNKNOWN_ERROR',
+} as const;
+
+export type ApiErrorCode = typeof API_ERROR_CODES[keyof typeof API_ERROR_CODES];
+
+export class ApiError extends Error {
+  code: ApiErrorCode;
+  httpStatus?: number;
+  responseData?: unknown;
+
+  constructor(message: string, code: ApiErrorCode, httpStatus?: number, responseData?: unknown) {
+    super(message);
+    this.name = 'ApiError';
+    this.code = code;
+    this.httpStatus = httpStatus;
+    this.responseData = responseData;
+  }
+}
+
+interface ApiEnvelope<T> {
+  code: number;
+  data: T;
+  message: string;
+}
+
+class ApiClient {
+  private axios: AxiosInstance;
+
+  constructor(baseURL: string = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:5023') {
+    this.axios = axios.create({
+      baseURL,
+      timeout: 30_000,
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    // Request interceptor — inject X-Request-ID
+    this.axios.interceptors.request.use((config) => {
+      config.headers['X-Request-ID'] = crypto.randomUUID();
+      return config;
+    });
+
+    // Response interceptor — unwrap envelope + normalize errors
+    this.axios.interceptors.response.use(
+      (response: AxiosResponse<ApiEnvelope<unknown>>) => {
+        const env = response.data;
+        if (env && typeof env === 'object' && 'code' in env && 'data' in env) {
+          if (env.code !== 0 && env.code !== 200) {
+            throw new ApiError(env.message || 'API error', API_ERROR_CODES.VALIDATION, response.status, env);
+          }
+          // Replace response.data with the unwrapped payload
+          // @ts-expect-error: replacing AxiosResponse.data after unwrap (envelope is gone)
+          response.data = env.data;
+        }
+        return response;
+      },
+      (error) => {
+        if (error.code === 'ECONNABORTED') {
+          throw new ApiError('Request timeout', API_ERROR_CODES.TIMEOUT);
+        }
+        if (!error.response) {
+          throw new ApiError(error.message || 'Network error', API_ERROR_CODES.NETWORK);
+        }
+        const status = error.response.status;
+        const env = error.response.data as ApiEnvelope<unknown> | undefined;
+        if (env && typeof env === 'object' && 'message' in env) {
+          if (status === 404) {
+            throw new ApiError(env.message, API_ERROR_CODES.NOT_FOUND, status, env);
+          }
+          if (status === 422 || status === 400) {
+            throw new ApiError(env.message, API_ERROR_CODES.VALIDATION, status, env);
+          }
+          throw new ApiError(env.message, API_ERROR_CODES.EXTERNAL, status, env);
+        }
+        throw new ApiError(error.message, API_ERROR_CODES.UNKNOWN, status);
+      }
+    );
+  }
+
+  async get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+    const resp = await this.axios.get<T>(url, config);
+    return resp.data;
+  }
+
+  async post<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+    const resp = await this.axios.post<T>(url, data, config);
+    return resp.data;
+  }
+
+  async put<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+    const resp = await this.axios.put<T>(url, data, config);
+    return resp.data;
+  }
+
+  async delete<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+    const resp = await this.axios.delete<T>(url, config);
+    return resp.data;
+  }
+
+  async patch<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+    const resp = await this.axios.patch<T>(url, data, config);
+    return resp.data;
+  }
+}
+
+export const apiClient = new ApiClient();
+export type { ApiEnvelope };

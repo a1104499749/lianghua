@@ -4,9 +4,9 @@ scene: git_message
 
 # Git 提交信息规范
 
-> **生效时机**：AI 生成 Git 提交信息时自动生效
+依据：[docs/API架构升级/后端DDD重构迁移计划-v2.md](../../docs/API架构升级/后端DDD重构迁移计划-v2.md) + requirements.txt。
 
-## 1. 提交信息格式
+## 1. 格式
 
 ```
 <type>(<scope>): <subject>
@@ -14,92 +14,105 @@ scene: git_message
 <body>
 ```
 
-### type（类型）
+### type
 
-| type | 说明 | 使用场景 |
-|------|------|----------|
-| `feat` | 新功能 | 新增 API、新增页面、新模块 |
-| `fix` | Bug 修复 | 修复错误码不一致、修复路由冲突 |
-| `refactor` | 重构 | 代码结构调整，不影响功能 |
-| `docs` | 文档 | 更新 README、API 架构分析文档 |
-| `style` | 格式调整 | 空格、缩进、import 排序（不含逻辑变更） |
-| `perf` | 性能优化 | 查询优化、缓存策略改进 |
-| `test` | 测试 | 新增/修改测试用例 |
-| `chore` | 构建/工具 | requirements.txt 变更、依赖更新 |
+| type | 说明 |
+|---|---|
+| `feat` | 新功能（新增 API / 新增页面 / 新模块） |
+| `fix` | Bug 修复 |
+| `refactor` | 重构（不影响功能） |
+| `docs` | 文档 |
+| `style` | 格式调整（无逻辑变更） |
+| `perf` | 性能优化 |
+| `test` | 测试 |
+| `chore` | 构建/工具/依赖 |
 
-### scope（范围）
+### scope（v2 路径）
 
-| scope | 说明 |
-|-------|------|
+| scope | 范围 |
+|---|---|
 | `backend` | 后端通用 |
-| `api` | 后端 API 层（web/api/*.py） |
-| `core` | 核心引擎层（core/*） |
+| `domain` | `backend/domains/{x}/` |
+| `app` | `backend/applications/{x}/` |
+| `infra` | `backend/infrastructure/{x}/` |
+| `api` | `backend/presentation/api/v1/` |
 | `frontend` | 前端通用 |
-| `services` | 前端 Service 层 |
-| `types` | 前端类型定义 |
-| `components` | UI 组件 |
-| `ws` | WebSocket 相关 |
+| `domains` | `frontend/src/domains/{x}/` |
+| `shared` | `frontend/src/shared/` |
+| `infra-fe` | `frontend/src/infrastructure/` |
+| `ws` | WebSocket |
 | `config` | 配置文件 |
-| `deps` | 依赖管理 |
+| `deps` | `requirements.txt` |
+| `docs` | 文档 |
+| `ci` | `.gitlab-ci.yml` / `.gitea-ci/` |
 
 ## 2. subject 规范
 
-- **使用中文**描述变更内容
-- **不超过 50 个字符**
-- **首字母小写**，不加句号
-- **使用祈使语气**（"添加" 而不是 "添加了"）
+- 中文
+- 不超过 50 字
+- 首字母小写
+- 不加句号
+- 祈使语气（"添加" 而非 "添加了"）
 
-**正确示例**：
-- `feat(api): 新增因子 V2 批量计算接口`
-- `fix(types): 修正前端 ApiErrorCode 与后端不一致问题`
-- `refactor(backend): 统一蓝图路由前缀格式`
+**正确**：
+- `feat(domain): 新增 market_data K线拉取 domain service`
+- `fix(api): 修正 /api/v1/portfolio/orders 400 错误`
+- `refactor(backend): 从 set_xxx_deps 迁移到 FastAPI Depends`
 
-**错误示例**：
-- `修改了一些bug` ❌（太模糊）
-- `Fixed the alert bug` ❌（应使用中文）
-- `fix: 修复了一个关于api的错误码不对的问题这个问题的原因是前端和后端的定义不一样导致的` ❌（太长）
+**错误**：
+- `修改了一些bug` ❌
+- `Fixed the alert bug` ❌
+- `feat: 修复了关于 api 错误码的问题` ❌（太长）
 
-## 3. body 规范（可选）
+## 3. body（可选）
 
-当 subject 不足以说明时，在空行后补充详细说明：
-
-```
-fix(api): 修复 /api/market_snapshot 路由冲突
-
-该路由在 app.py 和 data_ops_bp 中重复定义，
-Flask 后注册的会覆盖先注册的。
-将 app.py 中的定义移至 data_ops_bp，统一入口。
-
-影响范围:
-- backend/web/app.py
-- backend/web/api/data_ops.py
-```
-
-## 4. 多模块变更提交拆分原则
-
-- 一个 commit 只做一件事
-- 如果同时改了后端 API 和前端 Service，拆成两个 commit：
-  - `feat(api): 新增 xxx 接口`
-  - `feat(services): 对接 xxx 接口`
-- 如果涉及多个独立 bug 修复，每个 bug 单独一个 commit
-
-## 5. 特殊场景模板
-
-### 5.1 修改前后端契约（API 类型同步）
+subject 不够时，空行后补充：
 
 ```
-sync(api, types): 同步 AlertRule 响应字段
+fix(domain): 修复 K线复权计算偏差
 
-后端新增了 created_at 字段，前端 types/alert.ts 同步更新。
-参考 docs/API_ARCHITECTURE_ANALYSIS.md §2.1 类型不同步问题。
+domains/market_data/services.py 的复权因子缓存 key 缺少 period
+维度，导致 1min 与 5min 复权因子互相覆盖。
+
+影响:
+- backend/domains/market_data/services.py
+- backend/tests/test_market_data.py
 ```
 
-### 5.2 迁移相关（FastAPI）
+## 4. 单 commit 单一职责
+
+- 后端 + 前端同时改，拆两个 commit
+- 多个独立 bug，每个一个 commit
+- API 契约变更单独 commit（方便前端对账）
+
+## 5. 特殊模板
+
+### 5.1 API 契约同步
 
 ```
-migrate(api): 将 alerts.py 从 Flask Blueprint 迁移到 FastAPI Router
+sync(api, infra-fe): 同步 AlertRule 响应字段
 
-- 使用 Pydantic BaseMode 替代手动参数解析
-- 保留统一响应格式 {code, data, message}
-- 参考 docs/API_ARCHITECTURE_ANALYSIS.md 第 6 节实施细节
+后端新增 created_at 字段，前端 orval 重新生成。
 ```
+
+### 5.2 跨领域编排
+
+```
+feat(app): 新增 BacktestApplicationService 编排回测→风险→报告
+```
+
+### 5.3 DDD 边界修正
+
+```
+refactor(domain): risk 从 strategy 拆出独立 contexts
+
+v2 §2.2 ADR-004 明确 risk 独立为第 7 领域。
+原 domains/strategy/risk/* 全部迁移到 domains/risk/。
+```
+
+### 5.4 严禁事项
+
+- ❌ 在 subject 里用英文（与项目一致中文）
+- ❌ 跨多个无关领域用单个 commit
+- ❌ 把 `core/` 路径写入 commit（已废）
+- ❌ 把 `/api/xxx` 路径写入 commit（必须 `/api/v1/xxx`）
