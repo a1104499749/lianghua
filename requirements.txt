@@ -4,6 +4,10 @@ pandas
 numpy
 scipy
 apscheduler>=3.10.0
+loguru>=0.7.0          # 结构化日志（业务层首选）
+python-dotenv>=1.0     # .env 配置加载
+tenacity>=8.2.0        # 券商 API / 网络重试
+diskcache>=5.6.0       # K 线 / 因子计算结果本地加速
 
 # === Web 框架 (Flask → FastAPI 迁移完成) ===
 fastapi>=0.100.0
@@ -20,13 +24,13 @@ vectorbt>=1.0.0
 # === 量化分析报告 (PnL / 风险归因 / 绩效统计) ===
 quantstats>=0.0.62
 
-# === 可选: TA-Lib 技术指标 ===
-# 需要 TA-Lib C 库预装，Windows 下使用预编译 wheel
+# === 技术指标（TA-Lib 主用，pandas-ta 补充） ===
+# TA-Lib C 库预装，Windows 下使用预编译 wheel
 TA-Lib>=0.6.8
+pandas-ta>=0.3.14b     # Python 3.13 可用，纯 Python 补充，不依赖 C 库
 
 # === 测试与代码质量 ===
 pytest>=7.0
 pytest-asyncio>=0.21
-httpx>=0.24          # FastAPI TestClient 底层依赖
-vulture>=2.10        # 死代码检测
-
+httpx>=0.24            # FastAPI TestClient 底层依赖
+vulture>=2.10          # 死代码检测
