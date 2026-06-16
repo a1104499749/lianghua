@@ -10,6 +10,6 @@ import './OHLCBarAdapter';
 import './AreaAdapter';
 import './TimeShareAdapter';
 
-export { ChartTypeRegistry } from './ChartTypeRegistry';
-export { isCompatible, getCompatibleIndicators } from './CompatibilityMatrix';
 export type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
+export { ChartTypeRegistry } from './ChartTypeRegistry';
+export { getCompatibleIndicators, isCompatible } from './CompatibilityMatrix';

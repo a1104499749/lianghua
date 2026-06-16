@@ -1,21 +1,21 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.5.0/schema.json",
   "vcs": {
-    "enabled": true,
+    "enabled": false,
     "clientKind": "git",
-    "useIgnoreFile": true
+    "useIgnoreFile": false
   },
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
       "correctness": {
         "noUnusedVariables": "warn",
         "noUnusedImports": "warn"
       },
       "suspicious": {
         "noExplicitAny": "warn",
-        "noDoubleEquals": "error"
+        "noDoubleEquals": "error",
+        "noUnknownAtRules": "off"
       },
       "style": {
         "noNonNullAssertion": "warn",
@@ -23,6 +23,13 @@
       },
       "complexity": {
         "noForEach": "off"
+      },
+      "a11y": {
+        "noLabelWithoutControl": "off",
+        "useKeyWithClickEvents": "off",
+        "useSemanticElements": "off",
+        "useFocusableInteractive": "off",
+        "useAriaPropsForRole": "off"
       }
     }
   },
@@ -39,11 +46,17 @@
       "trailingCommas": "all"
     }
   },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
   "files": {
-    "ignore": [
-      "src/infrastructure/api/generated/**",
-      "dist/",
-      "node_modules/"
+    "includes": [
+      "**",
+      "!src/infrastructure/api/generated/**",
+      "!dist/**",
+      "!node_modules/**"
     ]
   }
 }

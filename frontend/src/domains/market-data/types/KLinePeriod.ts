@@ -1,9 +1,7 @@
 /**
  * KLine period types. Aligned with backend v2 `domains/market_data/values.py::KLineType`.
  */
-export type KLinePeriod =
-  | 'K_1M' | 'K_5M' | 'K_15M' | 'K_30M' | 'K_60M'
-  | 'K_DAY' | 'K_WEEK' | 'K_MONTH';
+export type KLinePeriod = 'K_1M' | 'K_5M' | 'K_15M' | 'K_30M' | 'K_60M' | 'K_DAY' | 'K_WEEK' | 'K_MONTH';
 
 export const KLINE_PERIOD_OPTIONS: { value: KLinePeriod; label: string }[] = [
   { value: 'K_1M', label: '1分' },

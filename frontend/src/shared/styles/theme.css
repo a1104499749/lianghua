@@ -1,0 +1,189 @@
+/**
+ * src/shared/styles/theme.css — shadcn/ui + Quant Terminal Pro 设计 Token
+ *
+ * 依据：docs/ui/06_UI设计方案_Quant_Terminal_Pro.md §3
+ *
+ * 此文件输出 3 件事：
+ *   1. shadcn/ui 兼容的 HSL CSS 变量（深色主题，对应 tailwind.config.ts）
+ *   2. Quant Terminal Pro 专属渐变 / 光晕 / 玻璃态 / 动画
+ *   3. Tailwind 指令入口（@tailwind base/components/utilities）
+ *
+ * 字体加载：通过 index.html 用 <link> 引 Google Fonts（Inter / JetBrains Mono / Orbitron）。
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* shadcn/ui HSL 变量（深色 Quant Terminal Pro） */
+    --background: 230 56% 9%; /* #0A0E27 deep-space */
+    --foreground: 230 100% 93%; /* #E8EAFF text-primary */
+
+    --card: 232 30% 19%; /* #1E2340 surface-dark */
+    --card-foreground: 230 100% 93%;
+
+    --popover: 232 30% 19%;
+    --popover-foreground: 230 100% 93%;
+
+    --primary: 210 100% 50%; /* #0066FF quantum-blue */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 230 20% 25%;
+    --secondary-foreground: 230 100% 93%;
+
+    --muted: 230 20% 20%;
+    --muted-foreground: 230 30% 60%;
+
+    --accent: 266 100% 50%; /* #6B00FF quantum-purple */
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 100% 60%; /* #FF5252 loss */
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 100% 40%; /* #00C853 growth */
+    --success-foreground: 0 0% 100%;
+
+    --border: 230 20% 25%;
+    --input: 230 20% 25%;
+    --ring: 210 100% 50%;
+
+    --radius: 8px;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Inter Variable", Inter, system-ui, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* 量化数据字体（数字、K线、指标统一 JetBrains Mono 等宽） */
+  .text-data,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A 股习惯：红涨绿跌 */
+  .color-up {
+    color: #f85149;
+  }
+  .color-down {
+    color: #3fb950;
+  }
+}
+
+@layer components {
+  /* ===== Quantum Gradient Text 量子渐变文字 ===== */
+  .text-quantum-gradient {
+    background: linear-gradient(135deg, #0066ff 0%, #6b00ff 50%, #d400ff 100%);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradient-shift 6s ease infinite;
+  }
+
+  /* ===== Quantum Glow 量子光晕 ===== */
+  .glow-blue {
+    box-shadow:
+      0 0 20px rgba(0, 102, 255, 0.3),
+      0 0 40px rgba(0, 102, 255, 0.1);
+  }
+  .glow-purple {
+    box-shadow:
+      0 0 20px rgba(107, 0, 255, 0.3),
+      0 0 40px rgba(107, 0, 255, 0.1);
+  }
+  .glow-green {
+    box-shadow:
+      0 0 20px rgba(0, 200, 83, 0.3),
+      0 0 40px rgba(0, 200, 83, 0.1);
+  }
+  .glow-red {
+    box-shadow:
+      0 0 20px rgba(255, 82, 82, 0.3),
+      0 0 40px rgba(255, 82, 82, 0.1);
+  }
+
+  /* ===== Glass Morphism 玻璃态 ===== */
+  .glass {
+    background: rgba(30, 35, 64, 0.7);
+    backdrop-filter: blur(10px) saturate(150%);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .glass-strong {
+    background: rgba(30, 35, 64, 0.85);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  /* ===== Quantum Panel 量子面板 ===== */
+  .quantum-panel {
+    @apply glass rounded-lg;
+    box-shadow:
+      0 4px 24px rgba(0, 102, 255, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .quantum-panel-hover {
+    @apply quantum-panel transition-all duration-200;
+  }
+  .quantum-panel-hover:hover {
+    box-shadow:
+      0 8px 32px rgba(0, 102, 255, 0.15),
+      0 0 20px rgba(0, 102, 255, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* ===== 闪光动画（价格变动） ===== */
+  .flash-up {
+    animation: price-flash-up 0.5s ease-out;
+  }
+  .flash-down {
+    animation: price-flash-down 0.5s ease-out;
+  }
+
+  /* ===== 状态指示灯脉冲 ===== */
+  .pulse-green {
+    @apply glow-green;
+    animation: glow-pulse 2s ease-in-out infinite;
+  }
+  .pulse-red {
+    @apply glow-red;
+    animation: alert-pulse 1s ease-in-out 3;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted)) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted));
+    border-radius: 3px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}

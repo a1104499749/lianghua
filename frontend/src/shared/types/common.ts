@@ -15,11 +15,6 @@ export interface Toast {
 
 export type OverlayMode = 'always' | 'hover' | 'never';
 
-export type ChartTypeVariant =
-  | 'kline'
-  | 'equity-curve'
-  | 'drawdown'
-  | 'factor-distribution'
-  | 'correlation';
+export type ChartTypeVariant = 'kline' | 'equity-curve' | 'drawdown' | 'factor-distribution' | 'correlation';
 
 export type Market = 'SH' | 'SZ' | 'HK' | 'US';

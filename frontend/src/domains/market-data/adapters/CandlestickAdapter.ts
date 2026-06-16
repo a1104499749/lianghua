@@ -2,15 +2,15 @@
  * CandlestickAdapter - Standard candlestick chart type. Self-registers on import.
  */
 import {
-  CandlestickSeries,
   type CandlestickData,
-  type Time,
+  CandlestickSeries,
   type IChartApi,
   type ISeriesApi,
+  type Time,
 } from 'lightweight-charts';
 import type { KLineDataPoint } from '../types';
-import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
 import { toLwcTime } from '../utils/toLwcTime';
+import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
 import { ChartTypeRegistry } from './ChartTypeRegistry';
 
 class CandlestickAdapterImpl implements ChartTypeAdapter<CandlestickData<Time>> {

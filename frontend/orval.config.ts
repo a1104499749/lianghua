@@ -24,7 +24,6 @@ export default defineConfig({
       mode: 'split',
       client: 'react-query',
       target: 'src/infrastructure/api/generated',
-      prettier: true,
       override: {
         mutator: {
           path: 'src/infrastructure/api/customInstance.ts',

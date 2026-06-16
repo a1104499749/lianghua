@@ -28,6 +28,15 @@ alwaysApply: true
 
 `frontend/src/domains/{market-data,factor,strategy,backtest,portfolio,monitor,report,risk}/`
 
+## V3 视觉栈（Quant Terminal Pro 阶段新增）
+
+V2.5+ 在 V2 业务架构（8 领域）不变前提下，引入 Quant Terminal Pro 视觉栈：
+
+- 详见 [docs/ui/06_UI设计方案_Quant_Terminal_Pro.md](../../docs/ui/06_UI设计方案_Quant_Terminal_Pro.md) 与 [docs/ui/07_渲染架构设计_Quant_Terminal_Pro.md](../../docs/ui/07_渲染架构设计_Quant_Terminal_Pro.md)
+- 组件：`shared/components/{ui,quantum}/` —— shadcn/ui (Radix UI) + Tailwind CSS + 量子渐变/光晕/玻璃态
+- 规范：[.trae/rules/02-frontend-react.md §0/§7](./02-frontend-react.md)
+- 兼容策略：V2 (MUI 5) 与 V3 (Tailwind + shadcn) **可共存**；新页面统一 V3，旧页面**不强制迁移**
+
 ## 5 条硬约束
 
 1. **API 路径必须是 `/api/v1/*`**（v2 §2.1）

@@ -2,16 +2,10 @@
  * TimeShareAdapter - Intraday time-share area chart. Self-registers.
  * Limited indicator support: overlay_only.
  */
-import {
-  AreaSeries,
-  type AreaData,
-  type Time,
-  type IChartApi,
-  type ISeriesApi,
-} from 'lightweight-charts';
+import { type AreaData, AreaSeries, type IChartApi, type ISeriesApi, type Time } from 'lightweight-charts';
 import type { KLineDataPoint } from '../types';
-import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
 import { toLwcTime } from '../utils/toLwcTime';
+import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
 import { ChartTypeRegistry } from './ChartTypeRegistry';
 
 class TimeShareAdapterImpl implements ChartTypeAdapter<AreaData<Time>> {

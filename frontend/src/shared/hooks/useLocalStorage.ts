@@ -4,10 +4,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-export function useLocalStorage<T>(
-  key: string,
-  initialValue: T,
-): [T, (v: T | ((prev: T) => T)) => void] {
+export function useLocalStorage<T>(key: string, initialValue: T): [T, (v: T | ((prev: T) => T)) => void] {
   const [value, setValue] = useState<T>(() => {
     try {
       const raw = window.localStorage.getItem(key);

@@ -2,8 +2,9 @@
  * ChartTypeSelector - Dropdown for selecting chart type (candlestick, line, etc.).
  * Filters by current market (e.g. US market hides timeshare).
  */
-import React from 'react';
+
 import { FormControl, InputLabel, MenuItem, Select, type SelectChangeEvent } from '@mui/material';
+import type React from 'react';
 import { ChartTypeRegistry } from '../adapters/ChartTypeRegistry';
 import { MarketRegistry } from '../markets/MarketRegistry';
 import type { ChartTypeVariant } from '../types';
@@ -15,12 +16,7 @@ export interface ChartTypeSelectorProps {
   size?: 'small' | 'medium';
 }
 
-export const ChartTypeSelector: React.FC<ChartTypeSelectorProps> = ({
-  value,
-  marketId,
-  onChange,
-  size = 'small',
-}) => {
+export const ChartTypeSelector: React.FC<ChartTypeSelectorProps> = ({ value, marketId, onChange, size = 'small' }) => {
   const market = MarketRegistry.getAll().find((m) => m.id === marketId) ?? MarketRegistry.getDefault();
   const availableTypes = ChartTypeRegistry.getAvailableTypes(market);
 
@@ -37,7 +33,9 @@ export const ChartTypeSelector: React.FC<ChartTypeSelectorProps> = ({
         {availableTypes.map((variant) => {
           const adapter = ChartTypeRegistry.get(variant);
           return (
-            <MenuItem key={variant} value={variant}>{adapter.label}</MenuItem>
+            <MenuItem key={variant} value={variant}>
+              {adapter.label}
+            </MenuItem>
           );
         })}
       </Select>

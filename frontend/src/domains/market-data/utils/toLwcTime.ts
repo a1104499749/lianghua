@@ -30,7 +30,7 @@ export function toLwcTime(timeKey: string | number | null | undefined): Time {
     return timeKey as Time;
   }
   const date = new Date(timeKey);
-  if (isNaN(date.getTime())) {
+  if (Number.isNaN(date.getTime())) {
     return 0 as UTCTimestamp;
   }
   return Math.floor(date.getTime() / 1000) as UTCTimestamp;

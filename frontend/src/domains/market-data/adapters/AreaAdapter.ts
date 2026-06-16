@@ -1,16 +1,10 @@
 /**
  * AreaAdapter - Filled line area chart. Self-registers.
  */
-import {
-  AreaSeries,
-  type AreaData,
-  type Time,
-  type IChartApi,
-  type ISeriesApi,
-} from 'lightweight-charts';
+import { type AreaData, AreaSeries, type IChartApi, type ISeriesApi, type Time } from 'lightweight-charts';
 import type { KLineDataPoint } from '../types';
-import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
 import { toLwcTime } from '../utils/toLwcTime';
+import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
 import { ChartTypeRegistry } from './ChartTypeRegistry';
 
 class AreaAdapterImpl implements ChartTypeAdapter<AreaData<Time>> {

@@ -16,21 +16,23 @@
  * (`components/KLineChartContainer.tsx`) is responsible for bridging
  * V2 stores to these pure props.
  */
-import React, { useEffect, useRef, useState } from 'react';
+
 import Box from '@mui/material/Box';
 import {
+  CrosshairMode,
   createChart,
   HistogramSeries,
-  LineSeries,
-  CrosshairMode,
   type IChartApi,
+  LineSeries,
   type MouseEventParams,
   type Time,
 } from 'lightweight-charts';
+import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChartTypeRegistry } from '../adapters/ChartTypeRegistry';
 import { MarketRegistry } from '../markets/MarketRegistry';
 import { toLwcTime } from '../utils/toLwcTime';
-import type { KLineChartEngineProps, CrosshairUpdate } from './types';
+import type { CrosshairUpdate, KLineChartEngineProps } from './types';
 
 export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   data,
@@ -122,7 +124,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
             time: toLwcTime(d.time_key) as Time,
             value: d.volume,
             color: d.close >= d.open ? market.colors.volumeUp : market.colors.volumeDown,
-          }))
+          })),
         );
       }
 
@@ -132,9 +134,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
           color: line.color,
           lineWidth: (line.lineWidth ?? 1) as 1,
         });
-        olSeries.setData(
-          line.data.map((p) => ({ time: toLwcTime(p.time) as Time, value: p.value }))
-        );
+        olSeries.setData(line.data.map((p) => ({ time: toLwcTime(p.time) as Time, value: p.value })));
       }
 
       // Trade markers (set on the main series)
@@ -146,7 +146,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
             color: m.side === 'BUY' ? '#22c55e' : '#ef4444',
             shape: m.side === 'BUY' ? 'arrowUp' : 'arrowDown',
             text: m.note ?? `${m.side} ${m.quantity}`,
-          }))
+          })),
         );
       }
 

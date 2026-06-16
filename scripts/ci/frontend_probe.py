@@ -11,6 +11,10 @@ This script:
   3. If present: validates package.json declares the locked stack
      (Node 18+, pnpm 9+, React 18, TypeScript 5.5, Vite 5, orval 8.17, Biome 2.5)
      and exits 0 on match / 1 on mismatch.
+  4. V3 (Quant Terminal Pro 视觉栈): validates the optional Tailwind CSS +
+     shadcn/ui (Radix UI primitives) layer; a missing tailwind is informational
+     only (legacy MUI 5 仍可共存) — see docs/ui/06_UI设计方案_Quant_Terminal_Pro.md
+     和 docs/API架构升级/前端DDD架构与各领域设计-v1.md.
 
 Why this script exists:
   - Today the frontend may be mid-migration; CI shouldn't fail red forever
@@ -44,10 +48,23 @@ EXPECTED_STACK = {
     "typescript": "~5.5.0 || 5.5.x",
     "@vitejs/plugin-react": "any (required for React)",
     "orval": "^8.17.0 || 8.17.x",
-    # optional but expected (per README)
-    "@mui/material": "^5.0.0 | optional",
+    # V2 兼容层（MUI 5 / Emotion / Zustand / React Query 仍存在，但页面逐步迁到 V3）
     "zustand": "^5.0.0 | optional",
     "@tanstack/react-query": "^5.0.0 | optional",
+    # V3 视觉栈（Quant Terminal Pro 阶段引入，逐步替换 MUI 5）
+    "tailwindcss": "^3.4.0 | optional (V3 视觉栈)",
+    "@radix-ui/react-slot": "^1.0.0 | optional (V3 shadcn/ui 基础)",
+    "lucide-react": "^0.460.0 | optional (V3 图标)",
+    "class-variance-authority": "^0.7.0 | optional (V3 shadcn/ui 必备)",
+    "clsx": "^2.0.0 | optional (V3 shadcn/ui 必备)",
+    "tailwind-merge": "^2.0.0 | optional (V3 shadcn/ui 必备)",
+    "framer-motion": "^11.0.0 | optional (V3 动效)",
+    "@monaco-editor/react": "^4.0.0 | optional (V3 策略编辑器)",
+    "comlink": "^4.0.0 | optional (V3 QuantumBackground WebWorker)",
+    "nuqs": "^2.0.0 | optional (V3 URL 状态)",
+    "react-hook-form": "^7.0.0 | optional (V3 表单)",
+    "zod": "^3.0.0 | optional (V3 schema 校验)",
+    # V2.5+ 工具链
     "@biomejs/biome": "^2.5.0 | optional",
 }
 
@@ -151,6 +168,35 @@ def main() -> int:
             errors.append(f"  packageManager = {pkg_mgr!r} (expected pnpm 9+)")
     else:
         print("[WARN] no 'packageManager' field; cannot verify pnpm version constraint")
+
+    # 4.5) V3 视觉栈指纹检查（Quant Terminal Pro）
+    #     tailwind.config.ts / postcss.config.js / src/shared/styles/theme.css
+    #     是 V3 视觉栈落地的最低要求。
+    v3_markers = [
+        fe_dir / "tailwind.config.ts",
+        fe_dir / "postcss.config.js",
+        fe_dir / "src" / "shared" / "styles" / "theme.css",
+    ]
+    has_v3 = all(p.exists() for p in v3_markers)
+    if has_v3:
+        print("[OK] V3 视觉栈指纹识别成功 (tailwind.config.ts + postcss + theme.css)")
+    else:
+        missing = [p.name for p in v3_markers if not p.exists()]
+        print(f"[INFO] V3 视觉栈未完全启用，缺少：{', '.join(missing)}")
+        print("       详见 docs/ui/06_UI设计方案_Quant_Terminal_Pro.md")
+
+    # 4.6) DDD 8 领域路由入口检查（防止某些领域 pages/*/index.tsx 缺失）
+    domains_dir = fe_dir / "src" / "domains"
+    if domains_dir.is_dir():
+        expected_domains = [
+            "market-data", "factor", "strategy", "backtest",
+            "portfolio", "monitor", "report", "risk",
+        ]
+        missing_domains = [d for d in expected_domains if not (domains_dir / d).is_dir()]
+        if missing_domains:
+            print(f"[INFO] 部分 DDD 领域未实现：{', '.join(missing_domains)}（Stub 阶段正常）")
+        else:
+            print("[OK] 8 领域目录全部就位 (market-data/factor/strategy/backtest/portfolio/monitor/report/risk)")
 
     # 5) Report
     if errors:

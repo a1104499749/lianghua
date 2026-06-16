@@ -2,9 +2,10 @@
  * ChartTypeRegistry - Singleton registry for chart type adapters.
  * Adapters self-register in their constructors via register().
  */
-import type { ChartTypeAdapter } from './ChartTypeAdapter';
-import type { ChartTypeVariant } from '../types';
+
 import type { MarketConfig } from '../markets/types';
+import type { ChartTypeVariant } from '../types';
+import type { ChartTypeAdapter } from './ChartTypeAdapter';
 
 class ChartTypeRegistryClass {
   private _adapters = new Map<ChartTypeVariant, ChartTypeAdapter>();
@@ -18,7 +19,7 @@ class ChartTypeRegistryClass {
     if (!adapter) {
       throw new Error(
         `[ChartTypeRegistry] No adapter registered for chart type "${variant}". ` +
-        `Registered types: [${Array.from(this._adapters.keys()).join(', ')}]`,
+          `Registered types: [${Array.from(this._adapters.keys()).join(', ')}]`,
       );
     }
     return adapter;

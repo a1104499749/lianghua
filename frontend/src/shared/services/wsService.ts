@@ -62,8 +62,7 @@ class WsService {
   /** Connect to the WebSocket server */
   connect(): void {
     // Guard: if already open/connecting, skip
-    if (this.socket?.readyState === WebSocket.OPEN ||
-        this.socket?.readyState === WebSocket.CONNECTING) return;
+    if (this.socket?.readyState === WebSocket.OPEN || this.socket?.readyState === WebSocket.CONNECTING) return;
 
     this._intentionalDisconnect = false;
     this.setStatus('connecting');
@@ -172,10 +171,7 @@ class WsService {
       this.setStatus('disconnected');
       return;
     }
-    const delay = Math.min(
-      BASE_RECONNECT_DELAY * 2 ** this.reconnectAttempts,
-      MAX_RECONNECT_DELAY,
-    );
+    const delay = Math.min(BASE_RECONNECT_DELAY * 2 ** this.reconnectAttempts, MAX_RECONNECT_DELAY);
     this.reconnectAttempts += 1;
     this.reconnectTimer = setTimeout(() => this.connect(), delay);
   }

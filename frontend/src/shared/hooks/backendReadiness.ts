@@ -10,15 +10,7 @@
  * scans for placeholder text in the codebase as a sanity check.
  */
 
-export type V2Domain =
-  | 'market_data'
-  | 'factor'
-  | 'strategy'
-  | 'backtest'
-  | 'portfolio'
-  | 'alert'
-  | 'risk'
-  | 'report';
+export type V2Domain = 'market_data' | 'factor' | 'strategy' | 'backtest' | 'portfolio' | 'alert' | 'risk' | 'report';
 
 export const V2_DOMAIN_READINESS: Record<V2Domain, boolean> = {
   market_data: false,

@@ -9,15 +9,17 @@
  * Does NOT access any global store directly — all data is passed in
  * via props from the parent route.
  */
-import React, { useState } from 'react';
+
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import { KLineChartContainer } from './KLineChartContainer';
-import { PeriodSelector } from './PeriodSelector';
-import { ChartTypeSelector } from './ChartTypeSelector';
+import type React from 'react';
+import { useState } from 'react';
+import type { CrosshairUpdate, OverlayLine, TradeMarker } from '../engine/types';
 import type { ChartTypeVariant } from '../types';
 import type { KLinePeriod } from '../types/KLinePeriod';
-import type { TradeMarker, OverlayLine, CrosshairUpdate } from '../engine/types';
+import { ChartTypeSelector } from './ChartTypeSelector';
+import { KLineChartContainer } from './KLineChartContainer';
+import { PeriodSelector } from './PeriodSelector';
 
 export interface KLineViewProps {
   code: string;
@@ -47,7 +49,7 @@ export const KLineView: React.FC<KLineViewProps> = ({
         <PeriodSelector value={period} onChange={setPeriod} />
         <ChartTypeSelector
           value={chartType}
-          marketId="ashare"  // overridden by container based on code prefix
+          marketId="ashare" // overridden by container based on code prefix
           onChange={setChartType}
         />
         <Box sx={{ flex: 1 }} />

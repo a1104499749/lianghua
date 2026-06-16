@@ -1,5 +1,5 @@
-export type { MarketConfig } from './types';
-export { MarketRegistry } from './MarketRegistry';
 export { AShareConfig } from './AShareConfig';
 export { HKStockConfig } from './HKStockConfig';
+export { MarketRegistry } from './MarketRegistry';
+export type { MarketConfig } from './types';
 export { USStockConfig } from './USStockConfig';

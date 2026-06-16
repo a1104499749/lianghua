@@ -9,10 +9,10 @@
  *   useEffect(() => subscribe('price_update', (data) => setPrices(data)), [subscribe]);
  */
 
-import { useEffect, useState, useCallback } from 'react';
-import { wsService, type WsMessage, type WsMessageType } from '@shared/services/wsService';
+import { type WsMessage, type WsMessageType, wsService } from '@shared/services/wsService';
 import { useAppStore } from '@shared/store/useAppStore';
 import type { WsStatus } from '@shared/types/common';
+import { useCallback, useEffect, useState } from 'react';
 
 interface UseWebSocketOptions {
   autoConnect?: boolean;
@@ -53,14 +53,11 @@ export function useWebSocket(options: UseWebSocketOptions = {}): UseWebSocketRet
   }, [onMessage]);
 
   // Type-based subscription
-  const subscribe = useCallback(
-    (messageType: WsMessageType, handler: (data: unknown) => void): (() => void) => {
-      return wsService.onMessage((msg) => {
-        if (msg.type === messageType) handler(msg.data);
-      });
-    },
-    [],
-  );
+  const subscribe = useCallback((messageType: WsMessageType, handler: (data: unknown) => void): (() => void) => {
+    return wsService.onMessage((msg) => {
+      if (msg.type === messageType) handler(msg.data);
+    });
+  }, []);
 
   return {
     status,

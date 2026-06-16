@@ -67,11 +67,14 @@ export const STALENESS = {
 
 // ===== 图表 =====
 
-export const CHART_DEFAULTS: Record<ChartTypeVariant, {
-  height: number;
-  showOverlay: OverlayMode;
-  showGrid: boolean;
-}> = {
+export const CHART_DEFAULTS: Record<
+  ChartTypeVariant,
+  {
+    height: number;
+    showOverlay: OverlayMode;
+    showGrid: boolean;
+  }
+> = {
   kline: { height: 480, showOverlay: 'hover', showGrid: true },
   'equity-curve': { height: 320, showOverlay: 'always', showGrid: true },
   drawdown: { height: 200, showOverlay: 'always', showGrid: true },

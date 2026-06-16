@@ -2,8 +2,9 @@
  * PeriodSelector - Dropdown for selecting K-line period.
  * Pure presentational component. No data fetching.
  */
-import React from 'react';
+
 import { FormControl, InputLabel, MenuItem, Select, type SelectChangeEvent } from '@mui/material';
+import type React from 'react';
 import { KLINE_PERIOD_OPTIONS, type KLinePeriod } from '../types/KLinePeriod';
 
 export interface PeriodSelectorProps {
@@ -24,7 +25,9 @@ export const PeriodSelector: React.FC<PeriodSelectorProps> = ({ value, onChange,
         onChange={(e: SelectChangeEvent) => onChange(e.target.value as KLinePeriod)}
       >
         {KLINE_PERIOD_OPTIONS.map((opt) => (
-          <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
+          <MenuItem key={opt.value} value={opt.value}>
+            {opt.label}
+          </MenuItem>
         ))}
       </Select>
     </FormControl>

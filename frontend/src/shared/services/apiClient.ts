@@ -15,14 +15,14 @@ import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse 
 export const API_ERROR_CODES = {
   NETWORK: 'NETWORK_ERROR',
   TIMEOUT: 'TIMEOUT',
-  UNAUTHORIZED: 'UNAUTHORIZED',     // reserved (no auth in v2, but ApiError type is ready)
+  UNAUTHORIZED: 'UNAUTHORIZED', // reserved (no auth in v2, but ApiError type is ready)
   NOT_FOUND: 'NOT_FOUND',
   VALIDATION: 'VALIDATION_ERROR',
   EXTERNAL: 'EXTERNAL_SERVICE_ERROR',
   UNKNOWN: 'UNKNOWN_ERROR',
 } as const;
 
-export type ApiErrorCode = typeof API_ERROR_CODES[keyof typeof API_ERROR_CODES];
+export type ApiErrorCode = (typeof API_ERROR_CODES)[keyof typeof API_ERROR_CODES];
 
 export class ApiError extends Error {
   code: ApiErrorCode;
@@ -93,7 +93,7 @@ class ApiClient {
           throw new ApiError(env.message, API_ERROR_CODES.EXTERNAL, status, env);
         }
         throw new ApiError(error.message, API_ERROR_CODES.UNKNOWN, status);
-      }
+      },
     );
   }
 

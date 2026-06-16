@@ -11,7 +11,7 @@
  * When backend finishes migrating a context, set the corresponding `available: true`.
  * When the entire migration is done, delete this file and call APIs directly.
  */
-import { apiClient, ApiError, API_ERROR_CODES } from './apiClient';
+import { API_ERROR_CODES, ApiError, apiClient } from './apiClient';
 
 export interface DomainStatus {
   domain: string;
@@ -65,13 +65,13 @@ export async function probeDomainStatus(domain: string, endpoint: string): Promi
 
 /** v2 domain status: which contexts are migrated. Updated manually as backend progresses. */
 export const V2_DOMAIN_READINESS = {
-  market_data: true,   // presentation/api/v1/market.py + domains/market_data/ ✅
-  factor: true,        // presentation/api/v1/factor_v2.py + domains/factor/ ✅
-  strategy: true,      // domains/strategy/ migrated
-  backtest: true,      // domains/backtest/ migrated
-  alert: true,         // domains/alert/ migrated (presentation/api/v1/alerts.py)
-  portfolio: false,    // ⚠️ still in core/trade_records.py — backend v2 in progress
-  risk: false,         // ⚠️ still in presentation/api/v1/risk.py — not a domain yet
+  market_data: true, // presentation/api/v1/market.py + domains/market_data/ ✅
+  factor: true, // presentation/api/v1/factor_v2.py + domains/factor/ ✅
+  strategy: true, // domains/strategy/ migrated
+  backtest: true, // domains/backtest/ migrated
+  alert: true, // domains/alert/ migrated (presentation/api/v1/alerts.py)
+  portfolio: false, // ⚠️ still in core/trade_records.py — backend v2 in progress
+  risk: false, // ⚠️ still in presentation/api/v1/risk.py — not a domain yet
 } as const;
 
 export type V2Domain = keyof typeof V2_DOMAIN_READINESS;

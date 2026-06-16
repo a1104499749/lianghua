@@ -11,7 +11,7 @@
  * (useTradeStore, useNoteStore) into these pure props. This is the heart of
  * the Engine/Container split.
  */
-import type { KLineDataPoint, ChartTypeVariant, IndicatorType } from '../types';
+import type { ChartTypeVariant, IndicatorType, KLineDataPoint } from '../types';
 
 /** A trade marker to overlay on the chart (buy/sell arrows). */
 export interface TradeMarker {

@@ -9,14 +9,8 @@
  * (`components/`) is the only place that calls createSeries() — the
  * Adapter's `transform` is pure and testable in isolation.
  */
-import type {
-  IChartApi,
-  ISeriesApi,
-  SeriesType,
-  DeepPartial,
-  ChartOptions,
-} from 'lightweight-charts';
-import type { KLineDataPoint, ChartTypeVariant, IndicatorCompatibility } from '../types';
+import type { ChartOptions, DeepPartial, IChartApi, ISeriesApi, SeriesType } from 'lightweight-charts';
+import type { ChartTypeVariant, IndicatorCompatibility, KLineDataPoint } from '../types';
 
 export type { IndicatorCompatibility };
 

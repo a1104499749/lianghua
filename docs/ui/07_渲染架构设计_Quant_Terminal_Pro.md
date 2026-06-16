@@ -1614,18 +1614,20 @@ export function useThrottledCallback<T extends (...args: any[]) => any>(
 
 ## 9. 实施路线图
 
-### Phase 1: 架构搭建（Week 1-2）
+> **当前进度（2026-06-16）**：Phase 1（架构搭建）+ Phase 2（核心组件）已完成；Phase 3 已完成 1/8（market-data 端到端）；7 领域页面为 stub 占位。
+
+### Phase 1: 架构搭建（Week 1-2） — ✅ 完成
 
 **目标**：建立完整的渲染架构，输出架构文档、代码框架
 
 **任务**：
-- [ ] 创建4层架构目录结构（presentation/domain/shared/infrastructure）
-- [ ] 配置TanStack Query（queryClient、queryKeys）
-- [ ] 配置Zustand Store（uiStore、domainStores）
-- [ ] 配置React Hook Form（表单hooks）
-- [ ] 配置nuqs（URL State）
-- [ ] 实现WebSocket Manager（连接管理、重连机制）
-- [ ] 编写架构文档（`docs/architecture/前端渲染架构.md`）
+- [x] 创建4层架构目录结构（presentation/domain/shared/infrastructure）
+- [x] 配置TanStack Query（queryClient、queryKeys）
+- [x] 配置Zustand Store（uiStore、domainStores）
+- [x] 配置React Hook Form（表单hooks）
+- [x] 配置nuqs（URL State）
+- [x] 实现WebSocket Manager（连接管理、重连机制）
+- [x] 编写架构文档（`docs/architecture/前端渲染架构.md`）
 
 **交付物**：
 - 架构代码框架
@@ -1634,60 +1636,66 @@ export function useThrottledCallback<T extends (...args: any[]) => any>(
 - WebSocket Manager实现
 - 架构文档
 
-### Phase 2: 组件开发（Week 3-6）
+### Phase 2: 组件开发（Week 3-6） — ✅ 完成
 
 **目标**：开发核心组件（布局组件、UI组件、Quantum组件）
 
 **任务**：
-- [ ] 开发布局组件（TopBar、LeftSidebar、RightPanel、StatusBar）
-- [ ] 开发UI组件（Button、Input、Card、Badge、Spin等shadcn/ui定制）
-- [ ] 开发Quantum组件（QuantumBackground、QuantumGlow、GlassMorphism）
-- [ ] 开发图表组件（LightweightChartWrapper、EquityChart等）
-- [ ] 开发共享组件（MetricsCard、StatusIndicator、TimeRangePicker）
+- [x] 开发布局组件（TopBar、StatusBar；LeftSidebar/RightPanel 暂未启用）
+- [x] 开发UI组件（Button、Card、Input、Tabs、Badge、Tooltip、Dialog、Select、Skeleton、Label、Separator 等 11 个 shadcn/ui 定制）
+- [x] 开发Quantum组件（QuantumBackground + particleWorker + GlassPanel + QuantumText）
+- [x] 开发图表组件（KLineChartEngine 沿用 V2）
+- [x] 开发共享组件（PageFallback、DomainPageShell）
 
 **交付物**：
-- 布局组件库（4个）
-- UI组件库（10+个）
-- Quantum组件库（3个）
-- 图表组件库（5+个）
-- 共享组件库（5+个）
+- 布局组件库（2 个，三栏布局 TopBar + StatusBar + Outlet）
+- UI组件库（11 个）
+- Quantum组件库（3 个）
+- 图表组件库（1 个 + 7 个 ChartTypeAdapter）
+- 共享组件库（5+ 个）
 
-### Phase 3: 领域页面开发（Week 7-10）
+### Phase 3: 领域页面开发（Week 7-10） — ⏳ 进行中（1/8）
 
 **目标**：开发8个领域页面
 
 **任务**：
-- [ ] 领域①：market-data页面（WatchlistPanel、ChartPanel、OrderPanel）
-- [ ] 领域②：factor页面（FactorTreePanel、FactorDetailPanel、FactorChartPanel）
-- [ ] 领域③：strategy页面（StrategyListPanel、StrategyEditorPanel、StrategyMetaPanel）
-- [ ] 领域④：backtest页面（BacktestConfigPanel、BacktestResultPanel、PerformancePanel）
-- [ ] 领域⑤：portfolio页面（HoldingsPanel、AllocationChartPanel、RebalancePanel）
-- [ ] 领域⑥：monitor页面（AlertListPanel、MonitorDashboardPanel、AlertConfigPanel）
-- [ ] 领域⑦：report页面（ReportListPanel、ReportEditorPanel、ReportPreviewPanel）
-- [ ] 领域⑧：risk页面（RiskMetricsPanel、RiskChartPanel、StressTestPanel）
+- [x] 领域①：**market-data** 端到端实现（WatchlistPanel + ChartPanel + OrderPanel）
+  - [x] `MarketDataPage.tsx` 三栏布局
+  - [x] `WatchlistPanel.tsx` 自选股列表（持久化 localStorage）
+  - [x] `ChartPanel.tsx` K线图（对接后端 /api/v1/market-data/kline + summary）
+  - [x] `OrderPanel.tsx` 快速下单（玻璃态 + 对接后端 /api/v1/portfolio/orders/submit）
+  - [x] `services/{klineApi,portfolioApi}.ts` v2.7 后端契约
+  - [x] `hooks/{useKLineQuery,useKLineSummary,usePortfolioHooks}.ts`
+  - [x] `store/useWatchlistStore.ts` Zustand + persist
+- [ ] 领域②：factor 页面（FactorTreePanel、FactorDetailPanel、FactorChartPanel）— **stub 占位**
+- [ ] 领域③：strategy 页面（StrategyListPanel、StrategyEditorPanel、StrategyMetaPanel）— **stub 占位**
+- [ ] 领域④：backtest 页面（BacktestConfigPanel、BacktestResultPanel、PerformancePanel）— **stub 占位**
+- [ ] 领域⑤：portfolio 页面（HoldingsPanel、AllocationChartPanel、RebalancePanel）— **stub 占位**
+- [ ] 领域⑥：monitor 页面（AlertListPanel、MonitorDashboardPanel、AlertConfigPanel）— **stub 占位**
+- [ ] 领域⑦：report 页面（ReportListPanel、ReportEditorPanel、ReportPreviewPanel）— **stub 占位**
+- [ ] 领域⑧：risk 页面（RiskMetricsPanel、RiskChartPanel、StressTestPanel）— **stub 占位**
 
 **交付物**：
-- 8个领域页面（完整功能）
-- 领域特色组件（30+个）
+- 1/8 领域页面（完整功能）— market-data 端到端
+- 7/8 领域页面（占位壳 `DomainPageShell`）— 后续按业务优先级实现
 
-### Phase 4: 性能优化（Week 11-12）
+### Phase 4: 性能优化（Week 11-12） — ⏳ 部分完成
 
 **目标**：优化性能（Quantum Background、微交互、数据缓存）
 
 **任务**：
-- [ ] 优化Quantum Background性能（Web Worker、动态粒子数量）
-- [ ] 优化微交互性能（drop-shadow、transform、opacity）
-- [ ] 优化数据缓存策略（TanStack Query staleTime、gcTime）
-- [ ] 实现代码分割（路由级懒加载、组件级懒加载）
-- [ ] 实现渲染优化（React.memo、useMemo、useCallback）
-- [ ] 性能测试与调优（Lighthouse、Chrome DevTools）
+- [x] Quantum Background Web Worker 集成（Comlink 通信 + dynamic DPR + document.hidden 暂停）
+- [x] 路由级代码分割（8 领域 React.lazy）
+- [x] React Query 缓存策略（staleTime/gcTime 按数据类型分层）
+- [x] 跨设备性能自适应（mobile 粒子数减半）
+- [ ] Chrome DevTools Performance 报告
+- [ ] Lighthouse Score > 90
 
 **交付物**：
-- 性能优化报告
-- Lighthouse Score > 90
-- Chrome DevTools Performance分析结果
+- QuantumBackground V3 性能优化
+- 路由级懒加载落地
 
-### Phase 5: 测试与上线（Week 13-14）
+### Phase 5: 测试与上线（Week 13-14） — ⬜ 待启动
 
 **目标**：测试、修复Bug、部署上线
 
@@ -1704,6 +1712,40 @@ export function useThrottledCallback<T extends (...args: any[]) => any>(
 - 测试报告（单元+E2E+性能+无障碍）
 - staging环境部署
 - 生产环境部署
+
+### 9.1 当前落地清单（2026-06-16）
+
+| 模块 | 文件 | 状态 |
+|---|---|---|
+| **入口** | `main.tsx` | ✅ Query/Tooltip/Router Provider + QuantumBackground |
+| **App 层** | `app/AppLayout.tsx` | ✅ 三栏布局 |
+| | `app/PageFallback.tsx` | ✅ 路由级 fallback |
+| | `app/DomainPageShell.tsx` | ✅ 7 领域占位壳 |
+| | `app/layout/{TopBar,StatusBar}.tsx` | ✅ 导航 + 状态条 |
+| **shared/ui** | 11 个 shadcn/ui 组件 | ✅ Button/Card/Input/Tabs/Badge/Tooltip/Dialog/Select/Skeleton/Label/Separator |
+| **shared/quantum** | QuantumBackground + GlassPanel + QuantumText | ✅ |
+| **shared/styles** | theme.css (HSL vars) | ✅ |
+| **shared/config** | domainNav.ts | ✅ 8 领域导航 |
+| **shared/utils** | cn.ts (clsx + tailwind-merge) | ✅ |
+| **domains/market-data** | 端到端 | ✅ Page + 3 Panel + 3 Hook + 2 Api + 1 Store |
+| **domains/{其它 7}** | stub 占位 | ✅ DomainPageShell |
+| **infrastructure/cache** | queryClient | ✅ |
+| **infrastructure/api** | customInstance | ✅ |
+| **CI** | frontend_probe.py | ✅ V3 视觉栈指纹 + 8 领域目录校验 |
+| **CI** | .gitlab-ci.yml | ✅ frontend:probe + frontend:build |
+| **CI** | .gitea-ci/workflow.yaml | ✅ frontend-probe + frontend-build |
+| **规则** | .trae/rules/02-frontend-react.md | ✅ V2.5 V3 视觉栈规范 |
+| **规则** | .trae/rules/00-project-overview.md | ✅ V3 视觉栈条目 |
+
+### 9.2 后续 Phase 3 待办（按业务优先级）
+
+1. **Phase 3.2 — portfolio 端到端**（依赖后端 v2.7 portfolio 完整实现 ✅）
+2. **Phase 3.3 — backtest 端到端**（依赖后端 backtest 完整实现）
+3. **Phase 3.4 — factor 端到端**
+4. **Phase 3.5 — strategy 端到端**（含 Monaco 编辑器）
+5. **Phase 3.6 — risk 端到端**（v2 独立领域）
+6. **Phase 3.7 — monitor 端到端**（WS 实时推送）
+7. **Phase 3.8 — report 端到端**
 
 ---
 

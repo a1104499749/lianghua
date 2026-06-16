@@ -4,13 +4,13 @@
  * Pure-function tests — no DOM, no lightweight-charts instance needed.
  */
 import { describe, expect, it } from 'vitest';
-import { ChartTypeRegistry } from '../ChartTypeRegistry';
+import { AreaAdapter } from '../AreaAdapter';
 import { CandlestickAdapter } from '../CandlestickAdapter';
-import { LineAdapter } from '../LineAdapter';
+import { ChartTypeRegistry } from '../ChartTypeRegistry';
 import { HeikinAshiAdapter } from '../HeikinAshiAdapter';
 import { HollowCandleAdapter } from '../HollowCandleAdapter';
+import { LineAdapter } from '../LineAdapter';
 import { OHLCBarAdapter } from '../OHLCBarAdapter';
-import { AreaAdapter } from '../AreaAdapter';
 import { TimeShareAdapter } from '../TimeShareAdapter';
 // Side-effect import: triggers all 7 adapter self-registrations
 import '../index';

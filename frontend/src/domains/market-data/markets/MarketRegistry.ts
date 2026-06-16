@@ -2,9 +2,10 @@
  * MarketRegistry - Singleton registry for market configurations.
  * Resolves a stock code to its MarketConfig by prefix matching. Falls back to AShareConfig.
  */
-import type { MarketConfig } from './types';
+
 import { AShareConfig } from './AShareConfig';
 import { HKStockConfig } from './HKStockConfig';
+import type { MarketConfig } from './types';
 import { USStockConfig } from './USStockConfig';
 
 class MarketRegistryClass {

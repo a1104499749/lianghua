@@ -20,10 +20,7 @@ import { apiClient } from '@shared/services/apiClient';
  * @param options RequestInit 风格（method/headers/body/signal）
  * @returns Promise<T> 自动解包后的业务数据
  */
-export const customInstance = async <T>(
-  url: string,
-  options?: RequestInit
-): Promise<T> => {
+export const customInstance = async <T>(url: string, options?: RequestInit): Promise<T> => {
   const method = (options?.method || 'GET').toString().toUpperCase();
   const headers = (options?.headers as Record<string, string>) || {};
   const body = options?.body;

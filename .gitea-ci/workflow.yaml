@@ -164,7 +164,7 @@ jobs:
   # Job 5: frontend probe (auto-validates stack when code lands)
   # ---------------------------------------------------------------------------
   frontend-probe:
-    name: "Frontend probe (React 18 + TS 5.5 + Vite 5)"
+    name: "Frontend probe (React 18 + TS 5.5 + Vite 5 + V3 视觉栈)"
     runs-on: [self-hosted, windows]
     needs: [venv-bootstrap]
     steps:
@@ -177,3 +177,34 @@ jobs:
           $ErrorActionPreference = 'Continue'
           $VPY = "${{ env.VENV_DIR }}/Scripts/python.exe"
           & $VPY scripts/ci/frontend_probe.py
+
+  # ---------------------------------------------------------------------------
+  # Job 5.5: frontend build (V3 视觉栈启用后执行 typecheck + vite build)
+  # 必填条件：Runner 安装 Node 18+ / pnpm 9+；缺 pnpm 时静默跳过
+  # ---------------------------------------------------------------------------
+  frontend-build:
+    name: "Frontend build (pnpm install + typecheck + vite build)"
+    runs-on: [self-hosted, windows]
+    needs: [frontend-probe]
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Skip if pnpm missing
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) {
+            Write-Host "::warning::pnpm not found on Runner; skipping frontend build"
+            exit 0
+          }
+
+      - name: pnpm install + typecheck + build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Location frontend
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm build

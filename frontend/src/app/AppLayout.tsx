@@ -1,24 +1,26 @@
 /**
- * AppLayout - 主布局
+ * AppLayout — 三栏布局（TopBar + MainContent + StatusBar）
  *
- * V3 §4.3.1 (main) 路由组对应物。
- * 用 Vite + react-router-dom 替代 Next.js App Router，
- * 因此 layout 是显式 React 组件而非 file-system 约定。
+ * 依据 docs/ui/06_UI设计方案_Quant_Terminal_Pro.md §4.1 + docs/ui/07_渲染架构设计 §2
  *
- * 真正的页面填充在 Phase 5 完成。
+ *  - TopBar:  56px  Logo + 8 领域导航 + WS 状态 + 通知
+ *  - MainContent: 子路由 Outlet
+ *  - StatusBar:  32px  市场状态 + 时间 + 滚动通知
+ *
+ * Quantum Background 全局背景，由 main.tsx 注入（不在 AppLayout 内避免重复渲染）。
  */
-
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
+import { StatusBar } from './layout/StatusBar';
+import { TopBar } from './layout/TopBar';
 
 export function AppLayout() {
   return (
-    <div style={{ padding: 24, fontFamily: 'sans-serif' }}>
-      <h1>lianghua V3 frontend</h1>
-      <p>脚手架已就位（routes 实际内容在 Phase 5 填充）。</p>
-      <Routes>
-        <Route path="/" element={<Navigate to="/backtest" replace />} />
-        <Route path="*" element={<div>Not Found (V3 scaffold)</div>} />
-      </Routes>
+    <div className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
+      <TopBar />
+      <main className="flex-1 overflow-auto scrollbar-thin">
+        <Outlet />
+      </main>
+      <StatusBar />
     </div>
   );
 }

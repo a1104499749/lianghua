@@ -10,14 +10,17 @@
  * This is the ONLY component that knows about V2 stores. The Engine below
  * is pure rendering — no business coupling.
  */
-import React, { useMemo } from 'react';
-import Box from '@mui/material/Box';
+
+import { Skeleton } from '@shared/components/ui';
+import { AlertCircle } from 'lucide-react';
+import type React from 'react';
+import { useMemo } from 'react';
 import { KLineChartEngine } from '../engine/KLineChartEngine';
-import { MarketRegistry } from '../markets/MarketRegistry';
+import type { CrosshairUpdate, OverlayLine, TradeMarker } from '../engine/types';
 import { useKLineQuery } from '../hooks/useKLineQuery';
+import { MarketRegistry } from '../markets/MarketRegistry';
 import type { ChartTypeVariant, KLineDataPoint } from '../types';
 import type { KLinePeriod } from '../types/KLinePeriod';
-import type { TradeMarker, OverlayLine, CrosshairUpdate } from '../engine/types';
 
 export interface KLineChartContainerProps {
   /** Stock code, e.g. "SH.600000" or "HK.00700" */
@@ -34,8 +37,10 @@ export interface KLineChartContainerProps {
   start?: string;
   /** End date (YYYY-MM-DD). Optional. */
   end?: string;
-  /** Adjust type. Default 'FORWARD'. */
+  /** Adjust type. Default 'NONE' (与后端 v2.7 默认对齐). */
   adjust?: 'NONE' | 'FORWARD' | 'BACKWARD';
+  /** Return latest N rows (0 = all). */
+  count?: number;
   /** Crosshair update callback. */
   onCrosshairUpdate?: (u: CrosshairUpdate) => void;
   /** Loading placeholder. */
@@ -53,10 +58,9 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   height = 500,
   start,
   end,
-  adjust = 'FORWARD',
+  adjust = 'NONE',
+  count = 240,
   onCrosshairUpdate,
-  LoadingComponent,
-  ErrorComponent,
 }) => {
   // Resolve market config from stock code prefix (e.g. "SH." → ashare)
   const marketId = useMemo(() => {
@@ -69,20 +73,29 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
     return MarketRegistry.getDefault().id as 'ashare' | 'hkstock' | 'usstock';
   }, [code]);
 
-  const query = useKLineQuery({ code, period, start, end, adjust });
+  const query = useKLineQuery({ code, kline_type: period, start, end, adjust, count });
 
   if (query.isLoading) {
-    const Loading = LoadingComponent ?? (() => <Box sx={{ p: 2 }}>Loading K-line data...</Box>);
-    return <Loading />;
+    return (
+      <div className="flex h-full w-full flex-col gap-2 p-3" style={{ height }}>
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-full w-full" />
+      </div>
+    );
   }
   if (query.isError) {
-    const ErrorC = ErrorComponent ?? (({ error }: { error: Error }) => (
-      <Box sx={{ p: 2, color: 'error.main' }}>K-line fetch error: {error.message}</Box>
-    ));
-    return <ErrorC error={query.error as Error} />;
+    return (
+      <div
+        className="flex h-full w-full items-center justify-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 text-sm text-destructive"
+        style={{ height }}
+      >
+        <AlertCircle className="h-4 w-4" />
+        <span>K线加载失败：{query.error?.message ?? '未知错误'}</span>
+      </div>
+    );
   }
 
-  const data: KLineDataPoint[] = query.data?.data ?? [];
+  const data: KLineDataPoint[] = query.data?.rows ?? [];
 
   return (
     <KLineChartEngine

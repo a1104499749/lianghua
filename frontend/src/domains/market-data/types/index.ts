@@ -1,3 +1,3 @@
-export type { KLineDataPoint } from './KLineDataPoint';
 export type { ChartTypeVariant } from './ChartTypeVariant';
-export type { IndicatorType, IndicatorCompatibility } from './IndicatorType';
+export type { IndicatorCompatibility, IndicatorType } from './IndicatorType';
+export type { KLineDataPoint } from './KLineDataPoint';

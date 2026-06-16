@@ -1,16 +1,10 @@
 /**
  * OHLCBarAdapter - American-style OHLC bar. Self-registers.
  */
-import {
-  BarSeries,
-  type BarData,
-  type Time,
-  type IChartApi,
-  type ISeriesApi,
-} from 'lightweight-charts';
+import { type BarData, BarSeries, type IChartApi, type ISeriesApi, type Time } from 'lightweight-charts';
 import type { KLineDataPoint } from '../types';
-import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
 import { toLwcTime } from '../utils/toLwcTime';
+import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
 import { ChartTypeRegistry } from './ChartTypeRegistry';
 
 class OHLCBarAdapterImpl implements ChartTypeAdapter<BarData<Time>> {
@@ -23,13 +17,18 @@ class OHLCBarAdapterImpl implements ChartTypeAdapter<BarData<Time>> {
   transform(data: KLineDataPoint[]): BarData<Time>[] {
     return data.map((d) => ({
       time: toLwcTime(d.time_key) as Time,
-      open: d.open, high: d.high, low: d.low, close: d.close,
+      open: d.open,
+      high: d.high,
+      low: d.low,
+      close: d.close,
     }));
   }
 
   createSeries(chart: IChartApi, data: BarData<Time>[]): ISeriesApi<'Bar'> {
     const series = chart.addSeries(BarSeries, {
-      upColor: '#f85149', downColor: '#3fb950', thinBars: false,
+      upColor: '#f85149',
+      downColor: '#3fb950',
+      thinBars: false,
     });
     series.setData(data);
     return series;

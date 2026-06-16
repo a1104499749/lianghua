@@ -188,11 +188,20 @@ smoke:startup:
 # 当前 frontend/ 已就位（package.json / pnpm-lock.yaml / vite.config.ts）
 # → job 自动跑 pnpm install + Biome + tsc + Vite build
 #
-# 技术栈锁定（来自 README §"前端"）：
+# 技术栈锁定（来自 README §"前端" + docs/ui/06_UI设计方案_Quant_Terminal_Pro.md）：
 #   - Node.js 18+ / pnpm 9+
 #   - React 18 + TypeScript 5.5 + Vite 5
-#   - MUI 5 + Emotion / Zustand 5 / React Query 5
-#   - orval 8.17 (OpenAPI → React Query Hooks)
+#   - V2 兼容层：MUI 5 + Emotion / Zustand 5 / React Query 5 / orval 8.17
+#   - V3 视觉栈（Quant Terminal Pro 阶段新增）：
+#       - Tailwind CSS 3.4 + PostCSS + Autoprefixer
+#       - shadcn/ui (Radix UI primitives 1.x)
+#       - class-variance-authority / tailwind-merge / clsx
+#       - lucide-react 图标
+#       - framer-motion 动效
+#       - @monaco-editor/react 策略编辑器
+#       - comlink (Web Worker 通信，QuantumBackground 用)
+#       - nuqs (URL 状态)
+#       - react-hook-form + zod (表单 + 校验)
 #   - Biome 2.5 (lint + format)
 frontend:probe:
   <<: *default_windows_job
@@ -206,6 +215,26 @@ frontend:probe:
         - frontend/**/*
         - .gitlab-ci.yml
         - scripts/ci/**/*
+
+# Stage 5.5: frontend:build（V3 视觉栈启用后强制执行 pnpm install + tsc + vite build）
+# 必填条件：Node 18+ / pnpm 9+ 在 Runner 上已安装
+# 失败策略：allow_failure（Runner 缺 node 时静默跳过；本地开发者必跑）
+frontend:build:
+  <<: *default_windows_job
+  stage: frontend
+  needs: ["frontend:probe"]
+  script:
+    - powershell -NoProfile -Command "$ErrorActionPreference = 'Continue'"
+    - powershell -NoProfile -Command "if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) { Write-Warning '[SKIP] pnpm not found on Runner; frontend build requires Node 18+ / pnpm 9+. Install locally and run pnpm build.'; exit 0 }"
+    - cd frontend
+    - pnpm install --frozen-lockfile
+    - pnpm typecheck
+    - pnpm build
+  allow_failure: true  # 允许 Runner 缺 node 时跳过
+  rules:
+    - changes:
+        - frontend/**/*
+        - .gitlab-ci.yml
 
 # =============================================================================
 # 可选：只在 main 分支触发的清理 job

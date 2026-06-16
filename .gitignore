@@ -1,70 +1,146 @@
-# ===== Python =====
+# ============================================================
+# lianghua .gitignore
+# 依据：v2 DDD 架构 + V3 视觉栈（Quant Terminal Pro）
+# 覆盖：Python / FastAPI / SQLite+pandas / pnpm+Vite+Biome / shadcn / orval / DuckDB
+# ============================================================
+
+# ===== Python 虚拟环境 =====
 .venv/
+venv/
+env/
+ENV/
+.python-version
+
+# ===== Python 字节码 & 缓存 =====
 __pycache__/
 *.pyc
 *.pyo
+*.pyd
 *.egg-info/
+*.egg
 .pytest_cache/
-.coverage
+.mypy_cache/
+.ruff_cache/
 htmlcov/
-mypy_cache/
-
-# ===== 数据 & 敏感信息 =====
-data/quant_cache.db/
-*.db
-.env
-.env.*
-
-# ===== 构建产物 =====
-dist/
-build/
+.coverage
+.coverage.*
+coverage.xml
+.coverage_report/
 
 # ===== IDE & 编辑器 =====
 .idea/
 .vscode/
+*.swp
+*.swo
 .DS_Store
+Thumbs.db
 
 # ===== 日志 & 临时文件 =====
 *.log
-日志.txt
+*.log.*
 *.tmp
 *.bak
-.playwright-cli/
-screenshots/
+*.swp
+# 兜底：根目录临时性 .txt 文本（手记/日志/调试稿/损坏的中文文件名 ?? .txt 等）
+# 仅 requirements.txt 与 .config.txt 类配置说明需保留
+*.txt
+!requirements.txt
+!*.config.txt
+*.dump
+*.pid
 
-# ===== AI 工具目录（不入库）=====
-.codebuddy/
+# ===== 环境变量 =====
+.env
+.env.local
+.env.*.local
+# 模板/示例文件必须入库（提供配置骨架）
+!.env.example
+!.env.sample
 
-# ===== TypeScript / 前端构建缓存 =====
-*.tsbuildinfo
-vitest-results.json
+# ===== 数据库（SQLite + DuckDB + Parquet）=====
+# SQLite 主库 + WAL 模式下的 -wal / -shm / -journal 配套文件
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+# DuckDB / 列式分析存储
+*.duckdb
+*.duckdb.wal
+*.parquet
+*.feather
+*.arrow
+# 缓存目录（项目已显式管理 data/cache/）
+data/cache/
+
+# ===== Python 构建 & 打包 =====
+build/
+dist/
+out/
+target/
+*.spec
+wheels/
+*.whl
+
+# ===== TypeScript / 前端 构建产物 =====
 node_modules/
-.biome-cache/
+# tsc / vite 增量构建信息
+*.tsbuildinfo
+frontend/tsconfig.node.tsbuildinfo
+frontend/tsconfig.app.tsbuildinfo
+# Vite/Vitest 缓存（含 node_modules/.vite）
+.vite/
+.vitest-cache/
+.vitest-tmp/
+# Biome 缓存
+biome_cache/
+.biome/
+# Vitest 报告
+vitest-results.json
+test-results/
+playwright-report/
+.playwright-cli/
+.playwright-cache/
 
-# ===== Vite 构建输出 → backend/web/static/react/ =====
+# ===== Vite 构建输出（落到后端静态目录）=====
 backend/web/static/react/
+
+# ===== 后端 OpenAPI / orval 同步产物 =====
+# OpenAPI spec：后端 `python scripts/export_openapi.py` 重新导出
+backend/web/frontend/openapi-spec.json
+# orval 生成的 hook（可由 spec 重生；如需入 vcs 则删除此行）
+# frontend/src/infrastructure/api/generated/
+# 注意：generated/ 当前不在版本库，由 orval.config.ts 现算现用
+
+# ===== 配置文件编译产物（tsc 转 JS + d.ts）=====
+# vite.config.ts / orval.config.ts / tailwind.config.ts / vitest.config.ts
+# 被 tsc 编译时会输出 .js + .d.ts；源是 .ts，编译产物不入库
+frontend/vite.config.js
+frontend/vite.config.d.ts
+frontend/orval.config.js
+frontend/orval.config.d.ts
+frontend/tailwind.config.js
+frontend/vitest.config.js
+# 通用兜底：frontend/ 下任何 *.config.{js,d.ts}（TS 配置编译产物）
+frontend/*.config.js
+frontend/*.config.d.ts
+# 唯一例外：postcss.config.js 直接是 .js（没有 .ts），必须入库
+!frontend/postcss.config.js
 
 # ===== 项目特定：废弃目录 & 参考资料 =====
 opend-skills/
 backend/web/frontend/src/_deprecated/
 results/
 
-# ===== orval / OpenAPI 中间产物（可从源重建）=====
-# OpenAPI spec: 后端 `python scripts/export_openapi.py` 重新导出
-backend/web/frontend/openapi-spec.json
+# ===== AI 工具目录（不入库）=====
+.codebuddy/
 
-# ===== 测试产物 =====
-.coverage
-coverage.xml
-test-results/
-playwright-report/
-.playwright-cache/
-.pytest_cache/
-
-# ===== Biome 缓存 =====
-biome_cache/
-
-# ===== Vite/Vitest 缓存 =====
-.vite/
-.vitest-cache/
-
+# ===== 系统级临时目录 =====
+tmp/
+temp/
+.cache/
+.tmp/

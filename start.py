@@ -27,21 +27,306 @@ REQUIREMENTS = os.path.join(ROOT_DIR, "requirements.txt")
 SETUP_MARKER = os.path.join(VENV_DIR, ".setup-complete")
 
 # ---------------------------------------------------------------------------
-# Python version check (本项目依赖 pandas-ta / 3.13+ 特性)
-# 如果用 3.11 跑会装 cp311 wheel，pandas-ta 在 3.11 没有 wheel → 装库失败
-# 修复：start.py 顶层 hard-assert，避免歧义
+# Python 环境自检与自动安装
+#
+# 本项目唯一硬性前置: Python >= 3.13
+# 其余所有依赖自动装进 .venv，用户无需手动操作。
+#
+# 漏斗式判断流程:
+#   1. 当前 Python >= 3.13          → 直接继续
+#   2. .venv 已有 Python >= 3.13    → 自动切换
+#   3. 系统上有 Python >= 3.13      → 用它创建 .venv → 切换
+#   4. 系统上没有 Python >= 3.13    → 自动下载安装 → 创建 .venv → 切换
+#   5. 以上全部失败                  → 打印手动安装指引
 # ---------------------------------------------------------------------------
-_MIN_PY = (3, 12)
-if sys.version_info < _MIN_PY:
+_MIN_PY = (3, 13)
+_INSTALL_VERSION = "3.13.12"  # 自动安装的版本号
+
+
+def _venv_py_path():
+    """Return the path to .venv's Python executable."""
+    if sys.platform == "win32":
+        return os.path.join(VENV_DIR, "Scripts", "python.exe")
+    return os.path.join(VENV_DIR, "bin", "python")
+
+
+def _parse_py_version(exe_path):
+    """Run `exe_path --version`, return (major, minor) or None."""
+    try:
+        out = subprocess.check_output(
+            [exe_path, "--version"], text=True, timeout=10
+        ).strip()
+        parts = out.split()[1].split(".")[:2]
+        return (int(parts[0]), int(parts[1]))
+    except Exception:
+        return None
+
+
+def _scan_system_python():
+    """Scan the system for Python >= _MIN_PY.  Returns (label, path) or None."""
+    import shutil
+
+    # ── Windows: py launcher ──
+    if sys.platform == "win32":
+        for v in ("3.13",):
+            try:
+                r = subprocess.run(
+                    ["py", f"-{v}", "-c", "import sys; print(sys.executable)"],
+                    capture_output=True, text=True, timeout=5,
+                )
+                if r.returncode == 0:
+                    exe = r.stdout.strip()
+                    ver = _parse_py_version(exe)
+                    if ver and ver >= _MIN_PY:
+                        return (f"py -{v}", exe)
+            except Exception:
+                pass
+
+    # ── PATH search ──
+    for name in ("python3.13", "python3", "python"):
+        path = shutil.which(name)
+        if path:
+            ver = _parse_py_version(path)
+            if ver and ver >= _MIN_PY:
+                return (name, path)
+
+    # ── Windows: common install paths ──
+    if sys.platform == "win32":
+        for ver_dir in ("Python313",):
+            for base in (
+                os.path.expandvars(r"%LOCALAPPDATA%\Programs\Python"),
+                os.path.expandvars(r"%PROGRAMFILES%\Python"),
+            ):
+                if not base:
+                    continue
+                py = os.path.join(base, ver_dir, "python.exe")
+                if os.path.isfile(py):
+                    ver = _parse_py_version(py)
+                    if ver and ver >= _MIN_PY:
+                        return (py, py)
+
+    # ── macOS: common paths ──
+    if sys.platform == "darwin":
+        for py in (
+            "/opt/homebrew/bin/python3.13",
+            "/usr/local/bin/python3.13",
+            "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13",
+        ):
+            if os.path.isfile(py):
+                ver = _parse_py_version(py)
+                if ver and ver >= _MIN_PY:
+                    return (py, py)
+
+    # ── Linux: common paths ──
+    if sys.platform.startswith("linux"):
+        for py in ("/usr/bin/python3.13", "/usr/local/bin/python3.13"):
+            if os.path.isfile(py):
+                ver = _parse_py_version(py)
+                if ver and ver >= _MIN_PY:
+                    return (py, py)
+
+    return None
+
+
+def _download_and_install_python():
+    """Download and install Python _INSTALL_VERSION.  Returns (label, path) or None."""
+    import shutil
+    import tempfile
+    import urllib.request
+
+    ver = _INSTALL_VERSION
+    short = ver.rsplit(".", 1)[0]          # "3.13"
+    short_nodot = short.replace(".", "")    # "313"
+
+    # ── Windows ──
+    if sys.platform == "win32":
+        url = f"https://www.python.org/ftp/python/{ver}/python-{ver}-amd64.exe"
+        dest = os.path.join(tempfile.gettempdir(), f"python-{ver}-amd64.exe")
+
+        print(f"[setup] ⬇ 下载 Python {ver} ...")
+        print(f"             {url}")
+
+        def _reporthook(count, block_size, total_size):
+            done = count * block_size
+            pct = min(done * 100 // total_size, 100) if total_size > 0 else 0
+            mb_done = done // 1024 // 1024
+            mb_total = total_size // 1024 // 1024
+            print(f"\r[setup]   {pct}%  ({mb_done}MB / {mb_total}MB)",
+                  end="", flush=True)
+
+        try:
+            urllib.request.urlretrieve(url, dest, reporthook=_reporthook)
+            print()  # newline after progress bar
+        except Exception as e:
+            print(f"\n[setup] ✘ 下载失败: {e}")
+            return None
+
+        print(f"[setup] 🔧 安装 Python {ver} (静默安装，添加到 PATH) ...")
+        try:
+            subprocess.check_call([
+                dest, "/quiet",
+                "InstallAllUsers=0",
+                "PrependPath=1",
+                "Include_pip=1",
+                "Include_launcher=1",
+            ], timeout=300)
+        except Exception as e:
+            print(f"[setup] ✘ 安装失败: {e}")
+            return None
+        finally:
+            try:
+                os.remove(dest)
+            except Exception:
+                pass
+
+        # 安装完成后定位可执行文件
+        install_path = os.path.expandvars(
+            rf"%LOCALAPPDATA%\Programs\Python\{short_nodot}\python.exe"
+        )
+        if os.path.isfile(install_path):
+            print(f"[setup] ✔ Python {ver} 安装成功")
+            return (install_path, install_path)
+
+        # 尝试 py launcher
+        try:
+            r = subprocess.run(
+                ["py", f"-{short}", "-c", "import sys; print(sys.executable)"],
+                capture_output=True, text=True, timeout=5,
+            )
+            if r.returncode == 0:
+                exe = r.stdout.strip()
+                if os.path.isfile(exe):
+                    print(f"[setup] ✔ Python {ver} 安装成功")
+                    return (f"py -{short}", exe)
+        except Exception:
+            pass
+
+        print("[setup] ⚠ 安装完成但未找到可执行文件，请重启终端后重试")
+        return None
+
+    # ── macOS ──
+    if sys.platform == "darwin":
+        brew = shutil.which("brew")
+        if brew:
+            print(f"[setup] 🍺 使用 Homebrew 安装 Python {short} ...")
+            try:
+                subprocess.check_call([brew, "install", f"python@{short}"], timeout=300)
+                for py in ("/opt/homebrew/bin/python3.13",
+                           "/usr/local/bin/python3.13"):
+                    if os.path.isfile(py):
+                        print(f"[setup] ✔ Python {short} 安装成功")
+                        return (py, py)
+            except Exception as e:
+                print(f"[setup] Homebrew 安装失败: {e}")
+
+        url = f"https://www.python.org/ftp/python/{ver}/python-{ver}-macos11.pkg"
+        dest = os.path.join(tempfile.gettempdir(), f"python-{ver}-macos11.pkg")
+        print(f"[setup] ⬇ 下载 Python {ver} ...")
+        try:
+            urllib.request.urlretrieve(url, dest)
+            print(f"[setup] 🔧 安装 Python {ver} ...")
+            subprocess.check_call(
+                ["sudo", "installer", "-pkg", dest, "-target", "/"], timeout=300
+            )
+            py = "/usr/local/bin/python3.13"
+            if os.path.isfile(py):
+                print(f"[setup] ✔ Python {ver} 安装成功")
+                return (py, py)
+        except Exception as e:
+            print(f"[setup] ✘ 安装失败: {e}")
+        finally:
+            try:
+                os.remove(dest)
+            except Exception:
+                pass
+        return None
+
+    # ── Linux ──
+    print(f"[setup] 📦 尝试通过包管理器安装 Python {short} ...")
+    for cmd_name, install_cmd in (
+        ("apt", ["sudo", "apt", "install", "-y",
+                 "python3.13", "python3.13-venv", "python3.13-dev"]),
+        ("dnf", ["sudo", "dnf", "install", "-y", "python3.13"]),
+    ):
+        if shutil.which(cmd_name):
+            try:
+                if cmd_name == "apt":
+                    subprocess.check_call(["sudo", "apt", "update"], timeout=60)
+                subprocess.check_call(install_cmd, timeout=300)
+                py = "/usr/bin/python3.13"
+                if os.path.isfile(py):
+                    print(f"[setup] ✔ Python {short} 安装成功")
+                    return (py, py)
+            except Exception as e:
+                print(f"[setup] ✘ {cmd_name} 安装失败: {e}")
+    return None
+
+
+def _ensure_python():
+    """漏斗式判断: 确保 Python >= _MIN_PY 可用，自动安装+创建 .venv。"""
+
+    # ── 1. 当前 Python 够用 ──
+    if sys.version_info >= _MIN_PY:
+        return
+
+    venv_py = _venv_py_path()
+
+    # ── 2. .venv 已有合规 Python → 直接切换 ──
+    if os.path.isfile(venv_py):
+        ver = _parse_py_version(venv_py)
+        if ver and ver >= _MIN_PY:
+            print(f"[auto] 当前 Python {sys.version_info.major}.{sys.version_info.minor} 不满足要求，"
+                  f"切换到 .venv (Python {ver[0]}.{ver[1]}) ...")
+            os.execv(venv_py, [venv_py] + sys.argv)
+        else:
+            # .venv 的 Python 也太旧，删掉重建
+            print(f"[setup] .venv 中的 Python {ver[0]}.{ver[1]} 不满足要求，删除重建 ...")
+            import shutil
+            shutil.rmtree(VENV_DIR, ignore_errors=True)
+
+    # ── 3. 扫描系统 Python ──
+    found = _scan_system_python()
+    if found:
+        label, py_path = found
+        print(f"[setup] 找到系统 Python ≥ 3.13 ({label})，创建 .venv ...")
+        subprocess.check_call([py_path, "-m", "venv", VENV_DIR])
+        print(f"[setup] .venv 创建成功，切换 ...")
+        os.execv(venv_py, [venv_py] + sys.argv)
+
+    # ── 4. 自动下载安装 ──
+    print(f"\n{'=' * 60}")
+    print(f"  系统未找到 Python >= {_MIN_PY[0]}.{_MIN_PY[1]}")
+    print(f"  正在自动下载安装 Python {_INSTALL_VERSION} ...")
+    print(f"{'=' * 60}\n")
+
+    result = _download_and_install_python()
+    if result:
+        label, py_path = result
+        print(f"[setup] 使用 Python {_INSTALL_VERSION} 创建 .venv ...")
+        subprocess.check_call([py_path, "-m", "venv", VENV_DIR])
+        print(f"[setup] .venv 创建成功，切换 ...")
+        os.execv(venv_py, [venv_py] + sys.argv)
+
+    # ── 5. 所有尝试失败 ──
     print(
-        f"\n[ERROR] Python {sys.version_info.major}.{sys.version_info.minor} 不满足要求。\n"
-        f"        本项目需要 Python >= {_MIN_PY[0]}.{_MIN_PY[1]}（pandas-ta 0.4.67b0+ 的要求）。\n"
-        f"        当前 python: {sys.executable}\n"
-        f"        请用以下命令重试：\n"
-        f"          py -3.13 start.py --dev      # Windows\n"
-        f"          python3.13 start.py --dev   # macOS/Linux\n"
+        f"\n{'=' * 60}\n"
+        f"  ✘ 自动安装 Python {_INSTALL_VERSION} 失败\n"
+        f"{'=' * 60}\n\n"
+        f"  Python >= {_MIN_PY[0]}.{_MIN_PY[1]} 是本项目唯一的硬性前置条件。\n"
+        f"  安装后所有依赖自动装进 .venv，无需手动操作。\n\n"
+        f"  请手动安装:\n"
+        f"    Windows: https://www.python.org/downloads/\n"
+        f"             安装时勾选 'Add Python to PATH'\n"
+        f"    macOS:   brew install python@3.13\n"
+        f"    Linux:   sudo apt install python3.13\n\n"
+        f"  安装后重新运行:\n"
+        f"    python start.py --dev\n"
     )
     sys.exit(1)
+
+
+# Run the Python environment check
+_ensure_python()
 
 # ---------------------------------------------------------------------------
 # Auto-setup: ensure .venv exists and deps are installed
@@ -56,9 +341,7 @@ def _venv_site_packages():
 
 def _venv_python():
     """Return the path to the venv's Python executable."""
-    if sys.platform == "win32":
-        return os.path.join(VENV_DIR, "Scripts", "python.exe")
-    return os.path.join(VENV_DIR, "bin", "python")
+    return _venv_py_path()
 
 
 def _auto_setup():

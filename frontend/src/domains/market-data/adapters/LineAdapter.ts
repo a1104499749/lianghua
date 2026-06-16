@@ -1,16 +1,10 @@
 /**
  * LineAdapter - Line chart type (close price only). Self-registers.
  */
-import {
-  LineSeries,
-  type LineData,
-  type Time,
-  type IChartApi,
-  type ISeriesApi,
-} from 'lightweight-charts';
+import { type IChartApi, type ISeriesApi, type LineData, LineSeries, type Time } from 'lightweight-charts';
 import type { KLineDataPoint } from '../types';
-import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
 import { toLwcTime } from '../utils/toLwcTime';
+import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
 import { ChartTypeRegistry } from './ChartTypeRegistry';
 
 class LineAdapterImpl implements ChartTypeAdapter<LineData<Time>> {

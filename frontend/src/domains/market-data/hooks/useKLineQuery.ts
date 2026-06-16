@@ -4,16 +4,14 @@
  * Container-layer hook: wraps `klineApi.getKLine` with React Query.
  * Engine and Container layers both consume this hook.
  *
- * Cache key: ['kline', code, period, start, end, adjust]
+ * Cache key: ['kline', code, kline_type, start, end, adjust, count]
  */
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { klineApi, type GetKLineParams, type GetKLineResponse } from '../services/klineApi';
+import { type UseQueryResult, useQuery } from '@tanstack/react-query';
+import { type GetKLineParams, type GetKLineResponse, klineApi } from '../services/klineApi';
 
-export function useKLineQuery(
-  params: GetKLineParams | null
-): UseQueryResult<GetKLineResponse, Error> {
+export function useKLineQuery(params: GetKLineParams | null): UseQueryResult<GetKLineResponse, Error> {
   return useQuery({
-    queryKey: ['kline', params?.code, params?.period, params?.start, params?.end, params?.adjust],
+    queryKey: ['kline', params?.code, params?.kline_type, params?.start, params?.end, params?.adjust, params?.count],
     queryFn: () => {
       if (!params) throw new Error('useKLineQuery: params is null');
       return klineApi.getKLine(params);

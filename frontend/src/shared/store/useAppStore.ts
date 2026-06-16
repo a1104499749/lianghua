@@ -6,9 +6,9 @@
  * 业务状态拆多个 store（notification / app / stock / ...），本 store 只放"全局共享"。
  */
 
+import type { WsStatus } from '@shared/types/common';
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import type { WsStatus } from '@shared/types/common';
 
 interface ProgressPayload {
   task_id?: string;

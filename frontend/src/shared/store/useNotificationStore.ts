@@ -5,9 +5,9 @@
  * Notification 是最常用的全局 store，单独拆出便于 useNotification() 单独订阅。
  */
 
+import type { Toast, ToastType } from '@shared/types/common';
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import type { Toast, ToastType } from '@shared/types/common';
 
 interface NotificationState {
   toasts: Toast[];

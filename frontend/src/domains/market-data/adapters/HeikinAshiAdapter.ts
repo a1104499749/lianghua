@@ -8,15 +8,15 @@
  *   HA_Low   = min(Low, HA_Open, HA_Close)
  */
 import {
-  CandlestickSeries,
   type CandlestickData,
-  type Time,
+  CandlestickSeries,
   type IChartApi,
   type ISeriesApi,
+  type Time,
 } from 'lightweight-charts';
 import type { KLineDataPoint } from '../types';
-import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
 import { toLwcTime } from '../utils/toLwcTime';
+import type { ChartTypeAdapter, IndicatorCompatibility } from './ChartTypeAdapter';
 import { ChartTypeRegistry } from './ChartTypeRegistry';
 
 class HeikinAshiAdapterImpl implements ChartTypeAdapter<CandlestickData<Time>> {
@@ -32,14 +32,15 @@ class HeikinAshiAdapterImpl implements ChartTypeAdapter<CandlestickData<Time>> {
     for (let i = 0; i < data.length; i++) {
       const d = data[i];
       const haClose = (d.open + d.high + d.low + d.close) / 4;
-      const haOpen = i === 0
-        ? (d.open + d.close) / 2
-        : (result[i - 1].open + result[i - 1].close) / 2;
+      const haOpen = i === 0 ? (d.open + d.close) / 2 : (result[i - 1].open + result[i - 1].close) / 2;
       const haHigh = Math.max(d.high, haOpen, haClose);
       const haLow = Math.min(d.low, haOpen, haClose);
       result[i] = {
         time: toLwcTime(d.time_key) as Time,
-        open: haOpen, high: haHigh, low: haLow, close: haClose,
+        open: haOpen,
+        high: haHigh,
+        low: haLow,
+        close: haClose,
       };
     }
     return result;
@@ -47,9 +48,12 @@ class HeikinAshiAdapterImpl implements ChartTypeAdapter<CandlestickData<Time>> {
 
   createSeries(chart: IChartApi, data: CandlestickData<Time>[]): ISeriesApi<'Candlestick'> {
     const series = chart.addSeries(CandlestickSeries, {
-      upColor: '#f85149', downColor: '#3fb950',
-      borderUpColor: '#f85149', borderDownColor: '#3fb950',
-      wickUpColor: '#f85149', wickDownColor: '#3fb950',
+      upColor: '#f85149',
+      downColor: '#3fb950',
+      borderUpColor: '#f85149',
+      borderDownColor: '#3fb950',
+      wickUpColor: '#f85149',
+      wickDownColor: '#3fb950',
     });
     series.setData(data);
     return series;
