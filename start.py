@@ -27,6 +27,23 @@ REQUIREMENTS = os.path.join(ROOT_DIR, "requirements.txt")
 SETUP_MARKER = os.path.join(VENV_DIR, ".setup-complete")
 
 # ---------------------------------------------------------------------------
+# Python version check (本项目依赖 pandas-ta / 3.13+ 特性)
+# 如果用 3.11 跑会装 cp311 wheel，pandas-ta 在 3.11 没有 wheel → 装库失败
+# 修复：start.py 顶层 hard-assert，避免歧义
+# ---------------------------------------------------------------------------
+_MIN_PY = (3, 12)
+if sys.version_info < _MIN_PY:
+    print(
+        f"\n[ERROR] Python {sys.version_info.major}.{sys.version_info.minor} 不满足要求。\n"
+        f"        本项目需要 Python >= {_MIN_PY[0]}.{_MIN_PY[1]}（pandas-ta 0.4.67b0+ 的要求）。\n"
+        f"        当前 python: {sys.executable}\n"
+        f"        请用以下命令重试：\n"
+        f"          py -3.13 start.py --dev      # Windows\n"
+        f"          python3.13 start.py --dev   # macOS/Linux\n"
+    )
+    sys.exit(1)
+
+# ---------------------------------------------------------------------------
 # Auto-setup: ensure .venv exists and deps are installed
 # ---------------------------------------------------------------------------
 
@@ -63,8 +80,17 @@ def _auto_setup():
     # Step 1: Create .venv
     if need_create:
         print("[setup] Creating virtual environment (.venv) ...", flush=True)
+        # Use sys.executable to ensure the venv matches the current Python.
+        # This means whichever python runs start.py will determine the venv version.
         subprocess.check_call([sys.executable, "-m", "venv", VENV_DIR])
         print("[setup] Virtual environment created.")
+        # 打印 venv 的实际 Python 版本（避免 3.11 vs 3.13 混用坑）
+        venv_ver = subprocess.check_output(
+            [os.path.join(VENV_DIR, "Scripts" if sys.platform == "win32" else "bin", "python"),
+             "--version"],
+            text=True,
+        ).strip()
+        print(f"[setup] .venv Python: {venv_ver} (executable: {sys.executable})")
 
     venv_py = _venv_python()
 
