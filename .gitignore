@@ -111,7 +111,7 @@ backend/web/static/react/
 
 # ===== 后端 OpenAPI / orval 同步产物 =====
 # OpenAPI spec：后端 `python scripts/export_openapi.py` 重新导出
-backend/web/frontend/openapi-spec.json
+frontend/openapi-spec.json
 # orval 生成的 hook（可由 spec 重生；如需入 vcs 则删除此行）
 # frontend/src/infrastructure/api/generated/
 # 注意：generated/ 当前不在版本库，由 orval.config.ts 现算现用

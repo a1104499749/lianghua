@@ -29,10 +29,15 @@ import {
 } from 'lightweight-charts';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { ChartTypeRegistry } from '../adapters/ChartTypeRegistry';
+import { ChartTypeRegistry } from '../adapters';
 import { MarketRegistry } from '../markets/MarketRegistry';
 import { toLwcTime } from '../utils/toLwcTime';
 import type { CrosshairUpdate, KLineChartEngineProps } from './types';
+
+// 关键：从 barrel `../adapters` 导入会触发 ./adapters/index.ts 内的 side-effect
+// 7 个 adapter 类的自注册。若直接 import 'ChartTypeRegistry'（只拿类），
+// barrel 不会执行，注册表为空 → "No adapter registered for chart type 'candlestick'"。
+// 依据：docs/技术栈升级-2026-06-16.md §4.3 (regression test)
 
 export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   data,

@@ -30,6 +30,37 @@ V3 在 V2 业务架构不变的前提下，引入新视觉栈。新页面（mark
 - 业务架构（DDD 8 领域）严格遵循 v1 文档，视觉栈升级**不引入**新领域
 - 共享基础组件落在 `src/shared/components/{ui,quantum}/`
 
+### 0.1 技术栈版本约束（v2.7 — 不妥协版本基线）
+
+依据 [docs/技术栈升级-2026-06-16.md](../../docs/技术栈升级-2026-06-16.md)，前端**所有版本号必须锁死**：
+
+| 包 | 锁版本 | 约束原因 |
+|---|---|---|
+| `vite` | `^6.3.5` | 唯一与 orval 7.x esbuild 对齐的稳定 Vite major |
+| `orval` | `~7.10.0` | 7.x 系列最后稳定版（esbuild `^0.25.1`） |
+| `esbuild` | 0.25.x（自动满足） | Vite 6 + orval 7 **自然对齐**，**禁止 override** |
+| `@vitejs/plugin-react` | `^4.3.4` | 兼容 Vite 6 API |
+| `react` / `react-dom` | `^18.3.1` | React 18 稳定线 |
+| `react-router-dom` | `^6.x` | 启用 v7 future flag：`v7_startTransition` + `v7_relativeSplatPath` |
+
+**严禁**：
+- ❌ 降级 Vite 到 5.x（esbuild 0.21 与 orval 不兼容）
+- ❌ 升级 orval 到 8.x（esbuild 0.28 与 Vite 6 不兼容）
+- ❌ 在 `package.json#pnpm` 加 `overrides`（pnpm 9 已废弃此字段；如需覆盖请用 `pnpm-workspace.yaml`）
+
+### 0.2 BrowserRouter basename（必读）
+
+Vite `base: '/react/'` + FastAPI 静态服务 `/react/` 联合要求 React Router 同步加 `basename="/react/"`：
+
+```tsx
+// frontend/src/main.tsx
+<BrowserRouter basename="/react/" future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+  ...
+</BrowserRouter>
+```
+
+**原因**：`<Link to="/market-data">` 不加 basename 时，浏览器 URL 变成 `/market-data`（不在 Vite base 下）→ 404。**任何新代码必须确认 basename 已生效**（在 [scripts/probe_e2e.py](../../scripts/probe_e2e.py) Phase 5 验证）。
+
 ## 1. 目录布局（v1.0 §3 + V3 扩展）
 
 ```

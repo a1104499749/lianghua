@@ -1,14 +1,14 @@
 """
 FastAPI OpenAPI 规范导出工具
 
-将 backend/web/main.py 的 OpenAPI 规范导出为 JSON 文件，
+将 backend/presentation/main.py 的 OpenAPI 规范导出为 JSON 文件，
 供前端 orval 自动生成 TypeScript 类型 + React Query Hooks。
 
 用法:
     cd i:/Project/lianghua
     python scripts/export_openapi.py [output_path]
 
-默认输出: backend/web/frontend/openapi-spec.json
+默认输出: frontend/openapi-spec.json
 """
 import json
 import os
@@ -26,12 +26,12 @@ for p in (str(PROJECT_ROOT), str(BACKEND_DIR)):
 def export(output_path: str = None):
     """导出 OpenAPI 规范到 JSON 文件"""
     if output_path is None:
-        # 默认输出到前端项目目录
-        output_path = str(BACKEND_DIR / "web" / "frontend" / "openapi-spec.json")
+        # 默认输出到前端项目根（v2 DDD + V3 视觉栈：前端从 backend/web/frontend 迁出到 frontend/）
+        output_path = str(PROJECT_ROOT / "frontend" / "openapi-spec.json")
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     # 动态导入避免提前执行 lifespan
-    from web.main import app
+    from presentation.main import app
 
     schema = app.openapi()
 

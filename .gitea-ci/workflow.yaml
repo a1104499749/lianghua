@@ -164,7 +164,7 @@ jobs:
   # Job 5: frontend probe (auto-validates stack when code lands)
   # ---------------------------------------------------------------------------
   frontend-probe:
-    name: "Frontend probe (React 18 + TS 5.5 + Vite 5 + V3 视觉栈)"
+    name: "Frontend probe (React 18 + TS 5.5 + Vite 6 + orval 7.10 + V3 视觉栈)"
     runs-on: [self-hosted, windows]
     needs: [venv-bootstrap]
     steps:
@@ -208,3 +208,34 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm typecheck
           pnpm build
+
+  # ---------------------------------------------------------------------------
+  # Job 5.6: frontend e2e (Vite 6 + basename 全链路验证)
+  # 必填条件：Runner 安装 Node 18+ / pnpm 9+ / Vite 实际启动 / FastAPI 实际启动
+  # 验证 scripts/probe_e2e.py 的 5 个 Phase
+  # 失败策略：continue-on-error（缺环境时静默跳过；本地开发者必跑）
+  # ---------------------------------------------------------------------------
+  frontend-e2e:
+    name: "Frontend e2e (Vite + React Router basename + FastAPI proxy)"
+    runs-on: [self-hosted, windows]
+    needs: [frontend-build, smoke]
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Skip if pnpm missing
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) {
+            Write-Host "::warning::pnpm not found on Runner; skipping frontend e2e"
+            exit 0
+          }
+
+      - name: Run e2e probe (5 phases)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $VPY = "${{ env.VENV_DIR }}/Scripts/python.exe"
+          & $VPY scripts/probe_e2e.py

@@ -11,6 +11,11 @@
  *   - 8 领域页面全部 React.lazy 懒加载（性能）
  *   - Suspense fallback 用 QuantumBackground + Skeleton
  *   - 默认重定向到 /market-data
+ *   - basename="/react/" 与 vite.config.ts 的 `base` 对齐：
+ *     ① Vite dev server 把 React 应用挂在 /react/ 路径下
+ *     ② FastAPI 静态服务也把 build 产物挂到 /react/
+ *     ③ 加 basename 后，<Link to="..."> 与 <Route path="..."> 自动拼上 /react/ 前缀，
+ *        避免 React Router 推送的 URL 落到 /market-data 这种"裸路径"触发 404
  *
  * 依据：
  *   - docs/API架构升级/前端DDD架构与各领域设计-v1.md §2
@@ -22,6 +27,10 @@ import { PageFallback } from '@app/PageFallback';
 import { queryClient } from '@infrastructure/cache/queryClient';
 import { QuantumBackground } from '@shared/components/quantum';
 import { TooltipProvider } from '@shared/components/ui';
+// 关键：导入 shadcn/ui + Quant Terminal Pro 设计 Token
+// 没有这一行，Tailwind @tailwind 指令不被 Vite 处理，页面会渲染成"无样式裸 HTML"。
+// 依据：docs/ui/06_UI设计方案_Quant_Terminal_Pro.md §3 + docs/ui/07_渲染架构设计_Quant_Terminal_Pro.md §1.2
+import '@shared/styles/theme.css';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -43,7 +52,13 @@ if (rootEl) {
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider delayDuration={200}>
-          <BrowserRouter>
+          <BrowserRouter
+            basename="/react/"
+            future={{
+              v7_startTransition: true,
+              v7_relativeSplatPath: true,
+            }}
+          >
             <QuantumBackground opacity={0.25} />
             <Routes>
               <Route path="/" element={<AppLayout />}>

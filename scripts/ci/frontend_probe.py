@@ -9,17 +9,20 @@ This script:
   1. Checks if frontend/ exists and has the expected structure
   2. If missing: returns exit 0 with a clear WARN (graceful degradation)
   3. If present: validates package.json declares the locked stack
-     (Node 18+, pnpm 9+, React 18, TypeScript 5.5, Vite 5, orval 8.17, Biome 2.5)
+     (Node 18+, pnpm 9+, React 18, TypeScript 5.5, Vite 6, orval 7.10, Biome 2.5)
      and exits 0 on match / 1 on mismatch.
   4. V3 (Quant Terminal Pro 视觉栈): validates the optional Tailwind CSS +
      shadcn/ui (Radix UI primitives) layer; a missing tailwind is informational
      only (legacy MUI 5 仍可共存) — see docs/ui/06_UI设计方案_Quant_Terminal_Pro.md
      和 docs/API架构升级/前端DDD架构与各领域设计-v1.md.
+  5. **Vite 6 + orval 7.10 基线** (2026-06-16 升级): 唯一与 esbuild 0.25.x 对齐
+     的稳定组合，禁止 override。详见 docs/技术栈升级-2026-06-16.md
+  6. **BrowserRouter basename="/react/" 指纹检查**: 防止漏加 basename 导致 404
 
 Why this script exists:
   - Today the frontend may be mid-migration; CI shouldn't fail red forever
   - When the frontend lands, CI auto-validates the tech stack matches README
-    (no React 19 sneaking in, no Vite 6 sneaking in, etc.)
+    (no React 19 sneaking in, no Vite 5/8 sneaking in, no orval 8 sneaking in, etc.)
 
 Usage:
     python scripts/ci/frontend_probe.py
@@ -38,16 +41,16 @@ import sys
 from pathlib import Path
 
 
-# Locked baseline from README "前端" section
+# Locked baseline from README "前端" section + docs/技术栈升级-2026-06-16.md
 # Format: "VERSION_SPEC" for required, "VERSION_SPEC | optional" for optional
 EXPECTED_STACK = {
     # required
     "react": "^18.0.0 || ~18.0.0 || 18.x",
     "react-dom": "^18.0.0 || ~18.0.0 || 18.x",
-    "vite": "^5.0.0 || ~5.0.0 || 5.x",
+    "vite": "^6.0.0 || ~6.0.0 || 6.x",   # 2026-06-16 升级：5.x 与 orval 不兼容
     "typescript": "~5.5.0 || 5.5.x",
     "@vitejs/plugin-react": "any (required for React)",
-    "orval": "^8.17.0 || 8.17.x",
+    "orval": "~7.10.0 || 7.10.x",         # 2026-06-16 降级：8.x esbuild 0.28 与 Vite 6 不兼容
     # V2 兼容层（MUI 5 / Emotion / Zustand / React Query 仍存在，但页面逐步迁到 V3）
     "zustand": "^5.0.0 | optional",
     "@tanstack/react-query": "^5.0.0 | optional",
@@ -198,13 +201,40 @@ def main() -> int:
         else:
             print("[OK] 8 领域目录全部就位 (market-data/factor/strategy/backtest/portfolio/monitor/report/risk)")
 
+    # 4.7) BrowserRouter basename="/react/" 指纹检查 (2026-06-16 新增)
+    #     不加 basename 时，<Link to="/market-data"> 会被推到 /market-data，
+    #     Vite 在 base=/react/ 之外找不到文件 → 404。详见 docs/技术栈升级-2026-06-16.md §4
+    main_tsx = fe_dir / "src" / "main.tsx"
+    if main_tsx.is_file():
+        main_content = main_tsx.read_text(encoding="utf-8")
+        if 'basename="/react/"' in main_content:
+            print("[OK] BrowserRouter basename=\"/react/\" 已配置 (修 404 必须)")
+        elif "BrowserRouter" in main_content:
+            errors.append(
+                "  BrowserRouter 缺少 basename=\"/react/\" 属性："
+                "不加会导致 <Link to=\"/market-data\"> 推到 /market-data 触发 404"
+            )
+        else:
+            print("[INFO] 未找到 BrowserRouter（可能使用 HashRouter 或自定义 Router）")
+
+    # 4.8) esbuild override 禁止检查 (2026-06-16 新增)
+    #     pnpm 9 已废弃 package.json#pnpm；如发现任何形式的 override，CI 必须 fail
+    if "pnpm" in pkg and isinstance(pkg["pnpm"], dict):
+        pnpm_cfg = pkg["pnpm"]
+        if "overrides" in pnpm_cfg or "peerDependencyRules" in pnpm_cfg:
+            errors.append(
+                "  package.json#pnpm 含 overrides/peerDependencyRules: "
+                "pnpm 9 已废弃此字段，请改用 pnpm-workspace.yaml；"
+                "但本项目不需要任何 esbuild override（Vite 6 + orval 7 自然对齐 0.25.x）"
+            )
+
     # 5) Report
     if errors:
         print("\n[FAIL] Tech stack does not match README baseline:")
         for e in errors:
             print(e, file=sys.stderr)
         print(
-            "\nHint: README front-end section pins React 18, TypeScript 5.5, Vite 5, orval 8.17, Biome 2.5, pnpm 9+.",
+            "\nHint: README front-end section pins React 18, TypeScript 5.5, Vite 6, orval 7.10, Biome 2.5, pnpm 9+.",
             file=sys.stderr,
         )
         return 1

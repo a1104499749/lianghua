@@ -21,7 +21,8 @@ import sys
 # Project root directory
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 BACKEND_DIR = os.path.join(ROOT_DIR, "backend")
-FRONTEND_DIR = os.path.join(BACKEND_DIR, "web", "frontend")
+# v2 DDD + V3 视觉栈：前端从 backend/web/frontend/ 迁出到 frontend/（v1 残留路径已废除）
+FRONTEND_DIR = os.path.join(ROOT_DIR, "frontend")
 VENV_DIR = os.path.join(ROOT_DIR, ".venv")
 REQUIREMENTS = os.path.join(ROOT_DIR, "requirements.txt")
 SETUP_MARKER = os.path.join(VENV_DIR, ".setup-complete")
@@ -516,10 +517,16 @@ def _init_analytics_toolchain():
 
     These are optional components. If unavailable, the system still starts
     normally but with degraded analytics performance (falls back to SQLite).
+
+    v2 DDD 路径:
+    - DuckDB analytics:  ``backend.shared.infrastructure.database``
+    - vectorbt screener: ``backend.domains.backtest.research`` (v2 仅提供
+      ``_check_vectorbt()`` 能力检测；``VectorBTScreener`` 类未在 v2 实现，
+      因此本步骤仅做依赖探针，命中后即 SKIP)
     """
-    # DuckDB 分析引擎
+    # DuckDB 分析引擎（v2 共享基础层）
     try:
-        from core.duckdb_analytics import get_analytics_db
+        from backend.shared.infrastructure.database import get_analytics_db
         adb = get_analytics_db()
         health = adb.health_check()
         if health.get("available"):
@@ -536,19 +543,17 @@ def _init_analytics_toolchain():
         logger.warning("DuckDB analytics init failed: %s", e)
         print(f"  [SKIP] DuckDB analytics: {e}")
 
-    # vectorbt 向量化回测
+    # vectorbt 向量化回测（v2 暂未实现 VectorBTScreener 类，仅做依赖探测）
     try:
-        from research.vectorbt_screener import VectorBTScreener
-        screener = VectorBTScreener()
-        health = screener.health_check()
-        if health.get("available"):
-            logger.info("vectorbt screener: ready (v%s)", health.get("version", "?"))
-            print(f"  [OK] vectorbt screener v{health.get('version', '?')}")
+        from backend.domains.backtest.research import _check_vectorbt
+        if not _check_vectorbt():
+            logger.info("vectorbt screener: dependency not installed (optional)")
+            print("  [SKIP] vectorbt screener: not installed (optional)")
         else:
-            logger.warning("vectorbt screener: unavailable")
-            print("  [SKIP] vectorbt screener: not installed")
+            logger.info("vectorbt screener: dependency present, v2 VectorBTScreener not implemented yet")
+            print("  [SKIP] vectorbt screener: v2 暂未实现，事件驱动回测走 domains/strategy/strategies")
     except Exception as e:
-        logger.warning("vectorbt screener init failed: %s", e)
+        logger.warning("vectorbt screener probe failed: %s", e)
         print(f"  [SKIP] vectorbt screener: {e}")
 
 
@@ -650,7 +655,7 @@ def main():
 
     # ---- Phase 3: Load strategy registry (fast if lazy-loaded) ------------
     print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 3/4: Loading strategy registry...")
-    from strategies.registry import registry
+    from backend.domains.strategy.registry import registry
     
     # Start strategy discovery in background (non-blocking)
     import threading
@@ -676,7 +681,7 @@ def main():
         else:
             logger.warning(
                 "--dev requested but %s/node_modules not found. "
-                "Run 'pnpm install' in web/frontend/ first, or use --no-vite.",
+                "Run 'pnpm install' in frontend/ first, or use --no-vite.",
                 FRONTEND_DIR,
             )
 
@@ -715,14 +720,19 @@ def main():
         print(f"  Static React  : http://{WEB_HOST}:{port}/react/")
     print("=" * 60)
     print()
+    print(f"  [READY] FastAPI 已绑定 http://{WEB_HOST}:{port}，按 Ctrl+C 停止")
+    print(f"  [HINT]  健康检查: curl http://{WEB_HOST}:{port}/api/v1/meta/health")
+    print(f"  [HINT]  Swagger UI: http://{WEB_HOST}:{port}/docs")
+    print(f"  [HINT]  OpenAPI 规范: http://{WEB_HOST}:{port}/openapi.json")
+    print()
 
     # ---- Run uvicorn in the main thread ------------------------------------
-    # FastAPI 包装入口: backend/web/main.py
+    # FastAPI 包装入口: backend/presentation/main.py（v2 DDD）
     # 用 uvicorn 启动 FastAPI（替代 Flask dev server，支持 ASGI）
     try:
         import uvicorn
         uvicorn.run(
-            "backend.web.main:app",
+            "backend.presentation.main:app",
             host=WEB_HOST,
             port=port,
             log_level="info",
