@@ -11,17 +11,26 @@
  * - 所有数值必须有数据源（不重新计算已缓存的因子）
  * - 派生指标从 factor_value 序列计算（避免魔数）
  * - 缺失值用 null 标识，前端展示 "—"
+ * - 完全用 orval hooks 替代手写 service 调用
  */
 
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { STALE_TIMES } from '@/config/constants';
-import { eventService } from '@/services/eventService';
-import { evaluationService } from '@/services/evaluationService';
+import {
+  useGetFactorValuesApiFactorsValuesGet,
+  useGetEvaluationApiEventsEvaluationGet,
+  useListEventsApiEventsGet,
+} from '@/api/generated';
+import {
+  unwrap,
+  type GetFactorValuesResponse,
+  type ListEvaluationsResponse,
+  type ListEventsResponse,
+} from '@/lib/transforms/event';
 import type { FactorId, FactorValuePoint } from '@/types/factorValue';
 import type { KlineType, EventFeatureId, FactorEvent } from '@/types/event';
 import type {
-  EvaluationMatrix,
   EvaluationMatrixRow,
   EvaluationMatrixCell,
 } from '@/types/evaluation';
@@ -273,21 +282,35 @@ export interface UseFactorStatsParams {
 
 /**
  * useFactorStats - 拉取某股票在某 K 线类型下的因子统计 + 事件评测
+ *
+ * 完全基于 orval hooks 实现：
+ * - 因子值：useGetFactorValuesApiFactorsValuesGet
+ * - 事件评测：useGetEvaluationApiEventsEvaluationGet
+ * - 最近事件：useListEventsApiEventsGet
  */
 export function useFactorStats(params: UseFactorStatsParams) {
   const { code, kline_type, enabled = true } = params;
 
-  // ── 1. 拉所有核心因子值 ──
+  // ── 1. 拉所有核心因子值（用 React Query + Promise.all 包装） ──
   const factorQueries = useQuery({
     queryKey: ['factor-stats', 'values', code, kline_type, CORE_FACTORS],
     queryFn: async () => {
+      // 直接通过生成的 client 调用，避免 useQuery 内部 hook 数量问题
+      const { getFactorValuesApiFactorsValuesGet } = await import('@/api/generated');
       const results = await Promise.all(
-        CORE_FACTORS.map((fid) =>
-          eventService
-            .getFactorValues({ code, kline_type, factor_id: fid })
-            .then((resp) => ({ factor_id: fid, resp }))
-            .catch(() => ({ factor_id: fid, resp: { values: [], count: 0 } })),
-        ),
+        CORE_FACTORS.map(async (fid) => {
+          try {
+            const resp = await getFactorValuesApiFactorsValuesGet({
+              code,
+              kline_type: kline_type as string,
+              factor_id: fid,
+            });
+            const data = unwrap<GetFactorValuesResponse>(resp);
+            return { factor_id: fid, resp: data ?? { values: [], count: 0 } };
+          } catch {
+            return { factor_id: fid, resp: { values: [], count: 0 } };
+          }
+        }),
       );
       return results;
     },
@@ -299,13 +322,21 @@ export function useFactorStats(params: UseFactorStatsParams) {
   const evalQueries = useQuery({
     queryKey: ['factor-stats', 'evaluations', code, kline_type, ALL_FEATURE_IDS],
     queryFn: async () => {
+      const { getEvaluationApiEventsEvaluationGet } = await import('@/api/generated');
       const results = await Promise.all(
-        ALL_FEATURE_IDS.map((fid) =>
-          evaluationService
-            .listEvaluations({ code, kline_type, feature_id: fid })
-            .then((resp) => ({ feature_id: fid, resp }))
-            .catch(() => ({ feature_id: fid, resp: { subtypes: [], count: 0 } })),
-        ),
+        ALL_FEATURE_IDS.map(async (fid) => {
+          try {
+            const resp = await getEvaluationApiEventsEvaluationGet({
+              code,
+              kline_type: kline_type as string,
+              feature_id: fid,
+            });
+            const data = unwrap<ListEvaluationsResponse>(resp);
+            return { feature_id: fid, resp: data ?? { subtypes: [], count: 0 } };
+          } catch {
+            return { feature_id: fid, resp: { subtypes: [], count: 0 } };
+          }
+        }),
       );
       return results;
     },
@@ -317,14 +348,15 @@ export function useFactorStats(params: UseFactorStatsParams) {
   const recentQuery = useQuery({
     queryKey: ['factor-stats', 'recent-events', code, kline_type],
     queryFn: async () => {
-      const resp = await eventService.listEvents({
+      const { listEventsApiEventsGet } = await import('@/api/generated');
+      const resp = await listEventsApiEventsGet({
         code,
-        kline_type,
+        kline_type: kline_type as string,
         limit: 200,
       });
-      // 按 (feature_id, sub_type) 分组取最新
+      const data = unwrap<ListEventsResponse>(resp);
       const map: Record<string, FactorEvent> = {};
-      for (const ev of resp.events) {
+      for (const ev of data?.events ?? []) {
         const key = `${ev.feature_id}::${ev.sub_type}`;
         if (!map[key] || ev.time_key > map[key].time_key) {
           map[key] = ev;

@@ -1,14 +1,21 @@
 """
-事件 API 模块
+事件 API（FastAPI 版）
 
-- GET  /api/events                          列出某股票的所有事件
-- GET  /api/events/evaluation               查询评测结果
-- GET  /api/events/subscriptions            当前订阅列表
-- POST /api/events/subscribe                 新增订阅（同时自动触发预计算）
-- DELETE /api/events/subscribe/<id>          取消订阅
-- GET  /api/events/precompute                触发预计算
-- GET  /api/events/latest                    最新事件（实时检测）
-- GET  /api/events/presets                   预设因子组合（A 股经典组合）
+- GET  /api/events                       列出某股票的所有事件
+- GET  /api/events/evaluation            查询评测结果
+- GET  /api/events/subscriptions         当前订阅列表
+- POST /api/events/subscribe             新增订阅
+- DELETE /api/events/subscribe/{sub_id}  取消订阅
+- POST /api/events/apply_preset          一键应用预设
+- GET  /api/events/presets               预设因子组合
+- POST /api/events/precompute            触发预计算
+- GET  /api/events/task/{task_id}        查询任务状态
+- GET  /api/events/features              事件元信息
+- GET  /api/events/latest                实时检测最新事件
+- GET  /api/factors/values               因子值查询
+- GET  /api/factors/list                 因子元信息列表
+
+统一响应格式: {code, data, message}
 """
 import json
 import logging
@@ -17,36 +24,34 @@ import threading
 import time
 import uuid
 from typing import Optional
-from flask import Blueprint, request, jsonify
+from fastapi import APIRouter, Query, Body
 
 from .api_utils import api_success, api_error, ApiErrorCode
 
 logger = logging.getLogger(__name__)
-events_bp = Blueprint('events', __name__)
 
-# 全局依赖（由 app.py 注入）
+router = APIRouter(tags=["events"])
+
+# 依赖注入
 _cache = None
-_ws_broadcast = None  # WebSocket 广播函数
+_ws_broadcast = None
 
 
 def set_events_deps(cache, ws_broadcast=None):
-    """注入依赖"""
     global _cache, _ws_broadcast
     _cache = cache
     _ws_broadcast = ws_broadcast
 
 
 def _get_db():
-    """获取 DB 连接"""
     if _cache is None:
         from config import DB_PATH
-        import sqlite3
         return sqlite3.connect(DB_PATH)
     return _cache._get_conn()
 
 
 # ============================================================
-# 预设因子组合（A 股经典组合，覆盖 6 大类事件）
+# 预设因子组合（A 股经典组合）
 # ============================================================
 PRESETS = [
     {
@@ -96,7 +101,7 @@ PRESETS = [
         "id": "consecutive_momentum",
         "name": "连阳/连阴动量",
         "category": "动量",
-        "description": "3 连阳/3 连阴 + 跳空缺口，捕捉短期动量（v1.1.1: gap 已展开为 2 行）",
+        "description": "3 连阳/3 连阴 + 跳空缺口，捕捉短期动量",
         "items": [
             {"feature_id": "consecutive", "sub_type": "n_bull_3", "params": {"n": 3}, "direction": "long"},
             {"feature_id": "consecutive", "sub_type": "n_bear_3", "params": {"n": 3}, "direction": "short"},
@@ -108,7 +113,7 @@ PRESETS = [
         "id": "boll_breakout",
         "name": "布林突破组合",
         "category": "波动率",
-        "description": "布林上下轨突破 + 极端放量，高波动突破策略（v1.1.1: 完整展开）",
+        "description": "布林上下轨突破 + 极端放量，高波动突破策略",
         "items": [
             {"feature_id": "boll_break", "sub_type": "upper_break", "params": {}, "direction": "long"},
             {"feature_id": "boll_break", "sub_type": "lower_break", "params": {}, "direction": "short"},
@@ -119,42 +124,19 @@ PRESETS = [
 ]
 
 
-def _to_json_safe(obj):
-    """简化版 JSON 转换"""
-    if isinstance(obj, dict):
-        return {k: _to_json_safe(v) for k, v in obj.items()}
-    if isinstance(obj, (list, tuple)):
-        return [_to_json_safe(v) for v in obj]
-    if hasattr(obj, 'item'):
-        try:
-            return obj.item()
-        except Exception:
-            pass
-    if obj is None:
-        return None
-    return obj
-
-
 # ============================================================
 # 1. 事件列表
 # ============================================================
-@events_bp.route('/api/events', methods=['GET'])
-def list_events():
-    """列出某股票的所有事件
-
-    Query: code, kline_type, feature_id (可选), sub_type (可选), start, end, limit
-    """
-    code = request.args.get('code', '')
-    kline_type = request.args.get('kline_type', 'K_DAY')
-    feature_id = request.args.get('feature_id', '')
-    sub_type = request.args.get('sub_type', '')
-    start = request.args.get('start', '')
-    end = request.args.get('end', '')
-    limit = int(request.args.get('limit', 500))
-
-    if not code:
-        return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "code is required")), 400
-
+@router.get("/events", summary="列出某股票的所有事件")
+async def list_events(
+    code: str = Query(...),
+    kline_type: str = Query("K_DAY"),
+    feature_id: str = Query(""),
+    sub_type: str = Query(""),
+    start: str = Query(""),
+    end: str = Query(""),
+    limit: int = Query(500),
+):
     try:
         conn = _get_db()
         cursor = conn.cursor()
@@ -179,7 +161,6 @@ def list_events():
             params.append(end)
         query += " ORDER BY time_key DESC LIMIT ?"
         params.append(limit)
-
         rows = cursor.execute(query, params).fetchall()
         cols = [d[0] for d in cursor.description]
         events = []
@@ -192,25 +173,21 @@ def list_events():
                     pass
             events.append(ev)
         conn.close()
-        return jsonify(api_success({"events": events, "count": len(events)}))
+        return api_success({"events": events, "count": len(events)})
     except Exception as e:
         logger.error(f"List events error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
+        return api_error(ApiErrorCode.INTERNAL_ERROR, str(e))
 
 
 # ============================================================
 # 2. 评测结果
 # ============================================================
-@events_bp.route('/api/events/evaluation', methods=['GET'])
-def get_evaluation():
-    """查询评测结果"""
-    code = request.args.get('code', '')
-    kline_type = request.args.get('kline_type', 'K_DAY')
-    feature_id = request.args.get('feature_id', '')
-
-    if not code:
-        return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "code is required")), 400
-
+@router.get("/events/evaluation", summary="查询评测结果")
+async def get_evaluation(
+    code: str = Query(...),
+    kline_type: str = Query("K_DAY"),
+    feature_id: str = Query(""),
+):
     try:
         conn = _get_db()
         cursor = conn.cursor()
@@ -226,11 +203,8 @@ def get_evaluation():
             query += " AND feature_id = ?"
             params.append(feature_id)
         query += " ORDER BY sub_type, hold_period"
-
         rows = cursor.execute(query, params).fetchall()
         cols = [d[0] for d in cursor.description]
-
-        # 按 sub_type 分组
         by_subtype = {}
         for row in rows:
             r = dict(zip(cols, row))
@@ -254,23 +228,22 @@ def get_evaluation():
                 "sample_insufficient": (r["sample_size"] or 0) < 5,
             }
         conn.close()
-        return jsonify(api_success({
+        return api_success({
             "code": code,
             "feature_id": feature_id,
             "subtypes": list(by_subtype.values()),
             "count": len(by_subtype),
-        }))
+        })
     except Exception as e:
         logger.error(f"Get evaluation error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
+        return api_error(ApiErrorCode.INTERNAL_ERROR, str(e))
 
 
 # ============================================================
 # 3. 订阅管理
 # ============================================================
-@events_bp.route('/api/events/subscriptions', methods=['GET'])
-def list_subscriptions():
-    """列出所有订阅"""
+@router.get("/events/subscriptions", summary="列出所有订阅")
+async def list_subscriptions():
     try:
         conn = _get_db()
         cursor = conn.cursor()
@@ -291,43 +264,32 @@ def list_subscriptions():
                 pass
             result.append(r)
         conn.close()
-        return jsonify(api_success({"subscriptions": result, "count": len(result)}))
+        return api_success({"subscriptions": result, "count": len(result)})
     except Exception as e:
         logger.error(f"List subscriptions error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
+        return api_error(ApiErrorCode.INTERNAL_ERROR, str(e))
 
 
-@events_bp.route('/api/events/subscribe', methods=['POST'])
-def subscribe():
-    """新增订阅
-
-    v1.1 修复：
-    1. 使用 INSERT ... ON CONFLICT 走 UNIQUE 索引去重（之前 INSERT OR REPLACE 会创建新行）
-    2. 订阅成功后自动触发后台预计算（之前只返回 task_id 但不实际启动）
-    3. v1.1.1: direction="both" + sub_type="*" 时，自动展开为多行订阅（long + short）
-       例如：订阅 gap + direction=both → 同时写入 up_gap+long 和 down_gap+short 两行
-    """
-    data = request.get_json(silent=True) or {}
-    code = data.get('code', '')
-    kline_type = data.get('kline_type', 'K_DAY')
-    feature_id = data.get('feature_id', '')
-    sub_type = data.get('sub_type', '*')  # v1.1.1: 默认 "*" 展开为该 feature 全部子类型
-    params = data.get('params', {})
-    direction = data.get('direction', 'both')
-    alert_enabled = 1 if data.get('alert_enabled', True) else 0
-    auto_precompute = bool(data.get('auto_precompute', True))  # 默认开
+@router.post("/events/subscribe", summary="新增订阅（自动触发预计算）")
+async def subscribe(payload: dict = Body(default_factory=dict)):
+    code = payload.get("code", "")
+    kline_type = payload.get("kline_type", "K_DAY")
+    feature_id = payload.get("feature_id", "")
+    sub_type = payload.get("sub_type", "*")
+    params = payload.get("params", {})
+    direction = payload.get("direction", "both")
+    alert_enabled = 1 if payload.get("alert_enabled", True) else 0
+    auto_precompute = bool(payload.get("auto_precompute", True))
 
     if not code or not feature_id:
-        return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "code, feature_id required")), 400
+        return api_error(ApiErrorCode.INVALID_PARAMS, "code, feature_id required")
 
-    # 计算 params_hash
     from factors.factor_lib import hash_params
     from core.event_engine import expand_subtype_by_direction
 
-    # v1.1.1: 按 direction 展开 sub_type（both → long+short）
     expanded = expand_subtype_by_direction(feature_id, sub_type, direction)
     if not expanded:
-        expanded = [(sub_type, direction)]  # 兜底
+        expanded = [(sub_type, direction)]
 
     params_hash = hash_params(params)
     params_json = json.dumps(params, ensure_ascii=False, sort_keys=True)
@@ -337,7 +299,6 @@ def subscribe():
         cursor = conn.cursor()
         sub_ids = []
         for st, sd in expanded:
-            # v1.1 修复：走 UNIQUE 索引的 ON CONFLICT 语法更新已存在记录
             cursor.execute("""
                 INSERT INTO signal_subscription
                     (code, kline_type, feature_id, sub_type, params_json, params_hash,
@@ -352,7 +313,6 @@ def subscribe():
             """, (code, kline_type, feature_id, st, params_json, params_hash,
                   sd, alert_enabled))
             sub_id = cursor.lastrowid
-            # 拿已有 id（更新场景下 lastrowid 可能为 0）
             if not sub_id:
                 row = cursor.execute("""
                     SELECT id FROM signal_subscription
@@ -363,12 +323,11 @@ def subscribe():
         conn.commit()
         conn.close()
 
-        # v1.1 修复：订阅后自动触发预计算（之前只返回 task_id 但线程未启动）
         task_id = None
         if auto_precompute:
             task_id = _start_precompute_async(code, kline_type)
 
-        return jsonify(api_success({
+        return api_success({
             "subscription_ids": sub_ids,
             "subscription_id": sub_ids[0] if sub_ids else 0,
             "expanded": [{"sub_type": st, "direction": sd} for st, sd in expanded],
@@ -376,41 +335,32 @@ def subscribe():
             "task_id": task_id,
             "auto_precompute": auto_precompute and task_id is not None,
             "message": f"订阅成功（{len(expanded)} 项）" + ("，预计算已在后台启动" if task_id else ""),
-        }))
+        })
     except Exception as e:
         logger.error(f"Subscribe error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
+        return api_error(ApiErrorCode.INTERNAL_ERROR, str(e))
 
 
 # ============================================================
 # 3.5 预设因子组合
 # ============================================================
-@events_bp.route('/api/events/presets', methods=['GET'])
-def list_presets():
-    """列出所有预设因子组合（A 股经典组合）"""
-    return jsonify(api_success({"presets": PRESETS, "count": len(PRESETS)}))
+@router.get("/events/presets", summary="列出所有预设因子组合")
+async def list_presets():
+    return api_success({"presets": PRESETS, "count": len(PRESETS)})
 
 
-@events_bp.route('/api/events/apply_preset', methods=['POST'])
-def apply_preset():
-    """一键应用预设因子组合
-
-    Body: {code, kline_type, preset_id}
-    - 将预设中的所有 item 写入 signal_subscription
-    - 自动触发预计算
-    - 返回已应用的订阅数和 task_id
-    """
-    data = request.get_json(silent=True) or {}
-    code = data.get('code', '')
-    kline_type = data.get('kline_type', 'K_DAY')
-    preset_id = data.get('preset_id', '')
+@router.post("/events/apply_preset", summary="一键应用预设因子组合")
+async def apply_preset(payload: dict = Body(default_factory=dict)):
+    code = payload.get("code", "")
+    kline_type = payload.get("kline_type", "K_DAY")
+    preset_id = payload.get("preset_id", "")
 
     if not code or not preset_id:
-        return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "code, preset_id required")), 400
+        return api_error(ApiErrorCode.INVALID_PARAMS, "code, preset_id required")
 
     preset = next((p for p in PRESETS if p['id'] == preset_id), None)
     if not preset:
-        return jsonify(api_error(ApiErrorCode.NOT_FOUND, f"预设不存在: {preset_id}")), 404
+        return api_error(ApiErrorCode.NOT_FOUND, f"预设不存在: {preset_id}")
 
     from factors.factor_lib import hash_params
 
@@ -443,24 +393,22 @@ def apply_preset():
         conn.commit()
         conn.close()
 
-        # 自动触发预计算
         task_id = _start_precompute_async(code, kline_type)
 
-        return jsonify(api_success({
+        return api_success({
             "preset_id": preset_id,
             "preset_name": preset['name'],
             "applied_count": applied,
             "task_id": task_id,
             "message": f"已应用预设「{preset['name']}」({applied} 项)，预计算已启动",
-        }))
+        })
     except Exception as e:
         logger.error(f"Apply preset error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
+        return api_error(ApiErrorCode.INTERNAL_ERROR, str(e))
 
 
-@events_bp.route('/api/events/subscribe/<int:sub_id>', methods=['DELETE'])
-def unsubscribe(sub_id):
-    """取消订阅"""
+@router.delete("/events/subscribe/{sub_id}", summary="取消订阅")
+async def unsubscribe(sub_id: int):
     try:
         conn = _get_db()
         cursor = conn.cursor()
@@ -469,35 +417,23 @@ def unsubscribe(sub_id):
         affected = cursor.rowcount
         conn.close()
         if affected == 0:
-            return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, f"订阅不存在: {sub_id}")), 404
-        return jsonify(api_success({"id": sub_id, "message": "已取消订阅"}))
+            return api_error(ApiErrorCode.DATA_NOT_FOUND, f"订阅不存在: {sub_id}")
+        return api_success({"id": sub_id, "message": "已取消订阅"})
     except Exception as e:
         logger.error(f"Unsubscribe error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
+        return api_error(ApiErrorCode.INTERNAL_ERROR, str(e))
 
 
 # ============================================================
-# 4. 预计算触发（提取为可复用函数）
+# 4. 预计算触发
 # ============================================================
 def _start_precompute_async(code: str, kline_type: str, factor_ids=None, compute_events: bool = True) -> Optional[str]:
-    """启动预计算任务（异步执行）
-
-    返回 task_id 字符串；如果 _cache 未初始化则返回 None。
-
-    业务逻辑：
-    1. 写入 precompute_task 表（pending）
-    2. 后台线程中执行因子计算 + 事件检测 + 评测
-    3. 实时通过 WebSocket 推送进度
-
-    写入派生表（factor_value / event_log / event_evaluation）必须通过 service 层
-    """
     from factors.factor_lib import FactorScheduler, FACTOR_REGISTRY
     from core.event_engine import EventEngine
     from core.evaluation import evaluate_events
     from core.services import (
         get_factor_service, get_event_service, get_evaluation_service,
     )
-    import threading
     import pandas as pd
 
     if _cache is None:
@@ -523,17 +459,14 @@ def _start_precompute_async(code: str, kline_type: str, factor_ids=None, compute
         return None
 
     def _run_task():
-        # service 层实例（线程内创建，独立于 web/api 层单例）
         factor_svc = get_factor_service(_cache)
         event_svc = get_event_service(_cache)
         eval_svc = get_evaluation_service(_cache)
         try:
-            # 更新为 running
             conn = _get_db()
             conn.execute("UPDATE precompute_task SET status='running', started_at=datetime('now') WHERE task_id=?", (task_id,))
             conn.commit()
 
-            # 拉 K线
             df = _cache.get_cached_kline(code, kline_type)
             if df is None or df.empty:
                 conn.execute("UPDATE precompute_task SET status='error', error='无K线数据', finished_at=datetime('now') WHERE task_id=?", (task_id,))
@@ -546,7 +479,6 @@ def _start_precompute_async(code: str, kline_type: str, factor_ids=None, compute
             total = len(factor_ids) + (1 if compute_events else 0)
             done = 0
 
-            # 1. 计算因子
             scheduler = FactorScheduler()
             try:
                 factor_df = scheduler.compute(df, factor_ids)
@@ -556,7 +488,6 @@ def _start_precompute_async(code: str, kline_type: str, factor_ids=None, compute
                 conn.close()
                 return
 
-            # 2. 通过 service 写 factor_value 表（V2 §2.12.3 架构门禁：必须走 service）
             for fid in factor_ids:
                 if fid not in factor_df.columns:
                     done += 1
@@ -582,7 +513,6 @@ def _start_precompute_async(code: str, kline_type: str, factor_ids=None, compute
                         "detail": f"计算因子 {fid} (写入 {written} 条)",
                     })
 
-            # 3. 检测事件
             if compute_events:
                 done += 1
                 progress = int(done / total * 100) if total else 100
@@ -594,7 +524,6 @@ def _start_precompute_async(code: str, kline_type: str, factor_ids=None, compute
                 engine = EventEngine(factor_df, code=code)
                 events_df = engine.detect_all()
 
-                # 4. 通过 service 写 event_log 表（V2 §2.12.3 架构门禁：必须走 service）
                 if events_df is not None and not events_df.empty:
                     for _, ev in events_df.iterrows():
                         event_svc.save(
@@ -609,7 +538,6 @@ def _start_precompute_async(code: str, kline_type: str, factor_ids=None, compute
                             params_json="{}",
                         )
 
-                # 5. 通过 service 写 event_evaluation 表（V2 §2.12.3 架构门禁：必须走 service）
                 try:
                     evaluation_results = evaluate_events(events_df if events_df is not None else pd.DataFrame(), factor_df, kline_type=kline_type)
                     for stats in evaluation_results.values():
@@ -646,45 +574,38 @@ def _start_precompute_async(code: str, kline_type: str, factor_ids=None, compute
             except Exception:
                 pass
 
-    thread = threading.Thread(target=_run_task, daemon=True)
-    thread.start()
+    threading.Thread(target=_run_task, daemon=True).start()
     return task_id
 
 
-@events_bp.route('/api/events/precompute', methods=['POST'])
-def trigger_precompute():
-    """触发预计算（异步）
-
-    Body: {code, kline_type, factor_ids: [], compute_events: bool}
-    """
+@router.post("/events/precompute", summary="触发预计算（异步）")
+async def trigger_precompute(payload: dict = Body(default_factory=dict)):
     from factors.factor_lib import FACTOR_REGISTRY
 
-    data = request.get_json(silent=True) or {}
-    code = data.get('code', '')
-    kline_type = data.get('kline_type', 'K_DAY')
-    factor_ids = data.get('factor_ids', list(FACTOR_REGISTRY.keys()))
-    compute_events = data.get('compute_events', True)
+    code = payload.get("code", "")
+    kline_type = payload.get("kline_type", "K_DAY")
+    factor_ids = payload.get("factor_ids", list(FACTOR_REGISTRY.keys()))
+    compute_events = payload.get("compute_events", True)
 
     if not code:
-        return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "code required")), 400
+        return api_error(ApiErrorCode.INVALID_PARAMS, "code required")
 
     task_id = _start_precompute_async(code, kline_type, factor_ids, compute_events)
     if not task_id:
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, "启动预计算失败（cache 未初始化或写任务失败）")), 500
+        return api_error(ApiErrorCode.INTERNAL_ERROR, "启动预计算失败（cache 未初始化或写任务失败）")
 
-    return jsonify(api_success({
+    return api_success({
         "task_id": task_id,
         "code": code,
         "kline_type": kline_type,
         "factor_count": len(factor_ids),
         "compute_events": compute_events,
         "status": "pending",
-    }))
+    })
 
 
-@events_bp.route('/api/events/task/<task_id>', methods=['GET'])
-def get_task_status(task_id):
-    """查询预计算任务状态"""
+@router.get("/events/task/{task_id}", summary="查询预计算任务状态")
+async def get_task_status(task_id: str):
     try:
         conn = _get_db()
         cursor = conn.cursor()
@@ -696,41 +617,36 @@ def get_task_status(task_id):
         """, (task_id,)).fetchone()
         conn.close()
         if not row:
-            return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, "任务不存在")), 404
+            return api_error(ApiErrorCode.DATA_NOT_FOUND, "任务不存在")
         cols = ["task_id", "code", "kline_type", "status", "progress", "total",
                 "detail", "error", "started_at", "finished_at"]
-        return jsonify(api_success(dict(zip(cols, row))))
+        return api_success(dict(zip(cols, row)))
     except Exception as e:
         logger.error(f"Get task status error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
+        return api_error(ApiErrorCode.INTERNAL_ERROR, str(e))
 
 
 # ============================================================
 # 5. 事件元信息
 # ============================================================
-@events_bp.route('/api/events/features', methods=['GET'])
-def list_event_features():
-    """列出所有事件元信息"""
+@router.get("/events/features", summary="列出所有事件元信息")
+async def list_event_features():
     from core.event_engine import list_events as engine_list_events
-    return jsonify(api_success({"events": engine_list_events()}))
+    return api_success({"events": engine_list_events()})
 
 
 # ============================================================
 # 6. 因子值查询
 # ============================================================
-@events_bp.route('/api/factors/values', methods=['GET'])
-def get_factor_values():
-    """查询某股票的某因子值"""
-    code = request.args.get('code', '')
-    kline_type = request.args.get('kline_type', 'K_DAY')
-    factor_id = request.args.get('factor_id', '')
-    params_hash = request.args.get('params_hash', '')
-    start = request.args.get('start', '')
-    end = request.args.get('end', '')
-
-    if not code or not factor_id:
-        return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "code, factor_id required")), 400
-
+@router.get("/factors/values", summary="查询某股票的某因子值")
+async def get_factor_values(
+    code: str = Query(...),
+    kline_type: str = Query("K_DAY"),
+    factor_id: str = Query(...),
+    params_hash: str = Query(""),
+    start: str = Query(""),
+    end: str = Query(""),
+):
     try:
         conn = _get_db()
         cursor = conn.cursor()
@@ -749,41 +665,31 @@ def get_factor_values():
         rows = cursor.execute(query, params).fetchall()
         conn.close()
         values = [{"time_key": r[0], "value": r[1]} for r in rows]
-        return jsonify(api_success({"factor_id": factor_id, "values": values, "count": len(values)}))
+        return api_success({"factor_id": factor_id, "values": values, "count": len(values)})
     except Exception as e:
         logger.error(f"Get factor values error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
+        return api_error(ApiErrorCode.INTERNAL_ERROR, str(e))
 
 
 # ============================================================
-# 7. 在线实时检测（detect_latest）
+# 7. 在线实时检测
 # ============================================================
-@events_bp.route('/api/events/latest', methods=['GET'])
-def detect_latest_events():
-    """实时检测某股票最新 N 根 K 线触发的事件
-
-    Query: code, kline_type, lookback (默认 5), broadcast (true/false)
-    """
+@router.get("/events/latest", summary="实时检测某股票最新 N 根 K 线触发的事件")
+async def detect_latest_events(
+    code: str = Query(...),
+    kline_type: str = Query("K_DAY"),
+    lookback: int = Query(5),
+    broadcast: str = Query("false"),
+):
     from core.event_engine import EventEngine
-    from web.ws import broadcast_signal_alert
-
-    code = request.args.get('code', '')
-    kline_type = request.args.get('kline_type', 'K_DAY')
-    lookback = int(request.args.get('lookback', 5))
-    do_broadcast = request.args.get('broadcast', 'false').lower() == 'true'
-
-    if not code:
-        return jsonify(api_error(ApiErrorCode.INVALID_PARAMS, "code is required")), 400
-
+    do_broadcast = broadcast.lower() == "true"
     try:
-        # 拉取 K 线
         if _cache is None:
-            return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, "cache not initialized")), 500
+            return api_error(ApiErrorCode.INTERNAL_ERROR, "cache not initialized")
         df = _cache.get_cached_kline(code, kline_type)
         if df is None or len(df) == 0:
-            return jsonify(api_error(ApiErrorCode.DATA_NOT_FOUND, "无K线数据")), 404
+            return api_error(ApiErrorCode.DATA_NOT_FOUND, "无K线数据")
 
-        # 拉取股票名（可选）
         name = ""
         try:
             stock_info = _cache.get_stock_info(code) if hasattr(_cache, 'get_stock_info') else None
@@ -792,14 +698,12 @@ def detect_latest_events():
         except Exception:
             pass
 
-        # 取末尾 N 根 K 线
         tail_n = max(lookback + 5, 10)
         if len(df) <= tail_n:
             sub = df.copy()
         else:
             sub = df.tail(tail_n).copy().reset_index(drop=True)
 
-        # 计算因子（同步）
         from factors.factor_lib import FactorScheduler, FACTOR_REGISTRY
         scheduler = FactorScheduler()
         try:
@@ -808,11 +712,9 @@ def detect_latest_events():
             logger.error(f"Factor compute error: {e}")
             factor_df = sub.copy()
 
-        # 事件检测
         engine = EventEngine(factor_df, code=code)
         events_df = engine.detect_all()
 
-        # 转成 dict 列表
         events = []
         if not events_df.empty:
             for _, ev in events_df.iterrows():
@@ -832,11 +734,10 @@ def detect_latest_events():
                     "factor_values": fv or {},
                 })
 
-        # 拉取最近一个事件的评测（如有）
         evaluations = {}
         if events:
             try:
-                ev = events[-1]  # 推送最新一个
+                ev = events[-1]
                 conn = _get_db()
                 cursor = conn.cursor()
                 rows = cursor.execute("""
@@ -855,7 +756,6 @@ def detect_latest_events():
             except Exception as e:
                 logger.debug(f"Load evaluation error: {e}")
 
-        # 广播最新一个
         if do_broadcast and events and _ws_broadcast:
             latest = events[-1]
             try:
@@ -878,32 +778,19 @@ def detect_latest_events():
             except Exception as e:
                 logger.error(f"Broadcast error: {e}")
 
-        return jsonify(api_success({
+        return api_success({
             "code": code,
             "kline_type": kline_type,
             "events": events,
             "count": len(events),
             "evaluations": evaluations,
-        }))
+        })
     except Exception as e:
         logger.error(f"Detect latest events error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e))), 500
+        return api_error(ApiErrorCode.INTERNAL_ERROR, str(e))
 
 
 # ============================================================
 # 8. 因子元信息（29 因子清单）
+# 注: /api/factors/list 由 factors.py 统一管理，避免路由冲突
 # ============================================================
-@events_bp.route('/api/factors/list', methods=['GET'])
-def list_factors_meta():
-    """返回 29 个因子的元信息 (factor_id, category, description, default_params)"""
-    from factors.factor_lib import FACTOR_REGISTRY
-    items = []
-    for fid, meta in FACTOR_REGISTRY.items():
-        items.append({
-            "factor_id": fid,
-            "category": meta.get("category", ""),
-            "description": meta.get("description", ""),
-            "default_params": meta.get("default_params", {}),
-            "depends_on": meta.get("depends_on", []),
-        })
-    return jsonify(api_success({"factors": items, "count": len(items)}))

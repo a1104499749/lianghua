@@ -30,9 +30,9 @@ import DeleteStockDialog from '@/features/kline/components/DeleteStockDialog';
 import { useStockStore } from '@/stores/useStockStore';
 import { useAppStore } from '@/stores/useAppStore';
 import { useWebSocket } from '@/hooks/useWebSocket';
-import { klineService } from '@/services/klineService';
-import type { MarketSnapshotItem } from '@/services/klineService';
+import { apiMarketSnapshotPostApiMarketSnapshotPost, fetchAllStocksApiFetchAllPost } from '@/api/generated';
 import type { StockInfo } from '@/types/stock';
+import type { MarketSnapshotItem } from '@/types/trade';
 
 interface StockListProps {
   currentStock?: StockInfo;
@@ -100,7 +100,12 @@ const StockList: React.FC<StockListProps> = ({ currentStock, onStockChange }) =>
       const allSnapshots: MarketSnapshotItem[] = [];
       for (let i = 0; i < codes.length; i += batchSize) {
         const batch = codes.slice(i, i + batchSize);
-        const snapshots = await klineService.getMarketSnapshot(batch);
+        // 或val 函数式调用 (POST /api/market_snapshot)
+        const resp = await apiMarketSnapshotPostApiMarketSnapshotPost({
+          code_list: batch,
+          codes: batch,
+        });
+        const snapshots = (resp as unknown as MarketSnapshotItem[]) ?? [];
         allSnapshots.push(...snapshots);
       }
       const newMap = new Map<string, MarketSnapshotItem>();
@@ -191,9 +196,12 @@ const StockList: React.FC<StockListProps> = ({ currentStock, onStockChange }) =>
 
       // Trigger fetch_all with incremental mode (backend handles gap-filling)
       // Include long-period types since they always need full-history refresh
-      await klineService.fetchAll({
+      // 或val 函数式调用 (POST /api/fetch_all)
+      await fetchAllStocksApiFetchAllPost({
         klineTypes: ['K_DAY', 'K_WEEK', 'K_MON', 'K_QUARTER', 'K_YEAR'],
+        kline_types: ['K_DAY', 'K_WEEK', 'K_MON', 'K_QUARTER', 'K_YEAR'],
         skipRecentHours: 4,
+        skip_recent_hours: 4,
       });
     } catch (err) {
       console.error('[StockList] Refresh error:', err);

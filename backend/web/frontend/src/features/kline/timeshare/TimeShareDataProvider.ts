@@ -9,7 +9,7 @@
  * TODO: T02 面板重构后接入渲染层
  */
 
-import { klineService } from '@/services/klineService';
+import { apiKlineApiKlineCodeGet } from '@/api/generated';
 import type { KLineDataPoint } from '@/types/kline';
 
 /** A single time-share data point (price + avg line) */
@@ -88,7 +88,8 @@ export const TimeShareDataProvider = {
    */
   fetchTimeShare: async (code: string): Promise<TimeShareResult> => {
     try {
-      const rawData = await klineService.getKLine(code, { type: 'K_5M' as any });
+      const resp = await apiKlineApiKlineCodeGet(code, { type: 'K_5M' as never });
+      const rawData = (resp as unknown as { data?: KLineDataPoint[] })?.data ?? [];
 
       if (!rawData || rawData.length === 0) {
         throw new Error(`No K_5M data for ${code}`);

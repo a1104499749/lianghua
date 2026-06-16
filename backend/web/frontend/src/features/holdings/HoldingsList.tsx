@@ -19,7 +19,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 import { useQueryClient } from '@tanstack/react-query';
 import { COLORS } from '@/config/constants';
 import { useWebSocket } from '@/hooks/useWebSocket';
-import { klineService } from '@/services/klineService';
+import { fetchAllStocksApiFetchAllPost } from '@/api/generated';
 import { useHoldings } from '@/features/trades/hooks/useTrades';
 import { useMarketSnapshot } from '@/hooks/useMarketSnapshot';
 import type { HoldingRecord, Snapshot } from '@/types/trade';
@@ -179,9 +179,12 @@ const HoldingsList: React.FC<HoldingsListProps> = ({ onStockSelect, currentStock
           }
         });
 
-        await klineService.fetchAll({
+        // 或val 函数式调用 (POST /api/fetch_all)
+        await fetchAllStocksApiFetchAllPost({
           klineTypes: ['K_DAY', 'K_WEEK', 'K_MON', 'K_QUARTER', 'K_YEAR'],
+          kline_types: ['K_DAY', 'K_WEEK', 'K_MON', 'K_QUARTER', 'K_YEAR'],
           skipRecentHours: 4,
+          skip_recent_hours: 4,
         });
       } else {
         setIsRefreshing(false);

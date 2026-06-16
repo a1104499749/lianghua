@@ -30,7 +30,11 @@ import { COLORS } from '@/config/constants';
 import { useStockStore } from '@/stores/useStockStore';
 import { useAppStore } from '@/stores/useAppStore';
 import { useWebSocket } from '@/hooks/useWebSocket';
-import { klineService } from '@/services/klineService';
+import {
+  fetchSingleStockApiFetchStockPost,
+  fetchAllStocksApiFetchAllPost,
+  cancelFetchApiFetchCancelPost,
+} from '@/api/generated';
 
 type FetchStatus = 'idle' | 'fetching' | 'success' | 'error';
 
@@ -173,12 +177,15 @@ export default function DataFetchPanel() {
 
     try {
       const useDateRange = !allLongPeriod;
-      const result = await klineService.fetchStockWithOptions({
+      // 或val 函数式调用 (POST /api/fetch_stock)
+      const data = await fetchSingleStockApiFetchStockPost({
         code: currentStock,
         klineTypes: Array.from(periods),
+        kline_types: Array.from(periods),
         ...(useDateRange ? { start: startDate, end: endDate } : {}),
         force: forceRefresh,
       });
+      const result = { success: true, data: data as unknown as Record<string, { count: number; status: string }> };
 
       if (result.success) {
         setResults(result.data || null);
@@ -188,7 +195,7 @@ export default function DataFetchPanel() {
           queryClient.invalidateQueries({ queryKey: ['kline', currentStock] });
         }
       } else {
-        setErrorMsg(result.error || '拉取失败');
+        setErrorMsg('拉取失败');
         setStatus('error');
       }
     } catch (err) {
@@ -201,7 +208,7 @@ export default function DataFetchPanel() {
   const handleFetchAll = useCallback(async () => {
     if (globalStatus === 'fetching') {
       // Cancel running fetch
-      try { await klineService.cancelFetchAll(); } catch { /* ignore */ }
+      try { await cancelFetchApiFetchCancelPost(); } catch { /* ignore */ }
       setGlobalStatus('idle');
       setGlobalMessage('已取消');
       globalUnsubRef.current?.();
@@ -244,8 +251,10 @@ export default function DataFetchPanel() {
 
     try {
       const useDateRange = !allLongPeriod;
-      await klineService.fetchAll({
+      // 或val 函数式调用 (POST /api/fetch_all)
+      await fetchAllStocksApiFetchAllPost({
         klineTypes: Array.from(effectivePeriods),
+        kline_types: Array.from(effectivePeriods),
         ...(useDateRange ? { start: startDate, end: endDate } : {}),
         force: forceRefresh,
       });

@@ -9,7 +9,7 @@
  *
  * 数据流：
  * stockStore.currentStock + currentKlineType
- *   → eventService.listEvents
+ *   → useListEventsApiEventsGet (orval hook)
  *   → useEventStore.setEvents
  *   → markers 转 LWCMarker
  *   → KLineChart.markers
@@ -18,8 +18,9 @@
 import { useEffect, useMemo } from 'react';
 import { useEventStore } from '@/stores/useEventStore';
 import { useStockStore } from '@/stores/useStockStore';
-import { eventService } from '@/services/eventService';
-import type { KLineEventMarker, EventFeatureId } from '@/types/event';
+import { useListEventsApiEventsGet } from '@/api/generated';
+import { unwrap, type ListEventsResponse } from '@/lib/transforms/event';
+import type { KLineEventMarker } from '@/types/event';
 
 /** lightweight-charts 兼容的 marker 格式（LWC v5） */
 export interface LWCMarker {
@@ -52,7 +53,6 @@ export function useEventMarkers() {
 
   const setContext = useEventStore((s) => s.setContext);
   const setEvents = useEventStore((s) => s.setEvents);
-  const setLoading = useEventStore((s) => s.setLoading);
   const setError = useEventStore((s) => s.setError);
   const reset = useEventStore((s) => s.reset);
   const markers = useEventStore((s) => s.markers);
@@ -60,26 +60,41 @@ export function useEventMarkers() {
   const loading = useEventStore((s) => s.loading);
   const error = useEventStore((s) => s.error);
 
+  // orval hook 拉事件列表
+  const eventsQuery = useListEventsApiEventsGet(
+    {
+      code: currentCode,
+      kline_type: currentKlineType as string,
+      limit: 500,
+    },
+    {
+      query: {
+        enabled: !!currentCode,
+        staleTime: 60_000,
+        select: (resp) => {
+          const data = unwrap<ListEventsResponse>(resp);
+          return data?.events ?? [];
+        },
+      },
+    },
+  );
+
   useEffect(() => {
     if (!currentCode) {
       reset();
       return;
     }
     setContext(currentCode, currentKlineType as never);
-    setLoading(true);
-    eventService
-      .listEvents({
-        code: currentCode,
-        kline_type: currentKlineType as never,
-        limit: 500,
-      })
-      .then((resp) => {
-        setEvents(resp.events);
-      })
-      .catch((e) => {
-        setError((e as Error).message);
-      });
-  }, [currentCode, currentKlineType, setContext, setEvents, setLoading, setError, reset]);
+  }, [currentCode, currentKlineType, setContext, reset]);
+
+  // 把 orval 查询结果写入 store
+  useEffect(() => {
+    if (eventsQuery.isSuccess && eventsQuery.data) {
+      setEvents(eventsQuery.data);
+    } else if (eventsQuery.isError) {
+      setError((eventsQuery.error as Error)?.message ?? 'load events failed');
+    }
+  }, [eventsQuery.isSuccess, eventsQuery.isError, eventsQuery.data, eventsQuery.error, setEvents, setError]);
 
   const lwcMarkers = useMemo(() => toLwcEventMarkers(markers), [markers]);
 
@@ -91,8 +106,8 @@ export function useEventMarkers() {
   return {
     markers: lwcMarkers,
     events,
-    loading,
-    error,
+    loading: loading || eventsQuery.isLoading,
+    error: error ?? (eventsQuery.error as Error | null)?.message ?? null,
     focusedEvent,
     focusEvent,
     toggleOverlay,

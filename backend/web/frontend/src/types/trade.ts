@@ -143,3 +143,21 @@ export interface MonthlyPnlResponse {
   min_pnl: number;
   max_pnl: number;
 }
+
+/**
+ * Market snapshot item (returned by POST /api/market_snapshot).
+ * Real-time price data for a single stock.
+ */
+export interface MarketSnapshotItem {
+  code: string;
+  name: string;
+  price: number;
+  open: number;
+  high: number;
+  low: number;
+  prevClose: number;
+  change: number;
+  changePercent: number;
+  volume: number;
+  turnover: number;
+}

@@ -1,5 +1,5 @@
 """
-统一API响应处理模块
+统一API响应处理模块（FastAPI 适配版）
 
 设计原则：
 1. 所有API必须返回统一格式: {code, data, message}
@@ -11,20 +11,22 @@
 使用方式：
     from api_utils import api_success, api_error, ApiErrorCode
 
-    # 成功响应
+    # 成功响应（直接返回 dict，FastAPI 会自动 JSON 序列化）
     return api_success({"name": "test"})
 
     # 错误响应
     return api_error(ApiErrorCode.NOT_FOUND, "数据不存在")
 
-标准响应格式：
+统一响应格式（与前端 apiClient.ts 对齐）：
     成功: {"code": 0, "data": ..., "message": "success"}
     错误: {"code": 3001, "message": "资源不存在", "data": null}
+
+FastAPI 适配：直接返回 dict 即可被 FastAPI 序列化为 JSON 响应。
 """
 
-from flask import jsonify
-from typing import Any, Optional, Union
+from typing import Any, Optional
 from functools import wraps
+from datetime import datetime
 
 
 # ===== 统一错误码定义（前后端保持一致）=====
@@ -34,18 +36,19 @@ class ApiErrorCode:
     统一业务错误码
 
     命名规则:
-    - 0xxx: 系统级错误
-    - 1xxx: 参数/验证错误
-    - 2xxx: 数据不存在
-    - 3xxx: 业务逻辑错误
-    - 4xxx: 权限/认证错误
-    - 5xxx: 外部服务错误
+    - 0: 成功
+    - 1xxx: 系统级错误
+    - 2xxx: 参数/验证错误
+    - 3xxx: 数据不存在
+    - 4xxx: 业务逻辑错误
+    - 5xxx: 权限/认证错误
+    - 6xxx: 外部服务错误
     """
 
     # ===== 成功 =====
     SUCCESS = 0
 
-    # ===== 系统级错误 (0xxx) =====
+    # ===== 系统级错误 (1xxx) =====
     UNKNOWN = -1                    # 未知错误
     INTERNAL_ERROR = 1001           # 服务器内部错误
     SERVICE_UNAVAILABLE = 1002      # 服务暂不可用
@@ -53,7 +56,7 @@ class ApiErrorCode:
     DATABASE_ERROR = 1004           # 数据库操作失败
     CACHE_ERROR = 1005              # 缓存操作失败
 
-    # ===== 参数/验证错误 (1xxx) =====
+    # ===== 参数/验证错误 (2xxx) =====
     INVALID_PARAMS = 2001           # 参数无效或缺失
     VALIDATION_ERROR = 2002         # 数据验证失败
     INVALID_STOCK_CODE = 2003       # 无效的股票代码
@@ -62,7 +65,7 @@ class ApiErrorCode:
     MISSING_REQUIRED_FIELD = 2006   # 缺少必填字段
     PARAM_TYPE_ERROR = 2007         # 参数类型错误
 
-    # ===== 数据不存在 (2xxx) =====
+    # ===== 数据不存在 (3xxx) =====
     NOT_FOUND = 3001                # 资源不存在
     STOCK_NOT_FOUND = 3002          # 股票不存在
     DATA_NOT_FOUND = 3003           # 数据不存在
@@ -71,7 +74,7 @@ class ApiErrorCode:
     RULE_NOT_FOUND = 3006           # 规则不存在
     ANNOTATION_NOT_FOUND = 3007     # 标注不存在
 
-    # ===== 业务逻辑错误 (3xxx) =====
+    # ===== 业务逻辑错误 (4xxx) =====
     BUSINESS_ERROR = 4001           # 通用业务错误
     TASK_ALREADY_RUNNING = 4002     # 任务已在运行
     TASK_NOT_RUNNING = 4003         # 任务未在运行
@@ -80,7 +83,7 @@ class ApiErrorCode:
     DUPLICATE_RESOURCE = 4006       # 重复资源
     OPERATION_FAILED = 4007         # 操作失败
 
-    # ===== 权限/认证错误 (4xxx) =====
+    # ===== 权限/认证错误 (5xxx) =====
     UNAUTHORIZED = 5001             # 未授权
     FORBIDDEN = 5002                # 权限不足
     RATE_LIMITED = 5003             # 请求频率限制
@@ -164,8 +167,8 @@ def api_success(data: Any = None, message: str = "success") -> dict:
         标准响应字典: {code: 0, data: ..., message: ...}
 
     Example:
-        return api_success({"name": "test", "price": 100})
-        # → {"code": 0, "data": {"name": "test", "price": 100}, "message": "success"}
+        return api_success({"name": "test"})
+        # → {"code": 0, "data": {"name": "test"}, "message": "success"}
     """
     return {
         "code": ApiErrorCode.SUCCESS,
@@ -192,61 +195,113 @@ def api_error(code: int, message: Optional[str] = None, data: Any = None) -> dic
     """
     response = {
         "code": code,
+        "data": data,
         "message": get_error_message(code, message),
     }
-    if data is not None:
-        response["data"] = data
     return response
 
 
-def json_success(data: Any = None, message: str = "success"):
-    """
-    成功响应（直接返回jsonify结果）
+# ===== 旧版兼容接口（返回 dict 即可）=====
+# 保留 json_success / json_error 名称以兼容旧调用方
 
-    使用方式与api_success相同，但直接调用jsonify
-    """
-    return jsonify(api_success(data, message))
+def json_success(data: Any = None, message: str = "success") -> dict:
+    """成功响应（兼容旧版 Flask 蓝图调用）"""
+    return api_success(data, message)
 
 
-def json_error(code: int, message: Optional[str] = None, data: Any = None):
-    """
-    错误响应（直接返回jsonify结果）
-
-    使用方式与api_error相同，但直接调用jsonify
-    """
-    return jsonify(api_error(code, message, data))
+def json_error(code: int, message: Optional[str] = None, data: Any = None) -> dict:
+    """错误响应（兼容旧版 Flask 蓝图调用）"""
+    return api_error(code, message, data)
 
 
 # ===== 装饰器：统一异常处理 =====
 
 def handle_api_exceptions(func):
     """
-    API异常处理装饰器
+    异常处理装饰器（同时兼容同步/异步函数，Flask view / FastAPI handler 通用）
 
-    自动捕获常见异常并转换为标准错误响应
-
-    Usage:
-        @app.route('/api/example')
+    FastAPI 端点可以直接用 @handle_api_exceptions 包一层：
+        @router.get(...)
         @handle_api_exceptions
-        def example_api():
-            # 业务逻辑
-            pass
+        async def my_endpoint(...):
+            ...
     """
+    import asyncio
+    if asyncio.iscoroutinefunction(func):
+        @wraps(func)
+        async def async_wrapper(*args, **kwargs):
+            try:
+                return await func(*args, **kwargs)
+            except ValueError as e:
+                return api_error(ApiErrorCode.INVALID_PARAMS, str(e))
+            except KeyError as e:
+                return api_error(ApiErrorCode.MISSING_REQUIRED_FIELD, f"缺少必要参数: {e}")
+            except Exception as e:
+                import logging
+                logger = logging.getLogger(__name__)
+                logger.error(f"API Exception in {func.__name__}: {str(e)}", exc_info=True)
+                return api_error(ApiErrorCode.INTERNAL_ERROR, f"服务器内部错误: {str(e)}")
+        return async_wrapper
+
     @wraps(func)
-    def wrapper(*args, **kwargs):
+    def sync_wrapper(*args, **kwargs):
         try:
             return func(*args, **kwargs)
         except ValueError as e:
-            return json_error(ApiErrorCode.INVALID_PARAMS, str(e))
+            return api_error(ApiErrorCode.INVALID_PARAMS, str(e))
         except KeyError as e:
-            return json_error(ApiErrorCode.MISSING_REQUIRED_FIELD, f"缺少必要参数: {e}")
+            return api_error(ApiErrorCode.MISSING_REQUIRED_FIELD, f"缺少必要参数: {e}")
         except Exception as e:
-            import traceback
             import logging
             logger = logging.getLogger(__name__)
             logger.error(f"API Exception in {func.__name__}: {str(e)}", exc_info=True)
-            return json_error(ApiErrorCode.INTERNAL_ERROR, f"服务器内部错误: {str(e)}")
-    return wrapper
+            return api_error(ApiErrorCode.INTERNAL_ERROR, f"服务器内部错误: {str(e)}")
+    return sync_wrapper
+
+
+# ===== 通用工具函数 =====
+
+def _to_json_safe(obj):
+    """递归转换 numpy / pandas / datetime 类型为 JSON 可序列化类型
+
+    用于在端点中处理从 pandas/numpy 返回的结果。
+    """
+    try:
+        import numpy as np
+    except ImportError:
+        np = None
+    try:
+        import pandas as pd
+    except ImportError:
+        pd = None
+
+    if np is not None and isinstance(obj, np.ndarray):
+        return obj.tolist()
+    if np is not None and isinstance(obj, (np.bool_,)):
+        return bool(obj)
+    if np is not None and isinstance(obj, (np.integer,)):
+        return int(obj)
+    if np is not None and isinstance(obj, (np.floating,)):
+        return float(obj)
+    if pd is not None and isinstance(obj, pd.Timestamp):
+        return str(obj)
+    if pd is not None and isinstance(obj, pd.Series):
+        return _to_json_safe(obj.to_dict())
+    if pd is not None and isinstance(obj, pd.DataFrame):
+        return _to_json_safe(obj.to_dict(orient="records"))
+    if isinstance(obj, dict):
+        return {k: _to_json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_to_json_safe(i) for i in obj]
+    if isinstance(obj, datetime):
+        return obj.isoformat()
+    if pd is not None:
+        try:
+            if pd.isna(obj):
+                return None
+        except (TypeError, ValueError):
+            pass
+    return obj
 
 
 # ===== 分页响应辅助函数 =====

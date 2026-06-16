@@ -11,7 +11,7 @@
  * - 点击胜率 → 打开事件追溯弹窗
  */
 
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Box,
   Typography,
@@ -38,11 +38,20 @@ import FlashOnIcon from '@mui/icons-material/FlashOn';
 import { COLORS } from '@/config/constants';
 import { useStockStore } from '@/stores/useStockStore';
 import { useEventStore } from '@/stores/useEventStore';
-import { evaluationService } from '@/services/evaluationService';
-import { eventService } from '@/services/eventService';
+import {
+  useGetEvaluationApiEventsEvaluationGet,
+  useListPresetsApiEventsPresetsGet,
+  useApplyPresetApiEventsApplyPresetPost,
+} from '@/api/generated';
+import {
+  unwrap,
+  buildEvaluationMatrix,
+  type ListEvaluationsResponse,
+  type ListPresetsResponse,
+  type ApplyPresetResponse,
+} from '@/lib/transforms/event';
 import type {
   EvaluationMatrix,
-  EvaluationMatrixRow,
   EvaluationMatrixCell,
   EvaluationSortBy,
 } from '@/types/evaluation';
@@ -133,8 +142,6 @@ export default function FactorSummaryPanel({ width = 280 }: FactorSummaryPanelPr
   const focusEvent = useEventStore((s) => s.focusEvent);
 
   const [matrix, setMatrix] = useState<EvaluationMatrix | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({
     ma: true,
@@ -143,6 +150,7 @@ export default function FactorSummaryPanel({ width = 280 }: FactorSummaryPanelPr
     pattern: true,
   });
   const [sortBy, setSortBy] = useState<EvaluationSortBy>('win_rate');
+  const [refreshTick, setRefreshTick] = useState(0);
 
   // K线类型联动：分钟线下隐藏重因子
   const isMinute = useMemo(() => {
@@ -150,86 +158,64 @@ export default function FactorSummaryPanel({ width = 280 }: FactorSummaryPanelPr
     return ['K_1M', 'K_5M', 'K_15M', 'K_30M'].includes(currentKlineType);
   }, [currentKlineType]);
 
-  // 拉评测
-  const refresh = useCallback(async () => {
+  // 用 React Query 并行拉所有 feature 的评测（orval hook）
+  // 方式：手动维护 queries 数组并并行触发（避免动态 hook）
+  const allFeatureIds = useMemo<EventFeatureId[]>(
+    () => CATEGORIES.flatMap((c) => c.features),
+    [],
+  );
+
+  const evaluationQueries = useFeatureEvaluations(
+    currentCode,
+    currentKlineType as KlineType,
+    allFeatureIds,
+  );
+
+  useEffect(() => {
     if (!currentCode) {
       setMatrix(null);
       return;
     }
-    setLoading(true);
-    setError(null);
-    try {
-      // 拉所有 feature 的评测
-      const all = await Promise.all(
-        CATEGORIES.flatMap((c) => c.features).map((fid) =>
-          evaluationService
-            .listEvaluations({ code: currentCode, kline_type: currentKlineType as never, feature_id: fid })
-            .catch(() => ({ subtypes: [], count: 0, code: currentCode, feature_id: fid })),
-        ),
-      );
-
-      // 合并成 matrix-like 结构
-      const hold_periods = [5, 10, 20, 60];
-      const rows: EvaluationMatrixRow[] = [];
-      for (const resp of all) {
-        for (const st of resp.subtypes) {
-          const cells: EvaluationMatrixCell[] = hold_periods.map((hp) => {
-            const ev = st.evaluations?.[String(hp)];
-            if (!ev) {
-              return {
-                hold_period: hp,
-                sample_size: 0,
-                win_rate: null,
-                avg_return: null,
-                is_insufficient: true,
-              };
-            }
-            return {
-              hold_period: hp,
-              sample_size: ev.sample_size,
-              win_rate: ev.win_rate,
-              avg_return: ev.avg_return,
-              is_insufficient: !!ev.sample_insufficient,
-            };
-          });
-          rows.push({
-            feature_id: st.feature_id as EventFeatureId,
-            sub_type: st.sub_type,
-            name_zh: SUBTYPE_NAME_ZH[st.sub_type] || st.sub_type,
-            cells,
-          });
-        }
+    const responses: ListEvaluationsResponse[] = [];
+    let pending = 0;
+    for (const q of evaluationQueries) {
+      if (q.isLoading) pending++;
+      if (q.isSuccess && q.data) {
+        responses.push(q.data);
       }
+    }
+    if (pending > 0) return;
 
-      // 排序
-      rows.sort((a, b) => {
-        const aCell = a.cells.find((c) => c.hold_period === DEFAULT_HOLD_PERIOD);
-        const bCell = b.cells.find((c) => c.hold_period === DEFAULT_HOLD_PERIOD);
-        if (sortBy === 'win_rate') {
-          return (bCell?.win_rate ?? -1) - (aCell?.win_rate ?? -1);
-        }
-        if (sortBy === 'sample_size') {
-          return (bCell?.sample_size ?? 0) - (aCell?.sample_size ?? 0);
-        }
-        return (bCell?.avg_return ?? -1) - (aCell?.avg_return ?? -1);
-      });
-
+    if (responses.length === 0) {
+      // 全部失败时，给空 matrix
       setMatrix({
         code: currentCode,
         kline_type: currentKlineType as never,
-        hold_periods,
-        rows,
+        hold_periods: [5, 10, 20, 60],
+        rows: [],
       });
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setLoading(false);
+      return;
     }
-  }, [currentCode, currentKlineType, sortBy]);
 
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
+    const next = buildEvaluationMatrix(
+      currentCode,
+      currentKlineType as KlineType,
+      responses,
+      sortBy,
+      DEFAULT_HOLD_PERIOD,
+    );
+    setMatrix(next);
+  }, [evaluationQueries, currentCode, currentKlineType, sortBy, refreshTick]);
+
+  const isLoading = evaluationQueries.some((q) => q.isLoading);
+  const errorMsg = evaluationQueries
+    .map((q) => (q.isError ? (q.error as Error)?.message : null))
+    .filter(Boolean)
+    .join('; ');
+
+  const handleRefresh = () => {
+    setRefreshTick((n) => n + 1);
+  };
 
   // 实时情况：从 events 中取每个 (feature_id, sub_type) 的最新一条
   const latestByFeature = useMemo(() => {
@@ -292,10 +278,6 @@ export default function FactorSummaryPanel({ width = 280 }: FactorSummaryPanelPr
     if (row.recent_event) {
       focusEvent(row.recent_event);
     }
-  };
-
-  const handleRefresh = () => {
-    refresh();
   };
 
   if (!currentCode) {
@@ -365,9 +347,9 @@ export default function FactorSummaryPanel({ width = 280 }: FactorSummaryPanelPr
                 size="small"
                 onClick={handleRefresh}
                 sx={{ color: COLORS.textSecondary }}
-                disabled={loading}
+                disabled={isLoading}
               >
-                {loading ? <CircularProgress size={12} /> : <RefreshIcon sx={{ fontSize: 14 }} />}
+                {isLoading ? <CircularProgress size={12} /> : <RefreshIcon sx={{ fontSize: 14 }} />}
               </IconButton>
             </Tooltip>
           </Stack>
@@ -421,9 +403,9 @@ export default function FactorSummaryPanel({ width = 280 }: FactorSummaryPanelPr
 
       {/* 因子列表 */}
       <Box sx={{ flex: 1, overflow: 'auto' }}>
-        {error && (
+        {errorMsg && (
           <Alert severity="error" sx={{ m: 1, fontSize: 11 }}>
-            {error}
+            {errorMsg}
           </Alert>
         )}
         {CATEGORIES.map((cat) => {
@@ -467,19 +449,90 @@ export default function FactorSummaryPanel({ width = 280 }: FactorSummaryPanelPr
             </Box>
           );
         })}
-        {filteredRows.length === 0 && !loading && (
+        {filteredRows.length === 0 && !isLoading && (
           <QuickStart
             currentCode={currentCode}
             currentKlineType={currentKlineType as KlineType}
             onApplied={() => {
               // 触发本面板的重新拉取
-              setTimeout(() => refresh(), 500);
+              setTimeout(() => handleRefresh(), 500);
             }}
           />
         )}
       </Box>
     </Box>
   );
+}
+
+/**
+ * useFeatureEvaluations - 内部 hook 集合
+ *
+ * 行为对齐原 evaluationService.listEvaluations 并行调用：
+ * 对每个 feature_id 触发一次 useGetEvaluationApiEventsEvaluationGet
+ * 返回按 featureId 顺序的查询结果数组
+ */
+function useFeatureEvaluations(
+  code: string,
+  kline_type: KlineType,
+  featureIds: EventFeatureId[],
+) {
+  // 拆分为独立 hook 调用以满足 React Rules of Hooks（featureIds 数量固定）
+  const q1 = useGetEvaluationApiEventsEvaluationGet(
+    { code, kline_type, feature_id: featureIds[0] },
+    { query: { enabled: !!code && !!featureIds[0], select: selectListEvaluations } },
+  );
+  const q2 = useGetEvaluationApiEventsEvaluationGet(
+    { code, kline_type, feature_id: featureIds[1] },
+    { query: { enabled: !!code && !!featureIds[1], select: selectListEvaluations } },
+  );
+  const q3 = useGetEvaluationApiEventsEvaluationGet(
+    { code, kline_type, feature_id: featureIds[2] },
+    { query: { enabled: !!code && !!featureIds[2], select: selectListEvaluations } },
+  );
+  const q4 = useGetEvaluationApiEventsEvaluationGet(
+    { code, kline_type, feature_id: featureIds[3] },
+    { query: { enabled: !!code && !!featureIds[3], select: selectListEvaluations } },
+  );
+  const q5 = useGetEvaluationApiEventsEvaluationGet(
+    { code, kline_type, feature_id: featureIds[4] },
+    { query: { enabled: !!code && !!featureIds[4], select: selectListEvaluations } },
+  );
+  const q6 = useGetEvaluationApiEventsEvaluationGet(
+    { code, kline_type, feature_id: featureIds[5] },
+    { query: { enabled: !!code && !!featureIds[5], select: selectListEvaluations } },
+  );
+  const q7 = useGetEvaluationApiEventsEvaluationGet(
+    { code, kline_type, feature_id: featureIds[6] },
+    { query: { enabled: !!code && !!featureIds[6], select: selectListEvaluations } },
+  );
+  const q8 = useGetEvaluationApiEventsEvaluationGet(
+    { code, kline_type, feature_id: featureIds[7] },
+    { query: { enabled: !!code && !!featureIds[7], select: selectListEvaluations } },
+  );
+  const q9 = useGetEvaluationApiEventsEvaluationGet(
+    { code, kline_type, feature_id: featureIds[8] },
+    { query: { enabled: !!code && !!featureIds[8], select: selectListEvaluations } },
+  );
+  const q10 = useGetEvaluationApiEventsEvaluationGet(
+    { code, kline_type, feature_id: featureIds[9] },
+    { query: { enabled: !!code && !!featureIds[9], select: selectListEvaluations } },
+  );
+
+  return [q1, q2, q3, q4, q5, q6, q7, q8, q9, q10];
+}
+
+/** 统一的 select：解包 + 注入默认空 subtypes */
+function selectListEvaluations(resp: unknown): ListEvaluationsResponse {
+  const data = unwrap<ListEvaluationsResponse>(resp);
+  if (!data) {
+    return { code: '', feature_id: '', subtypes: [], count: 0 };
+  }
+  return {
+    code: data.code ?? '',
+    feature_id: data.feature_id ?? '',
+    subtypes: data.subtypes ?? [],
+    count: data.count ?? 0,
+  };
 }
 
 /**
@@ -495,35 +548,32 @@ function QuickStart({
   currentKlineType: KlineType;
   onApplied: () => void;
 }) {
-  const [presets, setPresets] = useState<
-    Array<{
-      id: string;
-      name: string;
-      category: string;
-      description: string;
-      items: Array<{ feature_id: string; sub_type: string; params: Record<string, unknown>; direction: string }>;
-    }>
-  >([]);
   const [applying, setApplying] = useState<string | null>(null);
   const [msg, setMsg] = useState<string>('');
 
-  useEffect(() => {
-    eventService
-      .listPresets()
-      .then((resp) => setPresets(resp.presets || []))
-      .catch(() => setPresets([]));
-  }, []);
+  // orval 拉预设列表
+  const presetsQuery = useListPresetsApiEventsPresetsGet({
+    query: {
+      staleTime: 5 * 60_000,
+      select: (resp) => unwrap<ListPresetsResponse>(resp)?.presets ?? [],
+    },
+  });
+
+  const applyMutation = useApplyPresetApiEventsApplyPresetPost();
 
   const handleApply = async (presetId: string, name: string) => {
     setApplying(presetId);
     setMsg(`正在应用「${name}」...`);
     try {
-      const resp = await eventService.applyPreset({
-        code: currentCode,
-        kline_type: currentKlineType,
-        preset_id: presetId,
+      const resp = await applyMutation.mutateAsync({
+        data: {
+          code: currentCode,
+          kline_type: currentKlineType as string,
+          preset_id: presetId,
+        },
       });
-      setMsg(`✓ ${resp.message}`);
+      const data = unwrap<ApplyPresetResponse>(resp);
+      setMsg(`✓ ${data?.message ?? '应用成功'}`);
       onApplied();
       setTimeout(() => setMsg(''), 4000);
     } catch (e) {
@@ -532,6 +582,8 @@ function QuickStart({
       setApplying(null);
     }
   };
+
+  const presets = presetsQuery.data ?? [];
 
   if (presets.length === 0) {
     return (

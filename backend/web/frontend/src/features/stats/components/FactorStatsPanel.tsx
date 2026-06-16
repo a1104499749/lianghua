@@ -41,7 +41,6 @@ import TrendingDownIcon from '@mui/icons-material/TrendingDown';
 import { COLORS, STALE_TIMES } from '@/config/constants';
 import { useStockStore } from '@/stores/useStockStore';
 import { useEventStore } from '@/stores/useEventStore';
-import { eventService } from '@/services/eventService';
 import {
   useFactorStats,
   FACTOR_NAME_ZH,
@@ -290,23 +289,15 @@ export default function FactorStatsPanel() {
     if (e.recent) {
       setTraceEvent(e.recent);
       focusEvent(e.recent);
-    } else {
-      // 没有最近事件时拉一条
-      eventService
-        .listEvents({
-          code,
-          kline_type: kline,
-          feature_id: e.feature_id,
-          sub_type: e.sub_type,
-          limit: 1,
-        })
-        .then((resp) => {
-          if (resp.events.length > 0) {
-            setTraceEvent(resp.events[0]);
-            focusEvent(resp.events[0]);
-          }
-        })
-        .catch(() => {});
+      return;
+    }
+    // 没有 recent 时从 useFactorStats 已加载的事件缓存中查找（feature_id + sub_type）
+    const fallback = data?.events
+      .map((ev) => ev.recent)
+      .find((ev): ev is FactorEvent => ev != null && ev.feature_id === e.feature_id && ev.sub_type === e.sub_type);
+    if (fallback) {
+      setTraceEvent(fallback);
+      focusEvent(fallback);
     }
   };
 

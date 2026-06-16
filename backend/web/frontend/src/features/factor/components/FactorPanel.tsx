@@ -33,7 +33,7 @@ import FactorList from './FactorList';
 import ICAnalysis from './ICAnalysis';
 import LayeredBacktest from './LayeredBacktest';
 import FactorDecay from './FactorDecay';
-import type { ICAnalysisResult, LayerBacktestResult, FactorDecayResult, FactorInfo, StockPickerConfig } from '@/types/factor';
+import type { ICAnalysisResult, LayerBacktestResult, FactorDecayResult, FactorInfo, StockPickerConfig, StockPickerResponse } from '@/types/factor';
 
 /** Mock multi-factor pick result (P1-8).
  * TODO: 替换为真实 API 后端就绪后移除 mock */
@@ -89,34 +89,53 @@ export default function FactorPanel() {
 
   const handleIC = () => {
     if (!selectedFactor) return;
+    // 或val mutation: mutateAsync({ data: Body }), data 返回 Response200 需要解包
     icMutation.mutate(
-      { factorId: selectedFactor },
-      { onSuccess: (data) => setIcResult(data) }
+      { data: { factor_id: selectedFactor } },
+      {
+        onSuccess: (resp) => {
+          const data = (resp as unknown as { data?: ICAnalysisResult })?.data ?? null;
+          setIcResult(data);
+        },
+      },
     );
   };
 
   const handleLayer = () => {
     if (!selectedFactor) return;
     layerMutation.mutate(
-      { factorId: selectedFactor, nGroups: 5 },
-      { onSuccess: (data) => setLayerResult(data) }
+      { data: { factor_id: selectedFactor, n_groups: 5 } },
+      {
+        onSuccess: (resp) => {
+          const data = (resp as unknown as { data?: LayerBacktestResult })?.data ?? null;
+          setLayerResult(data);
+        },
+      },
     );
   };
 
   const handleDecay = () => {
     if (!selectedFactor) return;
     decayMutation.mutate(
-      { factorId: selectedFactor, maxDays: 20 },
-      { onSuccess: (data) => setDecayResult(data) }
+      { data: { factor_id: selectedFactor, max_days: 20 } },
+      {
+        onSuccess: (resp) => {
+          const data = (resp as unknown as { data?: FactorDecayResult })?.data ?? null;
+          setDecayResult(data);
+        },
+      },
     );
   };
 
   const handlePick = () => {
     if (!selectedFactor) return;
+    // 或val mutation: 完整 body 包装在 data 字段
     pickerMutation.mutate({
-      factors: [{ factor_id: selectedFactor, weight: 1.0 }],
-      n_stocks: 10,
-      weight_mode: 'equal',
+      data: {
+        factors: [{ factor_id: selectedFactor, weight: 1.0 }],
+        n_stocks: 10,
+        weight_mode: 'equal',
+      },
     });
   };
 
@@ -385,42 +404,47 @@ export default function FactorPanel() {
         </>
       )}
 
-      {pickerMutation.data && (
-        <>
-          <Divider />
-          <Typography variant="subtitle2" sx={{ color: COLORS.textSecondary, fontSize: 12 }}>
-            选股结果 ({pickerMutation.data.picks.length} 只)
-          </Typography>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-            {pickerMutation.data.picks.map((pick) => (
-              <Box
-                key={pick.code}
-                sx={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  py: 0.5,
-                  px: 1,
-                  borderRadius: 1,
-                  bgcolor: COLORS.bgCard,
-                }}
-              >
-                <Box>
-                  <Typography variant="body2" sx={{ fontSize: 12, fontWeight: 500 }}>
-                    {pick.code}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: COLORS.textMuted, fontSize: 10 }}>
-                    {pick.name}
+      {pickerMutation.data && (() => {
+        const picksData = (pickerMutation.data as unknown as { data?: StockPickerResponse })?.data;
+        const picks = picksData?.picks ?? [];
+        if (picks.length === 0) return null;
+        return (
+          <>
+            <Divider />
+            <Typography variant="subtitle2" sx={{ color: COLORS.textSecondary, fontSize: 12 }}>
+              选股结果 ({picks.length} 只)
+            </Typography>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+              {picks.map((pick) => (
+                <Box
+                  key={pick.code}
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    py: 0.5,
+                    px: 1,
+                    borderRadius: 1,
+                    bgcolor: COLORS.bgCard,
+                  }}
+                >
+                  <Box>
+                    <Typography variant="body2" sx={{ fontSize: 12, fontWeight: 500 }}>
+                      {pick.code}
+                    </Typography>
+                    <Typography variant="caption" sx={{ color: COLORS.textMuted, fontSize: 10 }}>
+                      {pick.name}
+                    </Typography>
+                  </Box>
+                  <Typography variant="body2" sx={{ fontSize: 12, color: COLORS.accentPrimary }}>
+                    {pick.score.toFixed(4)}
                   </Typography>
                 </Box>
-                <Typography variant="body2" sx={{ fontSize: 12, color: COLORS.accentPrimary }}>
-                  {pick.score.toFixed(4)}
-                </Typography>
-              </Box>
-            ))}
-          </Box>
-        </>
-      )}
+              ))}
+            </Box>
+          </>
+        );
+      })()}
 
       {/* Errors */}
       {(icMutation.isError || layerMutation.isError || decayMutation.isError || pickerMutation.isError) && (

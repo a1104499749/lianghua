@@ -29,8 +29,11 @@ import StockList from '@/features/stockList/StockList';
 import HoldingsList from '@/features/holdings/HoldingsList';
 import { useStockStore } from '@/stores/useStockStore';
 import { useAppStore } from '@/stores/useAppStore';
-import { klineService } from '@/services/klineService';
+import { apiKlineApiKlineCodeGet } from '@/api/generated';
+import { useApiStocksApiStocksGet } from '@/api/generated';
+import { transformStocks } from '@/lib/transforms/stock';
 import type { StockInfo } from '@/types/stock';
+import type { KLineDataPoint } from '@/types/kline';
 import {
   TrendingUp,
   Science,
@@ -81,11 +84,12 @@ export default function LeftPanel() {
     setStockListExpanded((v) => !v);
   }, []);
 
-  // Fetch stock list for auto-select
-  const { data: apiStocks = [] } = useQuery<StockInfo[], Error>({
-    queryKey: ['stocks'],
-    queryFn: () => klineService.getStocks(),
-    staleTime: 300_000,
+  // Fetch stock list for auto-select (orval hook + transform select)
+  const { data: apiStocks = [] } = useApiStocksApiStocksGet({
+    query: {
+      staleTime: 300_000,
+      select: (resp) => transformStocks(resp),
+    },
   });
 
   // Auto-select first stock when none is selected
@@ -95,10 +99,14 @@ export default function LeftPanel() {
     }
   }, [currentStock, apiStocks, setCurrentStock]);
 
-  // Fetch OHLCV data for the active stock
-  const { data: klineData } = useQuery({
+  // Fetch OHLCV data for the active stock (函数式调 orval 生成的 GET 端点)
+  const { data: klineData } = useQuery<KLineDataPoint[]>({
     queryKey: ['kline-ohlcv', currentStock, currentPeriod],
-    queryFn: () => klineService.getKLine(currentStock!, { type: currentPeriod, limit: 1 }),
+    queryFn: async () => {
+      if (!currentStock) return [];
+      const resp = await apiKlineApiKlineCodeGet(currentStock, { type: currentPeriod });
+      return (resp as unknown as { data?: KLineDataPoint[] })?.data ?? [];
+    },
     enabled: !!currentStock,
     staleTime: 30_000,
   });

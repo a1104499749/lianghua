@@ -293,3 +293,82 @@ const handleClick = useCallback((id: string) => { onSelect(id); }, [onSelect]);
 - ❌ 禁止在 render 函数中创建新的函数/对象引用（导致子组件不必要重渲染）
 - ❌ 禁止使用 `dangerouslySetInnerHTML`（XSS 风险）
 - ❌ 禁止在 useEffect 中缺少依赖数组
+
+## 8. 业务模块边界规则（与后端协作）
+
+> 本节定义前端职责边界，避免与后端 / 本地存储职责混乱。后端对应规则见 `01-backend-python.md` §6。
+
+### 8.1 三层职责清晰划分
+
+| 层 | 目录 | 职责 | 典型内容 |
+|----|------|------|---------|
+| **远程 API 层** | `src/api/generated.ts`（orval 生成） | 自动生成 React Query Hooks + TS 类型 | `useGetIncomeApiFinance...` |
+| **本地存储层** | `src/lib/storage/` | 纯前端持久化（localStorage / IndexedDB） | `noteStorage.ts` |
+| **业务转换层** | `src/lib/transforms/` | 数据归一化 / 字段映射 / 业务语义 | `event.ts` / `stock.ts` / `trade.ts` / `risk.ts` |
+
+### 8.2 `services/` 目录使用规范（精简原则）
+
+`src/services/` 目录**只能包含**以下两类文件，其他禁止：
+
+1. **HTTP 客户端封装**：`apiClient.ts`（基于 axios，统一拦截、自动解包）
+2. **WebSocket 客户端**：`wsService.ts`（基于原生 WS，封装重连 / 消息分发）
+
+❌ **禁止**：
+- 在 `services/` 目录新增 `xxxService.ts` 文件（如 `noteService.ts` / `strategyService.ts`）
+- 在 `services/` 写业务逻辑（业务逻辑放 transforms/ 或 hook 内）
+- 在 `services/` 写本地存储（本地存储放 `lib/storage/`）
+
+✅ **正确做法**：
+- 新增远程 API → 由 orval 自动生成 hook，直接 `import { useXxxApi... } from '@/api/generated'`
+- 新增本地存储 → 在 `lib/storage/` 创建 `xxxStorage.ts`，暴露纯静态方法
+- 新增业务转换 → 在 `lib/transforms/` 创建 `xxx.ts`，暴露纯函数
+
+### 8.3 本地存储层（`lib/storage/`）规范
+
+- ✅ 文件位置：`src/lib/storage/{name}Storage.ts`
+- ✅ 导出：默认导出 `xxxStorage` 对象 + 命名导出类型
+- ✅ 内部：纯函数 + 静态方法，**不依赖 React**、**不依赖 API 客户端**
+- ✅ 数据结构：放 `src/types/{name}.ts` 中定义
+- ❌ 禁止：在 storage 内调用 `apiClient`（违反"纯前端"原则）
+- ❌ 禁止：把 storage 文件命名为 `*Service.ts`（混淆职责）
+
+```typescript
+// ✅ 正确示例：src/lib/storage/noteStorage.ts
+import type { Note } from '@/types/note';
+
+export const noteStorage = {
+  getNotes(stockCode?: string): Note[] { ... },
+  saveNote(note: Omit<Note, 'id' | 'created_at' | 'updated_at'>): Note { ... },
+  updateNote(id: string, content: string, title?: string): Note { ... },
+  deleteNote(id: string): void { ... },
+};
+```
+
+### 8.4 业务转换层（`lib/transforms/`）规范
+
+- ✅ 文件位置：`src/lib/transforms/{module}.ts`
+- ✅ 内容：纯函数，输入 → 输出，**无副作用**
+- ✅ 命名：`unwrap()` / `transformXxx()` / `buildXxx()` / `selectXxx()`（orval `select` 用）
+- ✅ 可以引用 types，但**不能引用 React/store/apiClient**
+- ❌ 禁止：在 transforms 中发请求 / 改 store / 调用 hook
+
+```typescript
+// ✅ 正确示例：src/lib/transforms/event.ts
+export interface OrvalEnvelope<T> { data: T; status: number; }
+
+export function unwrap<T>(resp: OrvalEnvelope<T> | T | undefined | null): T | null {
+  if (resp == null) return null;
+  if (typeof resp === 'object' && 'data' in (resp as object) && 'status' in (resp as object)) {
+    return (resp as OrvalEnvelope<T>).data;
+  }
+  return resp as T;
+}
+```
+
+### 8.5 Hook 层规范
+
+- ✅ 文件位置：`src/features/{module}/hooks/useXxx.ts`
+- ✅ 内容：React Query Hook 包装 + `select` 转换 + 业务 state 聚合
+- ✅ 命名：`useXxxQuery` / `useXxxMutation` 或简洁 `useXxx`
+- ✅ 返回：标准 React Query 接口（`{ data, isLoading, error, refetch }` 等）
+- ❌ 禁止：hook 中包含远程 API 调用代码（已由 orval 生成）

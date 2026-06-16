@@ -1,23 +1,23 @@
 /**
- * Note storage service.
- * Uses localStorage for persistence (key: "user_notes").
- * All CRUD operations are synchronous since they operate on localStorage.
+ * Note 本地存储 (localStorage)
+ *
+ * 把 noteService 的 localStorage CRUD 逻辑抽到 lib/storage 层。
+ * 纯函数 + 静态方法，不依赖 React、不依赖 API 客户端。
  */
-
 import type { Note } from '@/types/note';
 
 const STORAGE_KEY = 'user_notes';
 
-/** Generate a simple unique ID */
+/** 生成一个简单唯一 ID */
 function generateId(): string {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();
   }
-  // Fallback for environments without crypto.randomUUID
+  // 兼容没有 crypto.randomUUID 的环境
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-/** Read all notes from localStorage */
+/** 从 localStorage 读取所有笔记 */
 function readNotes(): Note[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -30,20 +30,18 @@ function readNotes(): Note[] {
   }
 }
 
-/** Write notes array to localStorage */
+/** 写入所有笔记到 localStorage */
 function writeNotes(notes: Note[]): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
   } catch (err) {
-    console.error('[noteService] Failed to write notes to localStorage:', err);
+    console.error('[noteStorage] Failed to write notes to localStorage:', err);
   }
 }
 
-export const noteService = {
+export const noteStorage = {
   /**
-   * Get all notes, optionally filtered by stock code.
-   * Results are sorted by `updated_at` descending (newest first).
-   * @param stockCode Optional stock code to filter by
+   * 读取所有笔记，可按股票代码过滤；按 updated_at 降序排序（最新在前）。
    */
   getNotes(stockCode?: string): Note[] {
     const notes = readNotes();
@@ -56,8 +54,7 @@ export const noteService = {
   },
 
   /**
-   * Get notes with time_key (notes attached to K-line dates).
-   * @param stockCode Stock code to filter by
+   * 读取某股票的、绑定到 K线日期的笔记（time_key 非空）。
    */
   getNotesWithTime(stockCode: string): Note[] {
     const notes = readNotes();
@@ -65,9 +62,7 @@ export const noteService = {
   },
 
   /**
-   * Save a new note. Generates id, created_at, updated_at automatically.
-   * @param note Note without id and timestamps
-   * @returns The saved Note with generated fields
+   * 新建笔记。自动生成 id / created_at / updated_at。
    */
   saveNote(note: Omit<Note, 'id' | 'created_at' | 'updated_at'>): Note {
     const now = new Date().toISOString();
@@ -80,70 +75,46 @@ export const noteService = {
       updated_at: now,
       time_key: note.time_key,
     };
-
     const notes = readNotes();
     notes.unshift(newNote);
     writeNotes(notes);
-
     return newNote;
   },
 
   /**
-   * Update an existing note's content and optionally title/time_key.
-   * @param id Note ID
-   * @param content New markdown content
-   * @param title Optional new title
-   * @param timeKey Optional K-line date to attach this note to
-   * @returns The updated Note
-   * @throws Error if note not found
+   * 更新笔记内容/标题/时间键。
+   * @throws Error 当笔记不存在时
    */
   updateNote(id: string, content: string, title?: string, timeKey?: string): Note {
     const notes = readNotes();
     const index = notes.findIndex((n) => n.id === id);
-
     if (index === -1) {
       throw new Error(`笔记未找到: ${id}`);
     }
-
     const updated: Note = {
       ...notes[index],
       content,
       updated_at: new Date().toISOString(),
     };
-
-    if (title !== undefined) {
-      updated.title = title;
-    }
-
-    if (timeKey !== undefined) {
-      updated.time_key = timeKey;
-    }
-
+    if (title !== undefined) updated.title = title;
+    if (timeKey !== undefined) updated.time_key = timeKey;
     notes[index] = updated;
     writeNotes(notes);
-
     return updated;
   },
 
-  /**
-   * Delete a note by ID.
-   * @param id Note ID
-   */
+  /** 按 ID 删除笔记 */
   deleteNote(id: string): void {
     const notes = readNotes();
     const filtered = notes.filter((n) => n.id !== id);
     writeNotes(filtered);
   },
 
-  /**
-   * Get a single note by ID.
-   * @param id Note ID
-   * @returns Note or undefined if not found
-   */
+  /** 按 ID 读取单条笔记 */
   getNoteById(id: string): Note | undefined {
     const notes = readNotes();
     return notes.find((n) => n.id === id);
   },
 };
 
-export default noteService;
+export default noteStorage;

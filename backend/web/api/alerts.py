@@ -1,22 +1,25 @@
 """
-预警规则 CRUD API
-- GET  /api/alert/rules          获取所有规则
-- POST /api/alert/rule           创建规则
-- DELETE /api/alert/rule/<id>     删除规则
-- PUT  /api/alert/rule/<id>/toggle  切换启用/禁用
-- GET  /api/alert/history        获取触发历史
+预警规则 CRUD API（FastAPI 版）
 
-统一响应格式: {code, data, error}
+- GET  /api/alert/rules                 获取所有规则
+- POST /api/alert/rule                  创建规则
+- DELETE /api/alert/rule/{rule_id}      删除规则
+- PUT  /api/alert/rule/{rule_id}/toggle 切换启用/禁用
+- GET  /api/alert/history               获取触发历史
+
+统一响应格式: {code, data, message}
 """
 import json
 import logging
-from flask import Blueprint, request, jsonify
+from typing import Optional
+from fastapi import APIRouter, Query
 from .api_utils import api_success, api_error, ApiErrorCode
 
 logger = logging.getLogger(__name__)
-alert_bp = Blueprint('alerts', __name__)
 
-# 预警引擎实例（由 app 初始化时注入）
+router = APIRouter(tags=["alerts"])
+
+# 预警引擎实例（由 main.py lifespan 注入）
 _alert_engine = None
 
 
@@ -38,54 +41,53 @@ def _get_engine():
     return _alert_engine
 
 
-@alert_bp.route('/api/alert/rules')
-def get_rules():
+@router.get("/alert/rules", summary="获取预警规则列表")
+async def get_rules(code: Optional[str] = Query(None, description="按股票代码过滤")):
     """获取预警规则列表"""
-    code = request.args.get('code')
     engine = _get_engine()
     rules = engine.get_rules(code)
-    return jsonify(api_success({"rules": rules}))
+    return api_success({"rules": rules})
 
 
-@alert_bp.route('/api/alert/rule', methods=['POST'])
-def create_rule():
-    """创建预警规则"""
-    data = request.get_json(silent=True) or {}
+@router.post("/alert/rule", summary="创建预警规则")
+async def create_rule(payload: dict):
+    """创建预警规则（body: 规则定义）"""
     engine = _get_engine()
-    result = engine.create_rule(data)
+    result = engine.create_rule(payload or {})
 
-    if 'error' in result:
-        return jsonify(api_error(ApiErrorCode.BUSINESS_ERROR, result['error']))
-    return jsonify(api_success(result))
+    if "error" in result:
+        return api_error(ApiErrorCode.BUSINESS_ERROR, result["error"])
+    return api_success(result)
 
 
-@alert_bp.route('/api/alert/rule/<rule_id>', methods=['DELETE'])
-def delete_rule(rule_id):
+@router.delete("/alert/rule/{rule_id}", summary="删除预警规则")
+async def delete_rule(rule_id: str):
     """删除预警规则"""
     engine = _get_engine()
     result = engine.delete_rule(rule_id)
 
-    if 'error' in result:
-        return jsonify(api_error(ApiErrorCode.BUSINESS_ERROR, result['error']))
-    return jsonify(api_success(result))
+    if "error" in result:
+        return api_error(ApiErrorCode.BUSINESS_ERROR, result["error"])
+    return api_success(result)
 
 
-@alert_bp.route('/api/alert/rule/<rule_id>/toggle', methods=['PUT'])
-def toggle_rule(rule_id):
+@router.put("/alert/rule/{rule_id}/toggle", summary="切换预警规则启用/禁用")
+async def toggle_rule(rule_id: str):
     """切换规则启用/禁用"""
     engine = _get_engine()
     result = engine.toggle_rule(rule_id)
 
-    if 'error' in result:
-        return jsonify(api_error(ApiErrorCode.BUSINESS_ERROR, result['error']))
-    return jsonify(api_success(result))
+    if "error" in result:
+        return api_error(ApiErrorCode.BUSINESS_ERROR, result["error"])
+    return api_success(result)
 
 
-@alert_bp.route('/api/alert/history')
-def get_alert_history():
+@router.get("/alert/history", summary="获取预警触发历史")
+async def get_alert_history(
+    code: Optional[str] = Query(None, description="按股票代码过滤"),
+    limit: int = Query(100, description="返回条数限制"),
+):
     """获取预警触发历史"""
-    code = request.args.get('code')
-    limit = int(request.args.get('limit', 100))
     engine = _get_engine()
     history = engine.get_alert_history(code, limit)
-    return jsonify(api_success({"history": history}))
+    return api_success({"history": history})

@@ -10,13 +10,17 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import type { LineData, Time, IChartApi } from 'lightweight-charts';
 import { COLORS, OVERLAY_COLOR_PALETTE } from '@/config/constants';
 import { useStockStore } from '@/stores/useStockStore';
 import { useNoteStore } from '@/stores/useNoteStore';
-import { klineService } from '@/services/klineService';
-import { noteService } from '@/services/noteService';
+import {
+  useApiKlineApiKlineCodeGet,
+  useFetchSingleStockApiFetchStockPost,
+  apiKlineApiKlineCodeGet,
+  fetchSingleStockApiFetchStockPost,
+} from '@/api/generated';
 import { useTradeMarkers } from '@/features/trades/hooks/useTrades';
 import { useEventMarkers, useSignalAlertListener } from '@/features/event/hooks/useEventMarkers';
 import KLineChart from './KLineChart';
@@ -37,6 +41,7 @@ import type { ChartTypeVariant } from '@/types/common';
 import type { Note } from '@/types/note';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { toLwcTime } from '@/utils/timeFormat';
+import { noteStorage } from '@/lib/storage/noteStorage';
 
 /** Compute OHLCVSnapshot from the latest K-line data point */
 function computeSnapshot(data: KLineDataPoint[]): OHLCVSnapshot | null {
@@ -62,7 +67,9 @@ async function fetchOverlayStockRenderData(
   code: string, name: string, color: string, period: string,
 ): Promise<OverlayStockRenderData | null> {
   try {
-    const data = await klineService.getKLine(code, { type: period as never });
+    // 函数式调用 orval 生成的 query 函数（非 hook 场景）
+    const resp = await apiKlineApiKlineCodeGet(code, { type: period as never });
+    const data = (resp as unknown as { data?: KLineDataPoint[] })?.data ?? [];
     if (!data || data.length === 0) return null;
     return { code, name, color, data: toLineData(data) };
   } catch {
@@ -146,9 +153,9 @@ export default function KLineView() {
       setNoteMarkers([]);
       return;
     }
-    const stockNotes = noteService.getNotes(currentStock);
+    const stockNotes = noteStorage.getNotes(currentStock);
     const markers: TradeMarker[] = stockNotes
-      .filter((note) => note.show_on_chart !== false && note.time_key)
+      .filter((note: Note) => note.show_on_chart !== false && note.time_key)
       .map((note) => ({
         time_key: note.time_key!,
         position: (note.chart_marker?.position ?? 'aboveBar') as TradeMarker['position'],
@@ -170,18 +177,27 @@ export default function KLineView() {
     [currentStock],
   );
 
-  // Fetch K-line data
+  // Fetch K-line data (orval hook 直接消费)
   const {
     data: klineData,
     isLoading,
     error,
     refetch: refetchKLine,
-  } = useQuery<KLineDataPoint[]>({
-    queryKey: ['kline', currentStock, currentPeriod],
-    queryFn: () => klineService.getKLine(currentStock, { type: currentPeriod }),
-    enabled: !!currentStock,
-    staleTime: 60_000,
-  });
+  } = useApiKlineApiKlineCodeGet(
+    currentStock ?? '',
+    { type: currentPeriod },
+    {
+      query: {
+        enabled: !!currentStock,
+        staleTime: 60_000,
+        select: (resp: unknown) => {
+          // 后端返回 {type, data: [...], source}；取内层 data 数组
+          const r = resp as { data?: KLineDataPoint[] };
+          return r?.data ?? [];
+        },
+      },
+    },
+  );
 
   // Auto-fetch from Futu when no data available in DB
   const autoFetchRef = React.useRef(false);
@@ -191,6 +207,8 @@ export default function KLineView() {
     setCrosshairData(null);
   }, [currentStock, currentPeriod]);
 
+  const fetchStockMut = useFetchSingleStockApiFetchStockPost();
+
   React.useEffect(() => {
     if (!currentStock || autoFetchRef.current) return;
     if (!isLoading && klineData !== undefined && klineData.length === 0) {
@@ -199,26 +217,22 @@ export default function KLineView() {
       console.warn(`[KLine] ${stockToFetch}: No data in DB, fetching current period first...`);
 
       // Phase 1: Only fetch the currently selected period (fast — ~1-2s)
-      klineService.fetchStock(stockToFetch, [currentPeriod])
-        .then((result) => {
-          if (result.success) {
-            console.log(`[KLine] ${stockToFetch}: Current period fetched, refetching chart...`);
-            refetchKLine();
-          } else {
-            console.error(`[KLine] ${stockToFetch}: Fetch failed - ${result.error}`);
-          }
+      fetchStockMut.mutateAsync({ data: { code: stockToFetch, kline_types: [currentPeriod] } })
+        .then(() => {
+          console.log(`[KLine] ${stockToFetch}: Current period fetched, refetching chart...`);
+          refetchKLine();
         })
-        .catch((err) => {
+        .catch((err: unknown) => {
           console.error(`[KLine] ${stockToFetch}: Fetch error - ${err}`);
         })
         .finally(() => {
           autoFetchRef.current = false;
           // Phase 2: Background-fetch remaining periods (non-blocking)
           console.log(`[KLine] ${stockToFetch}: Background-fetching remaining periods...`);
-          klineService.fetchStock(stockToFetch).catch(() => {});
+          fetchStockMut.mutateAsync({ data: { code: stockToFetch } }).catch(() => {});
         });
     }
-  }, [currentStock, isLoading, klineData, refetchKLine, currentPeriod]);
+  }, [currentStock, isLoading, klineData, refetchKLine, currentPeriod, fetchStockMut]);
 
   const { overlayLines, independentResults } = useIndicatorCalculation(klineData || []);
   const snapshot = useMemo<OHLCVSnapshot | null>(() => computeSnapshot(klineData || []), [klineData]);
@@ -311,21 +325,25 @@ export default function KLineView() {
     const endStr = endBeforeEarliest.toISOString().slice(0, 10);
 
     console.log(`[KLine] Viewport auto-download: fetching ${currentStock} ${currentPeriod} from ${startStr} to ${endStr}`);
-    klineService.fetchStockWithOptions({
+    // 函数式调用 orval 生成的 mutation 函数（非 hook 场景，参数直接传 body）
+    fetchSingleStockApiFetchStockPost({
       code: currentStock,
-      klineTypes: [currentPeriod],
+      kline_types: [currentPeriod],
       start: startStr,
       end: endStr,
-    }).then((result) => {
-      if (result.success) {
-        console.log(`[KLine] Viewport auto-download complete, refreshing chart...`);
-        queryClient.invalidateQueries({ queryKey: ['kline', currentStock, currentPeriod] });
-      }
-    }).catch((err) => {
-      console.warn(`[KLine] Viewport auto-download failed:`, err);
-    }).finally(() => {
-      viewportFetchingRef.current = false;
-    });
+    })
+      .then((result: unknown) => {
+        if (result) {
+          console.log(`[KLine] Viewport auto-download complete, refreshing chart...`);
+          queryClient.invalidateQueries({ queryKey: ['kline', currentStock, currentPeriod] });
+        }
+      })
+      .catch((err: unknown) => {
+        console.warn(`[KLine] Viewport auto-download failed:`, err);
+      })
+      .finally(() => {
+        viewportFetchingRef.current = false;
+      });
   }, [currentStock, currentPeriod, queryClient]);
 
   // Auto-fit chart when stock or period changes (new data loaded)

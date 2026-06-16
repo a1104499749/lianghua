@@ -1,19 +1,24 @@
 """
-财务数据 API 蓝图
+财务数据 API（FastAPI 版）
+
 - 利润表 / 资产负债表 / 现金流量表 / 公司概况
 - 从富途 API 同步财务数据
 - 综合财务概览
 
-统一响应格式: {code, data, error}
+统一响应格式: {code, data, message}
 """
 import json
 import logging
-from flask import Blueprint, request, jsonify
+from typing import Optional
+from fastapi import APIRouter, Query
+
 from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
 
 logger = logging.getLogger(__name__)
-finance_bp = Blueprint('finance', __name__)
 
+router = APIRouter(tags=["finance"])
+
+# 全局引用（由 main.py lifespan 注入）
 _cache = None
 _futu_client_getter = None
 
@@ -25,61 +30,99 @@ def set_finance_deps(cache, futu_client_getter):
     _futu_client_getter = futu_client_getter
 
 
-@finance_bp.route('/api/finance/<code>/income')
-def get_income(code):
+def _get_cache():
+    if _cache is None:
+        from core.data_cache import DataCache
+        from config import DB_PATH
+        return DataCache(DB_PATH)
+    return _cache
+
+
+def _get_client():
+    if _futu_client_getter is None:
+        from web.app import get_client
+        return get_client()
+    return _futu_client_getter()
+
+
+# ============================================================
+# /api/finance/{code}/income
+# ============================================================
+
+@router.get("/finance/{code}/income", summary="获取利润表")
+@handle_api_exceptions
+async def get_income(code: str, limit: int = Query(10, ge=1, le=100)):
     """获取利润表"""
     try:
-        limit = request.args.get('limit', 10, type=int)
-        data = _cache.get_financial_income(code, limit)
-        return jsonify(api_success(data))
+        data = _get_cache().get_financial_income(code, limit)
+        return api_success(data)
     except Exception as e:
         logger.error(f"get_income error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
+        return api_error(ApiErrorCode.INTERNAL_ERROR, str(e))
 
 
-@finance_bp.route('/api/finance/<code>/balance')
-def get_balance(code):
+# ============================================================
+# /api/finance/{code}/balance
+# ============================================================
+
+@router.get("/finance/{code}/balance", summary="获取资产负债表")
+@handle_api_exceptions
+async def get_balance(code: str, limit: int = Query(10, ge=1, le=100)):
     """获取资产负债表"""
     try:
-        limit = request.args.get('limit', 10, type=int)
-        data = _cache.get_financial_balance(code, limit)
-        return jsonify(api_success(data))
+        data = _get_cache().get_financial_balance(code, limit)
+        return api_success(data)
     except Exception as e:
         logger.error(f"get_balance error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
+        return api_error(ApiErrorCode.INTERNAL_ERROR, str(e))
 
 
-@finance_bp.route('/api/finance/<code>/cashflow')
-def get_cashflow(code):
+# ============================================================
+# /api/finance/{code}/cashflow
+# ============================================================
+
+@router.get("/finance/{code}/cashflow", summary="获取现金流量表")
+@handle_api_exceptions
+async def get_cashflow(code: str, limit: int = Query(10, ge=1, le=100)):
     """获取现金流量表"""
     try:
-        limit = request.args.get('limit', 10, type=int)
-        data = _cache.get_financial_cashflow(code, limit)
-        return jsonify(api_success(data))
+        data = _get_cache().get_financial_cashflow(code, limit)
+        return api_success(data)
     except Exception as e:
         logger.error(f"get_cashflow error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
+        return api_error(ApiErrorCode.INTERNAL_ERROR, str(e))
 
 
-@finance_bp.route('/api/finance/<code>/profile')
-def get_profile(code):
+# ============================================================
+# /api/finance/{code}/profile
+# ============================================================
+
+@router.get("/finance/{code}/profile", summary="获取公司概况")
+@handle_api_exceptions
+async def get_profile(code: str):
     """获取公司概况"""
     try:
-        data = _cache.get_company_profile_data(code)
-        return jsonify(api_success(data))
+        data = _get_cache().get_company_profile_data(code)
+        return api_success(data)
     except Exception as e:
         logger.error(f"get_profile error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
+        return api_error(ApiErrorCode.INTERNAL_ERROR, str(e))
 
 
-@finance_bp.route('/api/finance/<code>/sync', methods=['POST'])
-def sync_financials(code):
+# ============================================================
+# /api/finance/{code}/sync
+# ============================================================
+
+@router.post("/finance/{code}/sync", summary="从富途 API 同步财务数据")
+@handle_api_exceptions
+async def sync_financials(code: str):
     """从富途 API 同步财务数据"""
     try:
-        client = _futu_client_getter()
+        client = _get_client()
         if not client:
-            return jsonify(api_error(ApiErrorCode.EXTERNAL_SERVICE_ERROR, "Futu client not available"))
+            return api_error(ApiErrorCode.EXTERNAL_SERVICE_ERROR, "Futu client not available")
 
+        cache = _get_cache()
         results = {}
 
         # 利润表 (statement_type=1)
@@ -87,7 +130,7 @@ def sync_financials(code):
         if ok and data:
             records = _parse_financial_records(data)
             if records:
-                count = _cache.save_financial_income(code, records)
+                count = cache.save_financial_income(code, records)
                 results['income'] = count
 
         # 资产负债表 (statement_type=2)
@@ -95,7 +138,7 @@ def sync_financials(code):
         if ok and data:
             records = _parse_financial_records(data)
             if records:
-                count = _cache.save_financial_balance(code, records)
+                count = cache.save_financial_balance(code, records)
                 results['balance'] = count
 
         # 现金流量表 (statement_type=3)
@@ -103,40 +146,50 @@ def sync_financials(code):
         if ok and data:
             records = _parse_financial_records(data)
             if records:
-                count = _cache.save_financial_cashflow(code, records)
+                count = cache.save_financial_cashflow(code, records)
                 results['cashflow'] = count
 
         # 公司概况
         ok, profile = client.get_company_profile_api(code)
         if ok and profile:
-            _cache.save_company_profile(code, profile)
+            cache.save_company_profile(code, profile)
             results['profile'] = True
 
-        return jsonify(api_success(results))
+        return api_success(results)
     except Exception as e:
         logger.error(f"sync_financials error: {e}")
-        return jsonify(api_error(ApiErrorCode.INTERNAL_ERROR, str(e)))
+        return api_error(ApiErrorCode.INTERNAL_ERROR, str(e))
 
 
-@finance_bp.route('/api/finance/<code>/overview')
+# ============================================================
+# /api/finance/{code}/overview
+# ============================================================
+
+@router.get("/finance/{code}/overview", summary="综合财务概览")
 @handle_api_exceptions
-def get_overview(code):
+async def get_overview(code: str):
     """综合财务概览"""
-    income = _cache.get_financial_income(code, 5)
-    balance = _cache.get_financial_balance(code, 5)
-    cashflow = _cache.get_financial_cashflow(code, 5)
-    profile = _cache.get_company_profile_data(code)
+    cache = _get_cache()
+    income = cache.get_financial_income(code, 5)
+    balance = cache.get_financial_balance(code, 5)
+    cashflow = cache.get_financial_cashflow(code, 5)
+    profile = cache.get_company_profile_data(code)
 
-    return jsonify(api_success({
+    return api_success({
         "income": income,
         "balance": balance,
         "cashflow": cashflow,
-        "profile": profile
-    }))
+        "profile": profile,
+    })
 
+
+# ============================================================
+# 内部辅助函数
+# ============================================================
 
 def _parse_financial_records(data: dict) -> list:
     """解析富途财务报表返回数据为记录列表
+
     富途返回格式: {structure_list, report_list, next_key}
     每个 report 含 item_list: [{field_id, data, yoy, qoq}, ...]
     """
@@ -185,8 +238,6 @@ def _parse_financial_records(data: dict) -> list:
 
 def _map_standard_fields(record: dict):
     """将富途 field_id 映射到标准字段名（尽力映射，不同市场字段名可能不同）"""
-    field_id = record.get('field_id', '')
-
     # 收入相关
     for key in ['revenue', 'Revenue', 'REVENUE', 'total_revenue', 'TotalRevenue',
                  'RevenueFromContract', 'OperatingRevenue']:

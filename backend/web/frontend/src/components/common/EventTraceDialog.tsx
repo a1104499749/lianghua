@@ -14,7 +14,7 @@
  * ④ 历史同类事件: 同 feature_id+sub_type 的所有触发记录
  */
 
-import { useEffect, useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -45,9 +45,16 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { COLORS } from '@/config/constants';
 import { useEventStore } from '@/stores/useEventStore';
-import { eventService } from '@/services/eventService';
-import { evaluationService } from '@/services/evaluationService';
 import { useStockStore } from '@/stores/useStockStore';
+import {
+  useListEventsApiEventsGet,
+  useGetEvaluationApiEventsEvaluationGet,
+} from '@/api/generated';
+import {
+  unwrap,
+  type ListEventsResponse,
+  type ListEvaluationsResponse,
+} from '@/lib/transforms/event';
 import type {
   FactorEvent,
   EventFeatureId,
@@ -111,10 +118,6 @@ export default function EventTraceDialog({
   onLocateKLine,
   onOverlayToChart,
 }: EventTraceDialogProps) {
-  const [historyEvents, setHistoryEvents] = useState<FactorEvent[]>([]);
-  const [evaluation, setEvaluation] = useState<EventEvaluationRow[]>([]);
-  const [loadingHistory, setLoadingHistory] = useState(false);
-  const [loadingEvaluation, setLoadingEvaluation] = useState(false);
   const [historyExpanded, setHistoryExpanded] = useState(true);
 
   const currentStockInfo = useStockStore((s) => s.currentStockInfo);
@@ -122,57 +125,48 @@ export default function EventTraceDialog({
   const currentCode = currentStockInfo?.code || currentStock || '';
   const currentKlineType = useStockStore((s) => s.currentKlineType);
 
-  // 拉历史同类事件
-  useEffect(() => {
-    if (!event) {
-      setHistoryEvents([]);
-      setEvaluation([]);
-      return;
-    }
-    let cancelled = false;
-    setLoadingHistory(true);
-    setLoadingEvaluation(true);
+  // orval 拉历史同类事件
+  const historyQuery = useListEventsApiEventsGet(
+    {
+      code: currentCode,
+      kline_type: currentKlineType as string,
+      feature_id: event?.feature_id,
+      sub_type: event?.sub_type,
+      limit: 100,
+    },
+    {
+      query: {
+        enabled: !!event && !!currentCode,
+        staleTime: 60_000,
+        select: (resp) => unwrap<ListEventsResponse>(resp)?.events ?? [],
+      },
+    },
+  );
 
-    eventService
-      .listEvents({
-        code: currentCode,
-        kline_type: currentKlineType as never,
-        feature_id: event.feature_id,
-        sub_type: event.sub_type,
-        limit: 100,
-      })
-      .then((resp) => {
-        if (!cancelled) setHistoryEvents(resp.events);
-      })
-      .catch((e) => {
-        console.error('load history events error', e);
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingHistory(false);
-      });
+  // orval 拉评测
+  const evaluationQuery = useGetEvaluationApiEventsEvaluationGet(
+    {
+      code: currentCode,
+      kline_type: currentKlineType as string,
+      feature_id: event?.feature_id,
+    },
+    {
+      query: {
+        enabled: !!event && !!currentCode,
+        staleTime: 60_000,
+        select: (resp) => {
+          const data = unwrap<ListEvaluationsResponse>(resp);
+          if (!data) return [] as EventEvaluationRow[];
+          return (data.subtypes ?? []).filter((s) => s.sub_type === event?.sub_type);
+        },
+      },
+    },
+  );
 
-    evaluationService
-      .listEvaluations({
-        code: currentCode,
-        kline_type: currentKlineType as never,
-        feature_id: event.feature_id,
-      })
-      .then((resp) => {
-        if (cancelled) return;
-        const filtered = resp.subtypes.filter((s) => s.sub_type === event.sub_type);
-        setEvaluation(filtered);
-      })
-      .catch((e) => {
-        console.error('load evaluation error', e);
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingEvaluation(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [event, currentCode, currentKlineType]);
+  const historyEvents = historyQuery.data ?? [];
+  const evaluation = evaluationQuery.data ?? [];
+  const loadingHistory = historyQuery.isLoading;
+  const loadingEvaluation = evaluationQuery.isLoading;
 
   const directionInfo = useMemo(() => {
     if (!event) return null;

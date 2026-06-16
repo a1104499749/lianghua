@@ -39,6 +39,7 @@ screenshots/
 *.tsbuildinfo
 vitest-results.json
 node_modules/
+.biome-cache/
 
 # ===== Vite 构建输出 → backend/web/static/react/ =====
 backend/web/static/react/
@@ -47,3 +48,23 @@ backend/web/static/react/
 opend-skills/
 backend/web/frontend/src/_deprecated/
 results/
+
+# ===== orval / OpenAPI 中间产物（可从源重建）=====
+# OpenAPI spec: 后端 `python scripts/export_openapi.py` 重新导出
+backend/web/frontend/openapi-spec.json
+
+# ===== 测试产物 =====
+.coverage
+coverage.xml
+test-results/
+playwright-report/
+.playwright-cache/
+.pytest_cache/
+
+# ===== Biome 缓存 =====
+biome_cache/
+
+# ===== Vite/Vitest 缓存 =====
+.vite/
+.vitest-cache/
+

@@ -3,7 +3,7 @@
  *
  * 位置：右侧栏的"信号订阅"Tab
  * 数据源：signal_subscription 表
- * 数据流：useSubscriptionStore → 渲染 + 表单 → subscriptionService.create / remove
+ * 数据流：useSubscriptionStore → 渲染 + 表单 → subscribe / unsubscribe
  *
  * 设计要点：
  * - 按事件类型分组（6 大类）
@@ -40,10 +40,23 @@ import FlashOnIcon from '@mui/icons-material/FlashOn';
 import { COLORS } from '@/config/constants';
 import { useSubscriptionStore } from '@/stores/useSubscriptionStore';
 import { useStockStore } from '@/stores/useStockStore';
-import { subscriptionService } from '@/services/subscriptionService';
-import { eventService } from '@/services/eventService';
+import {
+  useListSubscriptionsApiEventsSubscriptionsGet,
+  useSubscribeApiEventsSubscribePost,
+  useTriggerPrecomputeApiEventsPrecomputePost,
+  useListPresetsApiEventsPresetsGet,
+  useApplyPresetApiEventsApplyPresetPost,
+} from '@/api/generated';
+import {
+  unwrap,
+  type ListSubscriptionsResponse,
+  type ListPresetsResponse,
+  type SubscribeResponse,
+  type ApplyPresetResponse,
+} from '@/lib/transforms/event';
 import type { EventFeatureId } from '@/types/event';
 import type { SubscriptionDirection, SubscriptionFormState } from '@/types/subscription';
+import type { SignalSubscription } from '@/types/subscription';
 
 interface SignalGroup {
   category: string;
@@ -179,30 +192,53 @@ export default function SignalSubscriptionPanel() {
 
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [saveHint, setSaveHint] = useState<string>('');
-  const [presets, setPresets] = useState<PresetDef[]>([]);
   const [presetOpen, setPresetOpen] = useState(false);
   const [applyingPresetId, setApplyingPresetId] = useState<string | null>(null);
 
+  // orval hook 拉订阅列表
+  const subsQuery = useListSubscriptionsApiEventsSubscriptionsGet({
+    query: {
+      staleTime: 30_000,
+      refetchOnWindowFocus: false,
+      select: (resp) => {
+        const data = unwrap<ListSubscriptionsResponse>(resp);
+        return data?.subscriptions ?? [];
+      },
+    },
+  });
+
+  // 拉预设列表
+  const presetsQuery = useListPresetsApiEventsPresetsGet({
+    query: {
+      staleTime: 5 * 60_000,
+      select: (resp) => unwrap<ListPresetsResponse>(resp)?.presets ?? [],
+    },
+  });
+
+  const subscribeMutation = useSubscribeApiEventsSubscribePost();
+  const precomputeMutation = useTriggerPrecomputeApiEventsPrecomputePost();
+  const applyPresetMutation = useApplyPresetApiEventsApplyPresetPost();
+
+  // 同步 context
   useEffect(() => {
     setContext(currentCode, currentKlineType as never);
-    if (!currentCode) return;
-    subscriptionService
-      .list()
-      .then((resp) => {
-        setSubscriptions(resp.subscriptions);
-      })
-      .catch((e) => {
-        setError((e as Error).message);
-      });
-  }, [currentCode, currentKlineType, setContext, setSubscriptions, setError]);
+  }, [currentCode, currentKlineType, setContext]);
 
-  // 拉预设列表（v1.1）
+  // 同步订阅列表到 store
   useEffect(() => {
-    eventService
-      .listPresets()
-      .then((resp) => setPresets(resp.presets || []))
-      .catch(() => setPresets([]));
-  }, []);
+    if (subsQuery.isSuccess && subsQuery.data) {
+      setSubscriptions(subsQuery.data as SignalSubscription[]);
+    } else if (subsQuery.isError) {
+      setError((subsQuery.error as Error)?.message ?? 'load subscriptions failed');
+    }
+  }, [subsQuery.isSuccess, subsQuery.isError, subsQuery.data, subsQuery.error, setSubscriptions, setError]);
+
+  // 错误状态：保持兼容
+  useEffect(() => {
+    if (subsQuery.isError) {
+      setError((subsQuery.error as Error)?.message ?? 'load subscriptions failed');
+    }
+  }, [subsQuery.isError, subsQuery.error, setError]);
 
   const enabledCount = useMemo(
     () => Object.values(forms).filter((f) => f?.enabled).length,
@@ -223,21 +259,38 @@ export default function SignalSubscriptionPanel() {
       for (const [feature_id, f] of Object.entries(forms)) {
         if (!f || !f.enabled) continue;
         const req = buildRequest(feature_id as EventFeatureId);
-        if (req) tasks.push(subscriptionService.create(req));
+        if (req) {
+          tasks.push(
+            subscribeMutation.mutateAsync({
+              data: {
+                code: req.code,
+                kline_type: req.kline_type as string,
+                feature_id: req.feature_id,
+                sub_type: req.sub_type,
+                params: req.params,
+                direction: req.direction || 'both',
+                alert_enabled: req.alert_enabled !== false,
+              },
+            }),
+          );
+        }
       }
       await Promise.all(tasks);
       // 2. 触发预计算
       try {
-        await eventService.precompute({
-          code: currentCode,
-          kline_type: currentKlineType as never,
+        await precomputeMutation.mutateAsync({
+          data: {
+            code: currentCode,
+            kline_type: currentKlineType as string,
+            factor_ids: [],
+            compute_events: true,
+          },
         });
       } catch (e) {
         console.warn('precompute trigger failed', e);
       }
       // 3. 重新拉取订阅
-      const resp = await subscriptionService.list();
-      setSubscriptions(resp.subscriptions);
+      subsQuery.refetch();
       setSaveHint(`✓ 已保存 ${tasks.length} 个订阅，预计算已启动`);
       setTimeout(() => setSaveHint(''), 4000);
     } catch (e) {
@@ -262,15 +315,17 @@ export default function SignalSubscriptionPanel() {
     setApplyingPresetId(preset.id);
     setSaveHint(`正在应用「${preset.name}」...`);
     try {
-      const resp = await eventService.applyPreset({
-        code: currentCode,
-        kline_type: currentKlineType as never,
-        preset_id: preset.id,
+      const resp = await applyPresetMutation.mutateAsync({
+        data: {
+          code: currentCode,
+          kline_type: currentKlineType as string,
+          preset_id: preset.id,
+        },
       });
+      const data = unwrap<ApplyPresetResponse>(resp);
       // 重新拉取订阅
-      const subs = await subscriptionService.list();
-      setSubscriptions(subs.subscriptions);
-      setSaveHint(`✓ ${resp.message}`);
+      subsQuery.refetch();
+      setSaveHint(`✓ ${data?.message ?? '应用成功'}`);
       setTimeout(() => setSaveHint(''), 5000);
     } catch (e) {
       setError((e as Error).message);
@@ -282,6 +337,12 @@ export default function SignalSubscriptionPanel() {
   const toggleGroup = (cat: string) => {
     setExpanded((s) => ({ ...s, [cat]: !s[cat] }));
   };
+
+  const handleRefresh = () => {
+    subsQuery.refetch();
+  };
+
+  const presets = presetsQuery.data ?? [];
 
   if (!currentCode) {
     return (
@@ -318,9 +379,7 @@ export default function SignalSubscriptionPanel() {
           <Tooltip title="刷新">
             <IconButton
               size="small"
-              onClick={() => {
-                subscriptionService.list().then((r) => setSubscriptions(r.subscriptions));
-              }}
+              onClick={handleRefresh}
               sx={{ color: COLORS.textSecondary }}
             >
               <RefreshIcon sx={{ fontSize: 14 }} />

@@ -4,6 +4,10 @@
  * Fetches real-time price data for a list of stock codes.
  * Uses React Query for caching and auto-refresh.
  *
+ * 完全 orval 化：使用 orval 生成的 POST mutation 函数 + useQuery 包裹。
+ * （或val 没有为 POST 生成 query hook，因为 POST 在 REST 语义上不是幂等查询；
+ *  我们用 queryFn 调函数式 + select 转换，复用 useQuery 的缓存机制。）
+ *
  * Features:
  * - Auto-fetch on codes change
  * - 30-second auto-refresh (refetchInterval)
@@ -12,14 +16,14 @@
  */
 
 import { useQuery } from '@tanstack/react-query';
-import { klineService } from '@/services/klineService';
+import { apiMarketSnapshotPostApiMarketSnapshotPost } from '@/api/generated';
 import type { Snapshot } from '@/types/trade';
 
 interface UseMarketSnapshotResult {
   snapshot: Record<string, Snapshot>;
   isLoading: boolean;
   error: Error | null;
-  refetch: () => Promise<any>;
+  refetch: () => Promise<unknown>;
 }
 
 /**
@@ -40,11 +44,28 @@ export function useMarketSnapshot(codes: string[]): UseMarketSnapshotResult {
       if (!codes || codes.length === 0) return {};
 
       try {
-        const snapshots = await klineService.getMarketSnapshot(codes);
+        // 或val 函数式调用 (POST /api/market_snapshot)
+        const resp = await apiMarketSnapshotPostApiMarketSnapshotPost({
+          code_list: codes,
+          codes,
+        });
+        const list = (resp as unknown as Array<{
+          code: string;
+          name: string;
+          price: number;
+          open: number;
+          high: number;
+          low: number;
+          prevClose: number;
+          change: number;
+          changePercent: number;
+          volume: number;
+          turnover: number;
+        }>) ?? [];
 
         // Convert array to map: { [code]: Snapshot }
         const snapshotMap: Record<string, Snapshot> = {};
-        for (const item of snapshots) {
+        for (const item of list) {
           snapshotMap[item.code] = {
             code: item.code,
             name: item.name,

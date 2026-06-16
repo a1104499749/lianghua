@@ -22,7 +22,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import { COLORS } from '@/config/constants';
 import { useNoteStore } from '@/stores/useNoteStore';
 import { useStockStore } from '@/stores/useStockStore';
-import noteService from '@/services/noteService';
+import { noteStorage } from '@/lib/storage/noteStorage';
 import type { Note } from '@/types/note';
 
 /**
@@ -62,7 +62,7 @@ export default function NotePanel() {
   // Load notes for current stock on mount
   useEffect(() => {
     if (!currentStock) return;
-    const stockNotes = noteService.getNotes(currentStock);
+    const stockNotes = noteStorage.getNotes(currentStock);
     useNoteStore.getState().setNotes(stockNotes);
     setSelectedNoteId(null);
     setTitle('');
@@ -96,7 +96,7 @@ export default function NotePanel() {
         if (selectedNoteId && selectedNote) {
           // Update existing note
           try {
-            const updated = noteService.updateNote(selectedNoteId, newContent, newTitle);
+            const updated = noteStorage.updateNote(selectedNoteId, newContent, newTitle);
             updateNote(updated);
             setEditorDirty(false);
           } catch (err) {
@@ -117,7 +117,7 @@ export default function NotePanel() {
 
   const handleCreate = () => {
     if (!currentStock) return;
-    const newNote = noteService.saveNote({
+    const newNote = noteStorage.saveNote({
       stock_code: currentStock,
       title: '新建笔记',
       content: '',
@@ -128,7 +128,7 @@ export default function NotePanel() {
 
   const handleDeleteConfirm = () => {
     if (!deleteTarget) return;
-    noteService.deleteNote(deleteTarget.id);
+    noteStorage.deleteNote(deleteTarget.id);
     removeNote(deleteTarget.id);
     if (selectedNoteId === deleteTarget.id) {
       setSelectedNoteId(null);

@@ -1,13 +1,20 @@
 /**
  * useStocks hook - Stock list management with search and selection.
+ *
+ * 完全 orval 化：
+ *   - useApiStocksApiStocksGet 消费 GET /api/stocks + transformStocks
+ *   - useSearchStocksApiSearchStocksGet 消费 GET /api/search_stocks + transformSearchResults
  */
 
-import { useState, useCallback, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { klineService } from '../../services/klineService';
+import { useState, useCallback } from 'react';
+import {
+  useApiStocksApiStocksGet,
+  useSearchStocksApiSearchStocksGet,
+} from '@/api/generated';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import type { StockInfo } from '../../types/stock';
+import { transformStocks, transformSearchResults } from '@/lib/transforms/stock';
 
 interface UseStocksReturn {
   /** All stocks from API */
@@ -54,26 +61,30 @@ export function useStocks(): UseStocksReturn {
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebounce(searchQuery, 300);
 
-  // Fetch all stocks from API
+  // Fetch all stocks from API (orval hook + transform select)
   const {
     data: apiStocks = [],
     isLoading,
     error,
     refetch,
-  } = useQuery<StockInfo[], Error>({
-    queryKey: ['stocks'],
-    queryFn: () => klineService.getStocks(),
-    staleTime: 300_000,
-    placeholderData: [],
+  } = useApiStocksApiStocksGet({
+    query: {
+      staleTime: 300_000,
+      select: (resp) => transformStocks(resp),
+    },
   });
 
-  // Search stocks via API
-  const { data: searchResults = [], isLoading: isSearching } = useQuery<StockInfo[], Error>({
-    queryKey: ['stockSearch', debouncedSearch],
-    queryFn: () => klineService.searchStocks(debouncedSearch),
-    enabled: debouncedSearch.length >= 2,
-    staleTime: 60_000,
-  });
+  // Search stocks via API (orval hook + transform select)
+  const { data: searchResults = [], isLoading: isSearching } = useSearchStocksApiSearchStocksGet(
+    debouncedSearch.length >= 2 ? { q: debouncedSearch } : undefined,
+    {
+      query: {
+        enabled: debouncedSearch.length >= 2,
+        staleTime: 60_000,
+        select: (resp) => transformSearchResults(resp),
+      },
+    },
+  );
 
   // Merge API stocks with watchlist; API stocks supplement local list
   const stocks = apiStocks.length > 0 ? apiStocks : watchlist;

@@ -189,3 +189,42 @@ logger.error(f"Fetch stock error: {e}")                         # 错误信息
 - ❌ 禁止跳过参数校验直接将用户输入传入业务逻辑
 - ❌ 禁止修改 `api_utils.py` 中的错误码定义（除非全栈同步更新）
 - ❌ 禁止新增与已有蓝图路由冲突的端点（先检查现有路由表）
+
+## 6. 业务模块边界规则（与前端协作）
+
+> 本节定义后端职责边界，避免前后端职责混乱。前端对应规则见 `02-frontend-react.md` §7。
+
+### 6.1 后端只做"远程 API 服务"——不涉及前端本地存储
+
+- ✅ 允许：FastAPI 路由 + Pydantic Schema + 业务引擎调用 + 数据库（DataCache）
+- ❌ 禁止：后端写 `localStorage` / `IndexedDB` / `sessionStorage` 相关代码
+- ❌ 禁止：后端向前端 `window.*` 注入任何对象
+- 原则：后端是无状态的 HTTP/WS 服务，不感知前端运行环境
+
+### 6.2 业务转换（数据加工）放引擎层，不放路由层
+
+```
+[HTTP 请求]
+   ↓
+[API 路由层]  ← 仅做：参数解析 / 校验 / 调用引擎 / 包装响应
+   ↓
+[业务引擎层]  ← 业务逻辑 + 数据加工 + 缓存策略
+   ↓
+[数据访问层]  ← DataCache（SQLite）/ FutuClient（远程）
+```
+
+- ❌ 禁止：在 `@router.get/post` 函数体内写超过 30 行的业务逻辑
+- ✅ 正确：路由调用 `engine.analyze(...)` 等单一职责的引擎方法
+- 引擎层模块位置：`backend/core/`、`backend/strategies/`、`backend/factors/`、`backend/detectors/`、`backend/risk/`、`backend/alerts/`
+
+### 6.3 第三方 API 调用统一收口
+
+- 富途 API：仅 `backend/core/futu_client.py` 允许 import `futu` 相关包
+- 其他外部 API：每个外部服务一个 `*_client.py` 模块（如 `quant_client.py`）
+- ❌ 禁止：业务代码直接 import 第三方 SDK
+
+### 6.4 WebSocket 与 HTTP 职责分离
+
+- HTTP：负责请求-响应（一次性数据获取）
+- WebSocket（`backend/web/ws.py`）：负责实时推送（行情 / 异动 / 进度）
+- ❌ 禁止：HTTP 路由直接调用 ws 广播函数（通过 `set_*_deps()` 注入的回调解耦）

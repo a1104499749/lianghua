@@ -5,7 +5,7 @@
  *  - 顶部：分类筛选 + 新建/导入入口
  *  - 左侧：按分类分组的策略卡片网格（available / beta / coming_soon 区分）
  *  - 右侧：选中策略的详情（参数表单 / 回测控制 / 结果图表）
- *  - 复用 strategyService.fetchStrategyCards() 获取后端策略清单
+ *  - 复用 useStrategyCards (orval hook) 获取后端策略清单
  *  - 复用 useRunBacktest / useBacktestResults 触发并展示回测
  */
 
@@ -22,7 +22,7 @@ import Skeleton from '@mui/material/Skeleton';
 import CircularProgress from '@mui/material/CircularProgress';
 import { COLORS } from '@/config/constants';
 import { useStockStore } from '@/stores/useStockStore';
-import strategyService from '@/services/strategyService';
+import { useStrategyCards } from './hooks/useStrategies';
 import { useRunBacktest, useBacktestResults } from './hooks/useBacktest';
 import EquityCurve from './components/EquityCurve';
 import TradeHistory from './components/TradeHistory';
@@ -62,8 +62,8 @@ export default function StrategyLab() {
   const currentStock = useStockStore((s) => s.currentStock);
 
   // 数据
-  const [cards, setCards] = useState<StrategyCard[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: cardsData, isLoading: loading } = useStrategyCards();
+  const cards = cardsData ?? [];
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   // 筛选
@@ -76,25 +76,15 @@ export default function StrategyLab() {
   const runBacktest = useRunBacktest();
   const { data: history } = useBacktestResults();
 
-  // 拉取策略清单
+  // 默认选中第一个 available
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    strategyService.fetchStrategyCards()
-      .then((data) => {
-        if (cancelled) return;
-        setCards(data);
-        // 默认选中第一个 available
-        const first = data.find((c) => c.status === 'available') ?? data[0];
-        if (first) {
-          setSelectedId(first.id);
-          setParams(buildDefaultParams(first.params));
-        }
-      })
-      .catch(() => { /* ignore: fetchStrategyCards 内部已降级 */ })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, []);
+    if (selectedId || cards.length === 0) return;
+    const first = cards.find((c) => c.status === 'available') ?? cards[0];
+    if (first) {
+      setSelectedId(first.id);
+      setParams(buildDefaultParams(first.params));
+    }
+  }, [cards, selectedId]);
 
   // 切换选中策略时初始化参数
   useEffect(() => {
