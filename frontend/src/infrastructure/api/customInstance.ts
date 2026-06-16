@@ -52,14 +52,16 @@ async function dispatch<T>(
  */
 export const customInstance = async <T>(
   // orval 7: 1 个对象参数; orval 8: 第 1 个是 url 字符串
-  urlOrInput: string | {
-    url: string;
-    method: string;
-    headers?: Record<string, string>;
-    data?: unknown;
-    params?: Record<string, unknown>;
-    signal?: AbortSignal;
-  },
+  urlOrInput:
+    | string
+    | {
+        url: string;
+        method: string;
+        headers?: Record<string, string>;
+        data?: unknown;
+        params?: Record<string, unknown>;
+        signal?: AbortSignal;
+      },
   options?: RequestInit,
 ): Promise<T> => {
   // orval 8 调用形式：customInstance(url, options)

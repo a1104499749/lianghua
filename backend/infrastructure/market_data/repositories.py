@@ -15,7 +15,7 @@ from domains.market_data.repositories import IMarketDataRepository
 
 
 class InMemoryMarketDataRepository(IMarketDataRepository):
-    """内存版仓储（用于测试与离线场景）"""
+    """内存版仓储（用于测试与离线场景，不支持 futu-api）"""
 
     def __init__(self):
         self._kline: dict = {}  # (code, kline_type) -> DataFrame
@@ -42,6 +42,23 @@ class InMemoryMarketDataRepository(IMarketDataRepository):
     def save_stock(self, stock) -> int:
         self._stocks[stock["code"]] = stock
         return 1
+
+    # ---------- futu-api 实时拉取（内存版不支持，返回空）----------
+
+    def fetch_kline(self, code, kline_type="K_DAY", start=None, end=None, adjust="qfq", count=1000) -> pd.DataFrame:
+        return pd.DataFrame()
+
+    def fetch_and_cache_kline(self, code, kline_type="K_DAY", start=None, end=None, adjust="qfq", count=1000) -> pd.DataFrame:
+        return pd.DataFrame()
+
+    def get_snapshot(self, codes: List[str]) -> pd.DataFrame:
+        return pd.DataFrame()
+
+    def search_stock(self, keyword: str) -> pd.DataFrame:
+        return pd.DataFrame()
+
+    def is_futu_available(self) -> bool:
+        return False
 
 
 class SQLiteMarketDataRepository(IMarketDataRepository):
@@ -133,3 +150,25 @@ class SQLiteMarketDataRepository(IMarketDataRepository):
             )
             conn.commit()
         return 1
+
+    # ---------- futu-api 实时拉取（SQLite 版不支持直连，需 FutuMarketDataRepository 包装）----------
+
+    def fetch_kline(self, code, kline_type="K_DAY", start=None, end=None, adjust="qfq", count=1000) -> pd.DataFrame:
+        """SQLite 仓储不直连 futu-api，返回空。请使用 FutuMarketDataRepository。"""
+        return pd.DataFrame()
+
+    def fetch_and_cache_kline(self, code, kline_type="K_DAY", start=None, end=None, adjust="qfq", count=1000) -> pd.DataFrame:
+        """SQLite 仓储不直连 futu-api，返回空。请使用 FutuMarketDataRepository。"""
+        return pd.DataFrame()
+
+    def get_snapshot(self, codes: List[str]) -> pd.DataFrame:
+        """SQLite 仓储不直连 futu-api，返回空。请使用 FutuMarketDataRepository。"""
+        return pd.DataFrame()
+
+    def search_stock(self, keyword: str) -> pd.DataFrame:
+        """SQLite 仓储不直连 futu-api，返回空。请使用 FutuMarketDataRepository。"""
+        return pd.DataFrame()
+
+    def is_futu_available(self) -> bool:
+        """SQLite 仓储不直连 futu-api，返回 False。"""
+        return False

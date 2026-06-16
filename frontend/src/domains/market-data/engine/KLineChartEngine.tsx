@@ -17,7 +17,6 @@
  * V2 stores to these pure props.
  */
 
-import Box from '@mui/material/Box';
 import {
   CrosshairMode,
   createChart,
@@ -162,9 +161,13 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   }, [chartType, data, overlayLines, markers, marketId]);
 
   if (error) {
-    return <Box sx={{ p: 2, color: 'error.main' }}>KLine engine error: {error}</Box>;
+    return (
+      <div className="flex h-full w-full items-center justify-center p-2 text-xs text-destructive">
+        KLine engine error: {error}
+      </div>
+    );
   }
-  return <Box ref={containerRef} sx={{ width: '100%', height }} />;
+  return <div ref={containerRef} className="h-full w-full" style={{ height }} />;
 };
 
 export default KLineChartEngine;

@@ -1,35 +1,41 @@
 /**
  * WatchlistPanel — 自选股列表 (左栏)
  *
- * 依据 docs/ui/06_UI设计方案_Quant_Terminal_Pro.md §5.1
- *   - 自选股列表 + 实时价格（模拟闪烁动画）
- *   - 点击切换当前股票
+ * 依据 docs/ui/10_UI线框设计_SmartWorkspace_v3.md §4.2
+ *   - 自选股列表 + 实时价格（futu-api 快照）
+ *   - 点击切换当前股票 → 同步 currentSymbol 到 useGlobalStore + useKLineDataStore
  *   - 涨跌幅排序
  *
- * 真实数据：当前只展示列表（实时价格等后端 market_data/quote 接入后再补）
- * 数据源：useWatchlistStore（持久化到 localStorage）
+ * 数据源：
+ *   - useWatchlistStore（自选股列表，持久化到 localStorage）
+ *   - useSnapshot（futu-api 实时行情快照，React Query）
  */
 
+import { usePositions } from '@domains/portfolio/hooks/usePortfolio';
+import { usePortfolioGroupStore } from '@domains/portfolio/store/usePortfolioGroupStore';
 import { Button, Input } from '@shared/components/ui';
+import { useKLineDataStore } from '@domains/market-data/store/useKLineDataStore';
+import { useGlobalStore } from '@shared/store/useGlobalStore';
 import { cn } from '@shared/utils/cn';
+import { useQuery } from '@tanstack/react-query';
 import { Plus, Search, Star, TrendingDown, TrendingUp, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useWatchlistStore, type WatchlistItem } from '../store/useWatchlistStore';
 
-/** 模拟行情快照（待后端 quote 接口接入后改为 React Query） */
+/** 行情快照（来自 futu-api get_market_snapshot） */
 interface QuoteSnapshot {
   price: number;
   change: number;
   changePct: number;
 }
 
-function mockQuote(code: string): QuoteSnapshot {
-  // 简单哈希生成稳定 mock 数据（同一 code 每次渲染价格一致）
-  let h = 0;
-  for (let i = 0; i < code.length; i++) h = (h * 31 + code.charCodeAt(i)) >>> 0;
-  const base = (h % 1000) / 10 + 5;
-  const change = ((h % 200) - 100) / 100;
-  return { price: base, change, changePct: (change / base) * 100 };
+/** 从 futu-api 快照行提取统一格式 */
+function parseSnapshotRow(row: Record<string, unknown>): QuoteSnapshot {
+  const lastPrice = Number(row.last_price ?? 0);
+  const prevClose = Number(row.prev_close ?? lastPrice);
+  const change = lastPrice - prevClose;
+  const changePct = prevClose > 0 ? (change / prevClose) * 100 : 0;
+  return { price: lastPrice, change, changePct };
 }
 
 export interface WatchlistPanelProps {
@@ -37,13 +43,67 @@ export interface WatchlistPanelProps {
 }
 
 export function WatchlistPanel({ className }: WatchlistPanelProps) {
-  const items = useWatchlistStore((s) => s.items);
+  // 数据源：当前激活组合的股票 + 持仓股（自动合并去重）
+  const activeGroup = usePortfolioGroupStore((s) => s.getActiveGroup());
+  const { data: positions } = usePositions();
+
+  // 合并组合股票 + 持仓股票（持仓股优先显示）
+  const items: WatchlistItem[] = useMemo(() => {
+    const groupStocks: WatchlistItem[] = (activeGroup?.stocks ?? []).map((s) => ({
+      code: s.code,
+      name: s.name,
+      market: s.market,
+      addedAt: s.addedAt,
+    }));
+    const holdingStocks: WatchlistItem[] = (positions ?? []).map((p) => ({
+      code: p.code,
+      name: p.code, // 持仓无 name，用 code 兜底
+      market: 'ashare' as const,
+      addedAt: 0,
+    }));
+    // 去重（code 相同时保留持仓版本）
+    const map = new Map<string, WatchlistItem>();
+    for (const s of groupStocks) map.set(s.code, s);
+    for (const s of holdingStocks) map.set(s.code, s);
+    return Array.from(map.values());
+  }, [activeGroup, positions]);
+
   const selectedCode = useWatchlistStore((s) => s.selectedCode);
   const selectCode = useWatchlistStore((s) => s.selectCode);
-  const removeItem = useWatchlistStore((s) => s.removeItem);
+
+  // K 线加载触发链：点击股票时同步到 useGlobalStore + useKLineDataStore
+  const setCurrentGlobalSymbol = useGlobalStore((s) => s.setCurrentSymbol);
+  const setCurrentKLineSymbol = useKLineDataStore((s) => s.setCurrentSymbol);
 
   const [keyword, setKeyword] = useState('');
   const [sortBy, setSortBy] = useState<'default' | 'changePct'>('default');
+
+  // 批量拉取自选股实时快照（futu-api）
+  const codes = useMemo(() => items.map((i) => i.code), [items]);
+  const { data: snapshotMap } = useQuery<Record<string, QuoteSnapshot>>({
+    queryKey: ['watchlist-snapshot', codes],
+    queryFn: async () => {
+      if (codes.length === 0) return {};
+      const resp = await fetch(
+        `/api/v1/market-data/snapshot?codes=${encodeURIComponent(codes.join(','))}`,
+      );
+      const json = await resp.json();
+      if (json.code !== 0 || !json.data?.rows) return {};
+      const map: Record<string, QuoteSnapshot> = {};
+      for (const row of json.data.rows) {
+        const code = String(row.code ?? '');
+        if (code) map[code] = parseSnapshotRow(row);
+      }
+      return map;
+    },
+    enabled: codes.length > 0,
+    staleTime: 10_000, // 10 秒刷新
+    gcTime: 60_000,
+    retry: 1,
+  });
+
+  const getQuote = (code: string): QuoteSnapshot =>
+    snapshotMap?.[code] ?? { price: 0, change: 0, changePct: 0 };
 
   const filtered = useMemo(() => {
     const kw = keyword.trim().toLowerCase();
@@ -51,10 +111,26 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
       ? items.filter((i) => i.code.toLowerCase().includes(kw) || i.name.toLowerCase().includes(kw))
       : items;
     if (sortBy === 'changePct') {
-      return [...list].sort((a, b) => mockQuote(b.code).changePct - mockQuote(a.code).changePct);
+      return [...list].sort((a, b) => getQuote(b.code).changePct - getQuote(a.code).changePct);
     }
     return list;
-  }, [items, keyword, sortBy]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, keyword, sortBy, snapshotMap]);
+
+  /** 点击股票：同步三个 store，触发 K 线刷新 */
+  const handleSelect = (code: string) => {
+    selectCode(code);
+    setCurrentGlobalSymbol(code);
+    setCurrentKLineSymbol(code);
+  };
+
+  /** 删除股票：从当前激活组合移除 */
+  const handleRemove = (code: string) => {
+    const groupId = activeGroup?.id;
+    if (groupId) {
+      usePortfolioGroupStore.getState().removeStock(groupId, code);
+    }
+  };
 
   return (
     <aside
@@ -116,12 +192,12 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
               <WatchlistRow
                 key={item.code}
                 item={item}
-                quote={mockQuote(item.code)}
+                quote={getQuote(item.code)}
                 active={selectedCode === item.code}
-                onClick={() => selectCode(item.code)}
+                onClick={() => handleSelect(item.code)}
                 onRemove={(e) => {
                   e.stopPropagation();
-                  removeItem(item.code);
+                  handleRemove(item.code);
                 }}
               />
             ))}
@@ -142,6 +218,7 @@ interface WatchlistRowProps {
 
 function WatchlistRow({ item, quote, active, onClick, onRemove }: WatchlistRowProps) {
   const isUp = quote.changePct >= 0;
+  const hasData = quote.price > 0;
   return (
     <li
       onClick={onClick}
@@ -155,13 +232,19 @@ function WatchlistRow({ item, quote, active, onClick, onRemove }: WatchlistRowPr
         <span className="font-mono text-[10px] text-text-secondary">{item.code}</span>
       </div>
       <div className="flex flex-col items-end gap-0.5">
-        <span className={cn('font-mono text-sm tabular-nums', isUp ? 'color-up' : 'color-down')}>
-          {quote.price.toFixed(2)}
-        </span>
-        <span className={cn('font-mono text-[10px] tabular-nums', isUp ? 'color-up' : 'color-down')}>
-          {isUp ? '+' : ''}
-          {quote.changePct.toFixed(2)}%
-        </span>
+        {hasData ? (
+          <>
+            <span className={cn('font-mono text-sm tabular-nums', isUp ? 'color-up' : 'color-down')}>
+              {quote.price.toFixed(2)}
+            </span>
+            <span className={cn('font-mono text-[10px] tabular-nums', isUp ? 'color-up' : 'color-down')}>
+              {isUp ? '+' : ''}
+              {quote.changePct.toFixed(2)}%
+            </span>
+          </>
+        ) : (
+          <span className="font-mono text-[10px] text-text-tertiary">--</span>
+        )}
       </div>
       <button
         type="button"

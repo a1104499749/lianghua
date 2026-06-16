@@ -141,3 +141,46 @@ return api_error(ApiErrorCode.FUTU_API_ERROR, f"futu 调用失败: {e}", data={"
 - ❌ 复用 `core/data_cache.py` 2693 行上帝类（重写为 Repository）
 - ❌ Pydantic v1 语法
 - ❌ 新增 requirements.txt 之外的依赖
+
+## 11. 因子算法 TA-Lib 优先（v2.7）
+
+`domains/factor/services.py` 30 个 L1 因子算法策略：
+
+- ✅ 能直接接入 TA-Lib 的因子（RSI/MACD/BBANDS/ATR/KDJ/STOCH/SMA/STDDEV/EMA）**必须用 TA-Lib 主实现**
+- ✅ 无 TA-Lib 直接映射的因子（overnight_gap/intraday_return/close_position/hl_ratio/volume_ratio_*/amount_ratio_5/turnover_stability/volume_change）保留手写 pandas/numpy
+- ✅ TA-Lib 不可用时自动 fallback 到等价手写实现（领域层零硬依赖：`try: import talib`）
+- ✅ 手写 fallback 必须与 TA-Lib 算法一致（Wilder 平滑用前 N 期 SMA 作为初值，EMA 同理）
+- ❌ 重复造轮子（TA-Lib 已有的指标禁止手写）
+- ❌ 在因子函数中硬编码 TA-Lib（必须通过 `_HAS_TALIB` 标志判断）
+
+**校准测试**：`backend/tests/test_factor_talib_calibration.py`
+- TA-Lib 主实现与基准误差 < 1e-10
+- 手写 fallback 与 TA-Lib 误差 < 1e-6（MACD < 1e-5，3 层 EMA 递推浮点累加）
+
+## 12. 回测引擎成交模式（v2.7）
+
+`domains/backtest/services.py` BacktestEngine 支持两种成交模式：
+
+| 周期 | 默认模式 | 说明 |
+|---|---|---|
+| K_DAY / K_WEEK / K_MON | T+1 | 信号日 t 产生信号，t+1 成交（A 股 T+1 制度） |
+| K_1M / K_5M / K_15M / K_30M / K_60M | T+0 | 信号当根 K 线即成交（日内 T+0） |
+
+```python
+# 显式指定成交模式（覆盖默认）
+engine.run(df, strategy=strategy, kline_type="K_DAY", execution="T+0")
+
+# 自动按 kline_type 选择
+engine.run(df, strategy=strategy, kline_type="K_DAY")  # → T+1
+engine.run(df, strategy=strategy, kline_type="K_1M")   # → T+0
+```
+
+**关键约束**：
+- ✅ BacktestEngine.run 支持 `signal_fn` 和 `strategy` 两种信号输入（二选一，signal_fn 优先）
+- ✅ BaseStrategy 只负责 `generate_signals`，回测由 BacktestEngine 编排
+- ❌ 禁止调用 `strategy.backtest()`（BaseStrategy 无此方法，v2.7 已修复）
+- ❌ 禁止在 ApplicationService 中绕过 BacktestEngine 直接调用策略
+
+**夏普年化因子**：
+- K_DAY=252, K_WEEK=52, K_MON=12
+- K_1M=240*252, K_5M=48*252, K_15M=16*252, K_30M=8*252, K_60M=4*252

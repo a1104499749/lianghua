@@ -1,7 +1,8 @@
 """
 market_data API 路由（v2.7 DDD presentation/api/v1/market_data.py）
 
-K线 / 实时行情 / 复权 / 多周期。调用 applications/market_data/ 应用服务。
+K线 / 实时行情 / 复权 / 多周期 / 搜索 / 快照。调用 applications/market_data/ 应用服务。
+v2.7：接入 futu-api，新增 fetch / snapshot / search 端点。
 """
 from __future__ import annotations
 
@@ -9,6 +10,7 @@ from fastapi import APIRouter, Body, Query
 
 from presentation.deps import (
     get_market_data_app_service,
+    get_market_data_repository,
     to_json_safe,
 )
 from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
@@ -16,16 +18,19 @@ from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptio
 router = APIRouter(prefix="/market-data", tags=["market_data"])
 
 
-@router.get("/kline", summary="获取 K 线（DDD）")
+# ---------- K 线查询 ----------
+
+@router.get("/kline", summary="获取 K 线（DDD，缓存优先 + futu-api 回源）")
 @handle_api_exceptions
 async def get_kline(
-    code: str = Query(..., description="股票代码"),
+    code: str = Query(..., description="股票代码（如 SZ.000725）"),
     kline_type: str = Query("K_DAY", description="K线类型 K_DAY/K_WEEK/K_MONTH/K_1M/K_5M/..."),
     start: str = Query("", description="开始日期 YYYY-MM-DD"),
     end: str = Query("", description="结束日期 YYYY-MM-DD"),
     adjust: str = Query("NONE", description="复权类型 NONE/FORWARD/BACKWARD"),
     count: int = Query(0, description="返回条数（0 = 全部）"),
 ):
+    """获取 K 线：优先读 SQLite 缓存，缓存缺失时自动从 futu-api 拉取并缓存"""
     svc = get_market_data_app_service()
     if svc.repository is None:
         return api_error(ApiErrorCode.SERVICE_UNAVAILABLE, "market_data repository not configured")
@@ -95,4 +100,105 @@ async def kline_with_factors(
         "kline_rows": to_json_safe(resp.kline.to_dict(orient="records")),
         "factors": to_json_safe(resp.factors.to_dict(orient="records")) if not resp.factors.empty else [],
         "ic": resp.ic,
+    })
+
+
+# ---------- futu-api 实时拉取（v2.7 新增）----------
+
+@router.post("/kline/fetch", summary="从 futu-api 拉取 K 线并缓存")
+@handle_api_exceptions
+async def fetch_kline(payload: dict = Body(default_factory=dict)):
+    """
+    主动从 futu-api 拉取 K 线并写入本地缓存。
+
+    Body:
+        code: 股票代码（如 SZ.000725）
+        kline_type: K_DAY / K_1M / K_5M / K_15M / K_30M / K_60M / K_WEEK / K_MONTH
+        start: 开始日期 YYYY-MM-DD（可选）
+        end: 结束日期 YYYY-MM-DD（可选）
+        adjust: 复权类型 qfq/hfq/none（默认 qfq）
+        count: 最大返回数量（默认 1000）
+    """
+    code = payload.get("code", "")
+    kline_type = payload.get("kline_type", "K_DAY")
+    start = payload.get("start") or None
+    end = payload.get("end") or None
+    adjust = payload.get("adjust", "qfq")
+    count = int(payload.get("count", 1000))
+
+    if not code:
+        return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code")
+
+    repo = get_market_data_repository()
+    if not repo.is_futu_available():
+        return api_error(
+            ApiErrorCode.FUTU_API_ERROR,
+            "富途 OpenD 未运行或无法连接，请先启动 OpenD",
+        )
+
+    df = repo.fetch_and_cache_kline(
+        code=code, kline_type=kline_type,
+        start=start, end=end, adjust=adjust, count=count,
+    )
+    return api_success({
+        "code": code,
+        "kline_type": kline_type,
+        "rows": to_json_safe(df.to_dict(orient="records")),
+        "count": len(df),
+        "cached": True,
+    })
+
+
+@router.get("/snapshot", summary="实时行情快照（futu-api）")
+@handle_api_exceptions
+async def get_snapshot(
+    codes: str = Query(..., description="股票代码列表，逗号分隔（如 SZ.000725,SH.600000）"),
+):
+    """获取实时行情快照（futu-api get_market_snapshot）"""
+    code_list = [c.strip() for c in codes.split(",") if c.strip()]
+    if not code_list:
+        return api_error(ApiErrorCode.INVALID_PARAMS, "缺少股票代码")
+
+    repo = get_market_data_repository()
+    if not repo.is_futu_available():
+        return api_error(
+            ApiErrorCode.FUTU_API_ERROR,
+            "富途 OpenD 未运行或无法连接，请先启动 OpenD",
+        )
+
+    df = repo.get_snapshot(code_list)
+    return api_success({
+        "rows": to_json_safe(df.to_dict(orient="records")),
+        "count": len(df),
+    })
+
+
+@router.get("/search", summary="搜索股票（futu-api）")
+@handle_api_exceptions
+async def search_stock(
+    keyword: str = Query(..., description="股票代码或名称片段"),
+):
+    """搜索股票（futu-api，通过快照验证）"""
+    repo = get_market_data_repository()
+    if not repo.is_futu_available():
+        return api_error(
+            ApiErrorCode.FUTU_API_ERROR,
+            "富途 OpenD 未运行或无法连接，请先启动 OpenD",
+        )
+
+    df = repo.search_stock(keyword)
+    return api_success({
+        "keyword": keyword,
+        "rows": to_json_safe(df.to_dict(orient="records")),
+        "count": len(df),
+    })
+
+
+@router.get("/futu/status", summary="futu OpenD 连接状态")
+@handle_api_exceptions
+async def futu_status():
+    """检测 futu OpenD 是否可用"""
+    repo = get_market_data_repository()
+    return api_success({
+        "available": repo.is_futu_available(),
     })

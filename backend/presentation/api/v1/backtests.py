@@ -21,6 +21,7 @@ async def run_backtest(payload: dict = Body(default_factory=dict)):
     kline_type = payload.get("kline_type", "K_DAY")
     params = payload.get("params", {}) or {}
     initial_capital = float(payload.get("initial_capital", 1_000_000))
+    execution = payload.get("execution")  # T+1 / T+0，None 时按 kline_type 自动选择
     if not code:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code")
 
@@ -36,12 +37,14 @@ async def run_backtest(payload: dict = Body(default_factory=dict)):
         df=df, code=code, kline_type=kline_type,
         strategy_name=strategy_name, params=params,
         initial_capital=initial_capital,
+        execution=execution,
     )
     resp = svc.run_backtest(req)
     return api_success({
         "strategy": resp.strategy,
         "code": resp.code,
         "kline_type": resp.kline_type,
+        "execution_mode": resp.execution_mode,
         "total_return": resp.total_return,
         "sharpe": resp.sharpe,
         "max_drawdown": resp.max_drawdown,
@@ -60,6 +63,7 @@ async def multi_strategy(payload: dict = Body(default_factory=dict)):
     kline_type = payload.get("kline_type", "K_DAY")
     strategy_specs = payload.get("strategies", [])
     initial_capital = float(payload.get("initial_capital", 1_000_000))
+    execution = payload.get("execution")
     if not code or not strategy_specs:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code/strategies")
 
@@ -70,5 +74,9 @@ async def multi_strategy(payload: dict = Body(default_factory=dict)):
         return api_error(ApiErrorCode.DATA_NOT_FOUND, f"无K线数据: {code}")
 
     svc = get_backtest_app_service()
-    result = svc.run_multi_strategy(df, strategy_specs, code=code, kline_type=kline_type, initial_capital=initial_capital)
+    result = svc.run_multi_strategy(
+        df, strategy_specs, code=code,
+        kline_type=kline_type, initial_capital=initial_capital,
+        execution=execution,
+    )
     return api_success(to_json_safe(result))

@@ -29,11 +29,12 @@ interface WatchlistState {
 }
 
 const DEFAULT_ITEMS: WatchlistItem[] = [
-  { code: 'SH.600000', name: '浦发银行', market: 'ashare', addedAt: Date.now() },
-  { code: 'SH.600519', name: '贵州茅台', market: 'ashare', addedAt: Date.now() + 1 },
-  { code: 'SZ.000001', name: '平安银行', market: 'ashare', addedAt: Date.now() + 2 },
-  { code: 'SZ.300750', name: '宁德时代', market: 'ashare', addedAt: Date.now() + 3 },
-  { code: 'HK.00700', name: '腾讯控股', market: 'hkstock', addedAt: Date.now() + 4 },
+  { code: 'SZ.000725', name: '京东方A', market: 'ashare', addedAt: Date.now() },
+  { code: 'SH.600000', name: '浦发银行', market: 'ashare', addedAt: Date.now() + 1 },
+  { code: 'SH.600519', name: '贵州茅台', market: 'ashare', addedAt: Date.now() + 2 },
+  { code: 'SZ.000001', name: '平安银行', market: 'ashare', addedAt: Date.now() + 3 },
+  { code: 'SZ.300750', name: '宁德时代', market: 'ashare', addedAt: Date.now() + 4 },
+  { code: 'HK.00700', name: '腾讯控股', market: 'hkstock', addedAt: Date.now() + 5 },
 ];
 
 export const useWatchlistStore = create<WatchlistState>()(

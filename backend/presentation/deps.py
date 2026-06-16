@@ -24,21 +24,49 @@ from infrastructure.market_data.repositories import (
     SQLiteMarketDataRepository,
     InMemoryMarketDataRepository,
 )
+from infrastructure.market_data.futu_client import FutuClient
+from infrastructure.market_data.futu_repository import FutuMarketDataRepository
+
+
+# ---------- FutuClient 单例（生命周期与进程同）----------
+
+_futu_client_singleton: Optional[FutuClient] = None
+
+
+def get_futu_client() -> FutuClient:
+    """获取 FutuClient 单例（从 config 读取 host/port）"""
+    global _futu_client_singleton
+    if _futu_client_singleton is None:
+        # 从 config 读取（兼容 settings.py 与 kline.py）
+        try:
+            from config.settings import settings
+            host = getattr(settings, "FUTU_HOST", "127.0.0.1")
+            port = getattr(settings, "FUTU_PORT", 11111)
+        except Exception:
+            host = "127.0.0.1"
+            port = 11111
+        _futu_client_singleton = FutuClient(host=host, port=port)
+    return _futu_client_singleton
 
 
 # ---------- 仓储单例（生命周期与进程同）----------
 
-_repo_singleton: Optional[SQLiteMarketDataRepository] = None
+_repo_singleton: Optional[FutuMarketDataRepository] = None
 
 
-def get_market_data_repository() -> SQLiteMarketDataRepository:
-    """获取市场数据仓储（SQLite 单例）"""
+def get_market_data_repository() -> FutuMarketDataRepository:
+    """获取市场数据仓储（FutuMarketDataRepository 单例，含 SQLite 缓存 + futu-api 回源）"""
     global _repo_singleton
     if _repo_singleton is None:
         # 默认数据库路径
         db_path = os.path.join(_PROJECT_ROOT, "data", "quant_cache.db")
         os.makedirs(os.path.dirname(db_path), exist_ok=True)
-        _repo_singleton = SQLiteMarketDataRepository(db_path=db_path)
+        cache_repo = SQLiteMarketDataRepository(db_path=db_path)
+        _repo_singleton = FutuMarketDataRepository(
+            futu_client=get_futu_client(),
+            cache_repo=cache_repo,
+            auto_fetch_on_cache_miss=True,
+        )
     return _repo_singleton
 
 
@@ -163,15 +191,24 @@ def to_json_safe(obj: Any) -> Any:
 def health_snapshot() -> dict:
     """健康检查快照（供 /health 端点）"""
     repo = get_market_data_repository()
+    # FutuMarketDataRepository 包装了 cache_repo，db_path 在 cache_repo 上
+    db_path = getattr(repo, "db_path", None) or getattr(getattr(repo, "cache_repo", None), "db_path", "unknown")
     return {
         "framework": "FastAPI + DDD",
-        "repo_db_path": repo.db_path,
+        "repo_db_path": db_path,
         "repo_ready": True,
+        "futu_available": repo.is_futu_available() if hasattr(repo, "is_futu_available") else False,
     }
 
 
 def reset_singletons() -> None:
     """重置所有单例（用于测试）"""
-    global _repo_singleton
+    global _repo_singleton, _futu_client_singleton
+    if _futu_client_singleton is not None:
+        try:
+            _futu_client_singleton.close()
+        except Exception:
+            pass
+    _futu_client_singleton = None
     _repo_singleton = None
     _app_services.clear()

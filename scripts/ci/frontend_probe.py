@@ -51,24 +51,36 @@ EXPECTED_STACK = {
     "typescript": "~5.5.0 || 5.5.x",
     "@vitejs/plugin-react": "any (required for React)",
     "orval": "~7.10.0 || 7.10.x",         # 2026-06-16 降级：8.x esbuild 0.28 与 Vite 6 不兼容
-    # V2 兼容层（MUI 5 / Emotion / Zustand / React Query 仍存在，但页面逐步迁到 V3）
-    "zustand": "^5.0.0 | optional",
-    "@tanstack/react-query": "^5.0.0 | optional",
-    # V3 视觉栈（Quant Terminal Pro 阶段引入，逐步替换 MUI 5）
-    "tailwindcss": "^3.4.0 | optional (V3 视觉栈)",
-    "@radix-ui/react-slot": "^1.0.0 | optional (V3 shadcn/ui 基础)",
-    "lucide-react": "^0.460.0 | optional (V3 图标)",
-    "class-variance-authority": "^0.7.0 | optional (V3 shadcn/ui 必备)",
-    "clsx": "^2.0.0 | optional (V3 shadcn/ui 必备)",
-    "tailwind-merge": "^2.0.0 | optional (V3 shadcn/ui 必备)",
-    "framer-motion": "^11.0.0 | optional (V3 动效)",
+    # V3 SmartWorkspace 必填（无向后兼容，V2 MUI 5 已废除）
+    "zustand": "^5.0.0",                   # 客户端状态（必填，V3 不再 optional）
+    "@tanstack/react-query": "^5.0.0",     # 服务端状态（必填）
+    # V3 SmartWorkspace 视觉栈（必填，V2 MUI 5 已废除）
+    "tailwindcss": "^3.4.0",               # V3 视觉栈基础
+    "@radix-ui/react-slot": "^1.0.0",      # V3 shadcn/ui 基础
+    "lucide-react": "^0.460.0",            # V3 图标（替代 MUI Icons）
+    "class-variance-authority": "^0.7.0",  # V3 shadcn/ui 必备
+    "clsx": "^2.0.0",                      # V3 shadcn/ui 必备
+    "tailwind-merge": "^2.0.0",            # V3 shadcn/ui 必备
+    "framer-motion": "^11.0.0",            # V3 动效
+    # V3 SmartWorkspace 新增必填（K 线 + 面板分栏）
+    "lightweight-charts": "^5.0.0",        # K 线 Canvas 渲染核心（v5 API）
+    "react-resizable-panels": "^4.11.2",   # 三栏布局 + K 线左右分栏（v4 API）
+    # V3 可选工具
     "@monaco-editor/react": "^4.0.0 | optional (V3 策略编辑器)",
     "comlink": "^4.0.0 | optional (V3 QuantumBackground WebWorker)",
     "nuqs": "^2.0.0 | optional (V3 URL 状态)",
     "react-hook-form": "^7.0.0 | optional (V3 表单)",
     "zod": "^3.0.0 | optional (V3 schema 校验)",
-    # V2.5+ 工具链
-    "@biomejs/biome": "^2.5.0 | optional",
+    # V3 工具链
+    "@biomejs/biome": "^2.5.0",
+}
+
+# V2 已废除的依赖（V3 SmartWorkspace 不再使用，发现即 WARNING）
+DEPRECATED_V2_DEPS = {
+    "@mui/material": "V3 已废除 MUI 5，改用 shadcn/ui + Tailwind",
+    "@mui/icons-material": "V3 已废除 MUI Icons，改用 lucide-react",
+    "@emotion/react": "V3 已废除 Emotion，改用 Tailwind CSS",
+    "@emotion/styled": "V3 已废除 Emotion，改用 Tailwind CSS",
 }
 
 # Node engine pin (per README)
@@ -172,23 +184,54 @@ def main() -> int:
     else:
         print("[WARN] no 'packageManager' field; cannot verify pnpm version constraint")
 
-    # 4.5) V3 视觉栈指纹检查（Quant Terminal Pro）
+    # 4.5) V3 SmartWorkspace 视觉栈指纹检查（无向后兼容）
     #     tailwind.config.ts / postcss.config.js / src/shared/styles/theme.css
-    #     是 V3 视觉栈落地的最低要求。
+    #     + featureContentRegistry / smartContextRegistry 是 V3 落地的最低要求。
     v3_markers = [
         fe_dir / "tailwind.config.ts",
         fe_dir / "postcss.config.js",
         fe_dir / "src" / "shared" / "styles" / "theme.css",
+        fe_dir / "src" / "shared" / "config" / "featureContentRegistry.ts",
+        fe_dir / "src" / "shared" / "config" / "smartContextRegistry.ts",
+        fe_dir / "src" / "app" / "AppLayout.tsx",
     ]
     has_v3 = all(p.exists() for p in v3_markers)
     if has_v3:
-        print("[OK] V3 视觉栈指纹识别成功 (tailwind.config.ts + postcss + theme.css)")
+        print("[OK] V3 SmartWorkspace 视觉栈指纹识别成功")
+        print("      (tailwind + postcss + theme.css + registries + AppLayout)")
     else:
         missing = [p.name for p in v3_markers if not p.exists()]
-        print(f"[INFO] V3 视觉栈未完全启用，缺少：{', '.join(missing)}")
-        print("       详见 docs/ui/06_UI设计方案_Quant_Terminal_Pro.md")
+        errors.append(
+            f"  V3 SmartWorkspace 视觉栈指纹缺失：{', '.join(missing)}；"
+            "详见 docs/ui/10_渲染架构设计_SmartWorkspace_v3.md"
+        )
 
-    # 4.6) DDD 8 领域路由入口检查（防止某些领域 pages/*/index.tsx 缺失）
+    # 4.5.1) V2 已废除依赖检查（V3 SmartWorkspace 无向后兼容）
+    for v2_dep, reason in DEPRECATED_V2_DEPS.items():
+        if v2_dep in deps:
+            errors.append(f"  发现 V2 已废除依赖 {v2_dep}：{reason}")
+
+    # 4.5.2) V3 react-resizable-panels v4 API 指纹检查
+    #     v4 API: Group / Separator / orientation（禁止 v2/v3 的 PanelGroup / PanelResizeHandle / direction）
+    src_dir = fe_dir / "src"
+    if src_dir.is_dir():
+        v4_api_files = list(src_dir.rglob("*.tsx"))
+        v2_api_usage: list[str] = []
+        for f in v4_api_files:
+            try:
+                content = f.read_text(encoding="utf-8")
+                if "PanelGroup" in content or "PanelResizeHandle" in content:
+                    v2_api_usage.append(str(f.relative_to(fe_dir)))
+            except Exception:
+                pass
+        if v2_api_usage:
+            errors.append(
+                f"  发现 react-resizable-panels v2/v3 API（PanelGroup/PanelResizeHandle）："
+                f"{', '.join(v2_api_usage[:3])}；V3 必须用 v4 API（Group/Separator/orientation）"
+            )
+
+    # 4.6) DDD 8 领域目录检查（V3 SmartWorkspace：每领域必须有 FeatureContent + SmartContextPanel）
+    #     V3 不再有 pages/*.tsx（URL 直接驱动 currentDomain，无 Page 协调器）
     domains_dir = fe_dir / "src" / "domains"
     if domains_dir.is_dir():
         expected_domains = [
@@ -197,9 +240,24 @@ def main() -> int:
         ]
         missing_domains = [d for d in expected_domains if not (domains_dir / d).is_dir()]
         if missing_domains:
-            print(f"[INFO] 部分 DDD 领域未实现：{', '.join(missing_domains)}（Stub 阶段正常）")
+            errors.append(f"  DDD 领域目录缺失：{', '.join(missing_domains)}")
         else:
             print("[OK] 8 领域目录全部就位 (market-data/factor/strategy/backtest/portfolio/monitor/report/risk)")
+            # V3 检查：每领域必须有 components/FeatureContent.tsx + components/SmartContextPanel.tsx
+            for d in expected_domains:
+                fc = domains_dir / d / "components" / "FeatureContent.tsx"
+                sc = domains_dir / d / "components" / "SmartContextPanel.tsx"
+                if not fc.exists():
+                    errors.append(f"  {d}/components/FeatureContent.tsx 缺失（V3 注册表约定）")
+                if not sc.exists():
+                    errors.append(f"  {d}/components/SmartContextPanel.tsx 缺失（V3 注册表约定）")
+            # V3 禁止：domains/{x}/pages/*.tsx（V3 不用 Page 协调器）
+            pages_dirs = list(domains_dir.rglob("pages"))
+            if pages_dirs:
+                errors.append(
+                    f"  发现 domains/*/pages/ 目录（V3 已废除 Page 协调器）："
+                    f"{', '.join(str(p.relative_to(fe_dir)) for p in pages_dirs[:3])}"
+                )
 
     # 4.7) BrowserRouter basename="/react/" 指纹检查 (2026-06-16 新增)
     #     不加 basename 时，<Link to="/market-data"> 会被推到 /market-data，

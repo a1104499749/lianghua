@@ -1,24 +1,23 @@
 /**
  * market-data/components 桶出口
  *
- * 新视觉栈组件（Quant Terminal Pro）：
- *   - WatchlistPanel: 自选股列表（左栏）
- *   - ChartPanel:     K线图面板（中栏，含工具栏 + 摘要 + 图表）
- *   - OrderPanel:     快速交易面板（右栏，玻璃态）
+ * 依据 docs/ui/10_渲染架构设计_SmartWorkspace_v3.md §3.1
+ * 依据 docs/API架构升级/前端DDD架构与各领域设计-v2.md §4.2
  *
- * V2 兼容组件（v2 架构保留，PeriodSelector / ChartTypeSelector / KLineView 等）：
- *   - PeriodSelector: 周期下拉（MUI Select 风格）
- *   - ChartTypeSelector: 图表类型下拉
- *   - KLineChartContainer: 纯数据容器（V3 已重写，对接后端 v2.7）
- *   - KLineView: 顶层 K 线页面（V2 MUI 风格）
- *   - ComingSoon: 兜底占位
+ * V3 组件（无向后兼容）：
+ *   - WatchlistPanel: 自选股列表（LeftSidebar Section 1）
+ *   - KLineChartContainer: K 线数据容器（对接 useKLineQuery）
+ *   - KLineChartArea: K 线图表区（CenterPanel KLineWorkspace RIGHT）
+ *   - KLineToolbar: K 线工具栏（指标/周期/工具）
+ *   - MarkerRenderer: markers 渲染器（纯逻辑组件）
+ *   - FeatureContent: market-data FeatureContent（CenterPanel Section 3）
+ *   - SmartContextPanel: market-data SmartContext（RightPanel Section 2）
  */
 
-export { ChartPanel } from './ChartPanel';
-export { ChartTypeSelector } from './ChartTypeSelector';
-export { ComingSoon } from './ComingSoon';
+export { FeatureContent } from './FeatureContent';
+export { KLineChartArea } from './KLineChartArea';
 export { KLineChartContainer } from './KLineChartContainer';
-export { KLineView } from './KLineView';
-export { OrderPanel } from './OrderPanel';
-export { PeriodSelector } from './PeriodSelector';
+export { KLineToolbar } from './KLineToolbar';
+export { MarkerRenderer } from './MarkerRenderer';
+export { SmartContextPanel } from './SmartContextPanel';
 export { WatchlistPanel } from './WatchlistPanel';

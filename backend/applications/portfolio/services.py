@@ -142,6 +142,30 @@ class PortfolioApplicationService:
         status = self.portfolio_service.get_status(current_prices)
         return asdict(status)
 
+    def list_positions(
+        self, current_prices: Optional[Dict[str, float]] = None,
+    ) -> List[Dict[str, Any]]:
+        """列出持仓明细（含实时市值）"""
+        ps = self.portfolio_service
+        positions = ps.position_repo.list() if ps.position_repo else []
+        result = []
+        for pos in positions:
+            cp = (current_prices or {}).get(pos.code, pos.current_price or pos.entry_price)
+            pos.mark_to_market(cp, "")
+            result.append({
+                "code": pos.code,
+                "shares": pos.shares,
+                "available_shares": pos.available_shares,
+                "entry_price": pos.entry_price,
+                "current_price": cp,
+                "market_value": pos.shares * cp,
+                "unrealized_pnl": pos.unrealized_pnl,
+                "unrealized_pnl_pct": (pos.unrealized_pnl / (pos.entry_price * pos.shares) * 100) if pos.entry_price > 0 and pos.shares > 0 else 0.0,
+                "realized_pnl": pos.realized_pnl,
+                "side": pos.side.value if hasattr(pos.side, 'value') else str(pos.side),
+            })
+        return result
+
     def list_orders(
         self,
         code: Optional[str] = None,

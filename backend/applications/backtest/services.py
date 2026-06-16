@@ -6,6 +6,11 @@ v2 plan §3 / ADR-005: 跨领域（backtest + 风险评估）才用 application 
 - 基准对比：domains/backtest/BenchmarkComparator
 - PnL 报告：domains/backtest/PnLReportGenerator
 - 风险指标：application 层显式调用 risk 应用服务（不直接耦合 domains.risk）
+
+v2.7 修复：
+- 不再调用 strategy.backtest()（BaseStrategy 无此方法）
+- 改为通过 BacktestEngine.run(strategy=strategy) 编排
+- 支持日线 T+1 / 1min T+0 成交模式
 """
 from __future__ import annotations
 
@@ -36,6 +41,7 @@ class BacktestRequest:
     params: Dict[str, Any] = field(default_factory=dict)
     benchmark_returns: Optional[pd.Series] = None
     initial_capital: float = 1_000_000
+    execution: Optional[str] = None  # T+1 / T+0，None 时按 kline_type 自动选择
 
 
 @dataclass
@@ -44,6 +50,7 @@ class BacktestResponse:
     strategy: str
     code: str
     kline_type: str
+    execution_mode: str
     total_return: float
     sharpe: float
     max_drawdown: float
@@ -68,27 +75,36 @@ class BacktestApplicationService:
         self.pnl = pnl_generator or PnLReportGenerator()
 
     def run_backtest(self, req: BacktestRequest) -> BacktestResponse:
-        """执行单次回测"""
-        strategy = registry.create(req.strategy_name, req.params)
-        result = strategy.backtest(
-            req.df, code=req.code, initial_capital=req.initial_capital,
-        )
-        result["strategy"] = req.strategy_name
+        """执行单次回测
 
-        equity_curve_data = result.get("equity_curve", [])
-        if isinstance(equity_curve_data, list) and len(equity_curve_data) > 0:
-            first = equity_curve_data[0]
-            if isinstance(first, dict) and "equity" in first:
-                equity_series = pd.Series([d["equity"] for d in equity_curve_data])
-            else:
-                equity_series = pd.Series(equity_curve_data)
-        else:
-            equity_series = pd.Series([self.engine.initial_capital])
+        v2.7: 通过 BacktestEngine.run(strategy=...) 编排，
+              不再调用 strategy.backtest()（BaseStrategy 无此方法）
+        """
+        # 同步引擎初始资金
+        if self.engine.initial_capital != req.initial_capital:
+            self.engine.initial_capital = req.initial_capital
+
+        # 创建策略实例
+        strategy = registry.create(req.strategy_name, req.params)
+
+        # 通过引擎执行回测（自动按 kline_type 选择 T+1/T+0）
+        bt = self.engine.run(
+            df=req.df, strategy=strategy, code=req.code,
+            strategy_name=req.strategy_name, kline_type=req.kline_type,
+            execution=req.execution,
+        )
+
+        # 计算扩展指标
+        equity_series = pd.Series(bt.equity_curve.equity) if bt.equity_curve else pd.Series([self.engine.initial_capital])
         returns = equity_series.pct_change().dropna()
         metrics = PerformanceMetrics.all_metrics(returns, equity_series)
+        metrics["execution_mode"] = bt.metrics.get("execution_mode", "")
+        metrics["annual_factor"] = bt.metrics.get("annual_factor", 252)
 
-        pnl_report = self.pnl.summary(result.get("trades", []))
+        # PnL 报告
+        pnl_report = self.pnl.summary(bt.trades, bt.equity_curve)
 
+        # 基准对比
         benchmark_result = None
         if req.benchmark_returns is not None:
             benchmark_result = self.benchmark.compare(returns, req.benchmark_returns)
@@ -97,11 +113,12 @@ class BacktestApplicationService:
             strategy=req.strategy_name,
             code=req.code,
             kline_type=req.kline_type,
-            total_return=result.get("total_return", 0.0),
-            sharpe=result.get("sharpe_ratio", metrics.get("sharpe", 0.0)),
-            max_drawdown=result.get("max_drawdown", metrics.get("max_drawdown", 0.0)),
-            win_rate=result.get("win_rate", 0.0),
-            total_trades=result.get("total_trades", 0),
+            execution_mode=bt.metrics.get("execution_mode", ""),
+            total_return=bt.total_return,
+            sharpe=bt.sharpe_ratio,
+            max_drawdown=bt.max_drawdown,
+            win_rate=bt.win_rate,
+            total_trades=bt.total_trades,
             metrics=metrics,
             pnl_report=pnl_report,
             benchmark=benchmark_result,
@@ -114,8 +131,12 @@ class BacktestApplicationService:
         code: str = "",
         kline_type: str = "K_DAY",
         initial_capital: float = 1_000_000,
+        execution: Optional[str] = None,
     ) -> Dict[str, Any]:
         """跨策略对比"""
         if self.engine.initial_capital != initial_capital:
             self.engine.initial_capital = initial_capital
-        return self.engine.run_multi_strategy(df, strategy_specs, code, kline_type)
+        return self.engine.run_multi_strategy(
+            df, strategy_specs, code=code,
+            kline_type=kline_type, execution=execution,
+        )

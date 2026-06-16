@@ -1,20 +1,19 @@
 """
-回测领域服务（v2.6 DDD domains/backtest/services.py）
+回测领域服务（v2.7 DDD domains/backtest/services.py）
 
 回测引擎门面，封装具体回测逻辑（DDD 纯净版）。
-- 简化但完整的 BacktestEngine，可处理单标的单策略
+- BacktestEngine：单标的单策略回测主循环
 - BenchmarkComparator：策略 vs 基准对比
 - PnLReportGenerator：PnL 报告生成
 - v2.6: 注入 TransactionCostModel（BE-01 闭环）
-
-策略部分委托给 strategies/（保留旧路径调用是允许的，因为 strategies/ 本身就是 DDD 风格的代码），
-但本文件内联了核心回测主循环，不引用 core/backtest_engine.py。
+- v2.7: 修复 strategy.backtest() bug（BaseStrategy 无此方法），
+        改为通过 generate_signals + engine.run(signal_fn=...) 编排；
+        支持日线 T+1 / 1min T+0 两种成交模式
 """
 from __future__ import annotations
 
 import math
-from datetime import datetime
-from typing import Dict, List, Optional, Any, Sequence
+from typing import Dict, List, Optional, Any, Sequence, Callable
 
 import numpy as np
 import pandas as pd
@@ -147,13 +146,38 @@ class PnLReportGenerator:
 # ────────── 回测引擎 ──────────
 
 
+# 成交模式：日线 T+1（信号次日成交），1min T+0（信号当根 K 线成交）
+EXECUTION_T_PLUS_1 = "T+1"  # 日线：信号日 t，成交日 t+1
+EXECUTION_T_PLUS_0 = "T+0"  # 1min：信号当根 K 线即成交
+
+# 周期 → 成交模式默认映射
+_KLINE_TYPE_EXECUTION = {
+    "K_DAY": EXECUTION_T_PLUS_1,
+    "K_WEEK": EXECUTION_T_PLUS_1,
+    "K_MON": EXECUTION_T_PLUS_1,
+    "K_1M": EXECUTION_T_PLUS_0,
+    "K_5M": EXECUTION_T_PLUS_0,
+    "K_15M": EXECUTION_T_PLUS_0,
+    "K_30M": EXECUTION_T_PLUS_0,
+    "K_60M": EXECUTION_T_PLUS_0,
+}
+
+
+def _resolve_execution_mode(kline_type: str, execution: Optional[str] = None) -> str:
+    """解析成交模式：显式指定 > kline_type 默认映射 > T+1"""
+    if execution:
+        return execution
+    return _KLINE_TYPE_EXECUTION.get(kline_type, EXECUTION_T_PLUS_1)
+
+
 class BacktestEngine:
     """回测引擎门面（DDD 纯净实现）
 
     设计：
     1. 单标的单策略
-    2. 交易成本由 MarketRules 统一计算
+    2. 交易成本由 TransactionCostModel 统一计算
     3. 输出标准化的 Backtest 实体
+    4. v2.7: 支持日线 T+1（信号次日成交）/ 1min T+0（信号当根 K 线成交）
     """
 
     def __init__(
@@ -173,21 +197,29 @@ class BacktestEngine:
     def run(
         self,
         df: pd.DataFrame,
-        signal_fn,
+        signal_fn: Optional[Callable[[pd.DataFrame], pd.Series]] = None,
+        strategy=None,
         code: str = "",
         name: str = "",
         strategy_name: str = "custom",
         kline_type: str = "K_DAY",
+        execution: Optional[str] = None,
     ) -> Backtest:
         """执行回测
 
         Args:
             df: K 线 DataFrame
-            signal_fn: 信号函数，签名 ``(df) -> Series``，1=买入，-1=卖出，0=持有
+            signal_fn: 信号函数，签名 ``(df) -> Series``，1=买入，-1=卖出，0=持有。
+                与 strategy 二选一，signal_fn 优先。
+            strategy: BaseStrategy 实例，调用其 generate_signals 生成信号
             code: 股票代码
             name: 股票名称
             strategy_name: 策略名
-            kline_type: K线周期
+            kline_type: K线周期（K_DAY/K_1M 等）
+            execution: 成交模式（T+1/T+0），None 时按 kline_type 自动选择
+
+        Returns:
+            Backtest 实体
         """
         if df is None or len(df) == 0:
             return Backtest(
@@ -197,20 +229,77 @@ class BacktestEngine:
                 final_capital=self.initial_capital,
             )
 
-        signals = signal_fn(df)
+        # 生成信号：signal_fn 优先，否则用 strategy.generate_signals
+        if signal_fn is not None:
+            signals = signal_fn(df)
+        elif strategy is not None:
+            df_with_sig = strategy.generate_signals(df)
+            signals = df_with_sig["signal"] if "signal" in df_with_sig.columns else pd.Series(0, index=df.index)
+            # 若未显式指定 strategy_name，用 strategy.name
+            if strategy_name == "custom":
+                strategy_name = getattr(strategy, "name", "custom")
+        else:
+            signals = pd.Series(0, index=df.index)
+
+        exec_mode = _resolve_execution_mode(kline_type, execution)
+
         cash = self.initial_capital
         position_shares = 0
         entry_price = 0.0
-        equity_list = []
-        time_list = []
-        drawdown_list = []
+        equity_list: List[float] = []
+        time_list: List[str] = []
+        drawdown_list: List[float] = []
         trades: List[Trade] = []
         peak = self.initial_capital
 
+        # T+1 模式：待执行信号队列（信号日 t，成交日 t+1）
+        pending_buy = False
+        pending_sell = False
+
+        n = len(df)
         for i, (idx, row) in enumerate(df.iterrows()):
             price = float(row["close"])
             time_key = str(row.get("time_key", idx))
             sig = int(signals.iloc[i]) if i < len(signals) else 0
+
+            # ── T+1：先执行上一根 K 线末挂起的买单/卖单（用当前 K 线收盘价成交）
+            if exec_mode == EXECUTION_T_PLUS_1:
+                if pending_buy and position_shares == 0 and cash > 0:
+                    cash, position_shares, entry_price = self._execute_buy_v2(
+                        price=price, code=code, time_key=time_key,
+                        cash=cash, df=df, idx=i, trades=trades,
+                    )
+                if pending_sell and position_shares > 0:
+                    cash, position_shares, entry_price = self._execute_sell(
+                        price=price, code=code, time_key=time_key,
+                        cash=cash, position_shares=position_shares,
+                        entry_price=entry_price, trades=trades,
+                        df=df, idx=i,
+                    )
+                pending_buy = False
+                pending_sell = False
+
+            # ── T+0：信号当根 K 线立即成交
+            if exec_mode == EXECUTION_T_PLUS_0:
+                if sig == 1 and position_shares == 0 and cash > 0:
+                    cash, position_shares, entry_price = self._execute_buy_v2(
+                        price=price, code=code, time_key=time_key,
+                        cash=cash, df=df, idx=i,
+                        trades=trades,
+                    )
+                elif sig == -1 and position_shares > 0:
+                    cash, position_shares, entry_price = self._execute_sell(
+                        price=price, code=code, time_key=time_key,
+                        cash=cash, position_shares=position_shares,
+                        entry_price=entry_price, trades=trades,
+                        df=df, idx=i,
+                    )
+            else:
+                # T+1：信号挂起，下一根 K 线成交
+                if sig == 1 and position_shares == 0:
+                    pending_buy = True
+                if sig == -1 and position_shares > 0:
+                    pending_sell = True
 
             # 评估持仓价值
             equity = cash + position_shares * price
@@ -220,48 +309,16 @@ class BacktestEngine:
             time_list.append(time_key)
             drawdown_list.append(dd)
 
-            # 信号处理
-            if sig == 1 and position_shares == 0 and cash > 0:
-                # 买入（v2.6: 使用 TransactionCostModel）
-                shares = MarketRules.calc_lot_shares(cash, price, "buy")
-                if shares > 0:
-                    cost_bd = self.cost_model.calc_trade(
-                        price=price, shares=shares, side="buy",
-                        is_shanghai=MarketRules.is_shanghai(code or "SH.000000"),
-                        df=df, idx=i, volume=shares,
-                    )
-                    cash += cost_bd.net_cash_flow  # 净现金流（负数）
-                    position_shares = shares
-                    entry_price = cost_bd.executed_price
-                    trades.append(Trade(
-                        code=code, entry_date=time_key, entry_price=cost_bd.executed_price,
-                        shares=shares, side="long",
-                        fee=cost_bd.total_fee,
-                        reason="signal_buy",
-                    ))
-            elif sig == -1 and position_shares > 0:
-                # 卖出（v2.6: 使用 TransactionCostModel）
-                cost_bd = self.cost_model.calc_trade(
-                    price=price, shares=position_shares, side="sell",
-                    is_shanghai=MarketRules.is_shanghai(code or "SH.000000"),
-                    df=df, idx=i, volume=position_shares,
-                )
-                cash += cost_bd.net_cash_flow  # 净现金流（正数）
-                pnl = cost_bd.net_cash_flow - position_shares * entry_price
-                pnl_pct = pnl / (position_shares * entry_price) if entry_price > 0 else 0
-                if trades:
-                    trades[-1] = Trade(
-                        code=trades[-1].code,
-                        entry_date=trades[-1].entry_date,
-                        entry_price=trades[-1].entry_price,
-                        exit_date=time_key, exit_price=cost_bd.executed_price,
-                        shares=position_shares, side="long",
-                        pnl=pnl, pnl_pct=pnl_pct,
-                        fee=cost_bd.total_fee,
-                        reason=trades[-1].reason,
-                    )
-                position_shares = 0
-                entry_price = 0.0
+        # 收盘清仓（T+1 模式下最后挂起的卖单也执行）
+        if position_shares > 0 and exec_mode == EXECUTION_T_PLUS_1 and pending_sell:
+            last_idx = n - 1
+            cash, position_shares, entry_price = self._execute_sell(
+                price=float(df["close"].iloc[-1]), code=code,
+                time_key=str(df.iloc[-1].get("time_key", df.index[-1])),
+                cash=cash, position_shares=position_shares,
+                entry_price=entry_price, trades=trades,
+                df=df, idx=last_idx,
+            )
 
         final_capital = cash + position_shares * float(df["close"].iloc[-1])
         total_return = (final_capital - self.initial_capital) / self.initial_capital
@@ -269,9 +326,10 @@ class BacktestEngine:
         total_trades = len(trades)
         max_dd = min(drawdown_list) if drawdown_list else 0.0
 
-        # 简单夏普
+        # 简单夏普（按周期年化）
+        annual_factor = self._annual_factor(kline_type)
         returns = pd.Series(equity_list).pct_change().dropna()
-        sharpe = (returns.mean() / returns.std() * math.sqrt(252)) if returns.std() > 0 else 0.0
+        sharpe = (returns.mean() / returns.std() * math.sqrt(annual_factor)) if returns.std() > 0 else 0.0
 
         equity_curve = EquityCurve(
             time_key=time_list, equity=equity_list,
@@ -293,6 +351,108 @@ class BacktestEngine:
             win_trades=win_trades,
             trades=trades,
             equity_curve=equity_curve,
+            metrics={"execution_mode": exec_mode, "annual_factor": annual_factor},
+        )
+
+    def _execute_buy_v2(
+        self,
+        price: float,
+        code: str,
+        time_key: str,
+        cash: float,
+        df: pd.DataFrame,
+        idx: int,
+        trades: List[Trade],
+    ) -> tuple:
+        """执行买入，返回 (new_cash, new_shares, new_entry_price)"""
+        shares = MarketRules.calc_lot_shares(cash, price, "buy")
+        if shares <= 0:
+            return cash, 0, 0.0
+        cost_bd = self.cost_model.calc_trade(
+            price=price, shares=shares, side="buy",
+            is_shanghai=MarketRules.is_shanghai(code or "SH.000000"),
+            df=df, idx=idx, volume=shares,
+        )
+        new_cash = cash + cost_bd.net_cash_flow  # 净现金流（负数）
+        trades.append(Trade(
+            code=code, entry_date=time_key, entry_price=cost_bd.executed_price,
+            shares=shares, side="long",
+            fee=cost_bd.total_fee,
+            reason="signal_buy",
+        ))
+        return new_cash, shares, cost_bd.executed_price
+
+    def _execute_sell(
+        self,
+        price: float,
+        code: str,
+        time_key: str,
+        cash: float,
+        position_shares: int,
+        entry_price: float,
+        trades: List[Trade],
+        df: pd.DataFrame,
+        idx: int,
+    ) -> tuple:
+        """执行卖出，返回 (new_cash, new_shares=0, new_entry_price=0)"""
+        cost_bd = self.cost_model.calc_trade(
+            price=price, shares=position_shares, side="sell",
+            is_shanghai=MarketRules.is_shanghai(code or "SH.000000"),
+            df=df, idx=idx, volume=position_shares,
+        )
+        new_cash = cash + cost_bd.net_cash_flow  # 净现金流（正数）
+        pnl = cost_bd.net_cash_flow - position_shares * entry_price
+        pnl_pct = pnl / (position_shares * entry_price) if entry_price > 0 else 0
+        if trades:
+            last = trades[-1]
+            trades[-1] = Trade(
+                code=last.code,
+                entry_date=last.entry_date,
+                entry_price=last.entry_price,
+                exit_date=time_key, exit_price=cost_bd.executed_price,
+                shares=position_shares, side="long",
+                pnl=pnl, pnl_pct=pnl_pct,
+                fee=cost_bd.total_fee,
+                reason=last.reason,
+            )
+        return new_cash, 0, 0.0
+
+    @staticmethod
+    def _annual_factor(kline_type: str) -> int:
+        """K 线周期 → 年化因子（用于夏普年化）"""
+        mapping = {
+            "K_DAY": 252,
+            "K_WEEK": 52,
+            "K_MON": 12,
+            "K_1M": 240 * 252,    # 240 分钟/日 × 252 日
+            "K_5M": 48 * 252,
+            "K_15M": 16 * 252,
+            "K_30M": 8 * 252,
+            "K_60M": 4 * 252,
+        }
+        return mapping.get(kline_type, 252)
+
+    def run_strategy(
+        self,
+        df: pd.DataFrame,
+        strategy,
+        code: str = "",
+        kline_type: str = "K_DAY",
+        execution: Optional[str] = None,
+    ) -> Backtest:
+        """便捷方法：用 BaseStrategy 实例执行回测
+
+        Args:
+            df: K 线数据
+            strategy: BaseStrategy 实例（调用 generate_signals）
+            code: 股票代码
+            kline_type: K 线周期
+            execution: 成交模式
+        """
+        return self.run(
+            df=df, strategy=strategy, code=code,
+            strategy_name=getattr(strategy, "name", "custom"),
+            kline_type=kline_type, execution=execution,
         )
 
     def run_multi_strategy(
@@ -301,11 +461,20 @@ class BacktestEngine:
         strategy_specs: Sequence[Dict[str, Any]],
         code: str = "",
         kline_type: str = "K_DAY",
+        execution: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """跨策略基准对比（v2.7 DDD）"""
+        """跨策略基准对比（v2.7 DDD）
+
+        Args:
+            df: K 线数据
+            strategy_specs: 策略规格列表 [{"name": "ma_cross", "params": {...}}, ...]
+            code: 股票代码
+            kline_type: K 线周期
+            execution: 成交模式
+        """
         from domains.strategy.registry import registry
 
-        results: List[Backtest] = []
+        results: List[Dict[str, Any]] = []
         errors: List[Dict[str, str]] = []
 
         for spec in strategy_specs:
@@ -320,11 +489,25 @@ class BacktestEngine:
                 errors.append({"name": name, "error": f"创建策略失败: {e}"})
                 continue
             try:
-                result = strategy.backtest(df, code=code, initial_capital=self.initial_capital)
-                result["strategy"] = name
-                result["code"] = code
-                result["kline_type"] = kline_type
-                result["params"] = params
+                bt = self.run(
+                    df=df, strategy=strategy, code=code,
+                    strategy_name=name, kline_type=kline_type,
+                    execution=execution,
+                )
+                result = {
+                    "strategy": name,
+                    "code": code,
+                    "kline_type": kline_type,
+                    "params": params,
+                    "total_return": bt.total_return,
+                    "max_drawdown": bt.max_drawdown,
+                    "sharpe_ratio": bt.sharpe_ratio,
+                    "win_rate": bt.win_rate,
+                    "total_trades": bt.total_trades,
+                    "win_trades": bt.win_trades,
+                    "final_capital": bt.final_capital,
+                    "execution_mode": bt.metrics.get("execution_mode", ""),
+                }
                 results.append(result)
             except Exception as e:
                 errors.append({"name": name, "error": f"回测执行失败: {e}"})
@@ -357,5 +540,6 @@ class BacktestEngine:
                 "胜率": f"{r.get('win_rate', 0)*100:.1f}%",
                 "总收益": f"{r.get('total_return', 0)*100:.2f}%",
                 "最大回撤": f"{r.get('max_drawdown', 0)*100:.2f}%",
+                "夏普": f"{r.get('sharpe_ratio', 0):.2f}",
             })
         return pd.DataFrame(rows)

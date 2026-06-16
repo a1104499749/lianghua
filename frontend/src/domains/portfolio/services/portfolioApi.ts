@@ -1,0 +1,118 @@
+/**
+ * portfolioApi — 组合（持仓/订单/资金）API 客户端
+ *
+ * 依据 docs/API架构升级/前端DDD架构与各领域设计-v2.md §4.5
+ *
+ * 所有方法走 shared/services/apiClient（自动解包 {code, data, message}）。
+ * 后端路由前缀：/api/v1/portfolio
+ */
+
+import { apiClient } from '@shared/services/apiClient';
+
+/** 持仓明细 */
+export interface Position {
+  code: string;
+  shares: number;
+  available_shares: number;
+  entry_price: number;
+  current_price: number;
+  market_value: number;
+  unrealized_pnl: number;
+  unrealized_pnl_pct: number;
+  realized_pnl: number;
+  side: string;
+}
+
+/** 组合状态 */
+export interface PortfolioStatus {
+  cash_available: number;
+  cash_frozen: number;
+  cash_total: number;
+  position_count: number;
+  market_value: number;
+  total_value: number;
+  realized_pnl: number;
+  unrealized_pnl: number;
+  total_pnl: number;
+}
+
+/** 订单 */
+export interface Order {
+  order_id: string;
+  code: string;
+  side: string;
+  order_type: string;
+  shares: number;
+  filled_shares: number;
+  price: number;
+  avg_filled_price: number;
+  status: string;
+  created_at: string;
+}
+
+/** 成交记录 */
+export interface Trade {
+  trade_id: string;
+  order_id: string;
+  code: string;
+  side: string;
+  price: number;
+  shares: number;
+  timestamp: string;
+  commission: number;
+  stamp_tax: number;
+  transfer_fee: number;
+  cash_flow: number;
+}
+
+export const portfolioApi = {
+  /** 查询持仓明细列表 */
+  async getPositions(): Promise<Position[]> {
+    const data = await apiClient.get<{ positions: Position[] }>('/portfolio/positions');
+    return data.positions ?? [];
+  },
+
+  /** 查询组合状态 */
+  async getStatus(): Promise<PortfolioStatus> {
+    return apiClient.get<PortfolioStatus>('/portfolio/status');
+  },
+
+  /** 查询订单列表 */
+  async getOrders(params?: { code?: string; status?: string; limit?: number }): Promise<Order[]> {
+    const data = await apiClient.get<{ orders: Order[] }>('/portfolio/orders', { params });
+    return data.orders ?? [];
+  },
+
+  /** 查询成交记录 */
+  async getTrades(params?: { code?: string; limit?: number }): Promise<Trade[]> {
+    const data = await apiClient.get<{ trades: Trade[] }>('/portfolio/trades', { params });
+    return data.trades ?? [];
+  },
+
+  /** 提交订单（含风控校验） */
+  async submitOrder(payload: {
+    code: string;
+    side: 'buy' | 'sell';
+    shares: number;
+    price: number;
+    order_type?: 'market' | 'limit';
+    time_key?: string;
+  }): Promise<unknown> {
+    return apiClient.post('/portfolio/orders/submit', payload);
+  },
+
+  /** 撮合执行订单 */
+  async executeOrder(payload: {
+    order_id: string;
+    current_price: number;
+    current_date?: string;
+    is_shanghai?: boolean;
+  }): Promise<unknown> {
+    return apiClient.post('/portfolio/orders/execute', payload);
+  },
+
+  /** 撤销订单 */
+  async cancelOrder(order_id: string): Promise<unknown> {
+    return apiClient.post('/portfolio/orders/cancel', { order_id });
+  },
+};

@@ -21,7 +21,9 @@ import sys
 # Project root directory
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 BACKEND_DIR = os.path.join(ROOT_DIR, "backend")
-# v2 DDD + V3 视觉栈：前端从 backend/web/frontend/ 迁出到 frontend/（v1 残留路径已废除）
+# V3 SmartWorkspace：前端在项目根 frontend/（V2 残留路径 backend/web/frontend/ 已废除）
+# 视觉栈：Tailwind + shadcn/ui + Lightweight Charts v5 + react-resizable-panels v4
+# 路由：URL 作为 currentDomain 单一数据源（无 Page 协调器）
 FRONTEND_DIR = os.path.join(ROOT_DIR, "frontend")
 VENV_DIR = os.path.join(ROOT_DIR, ".venv")
 REQUIREMENTS = os.path.join(ROOT_DIR, "requirements.txt")

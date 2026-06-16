@@ -60,7 +60,6 @@ export default defineConfig({
       output: {
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-mui': ['@mui/material', '@mui/icons-material'],
           'vendor-charts': ['chart.js', 'react-chartjs-2', 'lightweight-charts'],
           'vendor-query': ['@tanstack/react-query', 'axios'],
           'vendor-state': ['zustand'],

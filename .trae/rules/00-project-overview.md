@@ -4,7 +4,11 @@ alwaysApply: true
 
 # lianghua 项目总览
 
-依据文档：[docs/API架构升级/后端DDD重构迁移计划-v2.md](../../docs/API架构升级/后端DDD重构迁移计划-v2.md)（942 行）与 [docs/API架构升级/前端DDD架构与各领域设计-v1.md](../../docs/API架构升级/前端DDD架构与各领域设计-v1.md)（1366 行）。
+依据文档：
+- [docs/API架构升级/后端DDD重构迁移计划-v2.md](../../docs/API架构升级/后端DDD重构迁移计划-v2.md)（942 行）
+- [docs/API架构升级/前端DDD架构与各领域设计-v2.md](../../docs/API架构升级/前端DDD架构与各领域设计-v2.md)
+- [docs/ui/10_UI线框设计_SmartWorkspace_v3.md](../../docs/ui/10_UI线框设计_SmartWorkspace_v3.md)
+- [docs/ui/10_渲染架构设计_SmartWorkspace_v3.md](../../docs/ui/10_渲染架构设计_SmartWorkspace_v3.md)
 
 ## 项目目标
 
@@ -28,14 +32,18 @@ alwaysApply: true
 
 `frontend/src/domains/{market-data,factor,strategy,backtest,portfolio,monitor,report,risk}/`
 
-## V3 视觉栈（Quant Terminal Pro 阶段新增）
+## V3 SmartWorkspace 视觉栈（无向后兼容）
 
-V2.5+ 在 V2 业务架构（8 领域）不变前提下，引入 Quant Terminal Pro 视觉栈：
+V3 在 V2 业务架构（8 领域）不变前提下，**完全替换** V2 视觉栈（MUI 5）为 SmartWorkspace 视觉栈。**V2 与 V3 不共存**。
 
-- 详见 [docs/ui/06_UI设计方案_Quant_Terminal_Pro.md](../../docs/ui/06_UI设计方案_Quant_Terminal_Pro.md) 与 [docs/ui/07_渲染架构设计_Quant_Terminal_Pro.md](../../docs/ui/07_渲染架构设计_Quant_Terminal_Pro.md)
-- 组件：`shared/components/{ui,quantum}/` —— shadcn/ui (Radix UI) + Tailwind CSS + 量子渐变/光晕/玻璃态
-- 规范：[.trae/rules/02-frontend-react.md §0/§7](./02-frontend-react.md)
-- 兼容策略：V2 (MUI 5) 与 V3 (Tailwind + shadcn) **可共存**；新页面统一 V3，旧页面**不强制迁移**
+- 详见 [docs/ui/10_UI线框设计_SmartWorkspace_v3.md](../../docs/ui/10_UI线框设计_SmartWorkspace_v3.md) 与 [docs/ui/10_渲染架构设计_SmartWorkspace_v3.md](../../docs/ui/10_渲染架构设计_SmartWorkspace_v3.md)
+- 组件：`shared/components/{ui,quantum,kline}/` —— shadcn/ui (Radix UI) + Tailwind CSS + 量子渐变/光晕/玻璃态
+- K 线渲染：**Lightweight Charts v5**
+- 面板分栏：**react-resizable-panels v4**（API: `Group`/`Separator`/`orientation`）
+- 路由：URL 作为 `currentDomain` 单一数据源（AppLayout 通过 `useLocation` 解析，无 Page 协调器）
+- 注册表：`featureContentRegistry.ts` + `smartContextRegistry.ts`（8 领域 lazy 加载）
+- 规范：[.trae/rules/02-frontend-react.md](./02-frontend-react.md)
+- **兼容策略**：❌ V2 (MUI 5) 已完全废除，禁止再引入；所有页面统一 V3
 
 ## 5 条硬约束
 
@@ -59,6 +67,20 @@ V2.5+ 在 V2 业务架构（8 领域）不变前提下，引入 Quant Terminal P
 - ❌ 新增 22 个 requirements.txt 之外的依赖（v2 §2.6）
 - ❌ 写兼容代码（v2 文档明确禁止"新旧代码并存"）
 - ❌ Pydantic v1 语法（`@validator` / `.dict()` / `class Config`）— 用 v2 风格（`@field_validator` / `model_dump` / `ConfigDict`）
+- ❌ 前端引入 V2 视觉栈（MUI 5 / Emotion）— V3 已完全替换
+- ❌ 创建 `domains/{x}/pages/*.tsx`（V3 不用 Page 协调器，URL 直接驱动 currentDomain）
+- ❌ 使用 react-resizable-panels v2/v3 API（必须用 v4：`Group`/`Separator`/`orientation`）
+- ❌ 使用 lightweight-charts v4 API（必须用 v5）
+- ❌ 在 `useGlobalStore` 塞业务状态（业务状态落 `domains/{x}/store/`）
+- ❌ 调用 `strategy.backtest()`（BaseStrategy 无此方法，v2.7 已修复，回测由 BacktestEngine 编排）
+- ❌ 因子算法重复造轮子（TA-Lib 已有的指标必须用 TA-Lib，详见 01-backend-python.md §11）
+
+## v2.7 增量
+
+- **futu-api 接入**：`infrastructure/market_data/futu_repository.py` 包装 FutuClient 为 IMarketDataRepository 实现，缓存优先 + futu-api 回源
+- **多组合分组**：`frontend/src/domains/portfolio/store/usePortfolioGroupStore.ts` 管理多组合，自选股 = 当前激活组合 + 持仓股合并
+- **L1 因子 TA-Lib 迁移**：30 个因子中可映射的（RSI/MACD/BBANDS/ATR/KDJ/SMA/STDDEV）改为 TA-Lib 主实现 + 手写 fallback
+- **回测引擎 T+1/T+0**：日线 T+1（信号次日成交），1min T+0（信号当根 K 线成交），按 kline_type 自动选择
 
 ## 速查命令（发现任一即 fail）
 

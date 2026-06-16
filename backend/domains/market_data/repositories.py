@@ -1,7 +1,8 @@
 """
-市场数据仓储接口（v2.5 DDD domains/market_data/repositories.py）
+市场数据仓储接口（v2.7 DDD domains/market_data/repositories.py）
 
-接口定义放在领域层，具体实现在 infrastructure/market_data/repositories.py
+接口定义放在领域层，具体实现在 infrastructure/market_data/repositories.py。
+v2.7 扩展：支持 futu-api 实时拉取、搜索、快照、复权、多周期。
 """
 from __future__ import annotations
 
@@ -14,6 +15,8 @@ import pandas as pd
 class IMarketDataRepository(ABC):
     """市场数据仓储接口"""
 
+    # ---------- K 线基础读写 ----------
+
     @abstractmethod
     def get_kline(
         self,
@@ -23,7 +26,7 @@ class IMarketDataRepository(ABC):
         end: Optional[str] = None,
         adjust: str = "NONE",
     ) -> pd.DataFrame:
-        """获取 K 线数据"""
+        """获取 K 线数据（优先本地缓存，缓存缺失时由实现决定是否回源）"""
         ...
 
     @abstractmethod
@@ -44,4 +47,77 @@ class IMarketDataRepository(ABC):
     @abstractmethod
     def save_stock(self, stock: dict) -> int:
         """保存股票基本信息"""
+        ...
+
+    # ---------- futu-api 实时拉取（v2.7 新增）----------
+
+    @abstractmethod
+    def fetch_kline(
+        self,
+        code: str,
+        kline_type: str = "K_DAY",
+        start: Optional[str] = None,
+        end: Optional[str] = None,
+        adjust: str = "qfq",
+        count: int = 1000,
+    ) -> pd.DataFrame:
+        """
+        从 futu-api 拉取 K 线（不复用本地缓存）。
+
+        Args:
+            code: 股票代码（如 SZ.000725）
+            kline_type: K_DAY / K_1M / K_5M / K_15M / K_30M / K_60M / K_WEEK / K_MONTH
+            start: 开始日期 YYYY-MM-DD
+            end: 结束日期 YYYY-MM-DD
+            adjust: 复权类型 qfq(前复权) / hfq(后复权) / none(不复权)
+            count: 最大返回数量
+
+        Returns:
+            DataFrame，列：time_key / open / high / low / close / volume / turnover
+        """
+        ...
+
+    @abstractmethod
+    def fetch_and_cache_kline(
+        self,
+        code: str,
+        kline_type: str = "K_DAY",
+        start: Optional[str] = None,
+        end: Optional[str] = None,
+        adjust: str = "qfq",
+        count: int = 1000,
+    ) -> pd.DataFrame:
+        """从 futu-api 拉取 K 线并写入本地缓存（fetch + save_kline 组合）"""
+        ...
+
+    @abstractmethod
+    def get_snapshot(self, codes: List[str]) -> pd.DataFrame:
+        """
+        获取实时行情快照（futu-api get_market_snapshot）。
+
+        Args:
+            codes: 股票代码列表
+
+        Returns:
+            DataFrame，列：code / name / last_price / update_time / volume / turnover /
+                          change_rate / change_value / open / high / low / prev_close
+        """
+        ...
+
+    @abstractmethod
+    def search_stock(self, keyword: str) -> pd.DataFrame:
+        """
+        搜索股票（futu-api，通过快照验证）。
+
+        Args:
+            keyword: 股票代码或名称片段
+
+        Returns:
+            DataFrame，列：code / name / last_price / market
+        """
+        ...
+
+    @abstractmethod
+    def is_futu_available(self) -> bool:
+        """检测 futu OpenD 是否可用（不抛异常）"""
         ...
