@@ -13,7 +13,6 @@ from typing import Optional
 # 使用 pydantic-settings；若未安装则回退到 dataclass
 try:
     from pydantic_settings import BaseSettings, SettingsConfigDict
-    from pydantic import Field
 
     class Settings(BaseSettings):
         """全局配置（Pydantic Settings 版）"""

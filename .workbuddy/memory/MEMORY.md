@@ -58,3 +58,44 @@
 - `start.py` 漏斗式自检: 当前Python够→.venv切换→系统扫描→自动下载安装Python 3.13→创建.venv
 - `start.bat` 优先使用 .venv/Scripts/python.exe
 - 前端 `node_modules` 符号链接可能因 pnpm 异常中断而损坏，`pnpm install --force` 可修复
+
+## K线中枢设计（2026-06-17 新增）
+
+- **设计文档**: `docs/K线中枢/K线面板优化设计文档-v1.1.md`（V1.1 版本，已修复架构规范性问题）
+- **审阅报告**: `docs/K线中枢/K线面板优化设计文档-v1.0-审阅报告.md`
+- **核心功能**: K 线中枢定位（缠论走势级别递归体系）
+- **后端架构**: 第 8 个领域 `domains/chanlun/`（Entities/Services/Repositories）
+- **前端架构**: 基于现有 V3 代码（`KLineChartEngine.tsx`、`KLineChartContainer.tsx`）
+- **关键技术**: LWC v5 Primitive（ZhongshuPrimitive）、FastAPI Depends + Protocol、Pydantic v2
+- **API 端点**: `POST /api/v1/chanlun/analyze`、`GET /api/v1/chanlun/result/{code}`
+- **WebSocket**: `chanlun_update` 消息（增量更新）
+- **规范依据**: `.trae/rules/00-project-overview.md`、`01-backend-python.md`、`02-frontend-react.md`、`03-api-design.md`
+
+## 文档编写规范（2026-06-17 新增）
+
+### 标杆文档标准
+- **指导思想**：以 `docs/项目目标/项目目标-个人量化到底要什么V1.1.md` 为指导思想
+- **架构基准**：严格遵循 `.trae/rules` 项目边界
+- **技术栈**：不脱离当前项目技术栈（Lightweight Charts v5、React 18、FastAPI、SQLite）
+- **内容要求**：只写功能有哪些、如何实现、主流行业怎么做、当前项目怎么做、用户视角怎么看
+- **禁止内容**：历史包袱、辩论记录、无效信息
+
+### 文档结构模板
+```
+§1. 文档定位与阅读指南 — 为什么需要这份文档？文档结构？
+§2. 功能清单 — 核心功能+高级功能+用户操作流
+§3. 技术架构 — 前端分层+后端分层+数据流
+§4. 主流行业实践 — 对标TradingView/富途/同花顺
+§5. 当前项目实现 — 现状+重构方案
+§6. 用户视角 — 典型使用场景+FAQ
+§7. 开发路线图 — 分阶段实施计划
+§8. 附录 — 技术细节（TA-Lib fallback等）
+```
+
+### 多AI辩论验证流程
+当需要验证设计方案时，使用三个角色进行辩论：
+1. **全栈开发专家**：关注技术实现、代码分层、规范遵循
+2. **市场调研专家**：关注用户视角、行业对标、产品落地
+3. **交易分析专家**：关注量化专业性、因子评价、交易决策
+
+**注意**：辩论过程只在对话中呈现，最终输出文档必须是干净的标杆文档（没有废话和辩论相关记录）。

@@ -16,21 +16,22 @@ backend/
 │   ├── domain/                     # values.py / exceptions.py / events.py
 │   ├── application/                # dto.py / uow.py
 │   └── infrastructure/             # logging / retry / database / caching / notification / llm / event_bus
-├── domains/                        # 7 个 contexts
+├── domains/                        # 8 个 contexts
 │   ├── market_data/                # entities.py + services.py + repositories.py
 │   ├── factor/
 │   ├── strategy/                   # + registry.py
 │   ├── backtest/                   # + benchmark.py + pnl_report.py
 │   ├── portfolio/                  # 🆕 v2 新增
 │   ├── alert/
-│   └── risk/                       # 🆕 v2 独立
-├── applications/                   # 7 个 application services
+│   ├── risk/                       # 🆕 v2 独立
+│   └── report/                     # 🆕 v2.7 从 backtest 独立
+├── applications/                   # 11 个 application services
 ├── infrastructure/                 # 每个领域一个目录
 │   ├── market_data/{repositories,futu_client,cache}.py
 │   ├── factor/repositories.py
 │   └── ...  (每个领域一份)
 ├── presentation/
-│   ├── api/v1/                     # 7 个 router + deps.py
+│   ├── api/v1/                     # 10 个 router + deps.py（market_data/factor/strategy/backtest/portfolio/alert/report/risk/signal/meta）
 │   ├── ws/realtime.py
 │   ├── middleware/
 │   ├── api_utils.py                # api_success / api_error
@@ -144,7 +145,7 @@ return api_error(ApiErrorCode.FUTU_API_ERROR, f"futu 调用失败: {e}", data={"
 
 ## 11. 因子算法 TA-Lib 优先（v2.7）
 
-`domains/factor/services.py` 30 个 L1 因子算法策略：
+`domains/factor/services.py` 49 个 L1 因子算法策略（v3.0 含 EMA×5/MACD_HIST/KDJ_J/BOLL×4/背离×6/中枢×2）：
 
 - ✅ 能直接接入 TA-Lib 的因子（RSI/MACD/BBANDS/ATR/KDJ/STOCH/SMA/STDDEV/EMA）**必须用 TA-Lib 主实现**
 - ✅ 无 TA-Lib 直接映射的因子（overnight_gap/intraday_return/close_position/hl_ratio/volume_ratio_*/amount_ratio_5/turnover_stability/volume_change）保留手写 pandas/numpy

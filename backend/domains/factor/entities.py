@@ -18,6 +18,10 @@ class FactorCategory(str, Enum):
     TREND = "trend"                # 趋势
     OVERNIGHT = "overnight"        # 隔夜跳空
     TECHNICAL = "technical"        # 技术指标
+    EMA = "ema"                    # 指数均线
+    BOLL = "boll"                  # 布林带
+    DIVERGENCE = "divergence"      # 背离
+    ZHONGSHU = "zhongshu"          # 简化中枢
 
 
 @dataclass(frozen=True)

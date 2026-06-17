@@ -142,7 +142,7 @@
 ## 📊 技能健康评估
 - 覆盖度: ✅ 正常（代码库清单 + FastAPI 迁移规则 + orval 全部命中）
 - 流程偏差: ✅ 无
-- 规范遗漏: ⚠️ orval 配置错误未在 `01-backend-python.md` / `05-fastapi-migration.md` 中记录（如 `default: true` 在 8.17 不识别）
+- 规范遗漏: ⚠️ orval 配置错误未在 `01-backend-python.md`（包含原 FastAPI 迁移规范）中记录（如 `default: true` 在 8.17 不识别）
 - 文档滞后: ✅ 无
 - 诊断盲区: ✅ 无
 - 技能冲突: ✅ 无

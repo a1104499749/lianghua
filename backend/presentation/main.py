@@ -32,7 +32,13 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """应用生命周期：启动时初始化 application services（DDD 路径）"""
+    """应用生命周期：启动时初始化 application services（DDD 路径）
+
+    v2.7 B-003: 显式初始化三个 WebSocket 广播通道：
+    - broadcast_alert         → 通过 get_alert_app_service() 注入 AlertNotifier
+    - broadcast_signal_alert  → 通过 get_signal_notifier() 注入 SignalNotifier
+    - broadcast_event_detected → 通过 get_signal_notifier() 注入 SignalNotifier
+    """
     # 强制预实例化所有应用服务（确保启动时一切就绪）
     from presentation.deps import (
         get_market_data_app_service,
@@ -43,6 +49,7 @@ async def lifespan(app: FastAPI):
         get_alert_app_service,
         get_report_app_service,
         get_risk_app_service,
+        get_signal_notifier,
     )
     get_market_data_app_service()
     get_factor_app_service()
@@ -52,7 +59,13 @@ async def lifespan(app: FastAPI):
     get_alert_app_service()
     get_report_app_service()
     get_risk_app_service()
-    logger.info("DDD application services initialized")
+    # v2.7 B-003: 显式初始化 SignalNotifier，确保 broadcast_signal_alert /
+    # broadcast_event_detected 两个 WebSocket 通道在启动时注入
+    get_signal_notifier()
+    logger.info(
+        "DDD application services initialized "
+        "(3 WebSocket channels: alert / signal_alert / event_detected)"
+    )
     yield
     # 关闭时清理（目前单例无需特殊处理）
 

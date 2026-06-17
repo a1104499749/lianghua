@@ -2,7 +2,7 @@
 report 应用服务（v2.7 DDD applications/report/services.py）
 
 v2 plan §3 / ADR-005: 满足"跨领域调用"条件，使用 application 编排。
-- PnL 报告：backtest + risk 数据组合
+- PnL 报告：backtest + risk 数据组合 + quantstats HTML 渲染
 - 持仓报告：portfolio 实时数据
 - 交易报告：portfolio 成交记录
 - HTML 导出：quantstats 优先，纯 HTML 兜底
@@ -21,6 +21,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+import pandas as pd
+
+from domains.backtest.pnl_report import (
+    calc_extended_metrics,
+    generate_quantstats_html,
+    is_quantstats_available,
+)
 from domains.report import (
     HTMLReportRenderer,
     PnLReportGenerator,
@@ -42,6 +49,7 @@ class ReportApplicationService:
     2. 接收持仓快照 → 生成持仓报告
     3. 接收成交记录 → 生成交易报告
     4. 报告持久化（保存到仓储 + 落盘 HTML）
+    5. quantstats 集成：PnL 报告优先用 quantstats 渲染 HTML
     """
 
     def __init__(
@@ -80,6 +88,11 @@ class ReportApplicationService:
         Returns:
             Report 聚合根
         """
+        # v2.7: 尝试用 quantstats 计算扩展指标（合并到 risk_metrics）
+        extended_metrics = self._extract_extended_metrics(backtest_result)
+        if extended_metrics:
+            risk_metrics = {**(risk_metrics or {}), **extended_metrics}
+
         report = PnLReportGenerator.build(
             backtest_result=backtest_result,
             risk_metrics=risk_metrics,
@@ -87,9 +100,9 @@ class ReportApplicationService:
             title=title,
         )
 
-        # 落盘 HTML
+        # 落盘 HTML（quantstats 优先，兜底纯 HTML 模板）
         if save_html:
-            html = HTMLReportRenderer.render_pnl_html(report)
+            html = self._render_pnl_html_with_quantstats(report, backtest_result, benchmark_result)
             self._save_html(report.metadata.report_id, html)
 
         # 持久化
@@ -182,6 +195,87 @@ class ReportApplicationService:
 
     def export_to_html(self, report: Report) -> str:
         """导出报告为 HTML 字符串"""
+        return HTMLReportRenderer.render_pnl_html(report)
+
+    # ────────── v2.7 quantstats 集成 ──────────
+
+    def _extract_extended_metrics(self, backtest_result: Dict[str, Any]) -> Dict[str, Any]:
+        """从回测结果中提取权益曲线，用 quantstats 计算扩展指标
+
+        Returns:
+            扩展指标字典（quantstats 不可用时返回空字典）
+        """
+        if not is_quantstats_available():
+            return {}
+
+        equity_curve = self._extract_equity_curve(backtest_result)
+        if equity_curve is None or len(equity_curve) == 0:
+            return {}
+
+        try:
+            return calc_extended_metrics(equity_curve)
+        except Exception as e:
+            logger.warning(f"quantstats 扩展指标计算失败: {e}")
+            return {}
+
+    def _extract_equity_curve(self, backtest_result: Dict[str, Any]) -> Optional[pd.Series]:
+        """从回测结果中提取权益曲线
+
+        支持多种字段名：
+        - equity_curve: pd.Series 或 list
+        - equity: pd.Series 或 list
+        - portfolio_value: list
+        """
+        for key in ("equity_curve", "equity", "portfolio_value"):
+            val = backtest_result.get(key)
+            if val is None:
+                continue
+            if isinstance(val, pd.Series):
+                return val
+            if isinstance(val, list) and len(val) > 0:
+                return pd.Series(val, dtype="float64")
+        return None
+
+    def _render_pnl_html_with_quantstats(
+        self,
+        report: Report,
+        backtest_result: Dict[str, Any],
+        benchmark_result: Optional[Dict[str, Any]] = None,
+    ) -> str:
+        """用 quantstats 渲染 PnL HTML（失败回退到纯 HTML 模板）"""
+        if not is_quantstats_available():
+            return HTMLReportRenderer.render_pnl_html(report)
+
+        equity_curve = self._extract_equity_curve(backtest_result)
+        if equity_curve is None or len(equity_curve) == 0:
+            logger.warning("回测结果无 equity_curve，回退到纯 HTML 模板")
+            return HTMLReportRenderer.render_pnl_html(report)
+
+        # 提取基准曲线
+        benchmark_curve = None
+        if benchmark_result:
+            for key in ("equity_curve", "equity", "benchmark_curve"):
+                val = benchmark_result.get(key)
+                if val is not None:
+                    if isinstance(val, pd.Series):
+                        benchmark_curve = val
+                    elif isinstance(val, list) and len(val) > 0:
+                        benchmark_curve = pd.Series(val, dtype="float64")
+                    if benchmark_curve is not None:
+                        break
+
+        try:
+            html = generate_quantstats_html(
+                equity_curve,
+                benchmark=benchmark_curve,
+                title=report.metadata.title,
+            )
+            if html:
+                return html
+            logger.warning("quantstats 返回空 HTML，回退到纯 HTML 模板")
+        except Exception as e:
+            logger.error(f"quantstats HTML 渲染失败: {e}", exc_info=True)
+
         return HTMLReportRenderer.render_pnl_html(report)
 
     def _save_html(self, report_id: str, html: str) -> str:

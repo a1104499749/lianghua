@@ -1,67 +1,16 @@
-PS I:\Project\lianghua> python start.py --dev
-[auto] 当前 Python 3.11 不满足要求，切换到 .venv (Python 3.13) ...
-PS I:\Project\lianghua> [23:08:28] Phase 1/4: Loading config...
-[23:08:28] Phase 1.5/4: Exporting OpenAPI spec & running orval...
-============================================================
-OpenAPI 规范已导出
-============================================================
-  路径:     I:\Project\lianghua\frontend\openapi-spec.json
-  OpenAPI:  3.1.0
-  Title:    lianghua Quant API
-  Version:  2.7.0
-  路径数:   38
-  端点数:   40
-  Schemas:  2
-============================================================
-2026-06-16 23:08:31,552 [start] INFO: ✓ orval: TypeScript 类型 + React Query Hooks 已生成
-[23:08:31] Phase 2/4: Preparing FastAPI backend (may take 1-2s)...
-2026-06-16 23:08:31,576 [start] INFO: Killed stale process (PID 1272) on port 5023
-[23:08:31] Phase 2.5/4: Initializing analytics toolchain...
-23:08:31 | INFO     | backend.shared.infrastructure.database:__init__:76 - DuckDB analytics engine ready (attached data/quant_cache.db)
-23:08:31 | INFO     | __main__:_init_analytics_toolchain:534 - DuckDB analytics: ready (v1.5.3, 295890 rows accessible)
-  [OK] DuckDB analytics engine v1.5.3 (295890 rows)
-23:08:34 | INFO     | __main__:_init_analytics_toolchain:553 - vectorbt screener: dependency present, v2 VectorBTScreener not implemented yet
-  [SKIP] vectorbt screener: v2 暂未实现，事件驱动回测走 domains/strategy/strategies
-[23:08:34] Phase 3/4: Loading strategy registry...
-23:08:34 | INFO     | __main__:main:671 - Strategy registry already discovered: <backend.domains.strategy.registry.StrategyRegistry object at 0x000001DDB5B49400>
-[23:08:34] Phase 4/4: Starting Vite (if needed)...
-23:08:34 | INFO     | __main__:main:680 - Vite frontend detected at I:\Project\lianghua\frontend
-23:08:34 | INFO     | __main__:_kill_port:472 - Killed stale process (PID 35224) on port 3000
-23:08:34 | INFO     | __main__:main:692 - Starting Vite dev server on port 3000 ...
-
-============================================================
-  FastAPI backend : http://127.0.0.1:5023
-  Vite dev      : http://localhost:3000
-  (Vite proxies /api and /ws to FastAPI on port 5023)
-============================================================
-
-  [READY] FastAPI 已绑定 http://127.0.0.1:5023，按 Ctrl+C 停止
-  [HINT]  健康检查: curl http://127.0.0.1:5023/api/v1/meta/health
-  [HINT]  Swagger UI: http://127.0.0.1:5023/docs
-  [HINT]  OpenAPI 规范: http://127.0.0.1:5023/openapi.json
-
-INFO:     Started server process [26292]
-INFO:     Waiting for application startup.
-23:08:35 | INFO     | event_bus.handlers:attach:86 - RiskAlertHandler attached to event bus
-23:08:35 | INFO     | backend.presentation.main:lifespan:55 - DDD application services initialized
-INFO:     Application startup complete.
-INFO:     Uvicorn running on http://127.0.0.1:5023 (Press CTRL+C to quit)
-
-> lianghua-frontend@0.1.0 dev I:\Project\lianghua\frontend
-> vite
-
-
-  VITE v6.4.3  ready in 261 ms
-
-  ➜  Local:   http://localhost:3000/react/
-  ➜  Network: use --host to expose
-  ➜  press h + enter to show help
-
-
-
-
-web浏览器控制台日志：
-client:789 [vite] connecting...
-client:912 [vite] connected.
-react-dom.development.js:29895 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
-market-data:1  Failed to load resource: the server responded with a status of 404 (Not Found)
+Q1选B
+Q2选B
+Q3选B
+Q4选B
+Q5选A
+Q6选C
+Q7选A
+Q8选B
+Q9选B
+Q10选A
+Q11选A
+Q12选A,分时数据还没接入，可以把1分钟数据放入到分时面板
+Q13选B，但是要留接口
+Q14选B
+Q15选A,或者给一个沙盒外的访问地址，我可以直接下载。
+Q16选A，列出问题和修复方案，不进行代码实操

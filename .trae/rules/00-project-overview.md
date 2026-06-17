@@ -14,7 +14,7 @@ alwaysApply: true
 
 本地化部署的个人量化研究工具。**单租户、无账号、无 RBAC、不做微服务/集群/套利/移动端**。技术栈与 8 大功能严格按 v2 文档与 requirements.txt。
 
-## 7 个后端 contexts（v2 §2.2 ADR-004）
+## 8 个后端 contexts（v2 §2.2 ADR-004 + v2.7 新增 report）
 
 - `domains/market_data/` — K线 / 实时行情 / 复权 / 多周期
 - `domains/factor/` — 因子库 / 计算 / 评价 / 组合
@@ -23,10 +23,23 @@ alwaysApply: true
 - `domains/portfolio/` — 模拟下单 / 撮合 / 订单 / 持仓 / 资金（v1 缺，v2 新增）
 - `domains/alert/` — 规则匹配 / 通知 / 异常
 - `domains/risk/` — 止损 / 止盈 / 集中度 / 回撤 / 夏普（v1 塞进 strategy，v2 独立）
+- `domains/report/` — PnL / 持仓 / 交易 / HTML 报告（v2.7 从 backtest 独立）
 
-## 7 个 application services（v2 §3）
+## 11 个 application services（v2 §3 + v2.7/v3.0 增量）
 
-`applications/{x}/services.py` 编排跨领域业务（满足 ADR-005 三准则之一即用）。
+`applications/{x}/services.py` 编排跨领域业务（满足 ADR-005 三准则之一即用）：
+
+- `market_data/` — K 线查询 / 保存 / 摘要 / futu-api 回源
+- `factor/` — 因子评价 / 分层回测 / LLM 命名
+- `strategy/` — 策略信号生成 / 单策略回测
+- `backtest/` — 回测执行 / 多策略对比
+- `portfolio/` — 模拟下单 / 撮合 / 持仓
+- `alert/` — 告警规则 / 异常检测
+- `risk/` — 风控配置 / 开仓出场检查
+- `report/` — 报告生成 / 导出
+- `signal/` — 信号组合引擎 / 因子评分 / 相关性分析
+- `kline/` — K 线 BFF 聚合（跨域 markers）
+- `meta/` — 元数据 / 健康检查
 
 ## 8 个前端领域（v1.0 §1.1，与后端 1:1 镜像）
 
@@ -79,7 +92,7 @@ V3 在 V2 业务架构（8 领域）不变前提下，**完全替换** V2 视觉
 
 - **futu-api 接入**：`infrastructure/market_data/futu_repository.py` 包装 FutuClient 为 IMarketDataRepository 实现，缓存优先 + futu-api 回源
 - **多组合分组**：`frontend/src/domains/portfolio/store/usePortfolioGroupStore.ts` 管理多组合，自选股 = 当前激活组合 + 持仓股合并
-- **L1 因子 TA-Lib 迁移**：30 个因子中可映射的（RSI/MACD/BBANDS/ATR/KDJ/SMA/STDDEV）改为 TA-Lib 主实现 + 手写 fallback
+- **L1 因子 TA-Lib 迁移**：49 个因子中可映射的（RSI/MACD/BBANDS/ATR/KDJ/SMA/STDDEV/EMA）改为 TA-Lib 主实现 + 手写 fallback
 - **回测引擎 T+1/T+0**：日线 T+1（信号次日成交），1min T+0（信号当根 K 线成交），按 kline_type 自动选择
 
 ## 速查命令（发现任一即 fail）

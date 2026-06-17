@@ -23,7 +23,7 @@ export interface ValidationError {
 
 export type GetKlineApiV1MarketDataKlineGetParams = {
 /**
- * 股票代码
+ * 股票代码（如 SZ.000725）
  */
 code: string;
 /**
@@ -67,11 +67,44 @@ end?: string;
 adjust?: string;
 };
 
+export type FetchKlineApiV1MarketDataKlineFetchPostBody = { [key: string]: unknown };
+
+export type GetSnapshotApiV1MarketDataSnapshotGetParams = {
+/**
+ * 股票代码列表，逗号分隔（如 SZ.000725,SH.600000）
+ */
+codes: string;
+};
+
+export type SearchStockApiV1MarketDataSearchGetParams = {
+/**
+ * 股票代码或名称片段
+ */
+keyword: string;
+};
+
+export type GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams = {
+/**
+ * 来源列表，逗号分隔（factor,strategy,portfolio,risk,backtest,monitor）
+ */
+sources?: string;
+/**
+ * 时间范围 1M/3M/6M/1Y/3Y/ALL
+ */
+time_range?: string;
+/**
+ * K线类型
+ */
+kline_type?: string;
+};
+
 export type EvaluateFactorApiV1FactorEvaluatePostBody = { [key: string]: unknown };
 
 export type FullEvaluationApiV1FactorFullEvaluationPostBody = { [key: string]: unknown };
 
 export type BestFactorsApiV1FactorBestPostBody = { [key: string]: unknown };
+
+export type NameFactorApiV1FactorNamePostBody = { [key: string]: unknown };
 
 export type GenerateSignalsApiV1StrategySignalsPostBody = { [key: string]: unknown };
 

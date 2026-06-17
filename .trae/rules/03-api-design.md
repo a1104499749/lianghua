@@ -58,18 +58,18 @@ app.include_router(factor_router, prefix="/api/v1")
 - ❌ 禁止 `/api/xxx`（v1 风格）
 - ❌ 禁止不带 `/v1/`
 
-## 4. 8 大功能 → 7 领域映射（v2 §3）
+## 4. 8 大功能与涉及领域（v2 §3）
 
 | 业务 | 涉及领域 | 入口 service |
 |---|---|---|
 | 数据（实时/K线/复权/多周期） | market_data | MarketDataApplicationService |
 | 因子（技术/评价/组合） | factor | FactorApplicationService |
-| 策略（趋势/均值回归/多因子） | strategy + risk | StrategyApplicationService（调 risk） |
-| 回测（历史/优化/基准/蒙特卡洛/滑点） | backtest + risk + report | BacktestApplicationService |
+| 策略（趋势/均值回归/多因子） | strategy、risk | StrategyApplicationService（调 risk） |
+| 回测（历史/优化/基准/蒙特卡洛/滑点） | backtest、risk | BacktestApplicationService |
 | 风险（仓位/集中度/止损止盈/回撤/夏普） | risk | RiskApplicationService |
-| 模拟交易（撮合/订单/持仓/资金） | portfolio + risk | PortfolioApplicationService |
-| 监控（WS 实时/邮件） | alert + portfolio + market_data | AlertApplicationService |
-| 报告（PnL/持仓/交易/HTML） | backtest + portfolio + report | ReportApplicationService |
+| 模拟交易（撮合/订单/持仓/资金） | portfolio、risk | PortfolioApplicationService |
+| 监控（WS 实时/邮件） | alert、portfolio、market_data | AlertApplicationService |
+| 报告（PnL/持仓/交易/HTML） | backtest、portfolio | ReportApplicationService |
 
 ## 5. 前后端衔接契约（与后端 v2 文档一致）
 

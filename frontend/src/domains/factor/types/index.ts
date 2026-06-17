@@ -98,3 +98,25 @@ export interface BestFactorItem {
 export interface BestFactorsResponse {
   best: BestFactorItem[];
 }
+
+/** LLM 因子命名请求（POST /factor/name，Phase 7） */
+export interface FactorNameRequest {
+  /** 因子名（如 "rsi_14"） */
+  factor: string;
+  /** 可选股票代码，用于拉 K 线取近期值辅助命名 */
+  code?: string;
+  /** K 线周期，默认 "K_DAY" */
+  kline_type?: string;
+}
+
+/** LLM 因子命名响应（POST /factor/name） */
+export interface FactorNameResponse {
+  /** 原因子名 */
+  factor: string;
+  /** LLM 生成名称（不可用时回退到原因子名） */
+  name: string;
+  /** LLM 服务是否可用 */
+  llm_available: boolean;
+  /** 名称来源："llm" | "fallback" */
+  source: 'llm' | 'fallback';
+}

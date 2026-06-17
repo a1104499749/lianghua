@@ -557,11 +557,10 @@ pnpm run build
 | 文档 | 用途 |
 |---|---|
 | `.trae/rules/00-project-overview.md` | 项目总览（必读） |
-| `.trae/rules/01-backend-python.md` | 后端 Python / FastAPI 规范 |
+| `.trae/rules/01-backend-python.md` | 后端 Python / FastAPI 规范（包含原 FastAPI 迁移规范） |
 | `.trae/rules/02-frontend-react.md` | 前端 React / TypeScript 规范 |
 | `.trae/rules/03-api-design.md` | API 设计与契约规范 |
 | `.trae/rules/04-git-commit.md` | Git 提交信息规范 |
-| `.trae/rules/05-fastapi-migration.md` | FastAPI 迁移规范 |
 | `.trae/rules/06-testing.md` | 测试规范 |
 | `.trae/rules/07-rule-evolution.md` | 规则演进 |
 

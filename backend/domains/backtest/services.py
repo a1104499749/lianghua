@@ -3,12 +3,13 @@
 
 回测引擎门面，封装具体回测逻辑（DDD 纯净版）。
 - BacktestEngine：单标的单策略回测主循环
-- BenchmarkComparator：策略 vs 基准对比
+- BenchmarkComparator：策略 vs 基准对比（v2.7 抽取到 benchmark.py）
 - PnLReportGenerator：PnL 报告生成
 - v2.6: 注入 TransactionCostModel（BE-01 闭环）
 - v2.7: 修复 strategy.backtest() bug（BaseStrategy 无此方法），
         改为通过 generate_signals + engine.run(signal_fn=...) 编排；
-        支持日线 T+1 / 1min T+0 两种成交模式
+        支持日线 T+1 / 1min T+0 两种成交模式；
+        BenchmarkComparator 抽取到 benchmark.py（符合 01-backend-python.md §1）
 """
 from __future__ import annotations
 
@@ -21,53 +22,7 @@ import pandas as pd
 from domains.market_data.services import MarketRules
 from .entities import Backtest, EquityCurve, Trade
 from .transaction_cost import TransactionCostModel
-
-
-# ────────── 基准对比 ──────────
-
-
-class BenchmarkComparator:
-    """策略 vs 基准对比器"""
-
-    @staticmethod
-    def compare(
-        strategy_returns: pd.Series,
-        benchmark_returns: pd.Series,
-    ) -> Dict[str, float]:
-        """计算 alpha / beta / 信息比率
-
-        Args:
-            strategy_returns: 策略日收益率序列
-            benchmark_returns: 基准日收益率序列
-        """
-        s = strategy_returns.dropna()
-        b = benchmark_returns.dropna()
-        common = s.index.intersection(b.index)
-        if len(common) < 5:
-            return {"alpha": 0.0, "beta": 0.0, "ir": 0.0, "excess_return": 0.0}
-
-        s = s.loc[common]
-        b = b.loc[common]
-
-        # 协方差/方差
-        cov = s.cov(b)
-        var = b.var()
-        beta = cov / var if var > 0 else 0.0
-
-        # alpha = 平均超额收益
-        excess = s - b
-        alpha = excess.mean() * 252
-
-        # IR = 超额收益均值 / 超额收益标准差
-        excess_std = excess.std()
-        ir = (excess.mean() / excess_std) * math.sqrt(252) if excess_std > 0 else 0.0
-
-        return {
-            "alpha": float(alpha),
-            "beta": float(beta),
-            "ir": float(ir),
-            "excess_return": float(excess.sum()),
-        }
+from .benchmark import BenchmarkComparator, BenchmarkResult
 
 
 # ────────── PnL 报告生成 ──────────

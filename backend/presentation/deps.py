@@ -127,10 +127,13 @@ _app_services: dict[str, Any] = {}
 
 
 def get_factor_app_service():
-    """因子应用服务"""
+    """因子应用服务（注入 LLM 命名器，Phase 7）"""
     if "factor" not in _app_services:
         from applications.factor.services import FactorApplicationService
-        _app_services["factor"] = FactorApplicationService()
+        from shared.infrastructure.llm import get_llm_client
+        _app_services["factor"] = FactorApplicationService(
+            llm_namer=get_llm_client(),
+        )
     return _app_services["factor"]
 
 
@@ -197,6 +200,24 @@ def get_alert_app_service():
     return _app_services["alert"]
 
 
+def get_signal_notifier():
+    """因子信号/事件通知器（v2.7 B-003: 注入 broadcast_signal_alert + broadcast_event_detected）
+
+    确保三个 WebSocket 广播通道均在 lifespan 中初始化：
+    - broadcast_alert         → 通过 get_alert_app_service() 注入
+    - broadcast_signal_alert  → 通过本函数注入
+    - broadcast_event_detected → 通过本函数注入
+    """
+    if "signal_notifier" not in _app_services:
+        from domains.alert.notifier import SignalNotifier
+        from presentation.ws import broadcast_signal_alert, broadcast_event_detected
+        _app_services["signal_notifier"] = SignalNotifier(
+            signal_broadcaster=broadcast_signal_alert,
+            event_broadcaster=broadcast_event_detected,
+        )
+    return _app_services["signal_notifier"]
+
+
 def get_report_app_service():
     """报告应用服务（注入 SQLiteReportRepository 持久化报告）"""
     if "report" not in _app_services:
@@ -215,6 +236,40 @@ def get_risk_app_service():
             profile_repo=_get_sqlite_repo("risk"),
         )
     return _app_services["risk"]
+
+
+def get_signal_app_service():
+    """信号应用服务（注入因子计算器 + 信号规则仓储 + 信号日志仓储 + 市场数据仓储）"""
+    if "signal" not in _app_services:
+        from applications.signal.services import SignalApplicationService
+        from domains.factor.services import FactorCalculator
+        from domains.factor.scoring import FactorScoringService
+        from domains.strategy.signal_combination import SignalCombinationEngine
+        from domains.factor.correlation import FactorCorrelationAnalyzer
+        from infrastructure.signal.repositories import (
+            SQLiteSignalRuleRepository,
+            SQLiteSignalLogRepository,
+        )
+
+        data_dir = _data_dir()
+        calculator = FactorCalculator()
+        signal_rule_repo = SQLiteSignalRuleRepository(
+            db_path=os.path.join(data_dir, "signals.db")
+        )
+        signal_log_repo = SQLiteSignalLogRepository(
+            db_path=os.path.join(data_dir, "signals.db")
+        )
+
+        _app_services["signal"] = SignalApplicationService(
+            factor_calculator=calculator,
+            scoring_service=FactorScoringService(calculator),
+            signal_engine=SignalCombinationEngine(calculator),
+            correlation_analyzer=FactorCorrelationAnalyzer(calculator),
+            signal_rule_repo=signal_rule_repo,
+            signal_log_repo=signal_log_repo,
+            market_data_repo=get_market_data_repository(),
+        )
+    return _app_services["signal"]
 
 
 def get_kline_marker_app_service():

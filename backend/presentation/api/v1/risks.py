@@ -5,9 +5,10 @@ risks API 路由（v2.7 DDD presentation/api/v1/risks.py）
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, Depends
 
 from presentation.deps import get_risk_app_service
+from applications.risk.services import RiskApplicationService
 from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
 
 router = APIRouter(prefix="/risk", tags=["risks"])
@@ -15,17 +16,20 @@ router = APIRouter(prefix="/risk", tags=["risks"])
 
 @router.get("/profile", summary="获取风控配置（DDD）")
 @handle_api_exceptions
-async def get_profile():
-    svc = get_risk_app_service()
+async def get_profile(
+    svc: RiskApplicationService = Depends(get_risk_app_service),
+):
     return api_success(svc.get_profile())
 
 
 @router.post("/profile", summary="更新风控配置（DDD）")
 @handle_api_exceptions
-async def update_profile(payload: dict = Body(default_factory=dict)):
+async def update_profile(
+    payload: dict = Body(default_factory=dict),
+    svc: RiskApplicationService = Depends(get_risk_app_service),
+):
     """从 dict 构造 RiskProfile 并更新（v2.7 仅支持基础字段）"""
     from domains.risk import RiskProfile
-    svc = get_risk_app_service()
     profile = RiskProfile()
     if "stop_loss_pct" in payload:
         profile.stop_loss.pct = float(payload["stop_loss_pct"])
@@ -43,7 +47,10 @@ async def update_profile(payload: dict = Body(default_factory=dict)):
 
 @router.post("/check/entry", summary="开仓风控检查（DDD）")
 @handle_api_exceptions
-async def check_entry(payload: dict = Body(default_factory=dict)):
+async def check_entry(
+    payload: dict = Body(default_factory=dict),
+    svc: RiskApplicationService = Depends(get_risk_app_service),
+):
     code = payload.get("code", "")
     name = payload.get("name", "")
     price = float(payload.get("price", 0))
@@ -51,51 +58,58 @@ async def check_entry(payload: dict = Body(default_factory=dict)):
     if not code or price <= 0 or shares <= 0:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code/price/shares")
 
-    svc = get_risk_app_service()
     return api_success(svc.check_entry(code=code, name=name, price=price, shares=shares))
 
 
 @router.post("/check/exit", summary="出场风控检查（DDD）")
 @handle_api_exceptions
-async def check_exit(payload: dict = Body(default_factory=dict)):
+async def check_exit(
+    payload: dict = Body(default_factory=dict),
+    svc: RiskApplicationService = Depends(get_risk_app_service),
+):
     code = payload.get("code", "")
     current_price = float(payload.get("current_price", 0))
     if not code or current_price <= 0:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code/current_price")
 
-    svc = get_risk_app_service()
     return api_success(svc.check_exit(code=code, current_price=current_price))
 
 
 @router.post("/check/concentration", summary="集中度检查（DDD）")
 @handle_api_exceptions
-async def check_concentration(payload: dict = Body(default_factory=dict)):
+async def check_concentration(
+    payload: dict = Body(default_factory=dict),
+    svc: RiskApplicationService = Depends(get_risk_app_service),
+):
     positions = payload.get("positions", {})
     sector_map = payload.get("sector_map", {})
-    svc = get_risk_app_service()
     return api_success(svc.check_concentration(positions, sector_map))
 
 
 @router.post("/check/drawdown", summary="回撤检查（DDD）")
 @handle_api_exceptions
-async def check_drawdown(payload: dict = Body(default_factory=dict)):
+async def check_drawdown(
+    payload: dict = Body(default_factory=dict),
+    svc: RiskApplicationService = Depends(get_risk_app_service),
+):
     """输入: {equity_curve: [v1, v2, ...]}"""
     equity = payload.get("equity_curve", [])
     if not equity:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: equity_curve")
     import pandas as pd
     eq = pd.Series(equity, dtype="float64")
-    svc = get_risk_app_service()
     return api_success(svc.check_drawdown(eq))
 
 
 @router.post("/metrics", summary="风险指标评估（DDD）")
 @handle_api_exceptions
-async def evaluate_metrics(payload: dict = Body(default_factory=dict)):
+async def evaluate_metrics(
+    payload: dict = Body(default_factory=dict),
+    svc: RiskApplicationService = Depends(get_risk_app_service),
+):
     equity = payload.get("equity_curve", [])
     if not equity:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: equity_curve")
     import pandas as pd
     eq = pd.Series(equity, dtype="float64")
-    svc = get_risk_app_service()
     return api_success(svc.evaluate_metrics(eq))

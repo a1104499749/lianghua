@@ -12,11 +12,14 @@ L1 因子算法策略（v2.7）：
 """
 from __future__ import annotations
 
+import logging
 import numpy as np
 import pandas as pd
 from typing import Dict, List, Callable
 
 from .entities import FactorCategory
+
+logger = logging.getLogger(__name__)
 
 # ────────── TA-Lib 可选依赖（领域层零硬依赖） ──────────
 
@@ -37,12 +40,21 @@ def _to_series(arr: np.ndarray, index: pd.Index) -> pd.Series:
 
 
 FACTOR_REGISTRY: Dict[str, Callable[[pd.DataFrame], pd.Series]] = {}
+FACTOR_CATEGORIES: Dict[str, FactorCategory] = {}
 
 
-def _register(name: str, category: FactorCategory, description: str = ""):
-    """装饰器：注册因子函数"""
+def _register(name: str, category: FactorCategory, description: str = ""):  # noqa: B008
+    """装饰器：注册因子函数并记录分类
+
+    Args:
+        name: 因子注册名
+        category: 因子分类
+        description: 因子描述
+    """
+    _ = description  # 保留参数供未来扩展
     def decorator(fn: Callable[[pd.DataFrame], pd.Series]):
         FACTOR_REGISTRY[name] = fn
+        FACTOR_CATEGORIES[name] = category
         return fn
     return decorator
 
@@ -299,7 +311,7 @@ def boll_position(df: pd.DataFrame) -> pd.Series:
         return _to_series((close.values - lower) / width, close.index)
     # SMA fallback
     ma20 = close.rolling(20).mean()
-    std20 = close.rolling(20).std()
+    std20 = close.rolling(20).std(ddof=0)  # 与 TA-Lib 一致
     upper = ma20 + 2 * std20
     lower = ma20 - 2 * std20
     return (close - lower) / (upper - lower)
@@ -321,12 +333,14 @@ def atr_14(df: pd.DataFrame) -> pd.Series:
         (df["high"] - df["close"].shift(1)).abs(),
         (df["low"] - df["close"].shift(1)).abs(),
     ], axis=1).max(axis=1)
+    # TA-Lib 对 index 0 只用 high-low（无 prev_close），pandas 产生 NaN → 修正
+    tr.iloc[0] = df["high"].iloc[0] - df["low"].iloc[0]
     # Wilder 平滑：ATR_t = (ATR_{t-1} * (n-1) + TR_t) / n
     # 初值 = 前 n 期 TR 的 SMA（TA-Lib 算法）
     n = 14
     atr = pd.Series(np.nan, index=close.index, dtype="float64")
     if len(tr) >= n:
-        atr.iloc[n - 1] = tr.iloc[1:n].mean()  # 第 n 期 ATR = 前 n 期 TR SMA
+        atr.iloc[n - 1] = tr.iloc[:n].mean()  # 前 14 期 TR SMA
         for i in range(n, len(tr)):
             atr.iloc[i] = (atr.iloc[i - 1] * (n - 1) + tr.iloc[i]) / n
     return atr / close
@@ -400,18 +414,458 @@ def turnover_stability(df: pd.DataFrame) -> pd.Series:
     return vol / df["volume"].rolling(20).mean()
 
 
+# ────────── EMA 均线类（新增 #30-#34） ──────────
+
+
+def _ema_series(close: pd.Series, span: int) -> pd.Series:
+    """EMA 计算：TA-Lib 优先，fallback 用 talib 兼容算法"""
+    if _HAS_TALIB:
+        return _to_series(
+            talib.EMA(close.values.astype("float64"), timeperiod=span),
+            close.index,
+        )
+    return _ema_talib_compatible(close, span)
+
+
+@_register("ema5", FactorCategory.EMA, "5日EMA")
+def ema5(df: pd.DataFrame) -> pd.Series:
+    return _ema_series(df["close"], 5)
+
+
+@_register("ema12", FactorCategory.EMA, "12日EMA")
+def ema12(df: pd.DataFrame) -> pd.Series:
+    return _ema_series(df["close"], 12)
+
+
+@_register("ema20", FactorCategory.EMA, "20日EMA")
+def ema20(df: pd.DataFrame) -> pd.Series:
+    return _ema_series(df["close"], 20)
+
+
+@_register("ema26", FactorCategory.EMA, "26日EMA")
+def ema26(df: pd.DataFrame) -> pd.Series:
+    return _ema_series(df["close"], 26)
+
+
+@_register("ema60", FactorCategory.EMA, "60日EMA")
+def ema60(df: pd.DataFrame) -> pd.Series:
+    return _ema_series(df["close"], 60)
+
+
+# ────────── 技术指标扩展（新增 #35-#36） ──────────
+
+
+@_register("macd_hist", FactorCategory.TECHNICAL, "MACD柱状值(DIF-DEA)*2")
+def macd_hist(df: pd.DataFrame) -> pd.Series:
+    """MACD 柱状值 = (DIF - DEA) * 2，TA-Lib 优先"""
+    close = df["close"]
+    if _HAS_TALIB:
+        _, _, hist = talib.MACD(
+            close.values.astype("float64"),
+            fastperiod=12, slowperiod=26, signalperiod=9,
+        )
+        return _to_series(hist * 2, close.index)
+    # fallback
+    ema12 = _ema_talib_compatible(close, 12)
+    ema26 = _ema_talib_compatible(close, 26)
+    dif = ema12 - ema26
+    dif_valid = dif.dropna()
+    dea_valid = _ema_talib_compatible(dif_valid, 9)
+    dea = pd.Series(np.nan, index=close.index, dtype="float64")
+    dea.loc[dif_valid.index] = dea_valid.values
+    return (dif - dea) * 2
+
+
+@_register("kdj_j", FactorCategory.TECHNICAL, "KDJ-J值=3K-2D")
+def kdj_j(df: pd.DataFrame) -> pd.Series:
+    """J = 3*K - 2*D"""
+    k = k_value(df)
+    d = d_value(df)
+    return 3 * k - 2 * d
+
+
+# ────────── 布林带类（新增 #37-#40） ──────────
+
+
+def _boll_bands(df: pd.DataFrame, period: int = 20, mult: float = 2.0):
+    """布林带三轨计算（TA-Lib 优先）"""
+    close = df["close"]
+    if _HAS_TALIB:
+        upper, middle, lower = talib.BBANDS(
+            close.values.astype("float64"),
+            timeperiod=period, nbdevup=mult, nbdevdn=mult, matype=0,
+        )
+        return (
+            _to_series(upper, close.index),
+            _to_series(middle, close.index),
+            _to_series(lower, close.index),
+        )
+    ma = close.rolling(period).mean()
+    std = close.rolling(period).std(ddof=0)  # 与 TA-Lib 一致（总体标准差）
+    return ma + mult * std, ma, ma - mult * std
+
+
+@_register("boll_up", FactorCategory.BOLL, "布林带上轨")
+def boll_up(df: pd.DataFrame) -> pd.Series:
+    upper, _, _ = _boll_bands(df)
+    return upper
+
+
+@_register("boll_mid", FactorCategory.BOLL, "布林带中轨")
+def boll_mid(df: pd.DataFrame) -> pd.Series:
+    _, mid, _ = _boll_bands(df)
+    return mid
+
+
+@_register("boll_low", FactorCategory.BOLL, "布林带下轨")
+def boll_low(df: pd.DataFrame) -> pd.Series:
+    _, _, lower = _boll_bands(df)
+    return lower
+
+
+@_register("boll_width", FactorCategory.BOLL, "布林带宽度(UP-LOW)/MID*100")
+def boll_width(df: pd.DataFrame) -> pd.Series:
+    upper, mid, lower = _boll_bands(df)
+    return (upper - lower) / mid.replace(0, np.nan) * 100
+
+
+# ────────── 背离因子（新增 #41-#46） ──────────
+
+try:
+    from scipy.signal import argrelextrema as _argrelextrema
+    _HAS_SCIPY = True
+except ImportError:  # pragma: no cover
+    _HAS_SCIPY = False
+
+
+def _detect_top_divergence(
+    close: np.ndarray,
+    indicator: np.ndarray,
+    order: int = 5,
+    lookback: int = 30,
+) -> np.ndarray:
+    """
+    顶背离检测（天然防未来函数：argrelextrema 只用 order 窗口内的数据）
+
+    Returns:
+        np.ndarray: 1=触发顶背离, 0=未触发, -1=失效
+    """
+    n = len(close)
+    result = np.zeros(n, dtype="float64")
+    if n < lookback + order:
+        return result
+
+    if _HAS_SCIPY:
+        local_max_idx = _argrelextrema(close, np.greater, order=order)[0]
+    else:
+        # 手写 fallback：前后各 order 根 K 线内最大
+        local_max_idx = []
+        for i in range(order, n - order):
+            window = close[i - order: i + order + 1]
+            if close[i] == window.max() and close[i] == window[order]:
+                local_max_idx.append(i)
+        local_max_idx = np.array(local_max_idx, dtype=int)
+
+    for i, idx in enumerate(local_max_idx):
+        if idx < lookback or i == 0:
+            continue
+        # 当前高点是否 lookback 日新高
+        if close[idx] != close[idx - lookback: idx + 1].max():
+            continue
+        prev_idx = local_max_idx[i - 1]
+        # 价格创新高但指标未创新高 → 顶背离
+        if close[idx] > close[prev_idx] and indicator[idx] < indicator[prev_idx]:
+            result[idx] = 1
+            for j in range(idx + 1, n):
+                if close[j] < close[idx]:
+                    result[j] = -1
+                    break
+                result[j] = 1
+    return result
+
+
+def _detect_bottom_divergence(
+    close: np.ndarray,
+    indicator: np.ndarray,
+    order: int = 5,
+    lookback: int = 30,
+) -> np.ndarray:
+    """
+    底背离检测（对称实现）
+
+    Returns:
+        np.ndarray: 1=触发底背离, 0=未触发, -1=失效
+    """
+    n = len(close)
+    result = np.zeros(n, dtype="float64")
+    if n < lookback + order:
+        return result
+
+    if _HAS_SCIPY:
+        local_min_idx = _argrelextrema(close, np.less, order=order)[0]
+    else:
+        local_min_idx = []
+        for i in range(order, n - order):
+            window = close[i - order: i + order + 1]
+            if close[i] == window.min() and close[i] == window[order]:
+                local_min_idx.append(i)
+        local_min_idx = np.array(local_min_idx, dtype=int)
+
+    for i, idx in enumerate(local_min_idx):
+        if idx < lookback or i == 0:
+            continue
+        # 当前低点是否 lookback 日新低
+        if close[idx] != close[idx - lookback: idx + 1].min():
+            continue
+        prev_idx = local_min_idx[i - 1]
+        # 价格创新低但指标未创新低 → 底背离
+        if close[idx] < close[prev_idx] and indicator[idx] > indicator[prev_idx]:
+            result[idx] = 1
+            for j in range(idx + 1, n):
+                if close[j] > close[idx]:
+                    result[j] = -1
+                    break
+                result[j] = 1
+    return result
+
+
+def _get_macd_dif(close: pd.Series) -> np.ndarray:
+    """内部辅助：计算 MACD DIF 序列（复用 macd_signal 注册因子的 EMA 计算）"""
+    if _HAS_TALIB:
+        macd, _, _ = talib.MACD(
+            close.values.astype("float64"),
+            fastperiod=12, slowperiod=26, signalperiod=9,
+        )
+        return macd
+    # 复用 _ema_talib_compatible（与 macd_signal / macd_hist 相同算法）
+    ema12 = _ema_talib_compatible(close, 12)
+    ema26 = _ema_talib_compatible(close, 26)
+    return (ema12 - ema26).values.astype("float64")
+
+
+def _get_rsi_14(close: pd.Series) -> np.ndarray:
+    """内部辅助：计算 RSI(14) 序列（复用 rsi_14 注册因子）"""
+    return rsi_14(pd.DataFrame({"close": close})).values.astype("float64")
+
+
+def _get_kdj_k(df: pd.DataFrame) -> np.ndarray:
+    """内部辅助：计算 KDJ K 序列"""
+    return k_value(df).values.astype("float64")
+
+
+@_register("macd_top_div", FactorCategory.DIVERGENCE, "MACD顶背离")
+def macd_top_div(df: pd.DataFrame) -> pd.Series:
+    """MACD 顶背离：价格新高但 DIF 未新高，趋势衰竭信号"""
+    close = df["close"].values.astype("float64")
+    dif = _get_macd_dif(df["close"])
+    result = _detect_top_divergence(close, dif)
+    return pd.Series(result, index=df.index, dtype="float64")
+
+
+@_register("macd_bottom_div", FactorCategory.DIVERGENCE, "MACD底背离")
+def macd_bottom_div(df: pd.DataFrame) -> pd.Series:
+    """MACD 底背离：价格新低但 DIF 未新低，反转信号"""
+    close = df["close"].values.astype("float64")
+    dif = _get_macd_dif(df["close"])
+    result = _detect_bottom_divergence(close, dif)
+    return pd.Series(result, index=df.index, dtype="float64")
+
+
+@_register("rsi_top_div", FactorCategory.DIVERGENCE, "RSI顶背离")
+def rsi_top_div(df: pd.DataFrame) -> pd.Series:
+    """RSI 顶背离：价格新高但 RSI 未新高"""
+    close = df["close"].values.astype("float64")
+    rsi = _get_rsi_14(df["close"])
+    result = _detect_top_divergence(close, rsi)
+    return pd.Series(result, index=df.index, dtype="float64")
+
+
+@_register("rsi_bottom_div", FactorCategory.DIVERGENCE, "RSI底背离")
+def rsi_bottom_div(df: pd.DataFrame) -> pd.Series:
+    """RSI 底背离：价格新低但 RSI 未新低"""
+    close = df["close"].values.astype("float64")
+    rsi = _get_rsi_14(df["close"])
+    result = _detect_bottom_divergence(close, rsi)
+    return pd.Series(result, index=df.index, dtype="float64")
+
+
+@_register("kdj_top_div", FactorCategory.DIVERGENCE, "KDJ顶背离")
+def kdj_top_div(df: pd.DataFrame) -> pd.Series:
+    """KDJ 顶背离：价格新高但 K 值未新高"""
+    close = df["close"].values.astype("float64")
+    k = _get_kdj_k(df)
+    result = _detect_top_divergence(close, k)
+    return pd.Series(result, index=df.index, dtype="float64")
+
+
+@_register("kdj_bottom_div", FactorCategory.DIVERGENCE, "KDJ底背离")
+def kdj_bottom_div(df: pd.DataFrame) -> pd.Series:
+    """KDJ 底背离：价格新低但 K 值未新低"""
+    close = df["close"].values.astype("float64")
+    k = _get_kdj_k(df)
+    result = _detect_bottom_divergence(close, k)
+    return pd.Series(result, index=df.index, dtype="float64")
+
+
+# ────────── 简化中枢因子（新增 #47-#48） ──────────
+
+
+@_register("box_strength", FactorCategory.ZHONGSHU, "震荡区间强度")
+def box_strength(df: pd.DataFrame) -> pd.Series:
+    """
+    震荡区间强度（简化中枢）
+
+    用价格区间密度替代 DBSCAN 聚类（避免引入 sklearn 依赖）：
+    1. 取最近 period 根 K 线的 mid_price = (high+low)/2
+    2. 按价格排序，用滑动窗口找最大密度簇
+    3. 强度 = 最大簇样本数 / period（0~1）
+
+    Returns:
+        pd.Series: 0~1，值越大表示震荡越密集
+    """
+    period = 20
+    eps = 0.05
+    min_samples = 5
+    n = len(df)
+    result = np.zeros(n, dtype="float64")
+
+    mid = ((df["high"].values + df["low"].values) / 2).astype("float64")
+    close = df["close"].values.astype("float64")
+
+    for i in range(period, n):
+        window_mid = mid[i - period: i]
+        window_close = close[i - 1]  # 用前一根作为基准（避免未来函数）
+        if window_close <= 0:
+            continue
+
+        # 归一化价格
+        normalized = window_mid / window_close
+
+        # 滑动窗口密度聚类（替代 DBSCAN）
+        sorted_prices = np.sort(normalized)
+        max_count = 0
+        best_left = 0
+        left = 0
+        for right in range(len(sorted_prices)):
+            while sorted_prices[right] - sorted_prices[left] > eps:
+                left += 1
+            count = right - left + 1
+            if count > max_count:
+                max_count = count
+                best_left = left
+
+        if max_count < min_samples:
+            result[i] = 0.0
+            continue
+
+        strength = max_count / period
+
+        # 箱体高度过滤（太窄不算中枢）
+        cluster_prices = sorted_prices[
+            (sorted_prices >= sorted_prices[best_left]) &
+            (sorted_prices <= sorted_prices[best_left] + eps)
+        ]
+        if len(cluster_prices) >= 2:
+            box_height = cluster_prices[-1] - cluster_prices[0]
+            if box_height < 0.02:
+                result[i] = 0.0
+                continue
+
+        result[i] = strength
+
+    return pd.Series(result, index=df.index, dtype="float64")
+
+
+@_register("box_breakout", FactorCategory.ZHONGSHU, "突破方向")
+def box_breakout(df: pd.DataFrame) -> pd.Series:
+    """
+    突破方向：1=向上突破, -1=向下突破, 0=区间内
+
+    基于 box_strength 同样的密度聚类，找箱体上下沿，
+    判断当前 close 相对位置。
+    """
+    period = 20
+    eps = 0.05
+    min_samples = 5
+    n = len(df)
+    result = np.zeros(n, dtype="float64")
+
+    high = df["high"].values.astype("float64")
+    low = df["low"].values.astype("float64")
+    mid = (high + low) / 2
+    close = df["close"].values.astype("float64")
+
+    for i in range(period, n):
+        window_mid = mid[i - period: i]
+        window_high = high[i - period: i]
+        window_low = low[i - period: i]
+        ref_close = close[i - 1]  # 前一根收盘价（避免未来函数）
+        if ref_close <= 0:
+            continue
+
+        normalized = window_mid / ref_close
+
+        # 滑动窗口找最大密度簇
+        sorted_idx = np.argsort(normalized)
+        sorted_prices = normalized[sorted_idx]
+        max_count = 0
+        best_left = 0
+        left = 0
+        for right in range(len(sorted_prices)):
+            while sorted_prices[right] - sorted_prices[left] > eps:
+                left += 1
+            count = right - left + 1
+            if count > max_count:
+                max_count = count
+                best_left = left
+
+        if max_count < min_samples:
+            result[i] = 0.0
+            continue
+
+        # 箱体上下沿（用原始 high/low）
+        cluster_mask = (normalized >= sorted_prices[best_left]) & \
+                       (normalized <= sorted_prices[best_left] + eps)
+        cluster_high = window_high[cluster_mask].max() if cluster_mask.any() else 0
+        cluster_low = window_low[cluster_mask].min() if cluster_mask.any() else 0
+
+        if cluster_high <= 0 or cluster_low <= 0:
+            result[i] = 0.0
+            continue
+
+        current_close = close[i]
+        if current_close > cluster_high * 1.01:
+            result[i] = 1   # 向上突破
+        elif current_close < cluster_low * 0.99:
+            result[i] = -1  # 向下突破
+        # else 0 = 区间内
+
+    return pd.Series(result, index=df.index, dtype="float64")
+
+
 # ────────── 因子计算服务 ──────────
 
 
 class FactorCalculator:
     """因子计算服务门面（DDD 纯净实现）"""
 
+    # 因子注册时记录的元数据（name -> category）
+    _CATEGORY_MAP: Dict[str, FactorCategory] = {}
+
     def __init__(self):
         self._registry = FACTOR_REGISTRY
+        # 首次初始化时从注册表重建分类映射
+        if not FactorCalculator._CATEGORY_MAP:
+            FactorCalculator._CATEGORY_MAP = dict(FACTOR_CATEGORIES)
 
     def list_factors(self) -> List[str]:
         """列出所有已注册因子"""
         return sorted(self._registry.keys())
+
+    def get_category(self, factor_name: str) -> str:
+        """获取因子分类名称"""
+        cat = self._CATEGORY_MAP.get(factor_name)
+        return cat.value if cat else ""
 
     def compute(self, factor_name: str, df: pd.DataFrame) -> pd.Series:
         """计算单个因子"""
@@ -430,7 +884,8 @@ class FactorCalculator:
         for name in factor_names:
             try:
                 out[name] = self.compute(name, df)
-            except Exception:
+            except Exception as e:
+                logger.warning("因子计算失败 %s: %s", name, e)
                 out[name] = np.nan
         return out
 

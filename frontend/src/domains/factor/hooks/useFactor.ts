@@ -11,6 +11,7 @@ import type {
   BestFactorsRequest,
   FactorEvaluateRequest,
   FactorFullEvaluationRequest,
+  FactorNameRequest,
 } from '../types';
 
 /** 因子列表 Query（无依赖，可全局缓存） */
@@ -56,6 +57,17 @@ export function useBestFactors() {
     mutationFn: (params: BestFactorsRequest) => factorApi.bestFactors(params),
     onSuccess: (data, variables) => {
       qc.setQueryData(['factor', 'best', variables.code, variables.top_n ?? 5], data);
+    },
+  });
+}
+
+/** LLM 因子命名 Mutation（Phase 7） */
+export function useNameFactor() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (params: FactorNameRequest) => factorApi.nameFactor(params),
+    onSuccess: (data, variables) => {
+      qc.setQueryData(['factor', 'name', variables.factor], data);
     },
   });
 }

@@ -6,7 +6,7 @@ v2.7：接入 futu-api，新增 fetch / snapshot / search 端点。
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Body, Query
+from fastapi import APIRouter, Body, Depends, Query
 
 from presentation.deps import (
     get_market_data_app_service,
@@ -14,6 +14,9 @@ from presentation.deps import (
     get_kline_marker_app_service,
     to_json_safe,
 )
+from applications.market_data.services import MarketDataApplicationService
+from applications.kline.services import KLineMarkerApplicationService
+from infrastructure.market_data.futu_repository import FutuMarketDataRepository
 from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
 
 router = APIRouter(prefix="/market-data", tags=["market_data"])
@@ -30,9 +33,9 @@ async def get_kline(
     end: str = Query("", description="结束日期 YYYY-MM-DD"),
     adjust: str = Query("NONE", description="复权类型 NONE/FORWARD/BACKWARD"),
     count: int = Query(0, description="返回条数（0 = 全部）"),
+    svc: MarketDataApplicationService = Depends(get_market_data_app_service),
 ):
     """获取 K 线：优先读 SQLite 缓存，缓存缺失时自动从 futu-api 拉取并缓存"""
-    svc = get_market_data_app_service()
     if svc.repository is None:
         return api_error(ApiErrorCode.SERVICE_UNAVAILABLE, "market_data repository not configured")
     df = svc.repository.get_kline(
@@ -51,7 +54,10 @@ async def get_kline(
 
 @router.post("/kline/save", summary="保存 K 线（DDD）")
 @handle_api_exceptions
-async def save_kline(payload: dict = Body(default_factory=dict)):
+async def save_kline(
+    payload: dict = Body(default_factory=dict),
+    svc: MarketDataApplicationService = Depends(get_market_data_app_service),
+):
     code = payload.get("code", "")
     kline_type = payload.get("kline_type", "K_DAY")
     rows = payload.get("rows", [])
@@ -59,7 +65,6 @@ async def save_kline(payload: dict = Body(default_factory=dict)):
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code/rows")
     import pandas as pd
     df = pd.DataFrame(rows)
-    svc = get_market_data_app_service()
     if svc.repository is None:
         return api_error(ApiErrorCode.SERVICE_UNAVAILABLE, "market_data repository not configured")
     n = svc.repository.save_kline(code, kline_type, df)
@@ -71,8 +76,8 @@ async def save_kline(payload: dict = Body(default_factory=dict)):
 async def kline_summary(
     code: str = Query(...),
     kline_type: str = Query("K_DAY"),
+    svc: MarketDataApplicationService = Depends(get_market_data_app_service),
 ):
-    svc = get_market_data_app_service()
     summary = svc.get_kline_summary(code=code, kline_type=kline_type)
     return api_success(summary)
 
@@ -86,6 +91,7 @@ async def kline_with_factors(
     start: str = Query(""),
     end: str = Query(""),
     adjust: str = Query("NONE"),
+    svc: MarketDataApplicationService = Depends(get_market_data_app_service),
 ):
     from applications.market_data.services import KlineRequest
     factor_names = [f.strip() for f in factors.split(",") if f.strip()] or None
@@ -93,7 +99,6 @@ async def kline_with_factors(
         code=code, kline_type=kline_type,
         start=start or None, end=end or None, adjust=adjust,
     )
-    svc = get_market_data_app_service()
     resp = svc.get_kline_with_factors(req, factor_names=factor_names)
     return api_success({
         "code": resp.code,
@@ -108,7 +113,10 @@ async def kline_with_factors(
 
 @router.post("/kline/fetch", summary="从 futu-api 拉取 K 线并缓存")
 @handle_api_exceptions
-async def fetch_kline(payload: dict = Body(default_factory=dict)):
+async def fetch_kline(
+    payload: dict = Body(default_factory=dict),
+    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+):
     """
     主动从 futu-api 拉取 K 线并写入本地缓存。
 
@@ -130,7 +138,6 @@ async def fetch_kline(payload: dict = Body(default_factory=dict)):
     if not code:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code")
 
-    repo = get_market_data_repository()
     if not repo.is_futu_available():
         return api_error(
             ApiErrorCode.FUTU_API_ERROR,
@@ -154,13 +161,13 @@ async def fetch_kline(payload: dict = Body(default_factory=dict)):
 @handle_api_exceptions
 async def get_snapshot(
     codes: str = Query(..., description="股票代码列表，逗号分隔（如 SZ.000725,SH.600000）"),
+    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
 ):
     """获取实时行情快照（futu-api get_market_snapshot）"""
     code_list = [c.strip() for c in codes.split(",") if c.strip()]
     if not code_list:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少股票代码")
 
-    repo = get_market_data_repository()
     if not repo.is_futu_available():
         return api_error(
             ApiErrorCode.FUTU_API_ERROR,
@@ -178,9 +185,9 @@ async def get_snapshot(
 @handle_api_exceptions
 async def search_stock(
     keyword: str = Query(..., description="股票代码或名称片段"),
+    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
 ):
     """搜索股票（futu-api，通过快照验证）"""
-    repo = get_market_data_repository()
     if not repo.is_futu_available():
         return api_error(
             ApiErrorCode.FUTU_API_ERROR,
@@ -197,9 +204,10 @@ async def search_stock(
 
 @router.get("/futu/status", summary="futu OpenD 连接状态")
 @handle_api_exceptions
-async def futu_status():
+async def futu_status(
+    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+):
     """检测 futu OpenD 是否可用"""
-    repo = get_market_data_repository()
     return api_success({
         "available": repo.is_futu_available(),
     })
@@ -214,6 +222,7 @@ async def get_kline_markers(
     sources: str = Query("", description="来源列表，逗号分隔（factor,strategy,portfolio,risk,backtest,monitor）"),
     time_range: str = Query("1Y", description="时间范围 1M/3M/6M/1Y/3Y/ALL"),
     kline_type: str = Query("K_DAY", description="K线类型"),
+    svc: KLineMarkerApplicationService = Depends(get_kline_marker_app_service),
 ):
     """BFF 聚合 6 个领域的 K 线 markers
 
@@ -228,7 +237,6 @@ async def get_kline_markers(
     if not source_list:
         return api_success([])
 
-    svc = get_kline_marker_app_service()
     req = KLineMarkerRequest(
         code=code, sources=source_list,
         time_range=time_range, kline_type=kline_type,

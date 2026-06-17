@@ -10,7 +10,7 @@ vectorbt 向量化回测筛选器 - 研究阶段参数快速扫描
 
 约束:
     - vectorbt 开源版 (MIT)，不使用 PRO 功能
-    - 佣金/滑点设置为 A 股近似值（0.1% + 0.1%）
+    - 交易成本统一从 MarketRules / TransactionCostModel 派生（v2.7 B-001 修复）
     - 不做 T+1 检查（容忍少量误差，精细验证交给 BacktestEngine）
 
 用法:
@@ -34,12 +34,39 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 
+# v2.7 B-001: 统一从 MarketRules / TransactionCostModel 派生成本参数，
+# 不再使用硬编码常量（原 A_SHARE_COMMISSION / A_SHARE_SLIPPAGE / A_SHARE_STAMP_TAX）
+from domains.market_data.services import MarketRules
+from domains.backtest.slippage import SlippageConfig
+
 logger = logging.getLogger(__name__)
 
-# A 股近似参数
-A_SHARE_COMMISSION = 0.001   # 佣金 0.1%（含规费）
-A_SHARE_SLIPPAGE = 0.001     # 滑点 0.1%
-A_SHARE_STAMP_TAX = 0.001    # 印花税 0.1%（卖出，vectorbt 无法区分买卖，取平均近似）
+
+def _derive_vectorbt_rates() -> Tuple[float, float]:
+    """从 MarketRules / SlippageConfig 派生 vectorbt 所需的费率
+
+    vectorbt 的 `fees` / `slippage` 参数为单边统一费率，
+    无法表达"最低佣金 5 元"或"印花税仅卖出"等复杂规则。
+    本函数将 A 股成本模型近似为 vectorbt 可用的费率：
+
+    - fees ≈ 佣金率 + 印花税率/2 + 过户费率（双边平均近似）
+    - slippage = SlippageConfig.percentage（默认 0.1%）
+
+    Returns:
+        (fees, slippage) 两个费率
+    """
+    # 佣金率（万3）+ 印花税率（千1，仅卖出，取半）+ 过户费率（十万分1）
+    fees = (
+        MarketRules.COMMISSION_RATE
+        + MarketRules.STAMP_TAX_RATE / 2
+        + MarketRules.TRANSFER_FEE_RATE
+    )
+    slippage = SlippageConfig().percentage
+    return fees, slippage
+
+
+# 派生 vectorbt 费率（模块级常量，启动时计算一次）
+_VBT_FEES, _VBT_SLIPPAGE = _derive_vectorbt_rates()
 
 
 def _check_vectorbt() -> bool:
@@ -162,8 +189,8 @@ class VectorBTScreener:
 
                 pf = vbt.Portfolio.from_signals(
                     price, entries, exits,
-                    fees=A_SHARE_COMMISSION,
-                    slippage=A_SHARE_SLIPPAGE,
+                    fees=_VBT_FEES,
+                    slippage=_VBT_SLIPPAGE,
                     freq="1D",
                 )
 
@@ -276,9 +303,10 @@ class VectorBTScreener:
             buy_signals = (diff > 0) & (diff_prev <= 0)
             sell_signals = (diff < 0) & (diff_prev >= 0)
 
-            # 简易回测
+            # 简易回测（v2.7 B-001: 使用 MarketRules 精确成本计算）
             capital = 1_000_000.0
             position = 0
+            avg_buy_price = 0.0
             trades = []
             max_equity = capital
             max_dd = 0.0
@@ -286,19 +314,25 @@ class VectorBTScreener:
             for i in range(len(close)):
                 if buy_signals[i] and position == 0:
                     buy_amount = capital * 0.5
-                    shares = int(buy_amount / (close[i] * 100)) * 100
+                    shares = MarketRules.calc_lot_shares(buy_amount, close[i], "buy")
                     if shares > 0:
-                        cost = shares * close[i] * (1 + A_SHARE_COMMISSION)
+                        # 使用 MarketRules.calc_buy_cost 精确计算买入成本
+                        cost_detail = MarketRules.calc_buy_cost(close[i], shares, code="")
+                        cost = cost_detail["total_cost"]
                         if cost <= capital:
                             capital -= cost
                             position = shares
+                            avg_buy_price = close[i]
 
                 elif sell_signals[i] and position > 0:
-                    revenue = position * close[i] * (1 - A_SHARE_COMMISSION - A_SHARE_STAMP_TAX)
-                    pnl = revenue - position * (capital / max(position, 1))
+                    # 使用 MarketRules.calc_sell_cost 精确计算卖出收入
+                    sell_detail = MarketRules.calc_sell_cost(close[i], position, code="")
+                    revenue = sell_detail["net_revenue"]
+                    pnl = revenue - position * avg_buy_price
                     capital += revenue
-                    trades.append({"return_pct": (close[i] - (capital / max(position, 1))) / max(close[i], 1e-10)})
+                    trades.append({"return_pct": pnl / max(position * avg_buy_price, 1e-10)})
                     position = 0
+                    avg_buy_price = 0.0
 
                 equity = capital + position * close[i]
                 max_equity = max(max_equity, equity)
@@ -425,8 +459,8 @@ class VectorBTScreener:
                     try:
                         pf = vbt.Portfolio.from_signals(
                             price, entries, exits,
-                            fees=A_SHARE_COMMISSION,
-                            slippage=A_SHARE_SLIPPAGE,
+                            fees=_VBT_FEES,
+                            slippage=_VBT_SLIPPAGE,
                             freq="1D",
                         )
 

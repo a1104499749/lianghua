@@ -5,9 +5,11 @@ backtests API 路由（v2.7 DDD presentation/api/v1/backtests.py）
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, Depends
 
-from presentation.deps import get_backtest_app_service, to_json_safe
+from presentation.deps import get_backtest_app_service, get_market_data_repository, to_json_safe
+from applications.backtest.services import BacktestApplicationService
+from infrastructure.market_data.futu_repository import FutuMarketDataRepository
 from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
 
 router = APIRouter(prefix="/backtest", tags=["backtests"])
@@ -15,7 +17,11 @@ router = APIRouter(prefix="/backtest", tags=["backtests"])
 
 @router.post("/run", summary="执行单次回测（DDD）")
 @handle_api_exceptions
-async def run_backtest(payload: dict = Body(default_factory=dict)):
+async def run_backtest(
+    payload: dict = Body(default_factory=dict),
+    svc: BacktestApplicationService = Depends(get_backtest_app_service),
+    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+):
     code = payload.get("code", "")
     strategy_name = payload.get("strategy", "ma_cross")
     kline_type = payload.get("kline_type", "K_DAY")
@@ -25,14 +31,11 @@ async def run_backtest(payload: dict = Body(default_factory=dict)):
     if not code:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code")
 
-    from presentation.deps import get_market_data_repository
-    repo = get_market_data_repository()
     df = repo.get_kline(code=code, kline_type=kline_type)
     if df.empty:
         return api_error(ApiErrorCode.DATA_NOT_FOUND, f"无K线数据: {code}")
 
     from applications.backtest.services import BacktestRequest
-    svc = get_backtest_app_service()
     req = BacktestRequest(
         df=df, code=code, kline_type=kline_type,
         strategy_name=strategy_name, params=params,
@@ -58,7 +61,11 @@ async def run_backtest(payload: dict = Body(default_factory=dict)):
 
 @router.post("/multi", summary="多策略对比（DDD）")
 @handle_api_exceptions
-async def multi_strategy(payload: dict = Body(default_factory=dict)):
+async def multi_strategy(
+    payload: dict = Body(default_factory=dict),
+    svc: BacktestApplicationService = Depends(get_backtest_app_service),
+    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+):
     code = payload.get("code", "")
     kline_type = payload.get("kline_type", "K_DAY")
     strategy_specs = payload.get("strategies", [])
@@ -67,13 +74,10 @@ async def multi_strategy(payload: dict = Body(default_factory=dict)):
     if not code or not strategy_specs:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code/strategies")
 
-    from presentation.deps import get_market_data_repository
-    repo = get_market_data_repository()
     df = repo.get_kline(code=code, kline_type=kline_type)
     if df.empty:
         return api_error(ApiErrorCode.DATA_NOT_FOUND, f"无K线数据: {code}")
 
-    svc = get_backtest_app_service()
     result = svc.run_multi_strategy(
         df, strategy_specs, code=code,
         kline_type=kline_type, initial_capital=initial_capital,

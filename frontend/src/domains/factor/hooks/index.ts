@@ -9,4 +9,5 @@ export {
   useFactorEvaluate,
   useFactorFullEvaluation,
   useBestFactors,
+  useNameFactor,
 } from './useFactor';

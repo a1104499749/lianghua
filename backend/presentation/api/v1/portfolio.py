@@ -5,9 +5,11 @@ portfolio API 路由（v2.7 DDD presentation/api/v1/portfolio.py）
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, Depends
 
-from presentation.deps import get_portfolio_app_service, to_json_safe
+from presentation.deps import get_portfolio_app_service, get_market_data_repository, to_json_safe
+from applications.portfolio.services import PortfolioApplicationService
+from infrastructure.market_data.futu_repository import FutuMarketDataRepository
 from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
 
 router = APIRouter(prefix="/portfolio", tags=["portfolio"])
@@ -15,7 +17,10 @@ router = APIRouter(prefix="/portfolio", tags=["portfolio"])
 
 @router.post("/orders/submit", summary="提交订单（含风控校验，DDD）")
 @handle_api_exceptions
-async def submit_order(payload: dict = Body(default_factory=dict)):
+async def submit_order(
+    payload: dict = Body(default_factory=dict),
+    svc: PortfolioApplicationService = Depends(get_portfolio_app_service),
+):
     code = payload.get("code", "")
     side = payload.get("side", "buy")
     shares = int(payload.get("shares", 0))
@@ -25,7 +30,6 @@ async def submit_order(payload: dict = Body(default_factory=dict)):
     if not code or shares <= 0 or price <= 0:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code/shares/price")
 
-    svc = get_portfolio_app_service()
     result = svc.submit_order_with_risk_check(
         code=code, side=side, shares=shares, price=price,
         order_type=order_type, time_key=time_key,
@@ -35,7 +39,10 @@ async def submit_order(payload: dict = Body(default_factory=dict)):
 
 @router.post("/orders/execute", summary="撮合执行订单（DDD）")
 @handle_api_exceptions
-async def execute_order(payload: dict = Body(default_factory=dict)):
+async def execute_order(
+    payload: dict = Body(default_factory=dict),
+    svc: PortfolioApplicationService = Depends(get_portfolio_app_service),
+):
     order_id = payload.get("order_id", "")
     current_price = float(payload.get("current_price", 0.0))
     current_date = payload.get("current_date", "")
@@ -43,7 +50,6 @@ async def execute_order(payload: dict = Body(default_factory=dict)):
     if not order_id or current_price <= 0:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: order_id/current_price")
 
-    svc = get_portfolio_app_service()
     result = svc.execute_order(
         order_id=order_id,
         current_price=current_price,
@@ -55,12 +61,14 @@ async def execute_order(payload: dict = Body(default_factory=dict)):
 
 @router.post("/orders/cancel", summary="撤销订单（DDD）")
 @handle_api_exceptions
-async def cancel_order(payload: dict = Body(default_factory=dict)):
+async def cancel_order(
+    payload: dict = Body(default_factory=dict),
+    svc: PortfolioApplicationService = Depends(get_portfolio_app_service),
+):
     order_id = payload.get("order_id", "")
     if not order_id:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: order_id")
 
-    svc = get_portfolio_app_service()
     result = svc.cancel_order(order_id=order_id)
     return api_success(result)
 
@@ -71,39 +79,42 @@ async def list_orders(
     code: str = "",
     status: str = "",
     limit: int = 100,
+    svc: PortfolioApplicationService = Depends(get_portfolio_app_service),
 ):
-    svc = get_portfolio_app_service()
     orders = svc.list_orders(code=code or None, status=status or None, limit=limit)
     return api_success({"orders": orders, "count": len(orders)})
 
 
 @router.get("/trades", summary="查询成交记录（DDD）")
 @handle_api_exceptions
-async def list_trades(code: str = "", limit: int = 100):
-    svc = get_portfolio_app_service()
+async def list_trades(
+    code: str = "",
+    limit: int = 100,
+    svc: PortfolioApplicationService = Depends(get_portfolio_app_service),
+):
     trades = svc.list_trades(code=code or None, limit=limit)
     return api_success({"trades": trades, "count": len(trades)})
 
 
 @router.get("/status", summary="组合状态（DDD）")
 @handle_api_exceptions
-async def portfolio_status():
-    svc = get_portfolio_app_service()
+async def portfolio_status(
+    svc: PortfolioApplicationService = Depends(get_portfolio_app_service),
+):
     status = svc.get_portfolio_status()
     return api_success(status)
 
 
 @router.get("/positions", summary="持仓明细列表（DDD）")
 @handle_api_exceptions
-async def list_positions():
+async def list_positions(
+    svc: PortfolioApplicationService = Depends(get_portfolio_app_service),
+    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+):
     """列出所有持仓明细（含实时市值，需 futu-api 快照）"""
-    svc = get_portfolio_app_service()
-
     # 尝试从 futu-api 拉取持仓股票的实时价格
     current_prices: dict[str, float] = {}
     try:
-        from presentation.deps import get_market_data_repository
-        repo = get_market_data_repository()
         if repo.is_futu_available():
             # 先获取持仓列表（不带价格），再批量拉快照
             positions = svc.list_positions()

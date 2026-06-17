@@ -193,7 +193,7 @@ frontend/src/
 - ❌ `shared/hooks/{useDomainReady,backendReadiness}.ts`
 - ❌ `shared/services/backendReadiness.ts`
 
-## 2. 8 个领域 = 后端 7 个 contexts + 1:1 镜像
+## 2. 8 个领域 = 后端 8 个 contexts 1:1 镜像
 
 | 前端 | 后端 | 1:1 |
 |---|---|---|
@@ -203,7 +203,7 @@ frontend/src/
 | `domains/backtest/` | `domains/backtest/` | ✅ |
 | `domains/portfolio/` | `domains/portfolio/` | ✅（v1 缺，v2 新增） |
 | `domains/monitor/` | `domains/alert/` | ✅（UX 命名差异） |
-| `domains/report/` | `domains/backtest/report.py` | ✅（UX 拆分） |
+| `domains/report/` | `domains/report/` | ✅（v2.7 独立域，v1 嵌入 backtest） |
 | `domains/risk/` | `domains/risk/` | ✅（v1 嵌入 strategy，v2 独立） |
 
 ## 3. V3 SmartWorkspace 三栏布局（URL 驱动）

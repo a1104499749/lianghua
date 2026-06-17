@@ -17,6 +17,8 @@ import type {
   FactorFullEvaluationRequest,
   FactorFullEvaluationResponse,
   FactorListResponse,
+  FactorNameRequest,
+  FactorNameResponse,
 } from '../types';
 
 export const factorApi = {
@@ -51,6 +53,15 @@ export const factorApi = {
       code: params.code,
       kline_type: params.kline_type ?? 'K_DAY',
       top_n: params.top_n ?? 5,
+    });
+  },
+
+  /** POST /factor/name — LLM 因子命名（Phase 7） */
+  async nameFactor(params: FactorNameRequest): Promise<FactorNameResponse> {
+    return apiClient.post<FactorNameResponse>('/factor/name', {
+      factor: params.factor,
+      code: params.code,
+      kline_type: params.kline_type ?? 'K_DAY',
     });
   },
 };
