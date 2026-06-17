@@ -6,18 +6,20 @@
  *
  * V3 组件（无向后兼容）：
  *   - WatchlistPanel: 自选股列表（LeftSidebar Section 1）
- *   - KLineChartContainer: K 线数据容器（对接 useKLineQuery）
+ *   - KLineChartContainer: K 线数据容器（对接 useKLineQuery + useFactorScore）
  *   - KLineChartArea: K 线图表区（CenterPanel KLineWorkspace RIGHT）
  *   - KLineToolbar: K 线工具栏（指标/周期/工具）
- *   - MarkerRenderer: markers 渲染器（纯逻辑组件）
+ *   - ResonanceBanner: 多周期共振信号横幅（v3.0 §5.2.3）
  *   - FeatureContent: market-data FeatureContent（CenterPanel Section 3）
  *   - SmartContextPanel: market-data SmartContext（RightPanel Section 2）
+ *
+ * 注：MarkerRenderer 已删除，markers 渲染由 engine/core/MarkerManager + MarkerProvider 模式接管（v3.0 §3.4.2）。
  */
 
 export { FeatureContent } from './FeatureContent';
 export { KLineChartArea } from './KLineChartArea';
 export { KLineChartContainer } from './KLineChartContainer';
 export { KLineToolbar } from './KLineToolbar';
-export { MarkerRenderer } from './MarkerRenderer';
+export { ResonanceBanner } from './ResonanceBanner';
 export { SmartContextPanel } from './SmartContextPanel';
 export { WatchlistPanel } from './WatchlistPanel';

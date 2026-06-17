@@ -5,18 +5,22 @@
  *   1. Fetch K-line data via useKLineQuery (talks to backend market_data)
  *   2. Resolve market config by stock code prefix (MarketRegistry)
  *   3. Bridge store-derived data (trade markers, indicator overlays) into Engine props
- *   4. Map crosshair updates back to UI state if needed
+ *   4. 接入因子评分数据流（v3.0 §7）：useFactorScore → FactorMarkerProvider
+ *   5. Map crosshair updates back to UI state if needed
  *
  * This is the ONLY component that knows about V2 stores. The Engine below
  * is pure rendering — no business coupling.
  */
 
 import { Skeleton } from '@shared/components/ui';
+import { useFactorScore } from '@domains/strategy';
+import { FactorMarkerProvider } from '@domains/strategy';
 import { AlertCircle } from 'lucide-react';
 import type React from 'react';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { KLineChartEngine } from '../engine/KLineChartEngine';
 import type { CrosshairUpdate, OverlayLine, TradeMarker } from '../engine/types';
+import type { MarkerProvider } from '../engine/core';
 import { useKLineQuery } from '../hooks/useKLineQuery';
 import { MarketRegistry } from '../markets/MarketRegistry';
 import type { ChartTypeVariant, KLineDataPoint } from '../types';
@@ -47,6 +51,8 @@ export interface KLineChartContainerProps {
   LoadingComponent?: React.ComponentType;
   /** Error placeholder. */
   ErrorComponent?: React.ComponentType<{ error: Error }>;
+  /** 是否启用因子评分 markers（默认 true） */
+  enableFactorScore?: boolean;
 }
 
 export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
@@ -61,6 +67,7 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   adjust = 'NONE',
   count = 240,
   onCrosshairUpdate,
+  enableFactorScore = true,
 }) => {
   // Resolve market config from stock code prefix (e.g. "SH." → ashare)
   const marketId = useMemo(() => {
@@ -74,6 +81,22 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   }, [code]);
 
   const query = useKLineQuery({ code, kline_type: period, start, end, adjust, count });
+
+  // 因子评分数据流（v3.0 §7）：useFactorScore → FactorMarkerProvider
+  const factorScoreQuery = useFactorScore(enableFactorScore ? code : null, period);
+  const factorProviderRef = useRef<FactorMarkerProvider>(new FactorMarkerProvider());
+
+  // 评分历史变化时更新 Provider
+  useEffect(() => {
+    const history = factorScoreQuery.data?.score_history ?? [];
+    factorProviderRef.current.setScoreHistory(history);
+  }, [factorScoreQuery.data]);
+
+  // 收集所有 MarkerProviders
+  const markerProviders: MarkerProvider[] = useMemo(() => {
+    if (!enableFactorScore) return [];
+    return [factorProviderRef.current];
+  }, [enableFactorScore]);
 
   if (query.isLoading) {
     return (
@@ -104,6 +127,7 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
       marketId={marketId}
       height={height}
       markers={tradeMarkers}
+      markerProviders={markerProviders}
       overlayLines={overlayLines}
       onCrosshairUpdate={onCrosshairUpdate}
     />

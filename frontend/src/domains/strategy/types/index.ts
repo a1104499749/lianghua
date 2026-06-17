@@ -72,3 +72,44 @@ export interface StrategyBacktestRequest {
 export interface StrategyBacktestResponse {
   [key: string]: unknown;
 }
+
+// ────────── 因子评分（signal API，v3.0 K 线中枢）──────────
+
+/** 因子评分方向 */
+export type FactorScoreDirection = 'buy' | 'sell' | 'neutral';
+
+/** 单根 K 线的因子评分 */
+export interface FactorScorePoint {
+  /** 时间键（与 K 线 time_key 对齐） */
+  time_key: string;
+  /** 评分 -10 ~ +10 */
+  score: number;
+  /** 方向 */
+  direction: FactorScoreDirection;
+}
+
+/** 最新评分详情（含因子统计） */
+export interface LatestFactorScore extends FactorScorePoint {
+  /** 参与评分的因子数量 */
+  factor_count: number;
+  /** 看多因子数量 */
+  positive_count: number;
+  /** 看空因子数量 */
+  negative_count: number;
+}
+
+/** 因子评分响应（GET /signal/score/{code}） */
+export interface FactorScoreResponse {
+  code: string;
+  kline_type: string;
+  /** 最新评分 */
+  latest_score: LatestFactorScore;
+  /** 最近 60 根 K 线评分历史 */
+  score_history: FactorScorePoint[];
+}
+
+/** 批量因子评分响应（POST /signal/score/batch） */
+export interface BatchFactorScoreResponse {
+  results: FactorScoreResponse[];
+  count: number;
+}

@@ -6,9 +6,10 @@
  *
  * 职责：
  *   - 渲染 K 线图（Lightweight Charts v5 Canvas）
- *   - 集成 MarkerRenderer（BFF 聚合 markers）
+ *   - 集成 BFF 聚合 markers（通过 KLineChartContainer → MarkerManager）
  *   - 集成 KLineToolbar（指标/周期/工具）
  *   - 集成 MarkerLegend（markers 图例）
+ *   - 集成 ResonanceBanner（多周期共振信号，v3.0 §5.2.3）
  *
  * 业务状态从 useKLineDataStore 获取（symbol/period/adjustment/indicators）。
  */
@@ -22,6 +23,7 @@ import { useMemo } from 'react';
 import { useKLineDataStore } from '../store/useKLineDataStore';
 import { KLineChartContainer } from './KLineChartContainer';
 import { KLineToolbar } from './KLineToolbar';
+import { ResonanceBanner } from './ResonanceBanner';
 
 export interface KLineChartAreaProps {
   /** 股票代码（覆盖 store 中的值） */
@@ -80,6 +82,9 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({ symbol, classNam
         </div>
         <KLineToolbar />
       </header>
+
+      {/* 多周期共振信号横幅（v3.0 §5.2.3） */}
+      <ResonanceBanner code={effectiveSymbol} />
 
       {/* K 线图主体 */}
       <div className="relative min-h-0 flex-1 overflow-hidden">

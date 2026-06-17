@@ -1,0 +1,85 @@
+/**
+ * FactorMarkerProvider — 因子评分 → K 线 markers 适配器
+ *
+ * 依据 docs/K线中枢/K线面板优化设计文档-v3.0.md §7 因子系统
+ * 依据 docs/K线中枢/K线面板优化设计文档-v3.0.md §3.4.2 MarkerManager
+ *
+ * 职责：
+ *   - 实现 MarkerProvider 接口，将 FactorScorePoint[] 转为 LWC SeriesMarker[]
+ *   - 评分阈值：|score| >= 5 才显示 marker（避免噪声）
+ *     · score >= 5  → belowBar + arrowUp + 绿色（看多）
+ *     · score <= -5 → aboveBar + arrowDown + 红色（看空）
+ *   - 中性评分（|score| < 5）不显示 marker
+ *
+ * 该 Provider 由 KLineChartContainer 实例化并注册到 MarkerManager。
+ */
+import type { SeriesMarker, Time } from 'lightweight-charts';
+
+import type { MarkerProvider } from '@domains/market-data';
+import { toLwcTime } from '@domains/market-data/utils/toLwcTime';
+import type { FactorScorePoint } from '../types';
+
+/** 显示阈值：|score| >= 阈值才显示 marker */
+const SCORE_THRESHOLD = 5;
+
+/** 因子评分 marker 颜色（与 MARKER_SOURCE_CONFIG.factor 一致） */
+const COLOR_BULLISH = '#22c55e'; // 看多：绿
+const COLOR_BEARISH = '#ef4444'; // 看空：红
+
+/**
+ * 将单个 FactorScorePoint 转换为 LWC SeriesMarker
+ *
+ * @returns SeriesMarker 或 null（中性评分不显示）
+ */
+export function factorScoreToMarker(point: FactorScorePoint): SeriesMarker<Time> | null {
+  const { score, time_key, direction } = point;
+
+  // 中性评分不显示
+  if (Math.abs(score) < SCORE_THRESHOLD) return null;
+
+  const isBullish = score >= SCORE_THRESHOLD || direction === 'buy';
+  const text = `${isBullish ? '↑' : '↓'}${score > 0 ? '+' : ''}${score.toFixed(1)}`;
+
+  return {
+    time: toLwcTime(time_key) as Time,
+    position: isBullish ? 'belowBar' : 'aboveBar',
+    color: isBullish ? COLOR_BULLISH : COLOR_BEARISH,
+    shape: isBullish ? 'arrowUp' : 'arrowDown',
+    text,
+  };
+}
+
+/**
+ * 因子评分 MarkerProvider 实现
+ *
+ * 用法：
+ *   const provider = new FactorMarkerProvider();
+ *   provider.setScoreHistory(scoreHistory);
+ *   markerManager.register(provider);
+ *   // 评分更新后：
+ *   provider.setScoreHistory(newHistory);
+ *   markerManager.updateProvider('factor');
+ */
+export class FactorMarkerProvider implements MarkerProvider {
+  readonly id = 'factor';
+  readonly priority = 10; // 因子信号优先级较高（数字小靠前）
+  private scoreHistory: FactorScorePoint[] = [];
+
+  /** 更新评分历史（来自 useFactorScore hook 的 data.score_history） */
+  setScoreHistory(history: FactorScorePoint[]): void {
+    this.scoreHistory = history ?? [];
+  }
+
+  /** 返回当前 markers（已转 LWC 格式，已过滤中性评分） */
+  getMarkers(): SeriesMarker<Time>[] {
+    const markers: SeriesMarker<Time>[] = [];
+    for (const point of this.scoreHistory) {
+      const marker = factorScoreToMarker(point);
+      if (marker) markers.push(marker);
+    }
+    return markers;
+  }
+
+  /** 点击 marker 回调（暂未实现，预留接口） */
+  onClick?(_time: Time, _providerId: string, _originalData: unknown): void;
+}

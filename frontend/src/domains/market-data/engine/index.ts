@@ -6,3 +6,4 @@ export type {
   OverlayLine,
   TradeMarker,
 } from './types';
+export * from './core';

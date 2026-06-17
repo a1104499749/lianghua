@@ -12,7 +12,7 @@ import sys
 import math
 import logging
 import importlib
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import numpy as np
 import pandas as pd

@@ -1,42 +1,40 @@
 /**
- * KLineChartEngine - Pure lightweight-charts rendering kernel.
+ * KLineChartEngine - Pure lightweight-charts rendering kernel (v3.0 重构版)
  *
- * Architecture:
- *   - Single createChart() instance
- *   - Pane 0: Main chart (candlestick + overlay indicators + volume)
- *   - Pane 1+: Independent indicator panes (MACD, RSI, etc.)
- *   - Native crosshair/timeScale sync across all panes
+ * 依据 docs/K线中枢/K线面板优化设计文档-v3.0.md §3.4.1
  *
- * This Engine is INTENTIONALLY STORE-AGNOSTIC. It does NOT import:
- *   - useTradeStore / useNoteStore / useEventStore / useRiskStore
- *   - any orval-generated hook
- *   - any business domain state
+ * 架构（Manager 模式）：
+ *   - ChartCore: chart 实例创建/配置/销毁
+ *   - MainSeriesManager: 主图 series（Candlestick/Line/...）
+ *   - VolumeManager: 成交量副图
+ *   - OverlayManager: 叠加线（MA/BOLL/因子值时序）
+ *   - MarkerManager: 统一 markers（createSeriesMarkers v5 API + MarkerProvider 注册）
+ *   - CrosshairManager: 十字光标订阅
  *
- * All data dependencies are passed in as props. The Container layer
- * (`components/KLineChartContainer.tsx`) is responsible for bridging
- * V2 stores to these pure props.
+ * Engine 是 INTENTIONALLY STORE-AGNOSTIC，不 import 任何业务 store。
+ * Container 层负责桥接 V2 stores 到纯 props。
+ *
+ * Markers 通道（v3.0 §3.4.2）：
+ *   - `markers: TradeMarker[]` — V2 风格交易 markers（内部转 TradeMarkerProvider）
+ *   - `markerProviders: MarkerProvider[]` — v3.0 风格领域 Provider（factor/strategy/...）
+ *   - 两通道合并到 MarkerManager 统一管理
  */
 
-import {
-  CrosshairMode,
-  createChart,
-  HistogramSeries,
-  type IChartApi,
-  LineSeries,
-  type MouseEventParams,
-  type Time,
-} from 'lightweight-charts';
+import { CrosshairMode } from 'lightweight-charts';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { ChartTypeRegistry } from '../adapters';
 import { MarketRegistry } from '../markets/MarketRegistry';
-import { toLwcTime } from '../utils/toLwcTime';
-import type { CrosshairUpdate, KLineChartEngineProps } from './types';
-
-// 关键：从 barrel `../adapters` 导入会触发 ./adapters/index.ts 内的 side-effect
-// 7 个 adapter 类的自注册。若直接 import 'ChartTypeRegistry'（只拿类），
-// barrel 不会执行，注册表为空 → "No adapter registered for chart type 'candlestick'"。
-// 依据：docs/技术栈升级-2026-06-16.md §4.3 (regression test)
+import {
+  ChartCore,
+  CrosshairManager,
+  MainSeriesManager,
+  MarkerManager,
+  OverlayManager,
+  TradeMarkerProvider,
+  VolumeManager,
+} from './core';
+import type { KLineChartEngineProps } from './types';
 
 export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   data,
@@ -45,120 +43,125 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   width,
   height = 500,
   markers = [],
+  markerProviders = [],
   overlayLines = [],
   onCrosshairUpdate,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const chartRef = useRef<IChartApi | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Initialize chart once
+  // Manager 实例（useRef 保持跨渲染稳定）
+  const chartCoreRef = useRef<ChartCore>(new ChartCore());
+  const mainSeriesMgrRef = useRef<MainSeriesManager>(new MainSeriesManager());
+  const volumeMgrRef = useRef<VolumeManager>(new VolumeManager());
+  const overlayMgrRef = useRef<OverlayManager>(new OverlayManager());
+  const crosshairMgrRef = useRef<CrosshairManager>(new CrosshairManager());
+  const markerMgrRef = useRef<MarkerManager>(new MarkerManager());
+  // V2 风格 trade markers 的内置 Provider
+  const tradeProviderRef = useRef<TradeMarkerProvider>(new TradeMarkerProvider());
+  // 已注册的外部 Provider IDs（用于增量更新）
+  const registeredProviderIdsRef = useRef<Set<string>>(new Set());
+
+  // 初始化 chart（仅 marketId/height/width 变化时重建）
   useEffect(() => {
     if (!containerRef.current) return;
     try {
       const market = MarketRegistry.getAll().find((m) => m.id === marketId) ?? MarketRegistry.getDefault();
-      const adapter = ChartTypeRegistry.get(chartType);
-      const chart = createChart(containerRef.current, {
-        layout: {
-          background: { color: market.colors.bgColor },
-          textColor: market.colors.textMain,
-        },
-        grid: {
-          vertLines: { color: market.colors.gridColor },
-          horzLines: { color: market.colors.gridColor },
-        },
-        crosshair: { mode: CrosshairMode.Normal },
-        rightPriceScale: { borderColor: market.colors.gridColor },
-        timeScale: { borderColor: market.colors.gridColor, timeVisible: true, secondsVisible: false },
+      const chart = chartCoreRef.current.attach(containerRef.current, {
         width: width ?? containerRef.current.clientWidth,
         height,
-        ...(adapter.chartOptionsOverrides ?? {}),
+        bgColor: market.colors.bgColor,
+        textColor: market.colors.textMain,
+        gridColor: market.colors.gridColor,
+        crosshairMode: CrosshairMode.Magnet, // 修复 U1：默认 Magnet
       });
-      chartRef.current = chart;
 
-      // Wire crosshair
+      // 挂载 CrosshairManager
       if (onCrosshairUpdate) {
-        chart.subscribeCrosshairMove((param: MouseEventParams) => {
-          const update: CrosshairUpdate = {
-            time: param.time as string | number | null,
-            price: (param.point?.y ?? null) as number | null,
-          };
-          if (param.seriesData) {
-            const seriesArr = Object.values(param.seriesData);
-            const first = seriesArr[0] as Record<string, number> | undefined;
-            if (first) {
-              if ('open' in first) update.open = first.open;
-              if ('high' in first) update.high = first.high;
-              if ('low' in first) update.low = first.low;
-              if ('close' in first) update.close = first.close;
-            }
-          }
-          onCrosshairUpdate(update);
-        });
+        crosshairMgrRef.current.attach(chart, onCrosshairUpdate);
       }
 
       return () => {
-        chart.remove();
-        chartRef.current = null;
+        crosshairMgrRef.current.detach();
+        markerMgrRef.current.detach();
+        registeredProviderIdsRef.current.clear();
+        overlayMgrRef.current.detach();
+        volumeMgrRef.current.detach();
+        mainSeriesMgrRef.current.detach();
+        chartCoreRef.current.detach();
       };
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [marketId, height, width]); // intentionally excluding chartType/data: re-mounted via separate effect
+  }, [marketId, height, width, onCrosshairUpdate]);
 
-  // Re-render when chart type or data changes
+  // 数据/图表类型/overlay/markers 变化时更新（不重建 chart）
   useEffect(() => {
-    const chart = chartRef.current;
+    const chart = chartCoreRef.current.get();
     if (!chart) return;
     try {
+      const market = MarketRegistry.getAll().find((m) => m.id === marketId) ?? MarketRegistry.getDefault();
       const adapter = ChartTypeRegistry.get(chartType);
-      const series = adapter.createSeries(chart, adapter.transform(data));
 
-      // Volume histogram
+      // 主图 series（切换类型时复用 chart 实例，修复 B7/U12：不再 key 强刷）
+      const series = mainSeriesMgrRef.current.attach(chart, adapter, data);
+
+      // 修复 B9：按市场配置应用涨跌色（Candlestick 类型才需要）
+      // A股红涨绿跌，HK/US 绿涨红跌
+      if (chartType === 'candlestick' || chartType === 'heikin_ashi' || chartType === 'hollow_candle') {
+        (series as unknown as {
+          applyOptions: (opts: Record<string, unknown>) => void;
+        }).applyOptions({
+          upColor: market.colors.up,
+          downColor: market.colors.down,
+          borderUpColor: market.colors.up,
+          borderDownColor: market.colors.down,
+          wickUpColor: market.colors.up,
+          wickDownColor: market.colors.down,
+        });
+      }
+
+      // 成交量副图
       if (adapter.showVolume) {
-        const market = MarketRegistry.getAll().find((m) => m.id === marketId) ?? MarketRegistry.getDefault();
-        const volSeries = chart.addSeries(HistogramSeries, {
-          priceFormat: { type: 'volume' },
-          priceScaleId: 'volume',
-          color: market.colors.volumeUp,
+        volumeMgrRef.current.attach(chart, data, {
+          volumeUp: market.colors.volumeUp,
+          volumeDown: market.colors.volumeDown,
         });
-        volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
-        volSeries.setData(
-          data.map((d) => ({
-            time: toLwcTime(d.time_key) as Time,
-            value: d.volume,
-            color: d.close >= d.open ? market.colors.volumeUp : market.colors.volumeDown,
-          })),
-        );
+      } else {
+        volumeMgrRef.current.detach();
       }
 
-      // Overlay lines
-      for (const line of overlayLines) {
-        const olSeries = chart.addSeries(LineSeries, {
-          color: line.color,
-          lineWidth: (line.lineWidth ?? 1) as 1,
-        });
-        olSeries.setData(line.data.map((p) => ({ time: toLwcTime(p.time) as Time, value: p.value })));
+      // 叠加线（增量更新，不重建 chart）
+      overlayMgrRef.current.attach(chart);
+      overlayMgrRef.current.setLines(overlayLines);
+
+      // Markers（v3.0 §3.4.2：MarkerManager + MarkerProvider 统一管理）
+      markerMgrRef.current.attach(series);
+
+      // 1. 注册/更新内置 TradeMarkerProvider（V2 风格 tradeMarkers）
+      tradeProviderRef.current.setMarkers(markers);
+      if (!registeredProviderIdsRef.current.has(tradeProviderRef.current.id)) {
+        markerMgrRef.current.register(tradeProviderRef.current);
+        registeredProviderIdsRef.current.add(tradeProviderRef.current.id);
+      } else {
+        markerMgrRef.current.updateProvider(tradeProviderRef.current.id);
       }
 
-      // Trade markers (set on the main series)
-      if (markers.length > 0 && 'setMarkers' in series) {
-        (series as unknown as { setMarkers: (m: unknown[]) => void }).setMarkers(
-          markers.map((m) => ({
-            time: toLwcTime(m.time) as Time,
-            position: m.side === 'BUY' ? 'belowBar' : 'aboveBar',
-            color: m.side === 'BUY' ? '#22c55e' : '#ef4444',
-            shape: m.side === 'BUY' ? 'arrowUp' : 'arrowDown',
-            text: m.note ?? `${m.side} ${m.quantity}`,
-          })),
-        );
+      // 2. 注册/更新外部 MarkerProviders（factor/strategy/...）
+      for (const provider of markerProviders) {
+        if (!registeredProviderIdsRef.current.has(provider.id)) {
+          markerMgrRef.current.register(provider);
+          registeredProviderIdsRef.current.add(provider.id);
+        } else {
+          markerMgrRef.current.updateProvider(provider.id);
+        }
       }
 
       chart.timeScale().fitContent();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [chartType, data, overlayLines, markers, marketId]);
+  }, [chartType, data, overlayLines, markers, markerProviders, marketId]);
 
   if (error) {
     return (

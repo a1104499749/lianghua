@@ -5,12 +5,14 @@
  *   - KLineDataPoint[]: the raw backend data
  *   - ChartTypeVariant: which chart type to render
  *   - markers[] / overlayLines[] / independentResults[]: pre-computed decorations
+ *   - markerProviders[]: v3.0 风格领域 Provider（factor/strategy/...）
  *   - onCrosshairUpdate: pure-data callback (no trade/note/event coupling)
  *
  * The Container layer (`components/KLineChartContainer.tsx`) bridges V2 stores
  * (useTradeStore, useNoteStore) into these pure props. This is the heart of
  * the Engine/Container split.
  */
+import type { MarkerProvider } from './core';
 import type { ChartTypeVariant, IndicatorType, KLineDataPoint } from '../types';
 
 /** A trade marker to overlay on the chart (buy/sell arrows). */
@@ -55,7 +57,10 @@ export interface KLineChartEngineProps {
   marketId: 'ashare' | 'hkstock' | 'usstock';
   width?: number;
   height?: number;
+  /** V2 风格交易 markers（内部转 TradeMarkerProvider） */
   markers?: TradeMarker[];
+  /** v3.0 风格领域 MarkerProvider（factor/strategy/portfolio/risk/...） */
+  markerProviders?: MarkerProvider[];
   overlayLines?: OverlayLine[];
   independentResults?: IndependentResult[];
   onCrosshairUpdate?: (u: CrosshairUpdate) => void;

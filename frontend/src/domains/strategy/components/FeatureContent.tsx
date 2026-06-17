@@ -1,85 +1,238 @@
 /**
- * FeatureContent — strategy 领域 FeatureContent（骨架接口）
+ * FeatureContent — strategy 领域 FeatureContent
  *
  * 依据 docs/ui/10_UI线框设计_SmartWorkspace_v3.md §9.3
  *
  * 内容：策略编辑与信号生成面板
- *   - 策略列表（名称/状态/胜率/最近信号）
- *   - 信号生成器（条件/参数/预览）
- *   - 批量操作（新建/回测/导出/订阅）
+ *   - 策略列表（名称/参数/操作）
+ *   - 信号生成器（选择策略 → 生成信号 → 显示信号统计）
+ *   - 信号规则列表（useSignalRules）
  *
- * 状态：骨架接口，待后续 Phase 实现
+ * 数据层：useStrategyList + useGenerateSignals + useSignalRules + useSignalStats
  */
 
 import type { FeatureContentProps } from '@shared/config/featureContentRegistry';
 import { cn } from '@shared/utils/cn';
-import { Workflow } from 'lucide-react';
+import { Loader2, Play, Workflow } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  useGenerateSignals,
+  useSignalRules,
+  useSignalStats,
+  useStrategyList,
+} from '../hooks';
+import { useStrategyStore } from '../store/useStrategyStore';
 
 export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
+  const [selectedStrategy, setSelectedStrategy] = useState<string | null>(null);
+  const [signalResult, setSignalResult] = useState<Record<string, number> | null>(null);
+
+  // 数据层
+  const { data: strategyList, isLoading: strategiesLoading, error: strategiesError } = useStrategyList();
+  const { data: rulesData } = useSignalRules();
+  const { data: statsData } = useSignalStats();
+  const generateSignalsMutation = useGenerateSignals();
+
+  const klineType = useStrategyStore((s) => s.klineType);
+
+  // 策略列表
+  const strategies = useMemo(() => strategyList?.strategies ?? [], [strategyList]);
+
+  // 信号统计
+  const stats = useMemo(() => {
+    if (!statsData || typeof statsData !== 'object') return null;
+    const s = statsData as Record<string, unknown>;
+    return {
+      total: (s.total as number) ?? 0,
+      buy: (s.buy as number) ?? 0,
+      sell: (s.sell as number) ?? 0,
+    };
+  }, [statsData]);
+
+  // 信号规则
+  const rules = useMemo(() => {
+    if (!rulesData || typeof rulesData !== 'object') return [];
+    const d = rulesData as { rules?: unknown[] };
+    return Array.isArray(d.rules) ? d.rules : [];
+  }, [rulesData]);
+
+  // 生成信号
+  const handleGenerateSignals = (strategyName: string) => {
+    if (!symbol) return;
+    setSelectedStrategy(strategyName);
+    setSignalResult(null);
+    generateSignalsMutation.mutate(
+      { code: symbol, strategy: strategyName, kline_type: klineType },
+      {
+        onSuccess: (data) => {
+          setSignalResult(data.signals ?? {});
+        },
+      },
+    );
+  };
+
+  // 信号统计（买入/卖出/观望）
+  const signalStats = useMemo(() => {
+    if (!signalResult) return null;
+    const values = Object.values(signalResult);
+    return {
+      buy: values.filter((v) => v === 1).length,
+      sell: values.filter((v) => v === -1).length,
+      hold: values.filter((v) => v === 0).length,
+      total: values.length,
+    };
+  }, [signalResult]);
+
   return (
     <div className="flex h-auto w-full flex-col gap-2 p-2">
       <div className="flex items-center gap-2 rounded-md border border-border bg-deep-space/40 p-2">
         <Workflow className="h-4 w-4 text-quantum-cyan" />
         <div className="flex flex-col">
           <span className="font-display text-xs font-semibold">策略编辑与信号</span>
-          <span className="font-mono text-[10px] text-text-secondary">当前股票：{symbol} · 12 策略</span>
+          <span className="font-mono text-[10px] text-text-secondary">
+            当前股票：{symbol} · {strategies.length} 策略
+          </span>
         </div>
       </div>
 
-      {/* 策略列表骨架 */}
+      {/* 信号统计概览 */}
+      {stats && (
+        <section className="rounded-md border border-border bg-deep-space/40 p-2">
+          <div className="mb-1 flex items-center justify-between border-b border-border pb-1">
+            <span className="font-display text-[10px] font-semibold text-text-secondary">信号统计</span>
+            <span className="font-mono text-[9px] text-text-secondary">总计 {stats.total}</span>
+          </div>
+          <div className="grid grid-cols-3 gap-1.5 font-mono text-[10px]">
+            <div className="rounded bg-up/10 px-1.5 py-1 text-center text-up">
+              买入 {stats.buy}
+            </div>
+            <div className="rounded bg-down/10 px-1.5 py-1 text-center text-down">
+              卖出 {stats.sell}
+            </div>
+            <div className="rounded bg-white/5 px-1.5 py-1 text-center text-text-secondary">
+              观望 {Math.max(0, stats.total - stats.buy - stats.sell)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 策略列表 */}
       <section className="rounded-md border border-border bg-deep-space/40 p-2">
         <div className="mb-1.5 flex items-center justify-between border-b border-border pb-1">
           <span className="font-display text-[10px] font-semibold text-text-secondary">策略列表</span>
-          <span className="font-mono text-[9px] text-text-secondary">运行中 8 / 暂停 4</span>
+          <span className="font-mono text-[9px] text-text-secondary">{strategies.length} 个</span>
         </div>
-        <div className="flex flex-col gap-1">
-          {[
-            { name: '双均线金叉', status: '运行', win: 0.62, signal: '买入 2h前' },
-            { name: 'RSI 超卖反弹', status: '运行', win: 0.55, signal: '观望' },
-            { name: '突破前高', status: '暂停', win: 0.48, signal: '卖出 1d前' },
-            { name: '量价齐升', status: '运行', win: 0.71, signal: '买入 30m前' },
-          ].map((s) => (
-            <div
-              key={s.name}
-              className="flex items-center justify-between rounded bg-deep-space-2/40 px-2 py-1 font-mono text-[10px]"
-            >
-              <span className="text-text-primary">{s.name}</span>
-              <span
-                className={cn(
-                  s.status === '运行'
-                    ? 'rounded bg-quantum-cyan/20 px-1 text-quantum-cyan'
-                    : 'rounded bg-white/10 px-1 text-text-secondary',
-                )}
-              >
-                {s.status}
-              </span>
-              <span className={cn(s.win >= 0.5 ? 'color-up' : 'color-down')}>{(s.win * 100).toFixed(0)}%</span>
-              <span className="text-text-secondary">{s.signal}</span>
-            </div>
-          ))}
-        </div>
+
+        {strategiesLoading ? (
+          <div className="flex items-center justify-center py-4 text-text-secondary">
+            <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
+            <span className="text-[10px]">加载策略列表...</span>
+          </div>
+        ) : strategiesError ? (
+          <div className="py-4 text-center text-[10px] text-down">
+            加载失败：{strategiesError instanceof Error ? strategiesError.message : '未知错误'}
+          </div>
+        ) : strategies.length === 0 ? (
+          <div className="py-4 text-center text-[10px] text-text-secondary">暂无策略</div>
+        ) : (
+          <div className="flex max-h-48 flex-col gap-1 overflow-y-auto">
+            {strategies.map((s) => {
+              const isSelected = selectedStrategy === s.name;
+              const isGenerating = isSelected && generateSignalsMutation.isPending;
+              return (
+                <div
+                  key={s.name}
+                  className={cn(
+                    'flex items-center justify-between rounded bg-deep-space-2/40 px-2 py-1 font-mono text-[10px]',
+                    isSelected && 'border border-quantum-cyan/40',
+                  )}
+                >
+                  <div className="flex flex-1 flex-col">
+                    <span className="text-text-primary">{s.name}</span>
+                    {s.description && (
+                      <span className="text-[9px] text-text-secondary">{s.description}</span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleGenerateSignals(s.name)}
+                    disabled={isGenerating || !symbol}
+                    className="flex items-center gap-0.5 rounded border border-border px-1.5 py-0.5 text-[9px] text-text-secondary transition-colors hover:border-quantum-cyan/50 hover:text-quantum-cyan disabled:opacity-50"
+                    title="生成信号"
+                  >
+                    {isGenerating ? (
+                      <Loader2 className="h-2 w-2 animate-spin" />
+                    ) : (
+                      <Play className="h-2 w-2" />
+                    )}
+                    信号
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
-      {/* 信号生成器骨架 */}
-      <section className="rounded-md border border-border bg-deep-space/40 p-2">
-        <h3 className="mb-1.5 font-display text-[10px] font-semibold text-text-secondary">信号生成器</h3>
-        <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
-          {['MA(5,20)', 'RSI(14,30,70)', 'MACD(12,26,9)'].map((cond) => (
-            <span
-              key={cond}
-              className="rounded border border-border bg-deep-space-2/40 px-1.5 py-0.5 text-text-secondary"
-            >
-              {cond}
+      {/* 信号生成结果 */}
+      {signalStats && (
+        <section className="rounded-md border border-quantum-cyan/30 bg-quantum-cyan/5 p-2">
+          <div className="mb-1 flex items-center justify-between border-b border-quantum-cyan/20 pb-1">
+            <span className="font-display text-[10px] font-semibold text-quantum-cyan">
+              信号结果 · {selectedStrategy}
             </span>
-          ))}
-          <button
-            type="button"
-            className="rounded border border-dashed border-border px-1.5 py-0.5 text-text-secondary hover:text-quantum-cyan"
-          >
-            + 条件
-          </button>
-        </div>
-      </section>
+            <span className="font-mono text-[9px] text-text-secondary">{signalStats.total} 根 K 线</span>
+          </div>
+          <div className="grid grid-cols-3 gap-1.5 font-mono text-[10px]">
+            <div className="rounded bg-up/10 px-1.5 py-1 text-center text-up">
+              买入 {signalStats.buy}
+            </div>
+            <div className="rounded bg-down/10 px-1.5 py-1 text-center text-down">
+              卖出 {signalStats.sell}
+            </div>
+            <div className="rounded bg-white/5 px-1.5 py-1 text-center text-text-secondary">
+              观望 {signalStats.hold}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 信号规则列表 */}
+      {rules.length > 0 && (
+        <section className="rounded-md border border-border bg-deep-space/40 p-2">
+          <div className="mb-1.5 flex items-center justify-between border-b border-border pb-1">
+            <span className="font-display text-[10px] font-semibold text-text-secondary">信号规则</span>
+            <span className="font-mono text-[9px] text-text-secondary">{rules.length} 条</span>
+          </div>
+          <div className="flex max-h-32 flex-col gap-1 overflow-y-auto">
+            {rules.map((rule, idx) => {
+              const r = rule as { id?: string; name?: string; direction?: string };
+              return (
+                <div
+                  key={r.id ?? idx}
+                  className="flex items-center justify-between rounded bg-deep-space-2/40 px-2 py-1 font-mono text-[10px]"
+                >
+                  <span className="text-text-primary">{r.name ?? r.id ?? `规则 ${idx + 1}`}</span>
+                  {r.direction && (
+                    <span
+                      className={cn(
+                        'rounded px-1 text-[9px]',
+                        r.direction === 'buy'
+                          ? 'bg-up/20 text-up'
+                          : r.direction === 'sell'
+                            ? 'bg-down/20 text-down'
+                            : 'bg-white/10 text-text-secondary',
+                      )}
+                    >
+                      {r.direction}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* 批量操作 */}
       <div className="flex flex-wrap gap-1.5">
