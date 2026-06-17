@@ -96,6 +96,15 @@ def _get_sqlite_repo(name: str):
     elif name == "portfolio_order":
         from infrastructure.portfolio.repositories import SQLiteOrderRepository
         repo = SQLiteOrderRepository(db_path=os.path.join(data_dir, "portfolio.db"))
+    elif name == "portfolio_position":
+        from infrastructure.portfolio.repositories import SQLitePositionRepository
+        repo = SQLitePositionRepository(db_path=os.path.join(data_dir, "portfolio.db"))
+    elif name == "portfolio_trade":
+        from infrastructure.portfolio.repositories import SQLiteTradeRepository
+        repo = SQLiteTradeRepository(db_path=os.path.join(data_dir, "portfolio.db"))
+    elif name == "portfolio_cash":
+        from infrastructure.portfolio.repositories import SQLiteCashRepository
+        repo = SQLiteCashRepository(db_path=os.path.join(data_dir, "portfolio.db"))
     elif name == "alert":
         from infrastructure.alert.repositories import SQLiteAlertRepository
         repo = SQLiteAlertRepository(db_path=os.path.join(data_dir, "alerts.db"))
@@ -156,12 +165,20 @@ def get_backtest_app_service():
 
 
 def get_portfolio_app_service():
-    """组合（模拟交易）应用服务（注入 SQLiteOrderRepository 持久化订单）"""
+    """组合（模拟交易）应用服务（注入 4 个 SQLite 仓储持久化订单/持仓/成交/资金）"""
     if "portfolio" not in _app_services:
         from applications.portfolio.services import PortfolioApplicationService
-        _app_services["portfolio"] = PortfolioApplicationService()
-        # 注：PortfolioService 内部维护内存订单/持仓/资金，SQLiteOrderRepository 用于订单持久化
-        # 完整持久化（Position/Trade/Cash）见 Phase B3
+        from domains.portfolio.services import PortfolioService
+        portfolio_service = PortfolioService(
+            order_repo=_get_sqlite_repo("portfolio_order"),
+            position_repo=_get_sqlite_repo("portfolio_position"),
+            trade_repo=_get_sqlite_repo("portfolio_trade"),
+            cash_repo=_get_sqlite_repo("portfolio_cash"),
+            initial_cash=1_000_000,
+        )
+        _app_services["portfolio"] = PortfolioApplicationService(
+            portfolio_service=portfolio_service,
+        )
     return _app_services["portfolio"]
 
 

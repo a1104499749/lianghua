@@ -5,4 +5,4 @@
  * 所有 API 调用走 @shared/services/apiClient（自动解包 envelope）
  */
 
-export {};
+export { strategyApi } from './strategyApi';

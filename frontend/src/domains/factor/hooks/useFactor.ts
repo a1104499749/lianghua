@@ -1,0 +1,61 @@
+/**
+ * useFactor — 因子 React Query hooks
+ *
+ * 依据 docs/API架构升级/前端DDD架构与各领域设计-v2.md §6
+ * 对应后端 backend/presentation/api/v1/factors.py
+ */
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { factorApi } from '../services/factorApi';
+import type {
+  BestFactorsRequest,
+  FactorEvaluateRequest,
+  FactorFullEvaluationRequest,
+} from '../types';
+
+/** 因子列表 Query（无依赖，可全局缓存） */
+export function useFactorList() {
+  return useQuery({
+    queryKey: ['factor', 'list'],
+    queryFn: () => factorApi.listFactors(),
+    staleTime: 5 * 60_000, // 因子列表稳定，5 分钟内不重新拉取
+    gcTime: 30 * 60_000,
+    retry: 1,
+  });
+}
+
+/** 单因子评价 Mutation（按需触发，结果缓存到 queryClient） */
+export function useFactorEvaluate() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (params: FactorEvaluateRequest) => factorApi.evaluate(params),
+    onSuccess: (data, variables) => {
+      qc.setQueryData(
+        ['factor', 'evaluate', variables.code, variables.factor, variables.forward_days ?? 5],
+        data,
+      );
+    },
+  });
+}
+
+/** 批量因子评价 Mutation */
+export function useFactorFullEvaluation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (params: FactorFullEvaluationRequest) => factorApi.fullEvaluation(params),
+    onSuccess: (data, variables) => {
+      qc.setQueryData(['factor', 'full_evaluation', variables.code, variables.factors], data);
+    },
+  });
+}
+
+/** 最优因子 Mutation */
+export function useBestFactors() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (params: BestFactorsRequest) => factorApi.bestFactors(params),
+    onSuccess: (data, variables) => {
+      qc.setQueryData(['factor', 'best', variables.code, variables.top_n ?? 5], data);
+    },
+  });
+}

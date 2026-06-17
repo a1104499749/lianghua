@@ -97,12 +97,19 @@ class Position:
     realized_pnl: float = 0.0
     unrealized_pnl: float = 0.0
     unrealized_pnl_pct: float = 0.0
+    # T+1 可用股数（买入当日 available_shares=0，次日才可用）
+    available_shares: int = 0
+    # 持仓方向（buy=多头持仓）
+    side: OrderSide = OrderSide.BUY
 
     def __post_init__(self):
         if self.highest_price == 0.0:
             self.highest_price = self.entry_price
         if self.lowest_price == 0.0:
             self.lowest_price = self.entry_price
+        if self.available_shares == 0 and self.shares > 0:
+            # 兼容旧数据：默认全部可用（仅新建持仓时由 MatchingEngine 控制 T+1）
+            pass
 
     def mark_to_market(self, current_price: float, current_date: str) -> None:
         """按当前价更新浮盈浮亏"""

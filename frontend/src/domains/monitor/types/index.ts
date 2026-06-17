@@ -1,7 +1,133 @@
 /**
- * 监控 领域类型定义桶出口
+ * 监控（告警）领域类型定义
  *
  * 依据 docs/API架构升级/前端DDD架构与各领域设计-v2.md §6
+ * 对应后端 backend/presentation/api/v1/alerts.py
+ *
+ * 前端领域名 monitor ↔ 后端领域名 alert
  */
 
-export {};
+/** 告警规则类型 */
+export type AlertRuleType =
+  | 'price_above'
+  | 'price_below'
+  | 'pct_change'
+  | 'volume_spike'
+  | 'rsi_overbought'
+  | 'rsi_oversold'
+  | 'macd_cross';
+
+/** 告警规则（POST /alert/rules 创建 / GET /alert/rules 查询） */
+export interface AlertRule {
+  /** 规则 ID（后端生成） */
+  rule_id?: string;
+  /** 股票代码 */
+  code: string;
+  /** 规则类型 */
+  rule_type: AlertRuleType;
+  /** 规则名 */
+  rule_name: string;
+  /** 阈值（具体含义由 rule_type 决定） */
+  threshold: number;
+  /** 是否启用 */
+  enabled: boolean;
+  /** 创建时间 ISO */
+  created_at?: string;
+  /** 触发后通知渠道 */
+  notify_channels?: string[];
+  /** 备注 */
+  description?: string;
+}
+
+/** 创建告警规则请求（POST /alert/rules） */
+export type CreateAlertRuleRequest = AlertRule;
+
+/** 告警规则列表响应（GET /alert/rules） */
+export interface AlertRuleListResponse {
+  rules: AlertRule[];
+  count: number;
+}
+
+/** 告警日志（GET /alert/logs 元素） */
+export interface AlertLog {
+  /** 日志 ID */
+  log_id?: string;
+  /** 规则 ID */
+  rule_id: string;
+  /** 规则名 */
+  rule_name: string;
+  /** 股票代码 */
+  code: string;
+  /** 触发时间 ISO */
+  trigger_time: string;
+  /** 触发时的价格 */
+  trigger_price?: number;
+  /** 触发时的指标值 */
+  trigger_value?: number;
+  /** 触发数据快照 */
+  trigger_data?: Record<string, unknown>;
+  /** 是否已读 */
+  read?: boolean;
+}
+
+/** 告警日志列表响应（GET /alert/logs） */
+export interface AlertLogListResponse {
+  logs: AlertLog[];
+  count: number;
+}
+
+/** 告警统计（GET /alert/stats） */
+export interface AlertStats {
+  /** 规则总数 */
+  total_rules: number;
+  /** 启用规则数 */
+  enabled_rules: number;
+  /** 今日触发数 */
+  today_triggers: number;
+  /** 累计触发数 */
+  total_triggers: number;
+  /** 按规则类型分布 */
+  by_type?: Record<string, number>;
+  /** 按股票分布 */
+  by_code?: Record<string, number>;
+  [key: string]: unknown;
+}
+
+/** 异常类型 */
+export type AnomalyType =
+  | 'price_spike'
+  | 'volume_spike'
+  | 'gap_up'
+  | 'gap_down'
+  | 'trend_break'
+  | 'volatility_clustering';
+
+/** 异常检测结果项（POST /alert/anomaly/detect 元素） */
+export interface AnomalyItem {
+  /** 异常类型 */
+  type: AnomalyType;
+  /** 股票代码 */
+  code: string;
+  /** 发生时间 */
+  time: string;
+  /** 异常值 */
+  value: number;
+  /** 基准值（用于对比） */
+  baseline?: number;
+  /** 异常得分（0-1） */
+  score?: number;
+  /** 描述 */
+  description?: string;
+}
+
+/** 异常检测请求（POST /alert/anomaly/detect） */
+export interface DetectAnomalyRequest {
+  code: string;
+  kline_type?: string;
+}
+
+/** 异常检测响应（POST /alert/anomaly/detect） */
+export interface DetectAnomalyResponse {
+  anomalies: AnomalyItem[];
+  count: number;
+}

@@ -216,3 +216,241 @@ class SQLiteOrderRepository:
             commission=r["commission"],
             stamp_tax=r["stamp_tax"],
         )
+
+
+class SQLitePositionRepository:
+    """SQLite 持仓仓储（v2.7 Phase B3）"""
+
+    def __init__(self, db_path: str = "data/portfolio.db"):
+        self.db_path = db_path
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+        self._init_schema()
+
+    def _init_schema(self) -> None:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.executescript("""
+                CREATE TABLE IF NOT EXISTS positions (
+                    code TEXT PRIMARY KEY,
+                    name TEXT NOT NULL DEFAULT '',
+                    shares INTEGER NOT NULL,
+                    entry_price REAL NOT NULL,
+                    entry_date TEXT NOT NULL,
+                    current_price REAL DEFAULT 0.0,
+                    highest_price REAL DEFAULT 0.0,
+                    lowest_price REAL DEFAULT 0.0,
+                    holding_days INTEGER DEFAULT 0,
+                    realized_pnl REAL DEFAULT 0.0,
+                    unrealized_pnl REAL DEFAULT 0.0,
+                    unrealized_pnl_pct REAL DEFAULT 0.0,
+                    available_shares INTEGER DEFAULT 0,
+                    side TEXT NOT NULL DEFAULT 'buy'
+                );
+                CREATE INDEX IF NOT EXISTS idx_positions_code ON positions(code);
+            """)
+            conn.commit()
+
+    def save(self, position: Position) -> None:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO positions "
+                "(code, name, shares, entry_price, entry_date, current_price, "
+                "highest_price, lowest_price, holding_days, realized_pnl, "
+                "unrealized_pnl, unrealized_pnl_pct, available_shares, side) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    position.code, position.name, position.shares,
+                    position.entry_price, position.entry_date,
+                    position.current_price, position.highest_price,
+                    position.lowest_price, position.holding_days,
+                    position.realized_pnl, position.unrealized_pnl,
+                    position.unrealized_pnl_pct, position.available_shares,
+                    position.side.value,
+                ),
+            )
+            conn.commit()
+
+    def get(self, code: str) -> Optional[Position]:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            row = conn.execute(
+                "SELECT * FROM positions WHERE code=?", (code,)
+            ).fetchone()
+        if row is None:
+            return None
+        return self._row_to_position(row)
+
+    def list(self) -> List[Position]:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute("SELECT * FROM positions ORDER BY code").fetchall()
+        return [self._row_to_position(r) for r in rows]
+
+    def update(self, position: Position) -> None:
+        self.save(position)
+
+    def delete(self, code: str) -> bool:
+        with sqlite3.connect(self.db_path) as conn:
+            cur = conn.execute("DELETE FROM positions WHERE code=?", (code,))
+            conn.commit()
+            return cur.rowcount > 0
+
+    @staticmethod
+    def _row_to_position(r: sqlite3.Row) -> Position:
+        return Position(
+            code=r["code"],
+            name=r["name"],
+            shares=r["shares"],
+            entry_price=r["entry_price"],
+            entry_date=r["entry_date"],
+            current_price=r["current_price"],
+            highest_price=r["highest_price"],
+            lowest_price=r["lowest_price"],
+            holding_days=r["holding_days"],
+            realized_pnl=r["realized_pnl"],
+            unrealized_pnl=r["unrealized_pnl"],
+            unrealized_pnl_pct=r["unrealized_pnl_pct"],
+            available_shares=r["available_shares"],
+            side=OrderSide(r["side"]),
+        )
+
+
+class SQLiteTradeRepository:
+    """SQLite 成交记录仓储（v2.7 Phase B3）"""
+
+    def __init__(self, db_path: str = "data/portfolio.db"):
+        self.db_path = db_path
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+        self._init_schema()
+
+    def _init_schema(self) -> None:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.executescript("""
+                CREATE TABLE IF NOT EXISTS trades (
+                    trade_id TEXT PRIMARY KEY,
+                    order_id TEXT NOT NULL,
+                    code TEXT NOT NULL,
+                    side TEXT NOT NULL,
+                    price REAL NOT NULL,
+                    shares INTEGER NOT NULL,
+                    timestamp TEXT NOT NULL,
+                    commission REAL DEFAULT 0.0,
+                    stamp_tax REAL DEFAULT 0.0,
+                    transfer_fee REAL DEFAULT 0.0,
+                    cash_flow REAL DEFAULT 0.0
+                );
+                CREATE INDEX IF NOT EXISTS idx_trades_code ON trades(code);
+                CREATE INDEX IF NOT EXISTS idx_trades_order_id ON trades(order_id);
+                CREATE INDEX IF NOT EXISTS idx_trades_timestamp ON trades(timestamp);
+            """)
+            conn.commit()
+
+    def save(self, trade: Trade) -> None:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO trades "
+                "(trade_id, order_id, code, side, price, shares, timestamp, "
+                "commission, stamp_tax, transfer_fee, cash_flow) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    trade.trade_id, trade.order_id, trade.code,
+                    trade.side.value, trade.price, trade.shares,
+                    trade.timestamp, trade.commission, trade.stamp_tax,
+                    trade.transfer_fee, trade.cash_flow,
+                ),
+            )
+            conn.commit()
+
+    def list(
+        self,
+        code: Optional[str] = None,
+        order_id: Optional[str] = None,
+        limit: int = 100,
+    ) -> List[Trade]:
+        query = "SELECT * FROM trades"
+        conditions = []
+        params: list = []
+        if code is not None:
+            conditions.append("code=?")
+            params.append(code)
+        if order_id is not None:
+            conditions.append("order_id=?")
+            params.append(order_id)
+        if conditions:
+            query += " WHERE " + " AND ".join(conditions)
+        query += " ORDER BY timestamp DESC LIMIT ?"
+        params.append(limit)
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(query, params).fetchall()
+        return [self._row_to_trade(r) for r in rows]
+
+    @staticmethod
+    def _row_to_trade(r: sqlite3.Row) -> Trade:
+        return Trade(
+            trade_id=r["trade_id"],
+            order_id=r["order_id"],
+            code=r["code"],
+            side=OrderSide(r["side"]),
+            price=r["price"],
+            shares=r["shares"],
+            timestamp=r["timestamp"],
+            commission=r["commission"],
+            stamp_tax=r["stamp_tax"],
+            transfer_fee=r["transfer_fee"],
+            cash_flow=r["cash_flow"],
+        )
+
+
+class SQLiteCashRepository:
+    """SQLite 资金账户仓储（v2.7 Phase B3）
+
+    单行表：id=1 存储 Cash 快照。
+    """
+
+    def __init__(self, db_path: str = "data/portfolio.db", initial_cash: float = 1_000_000):
+        self.db_path = db_path
+        self.initial_cash = initial_cash
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+        self._init_schema()
+
+    def _init_schema(self) -> None:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.executescript("""
+                CREATE TABLE IF NOT EXISTS cash (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    available REAL NOT NULL,
+                    frozen REAL NOT NULL,
+                    total REAL NOT NULL,
+                    updated_at TEXT DEFAULT (datetime('now'))
+                );
+            """)
+            # 首次初始化：插入默认行
+            cur = conn.execute("SELECT COUNT(*) FROM cash")
+            if cur.fetchone()[0] == 0:
+                conn.execute(
+                    "INSERT INTO cash (id, available, frozen, total) VALUES (1, ?, 0, ?)",
+                    (self.initial_cash, self.initial_cash),
+                )
+            conn.commit()
+
+    def load(self) -> Cash:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            row = conn.execute("SELECT * FROM cash WHERE id=1").fetchone()
+        if row is None:
+            # 兜底（不应发生，_init_schema 已插入）
+            return Cash(available=self.initial_cash, frozen=0.0, total=self.initial_cash)
+        return Cash(
+            available=row["available"],
+            frozen=row["frozen"],
+            total=row["total"],
+        )
+
+    def save(self, cash: Cash) -> None:
+        cash._sync_total()
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                "UPDATE cash SET available=?, frozen=?, total=?, updated_at=datetime('now') WHERE id=1",
+                (cash.available, cash.frozen, cash.total),
+            )
+            conn.commit()

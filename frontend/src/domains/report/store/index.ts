@@ -5,4 +5,4 @@
  * 业务状态落 domains/{x}/store/（不放 useGlobalStore）
  */
 
-export {};
+export { useReportStore } from './useReportStore';

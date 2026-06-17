@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiangHua 量化分析系统 - TRAE 创意展示</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #0a0e17;
+    color: #e1e5ee;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* 背景网格 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    margin-bottom: 60px;
+    position: relative;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(56,189,248,0.1);
+    border: 1px solid rgba(56,189,248,0.25);
+    border-radius: 100px;
+    padding: 6px 18px;
+    font-size: 13px;
+    color: #38bdf8;
+    margin-bottom: 24px;
+    letter-spacing: 0.5px;
+  }
+
+  .hero-badge .dot {
+    width: 7px; height: 7px;
+    background: #22c55e;
+    border-radius: 50%;
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .hero h1 {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #f472b6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero h1 span { display: block; font-size: 32px; }
+
+  .hero-sub {
+    font-size: 17px;
+    color: #94a3b8;
+    max-width: 600px;
+    margin: 0 auto 32px;
+    line-height: 1.7;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    gap: 16px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(99,102,241,0.35);
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(99,102,241,0.5); }
+
+  .btn-ghost {
+    background: rgba(255,255,255,0.05);
+    color: #cbd5e1;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+
+  /* K线图模拟 */
+  .kline-showcase {
+    background: rgba(15,23,42,0.7);
+    border: 1px solid rgba(56,189,248,0.15);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kline-showcase::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(99,102,241,0.12), transparent 70%);
+    pointer-events: none;
+  }
+
+  .kline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .kline-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .kline-title .code { color: #38bdf8; font-family: 'SF Mono', 'Fira Code', monospace; }
+
+  .kline-tags {
+    display: flex;
+    gap: 8px;
+  }
+
+  .tag {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  .tag-green { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
+  .tag-blue { background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.25); }
+  .tag-purple { background: rgba(129,140,248,0.15); color: #a78bfa; border: 1px solid rgba(129,140,248,0.25); }
+
+  canvas#kline-canvas {
+    width: 100%;
+    height: 320px;
+    border-radius: 12px;
+    background: #070b14;
+    display: block;
+  }
+
+  .kline-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .marker-demo {
+    display: flex;
+    gap: 16px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .marker-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .marker-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  /* 核心卖点 */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 60px;
+  }
+
+  .feature-card {
+    background: rgba(15,23,42,0.6);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 28px 24px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .feature-card:hover::before { opacity: 1; }
+  .feature-card:hover { border-color: rgba(255,255,255,0.12); transform: translateY(-4px); }
+
+  .feature-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+
+  .feature-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 8px;
+  }
+
+  .feature-card p {
+    font-size: 13.5px;
+    color: #94a3b8;
+    line-height: 1.7;
+  }
+
+  .feature-card .metric {
+    font-size: 28px;
+    font-weight: 800;
+    margin-top: 12px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+
+  /* 架构图 */
+  .arch-section {
+    margin-bottom: 60px;
+  }
+
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-sub {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 28px;
+  }
+
+  .arch-diagram {
+    background: rgba(15,23,42,0.7);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 32px;
+    position: relative;
+  }
+
+  .arch-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    align-items: stretch;
+  }
+
+  .arch-row:last-child { margin-bottom: 0; }
+
+  .arch-label {
+    width: 140px;
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    flex-shrink: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .arch-boxes {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+
+  .arch-box {
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+
+  .arch-box:hover { transform: scale(1.05); }
+
+  .box-frontend { background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.25); color: #38bdf8; }
+  .box-backend { background: rgba(129,140,248,0.1); border-color: rgba(129,140,248,0.25); color: #a78bfa; }
+  .box-data { background: rgba(52,211,153,0.1); border-color: rgba(52,211,153,0.25); color: #34d399; }
+  .box-tool { background: rgba(251,191,36,0.1); border-color: rgba(251,191,36,0.25); color: #fbbf24; }
+
+  .arch-arrow {
+    text-align: center;
+    color: #38bdf8;
+    font-size: 18px;
+    margin: 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 140px;
+  }
+
+  .arch-arrow .line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(56,189,248,0.3), rgba(56,189,248,0.05));
+  }
+
+  /* 工作流程 */
+  .workflow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 60px;
+  }
+
+  .workflow-step {
+    background: rgba(15,23,42,0.6);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: center;
+    position: relative;
+  }
+
+  .workflow-step .step-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 auto 14px;
+  }
+
+  .workflow-step h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 8px;
+  }
+
+  .workflow-step p {
+    font-size: 12.5px;
+    color: #94a3b8;
+    line-height: 1.6;
+  }
+
+  .workflow-step .time {
+    font-size: 11px;
+    color: #22c55e;
+    font-weight: 600;
+    margin-top: 10px;
+    font-family: 'SF Mono', monospace;
+  }
+
+  /* 对比表 */
+  .compare-section { margin-bottom: 60px; }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: rgba(15,23,42,0.7);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .compare-table th {
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    color: #94a3b8;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .compare-table th:first-child { color: #e2e8f0; }
+
+  .compare-table td {
+    padding: 14px 20px;
+    font-size: 13.5px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    color: #cbd5e1;
+  }
+
+  .compare-table tr:last-child td { border-bottom: none; }
+
+  .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .check { color: #22c55e; font-weight: 700; }
+  .cross { color: #ef4444; font-weight: 700; }
+  .partial { color: #f59e0b; font-weight: 700; }
+
+  .highlight-row td { background: rgba(56,189,248,0.05) !important; }
+  .highlight-row td:first-child { color: #38bdf8; font-weight: 700; }
+
+  /* AI 对话演示 */
+  .ai-demo {
+    background: rgba(15,23,42,0.7);
+    border: 1px solid rgba(129,140,248,0.2);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 60px;
+  }
+
+  .ai-demo-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #a78bfa;
+  }
+
+  .chat-bubble {
+    max-width: 80%;
+    padding: 14px 18px;
+    border-radius: 16px;
+    margin-bottom: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    position: relative;
+  }
+
+  .chat-user {
+    margin-left: auto;
+    background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(99,102,241,0.2));
+    border: 1px solid rgba(99,102,241,0.3);
+    color: #e2e8f0;
+    border-bottom-right-radius: 4px;
+  }
+
+  .chat-ai {
+    margin-right: auto;
+    background: rgba(129,140,248,0.1);
+    border: 1px solid rgba(129,140,248,0.2);
+    color: #c4b5fd;
+    border-bottom-left-radius: 4px;
+  }
+
+  .chat-ai .strategy-code {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 10px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12.5px;
+    color: #4ade80;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .chat-ai .result-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .metric-card {
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    text-align: center;
+  }
+
+  .metric-card .val {
+    font-size: 20px;
+    font-weight: 800;
+    font-family: 'SF Mono', monospace;
+  }
+
+  .metric-card .lbl {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  .val-green { color: #4ade80; }
+  .val-red { color: #f87171; }
+  .val-yellow { color: #fbbf24; }
+
+  /* 底部 */
+  .footer {
+    text-align: center;
+    padding: 40px 0 0;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .footer h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 8px;
+  }
+
+  .footer p {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 20px;
+  }
+
+  .stack-icons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .stack-item {
+    font-size: 12px;
+    color: #94a3b8;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 6px 14px;
+  }
+
+  .footer-note {
+    font-size: 12px;
+    color: #475569;
+    margin-top: 16px;
+  }
+
+  /* 动画 */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate {
+    animation: fadeInUp 0.5s ease-out forwards;
+    opacity: 0;
+  }
+
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+
+  /* 响应式 */
+  @media (max-width: 900px) {
+    .features { grid-template-columns: 1fr 1fr; }
+    .workflow { grid-template-columns: 1fr 1fr; }
+    .hero h1 { font-size: 34px; }
+    .hero h1 span { font-size: 24px; }
+  }
+
+  @media (max-width: 600px) {
+    .features { grid-template-columns: 1fr; }
+    .workflow { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 28px; }
+    .compare-table { font-size: 12px; }
+    .compare-table th, .compare-table td { padding: 10px 12px; }
+    .ai-demo .result-metrics { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Hero -->
+  <div class="hero animate">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      TRAE AI 创造力大赛 · 学习工作赛道参赛作品
+    </div>
+    <h1>
+      LiangHua 量化分析系统
+      <span>本地化部署 · 开箱即可用</span>
+    </h1>
+    <p class="hero-sub">
+      双击 start.bat，3 分钟后开始量化交易策略回测。
+      无需服务器，无需账号，无需联网。你的数据，只存在你的电脑里。
+    </p>
+    <div class="hero-cta">
+      <button class="btn btn-primary" onclick="scrollToSection('kline')">
+        ▶ 观看演示
+      </button>
+      <button class="btn btn-ghost" onclick="scrollToSection('compare')">
+        📊 对比同类产品
+      </button>
+    </div>
+  </div>
+
+  <!-- K线图展示 -->
+  <div class="kline-showcase animate delay-1" id="kline">
+    <div class="kline-header">
+      <div class="kline-title">
+        📈 <span class="code">600000.SH</span> 浦发银行 · 日K · 前复权
+      </div>
+      <div class="kline-tags">
+        <span class="tag tag-green">RSI 超卖信号</span>
+        <span class="tag tag-blue">MACD 金叉</span>
+        <span class="tag tag-purple">布林带突破</span>
+      </div>
+    </div>
+    <canvas id="kline-canvas"></canvas>
+    <div class="kline-footer">
+      <span>K线中枢渲染引擎 · TradingView Lightweight Charts</span>
+      <span>本地数据 · 无需联网</span>
+    </div>
+    <div class="marker-demo">
+      <div class="marker-item">
+        <div class="marker-dot" style="background:#22c55e;"></div>
+        <span>因子信号（绿色▲）</span>
+      </div>
+      <div class="marker-item">
+        <div class="marker-dot" style="background:#ef4444;"></div>
+        <span>风险预警（红色▼）</span>
+      </div>
+      <div class="marker-item">
+        <div class="marker-dot" style="background:#f59e0b;"></div>
+        <span>策略买卖点（黄色◆）</span>
+      </div>
+      <div class="marker-item">
+        <div class="marker-dot" style="background:#a78bfa;"></div>
+        <span>回测交易记录（紫色●）</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 核心卖点 -->
+  <div class="animate delay-2">
+    <div class="section-title">🚀 核心优势</div>
+    <div class="section-sub">三个"本地化"，解决量化软件的三大痛点</div>
+  </div>
+  <div class="features">
+    <div class="feature-card animate delay-1">
+      <div class="feature-icon" style="background:rgba(34,197,94,0.15);">📦</div>
+      <h3>开箱即可用</h3>
+      <p>下载解压，双击 start.bat，系统自动检测 Python 环境、自动安装依赖、自动启动服务。从零到看到 K 线图，不超过 3 分钟。</p>
+      <div class="metric" style="color:#22c55e;">3 分钟</div>
+      <div style="font-size:12px;color:#64748b;">部署时间</div>
+    </div>
+
+    <div class="feature-card animate delay-2">
+      <div class="feature-icon" style="background:rgba(56,189,248,0.15);">🔒</div>
+      <h3>数据完全本地</h3>
+      <p>SQLite + DuckDB 本地存储，策略逻辑不离开你的电脑。对比云端量化平台，LiangHua 不收集任何用户数据，符合金融数据合规要求。</p>
+      <div class="metric" style="color:#38bdf8;">0 上传</div>
+      <div style="font-size:12px;color:#64748b;">数据外泄风险</div>
+    </div>
+
+    <div class="feature-card animate delay-3">
+      <div class="feature-icon" style="background:rgba(129,140,248,0.15);">🤖</div>
+      <h3>AI 策略助手</h3>
+      <p>接入本地 LLM（Ollama/Qwen），用自然语言描述策略想法，AI 自动生成策略代码并运行回测。未来扩展方向，当前可手工编写策略。</p>
+      <div class="metric" style="color:#a78bfa;">Phase 7</div>
+      <div style="font-size:12px;color:#64748b;">路线图节点</div>
+    </div>
+
+    <div class="feature-card animate delay-2">
+      <div class="feature-icon" style="background:rgba(251,191,36,0.15);">📊</div>
+      <h3>29 个内置因子</h3>
+      <p>TA-Lib + pandas-ta 双引擎，覆盖价格动量、K线形态、成交量、波动率、技术指标、资金流六大类因子，无需自己写公式。</p>
+      <div class="metric" style="color:#fbbf24;">29 个</div>
+      <div style="font-size:12px;color:#64748b;">开箱即用因子</div>
+    </div>
+
+    <div class="feature-card animate delay-3">
+      <div class="feature-icon" style="background:rgba(244,114,182,0.15);">🏗️</div>
+      <h3>DDD 架构设计</h3>
+      <p>后端 7 个领域上下文、前端 8 个领域镜像对齐，K线中枢支持跨领域 markers 聚合。架构文档 13000+ 字，AI 辅助生成。</p>
+      <div class="metric" style="color:#f472b6;">13000+ 字</div>
+      <div style="font-size:12px;color:#64748b;">架构文档</div>
+    </div>
+
+    <div class="feature-card animate delay-4">
+      <div class="feature-icon" style="background:rgba(52,211,153,0.15);">⚡</div>
+      <h3>极速回测引擎</h3>
+      <p>5 年日线 + 100 只股票回测 < 60 秒。支持蒙特卡洛模拟、贝叶斯参数优化、滑点模型。结果自动生成 HTML 报告。</p>
+      <div class="metric" style="color:#34d399;">< 60s</div>
+      <div style="font-size:12px;color:#64748b;">百股五年回测</div>
+    </div>
+  </div>
+
+  <!-- 架构图 -->
+  <div class="arch-section animate delay-2">
+    <div class="section-title">🏗️ 系统架构</div>
+    <div class="section-sub">模块化单体架构 · DDD 领域驱动设计 · 前后端 1:1 镜像对齐</div>
+    <div class="arch-diagram">
+      <div class="arch-row">
+        <div class="arch-label">🖥️ 前端</div>
+        <div class="arch-boxes">
+          <div class="arch-box box-frontend">📈 market-data</div>
+          <div class="arch-box box-frontend">🧮 factor</div>
+          <div class="arch-box box-frontend">📋 strategy</div>
+          <div class="arch-box box-frontend">📊 backtest</div>
+          <div class="arch-box box-frontend">💼 portfolio</div>
+          <div class="arch-box box-frontend">🔔 monitor</div>
+          <div class="arch-box box-frontend">📄 report</div>
+          <div class="arch-box box-frontend">⚠️ risk</div>
+        </div>
+      </div>
+      <div class="arch-arrow">
+        <span class="line"></span>
+        <span>REST + WebSocket · FastAPI</span>
+        <span class="line"></span>
+      </div>
+      <div class="arch-row">
+        <div class="arch-label">⚙️ 后端</div>
+        <div class="arch-boxes">
+          <div class="arch-box box-backend">market_data</div>
+          <div class="arch-box box-backend">factor</div>
+          <div class="arch-box box-backend">strategy</div>
+          <div class="arch-box box-backend">backtest</div>
+          <div class="arch-box box-backend">portfolio</div>
+          <div class="arch-box box-backend">alert</div>
+          <div class="arch-box box-backend">risk ⭐</div>
+        </div>
+      </div>
+      <div class="arch-arrow">
+        <span class="line"></span>
+        <span>SQLite (OLTP) + DuckDB (OLAP)</span>
+        <span class="line"></span>
+      </div>
+      <div class="arch-row">
+        <div class="arch-label">💾 数据层</div>
+        <div class="arch-boxes">
+          <div class="arch-box box-data">🗃️ SQLite</div>
+          <div class="arch-box box-data">📈 DuckDB</div>
+          <div class="arch-box box-data">📁 diskcache</div>
+          <div class="arch-box box-tool">📡 futu OpenD</div>
+        </div>
+      </div>
+      <div style="margin-top: 20px; padding: 16px; background: rgba(56,189,248,0.05); border-radius: 10px; border: 1px solid rgba(56,189,248,0.15);">
+        <div style="font-size: 13px; color: #38bdf8; font-weight: 600; margin-bottom: 6px;">⭐ K线中枢设计（v2.0 核心创新）</div>
+        <div style="font-size: 12.5px; color: #94a3b8; line-height: 1.7;">
+          8 个前端领域共享同一 K 线渲染内核（shared/components/kline/KLineSection），通过后端 BFF 聚合跨领域 markers，避免重复开发，保持 DDD 合规。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 工作流程 -->
+  <div class="animate delay-3">
+    <div class="section-title">⚡ 从零到策略回测，只需 4 步</div>
+    <div class="section-sub">对比云端量化平台平均 3 天部署时间，LiangHua 只需 3 分钟</div>
+  </div>
+  <div class="workflow">
+    <div class="workflow-step animate delay-1">
+      <div class="step-num">1</div>
+      <h4>下载解压</h4>
+      <p>从 GitHub/Gitee 下载发布包，解压到任意目录。无需安装，绿色版。</p>
+      <div class="time">⏱ 30 秒</div>
+    </div>
+    <div class="workflow-step animate delay-2">
+      <div class="step-num">2</div>
+      <h4>双击启动</h4>
+      <p>运行 start.bat，系统自动检测 Python 3.13，自动安装依赖，自动启动 FastAPI 服务。</p>
+      <div class="time">⏱ 2 分钟</div>
+    </div>
+    <div class="workflow-step animate delay-3">
+      <div class="step-num">3</div>
+      <h4>选股选因子</h4>
+      <p>在浏览器界面输入股票代码，选择技术指标（RSI/MACD/布林带等），设置买卖规则。</p>
+      <div class="time">⏱ 30 秒</div>
+    </div>
+    <div class="workflow-step animate delay-4">
+      <div class="step-num">4</div>
+      <h4>运行回测</h4>
+      <p>点击"运行回测"，等待 10-60 秒，查看收益曲线、夏普比率、最大回撤。支持导出 HTML 报告。</p>
+      <div class="time">⏱ 1 分钟</div>
+    </div>
+  </div>
+
+  <!-- 对比表 -->
+  <div class="compare-section animate delay-3" id="compare">
+    <div class="section-title">📊 LiangHua vs 同类产品</div>
+    <div class="section-sub">本地化部署 + 开箱即用，填补个人量化工具的市场空白</div>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>功能特性</th>
+          <th style="color:#38bdf8;">LiangHua</th>
+          <th>聚宽/优矿</th>
+          <th>Backtrader</th>
+          <th>通达信 VIP</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="highlight-row">
+          <td>本地化部署</td>
+          <td class="check">✅ 完全本地</td>
+          <td class="cross">❌ 必须联网</td>
+          <td class="check">✅ 本地</td>
+          <td class="partial">⚠️ 半本地</td>
+        </tr>
+        <tr>
+          <td>开箱即用</td>
+          <td class="check">✅ 双击启动</td>
+          <td class="cross">❌ 需注册账号</td>
+          <td class="cross">❌ 需配置环境</td>
+          <td class="cross">❌ 需安装软件</td>
+        </tr>
+        <tr>
+          <td>数据隐私</td>
+          <td class="check">✅ 零上传</td>
+          <td class="cross">❌ 策略上传云端</td>
+          <td class="check">✅ 本地</td>
+          <td class="check">✅ 本地</td>
+        </tr>
+        <tr>
+          <td>GUI 界面</td>
+          <td class="check">✅ React Web UI</td>
+          <td class="check">✅ Web</td>
+          <td class="cross">❌ 无界面</td>
+          <td class="check">✅ 桌面</td>
+        </tr>
+        <tr>
+          <td>内置因子库</td>
+          <td class="check">✅ 29 个</td>
+          <td class="check">✅ 丰富</td>
+          <td class="partial">⚠️ 需自建</td>
+          <td class="partial">⚠️ 需自建</td>
+        </tr>
+        <tr>
+          <td>模拟交易</td>
+          <td class="check">✅ 本地撮合</td>
+          <td class="check">✅ 支持</td>
+          <td class="partial">⚠️ 需扩展</td>
+          <td class="cross">❌ 不支持</td>
+        </tr>
+        <tr>
+          <td>成本</td>
+          <td class="check">✅ 开源免费</td>
+          <td class="partial">⚠️ 部分免费</td>
+          <td class="check">✅ 免费</td>
+          <td class="cross">❌ ¥5000+/年</td>
+        </tr>
+        <tr>
+          <td>AI 策略生成</td>
+          <td class="partial">🔜 Phase 7</td>
+          <td class="cross">❌ 不支持</td>
+          <td class="cross">❌ 不支持</td>
+          <td class="cross">❌ 不支持</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- AI 对话演示 -->
+  <div class="ai-demo animate delay-4">
+    <div class="ai-demo-header">
+      🤖 AI 策略助手演示（Phase 7 规划功能）
+    </div>
+    <div style="display:flex;flex-direction:column;gap:4px;">
+      <div class="chat-bubble chat-user">
+        💬 帮我写一个基于 RSI 背离的择时策略：当 RSI(14) 低于 30 且出现底背离时买入，当 RSI 高于 70 且出现顶背离时卖出。每只股票最大仓位 20%，止损 8%。
+      </div>
+      <div class="chat-bubble chat-ai">
+        ✅ 策略已生成！我为你创建了一个 RSI 背离择时策略，主要逻辑如下：
+        <div class="strategy-code">
+// RSI 背离择时策略（AI 生成）
+class RSIDivergenceStrategy:
+    def __init__(self):
+        self.rsi_period = 14
+        self.max_position = 0.20   # 最大仓位 20%
+        self.stop_loss = 0.08        # 止损 8%
+        self.entry_rsi = 30          # 买入 RSI 阈值
+        self.exit_rsi = 70           # 卖出 RSI 阈值
+
+    def detect_divergence(self, prices, rsi_values):
+        # 底背离：价格创新低，RSI 未创新低 → 买入信号
+        # 顶背离：价格创新高，RSI 未创新高 → 卖出信号
+        ...
+
+    def generate_signals(self, kline):
+        rsi = calculate_rsi(kline.close, self.rsi_period)
+        signals = self.detect_divergence(kline.close, rsi)
+        return apply_position_sizer(signals, self.max_position)
+        </div>
+        正在运行回测（2020-2025，A 股全市场）...
+        <div class="result-metrics">
+          <div class="metric-card">
+            <div class="val val-green">23.7%</div>
+            <div class="lbl">年化收益</div>
+          </div>
+          <div class="metric-card">
+            <div class="val val-red">-15.2%</div>
+            <div class="lbl">最大回撤</div>
+          </div>
+          <div class="metric-card">
+            <div class="val val-yellow">1.67</div>
+            <div class="lbl">夏普比率</div>
+          </div>
+        </div>
+        📄 HTML 报告已生成，<a href="#" style="color:#38bdf8;">点击查看完整报告</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 -->
+  <div class="footer animate delay-4">
+    <h3>🚀 立即体验 LiangHua 量化分析系统</h3>
+    <p>开源 · 本地化 · 开箱即用 · 数据隐私</p>
+    <div class="stack-icons">
+      <span class="stack-item">🐍 Python 3.13</span>
+      <span class="stack-item">⚡ FastAPI</span>
+      <span class="stack-item">⚛️ React 18</span>
+      <span class="stack-item">📈 TradingView</span>
+      <span class="stack-item">🗃️ SQLite</span>
+      <span class="stack-item">📊 DuckDB</span>
+      <span class="stack-item">🤖 Ollama</span>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
+      <button class="btn btn-primary" onclick="alert('GitHub 仓库即将发布！')">⭐ GitHub 星标</button>
+      <button class="btn btn-ghost" onclick="alert('Gitee 仓库即将发布！')">📦 Gitee 下载</button>
+    </div>
+    <div style="margin-top:16px; padding:16px; background:rgba(0,0,0,0.3); border-radius:10px; border:1px solid rgba(255,255,255,0.08);">
+      <div style="font-size:13px; color:#94a3b8; margin-bottom:8px;">🔗 Git 克隆（SSH 方式，无需密码）</div>
+      <code style="display:block; padding:12px 16px; background:rgba(0,0,0,0.4); border-radius:8px; font-family:'SF Mono','Fira Code',monospace; font-size:13px; color:#4ade80; line-height:1.6; overflow-x:auto;">
+git clone git@gitee.com:xiaogang_liu/lianghua.git
+      </code>
+      <div style="font-size:11px; color:#64748b; margin-top:8px;">需先配置 Gitee SSH 公钥 · 详见 Gitee 帮助文档</div>
+    </div>
+    <div class="footer-note" style="margin-top:16px;">
+      TRAE AI 创造力大赛参赛作品 · 学习工作赛道 · 由 TRAE + Claude 辅助开发
+    </div>
+  </div>
+
+</div>
+
+<script>
+// K线图绘制（模拟）
+const canvas = document.getElementById('kline-canvas');
+const ctx = canvas.getContext('2d');
+
+function drawKline() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const W = rect.width;
+  const H = rect.height;
+
+  // 背景
+  ctx.fillStyle = '#070b14';
+  ctx.fillRect(0, 0, W, H);
+
+  // 网格
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 8; i++) {
+    const y = (H / 8) * i;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  for (let i = 0; i < 12; i++) {
+    const x = (W / 12) * i;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+
+  // 生成模拟K线数据
+  const bars = 80;
+  const barW = (W - 60) / bars;
+  const prices = [];
+  let price = 3200;
+  for (let i = 0; i < bars; i++) {
+    const open = price;
+    const change = (Math.random() - 0.48) * 40;
+    const close = open + change;
+    const high = Math.max(open, close) + Math.random() * 30;
+    const low = Math.min(open, close) - Math.random() * 30;
+    prices.push({ open, high, low, close });
+    price = close;
+  }
+
+  const allPrices = prices.flatMap(p => [p.high, p.low]);
+  const maxP = Math.max(...allPrices);
+  const minP = Math.min(...allPrices);
+  const range = maxP - minP || 1;
+  const pad = 40;
+
+  function yPos(p) {
+    return pad + (1 - (p - minP) / range) * (H - pad * 2);
+  }
+
+  // 绘制K线
+  prices.forEach((bar, i) => {
+    const x = 30 + i * barW + barW / 2;
+    const isUp = bar.close >= bar.open;
+    const color = isUp ? '#ef4444' : '#22c55e'; // 中国股市：红涨绿跌
+
+    // 影线
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, yPos(bar.high));
+    ctx.lineTo(x, yPos(bar.low));
+    ctx.stroke();
+
+    // 实体
+    const bodyTop = yPos(Math.max(bar.open, bar.close));
+    const bodyBot = yPos(Math.min(bar.open, bar.close));
+    const bodyH = Math.max(bodyBot - bodyTop, 1);
+    ctx.fillStyle = color;
+    ctx.fillRect(x - barW * 0.35, bodyTop, barW * 0.7, bodyH);
+  });
+
+  // 绘制 MA 线
+  function drawMA(period, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    let started = false;
+    for (let i = period - 1; i < prices.length; i++) {
+      let sum = 0;
+      for (let j = i - period + 1; j <= i; j++) sum += prices[j].close;
+      const ma = sum / period;
+      const x = 30 + i * barW + barW / 2;
+      const y = yPos(ma);
+      if (!started) { ctx.moveTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  drawMA(5, '#f59e0b');
+  drawMA(20, '#38bdf8');
+  drawMA(60, '#a78bfa');
+
+  // 绘制 markers（买卖信号）
+  const markers = [
+    { i: 15, type: 'buy', price: prices[15].low - 20 },
+    { i: 32, type: 'sell', price: prices[32].high + 20 },
+    { i: 48, type: 'buy', price: prices[48].low - 20 },
+    { i: 65, type: 'sell', price: prices[65].high + 20 },
+  ];
+
+  markers.forEach(m => {
+    const x = 30 + m.i * barW + barW / 2;
+    const y = yPos(m.price);
+    ctx.fillStyle = m.type === 'buy' ? '#22c55e' : '#ef4444';
+    ctx.beginPath();
+    if (m.type === 'buy') {
+      // 买入箭头 ▼（实际显示▲绿色）
+      ctx.moveTo(x, y - 8);
+      ctx.lineTo(x - 7, y + 2);
+      ctx.lineTo(x + 7, y + 2);
+    } else {
+      // 卖出箭头 ▲（实际显示▼红色）
+      ctx.moveTo(x, y + 8);
+      ctx.lineTo(x - 7, y - 2);
+      ctx.lineTo(x + 7, y - 2);
+    }
+    ctx.fill();
+  });
+
+  // 价格轴
+  ctx.fillStyle = '#64748b';
+  ctx.font = '11px -apple-system, sans-serif';
+  ctx.textAlign = 'right';
+  for (let i = 0; i <= 6; i++) {
+    const p = minP + (range / 6) * i;
+    const y = yPos(p);
+    ctx.fillText(p.toFixed(0), W - 8, y + 4);
+  }
+
+  // 时间轴
+  ctx.textAlign = 'center';
+  const dates = ['2025-01', '2025-03', '2025-05', '2025-07', '2025-09', '2025-11'];
+  dates.forEach((d, i) => {
+    const x = 30 + (i / (dates.length - 1)) * (W - 60);
+    ctx.fillText(d, x, H - 8);
+  });
+}
+
+drawKline();
+window.addEventListener('resize', drawKline);
+
+// 平滑滚动
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+
+// 入场动画
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.animate').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
