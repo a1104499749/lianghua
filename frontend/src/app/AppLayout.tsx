@@ -32,6 +32,7 @@ import { useGlobalStore } from '@shared/store/useGlobalStore';
 import type { DomainType } from '@shared/types/common';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useWsQuerySync } from '@shared/hooks/useWsQuerySync';
 import { CenterPanel } from './components/CenterPanel';
 import { LeftSidebar } from './components/LeftSidebar';
 import { RightPanel } from './components/RightPanel';
@@ -64,6 +65,9 @@ function parseDomainFromPath(pathname: string): DomainType {
 export function AppLayout() {
   const location = useLocation();
   const setCurrentDomain = useGlobalStore((s) => s.setCurrentDomain);
+
+  // WebSocket push → React Query 缓存自动刷新（V3 §6.2）
+  useWsQuerySync();
 
   // URL 路由 → currentDomain 同步（单一数据源：URL）
   useEffect(() => {

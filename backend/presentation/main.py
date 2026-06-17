@@ -66,6 +66,16 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    # 中间件（注册顺序：后注册先执行 → 请求经 Timing → RequestId → ErrorHandling → 业务）
+    from presentation.middleware import (
+        ErrorHandlingMiddleware,
+        RequestIdMiddleware,
+        TimingMiddleware,
+    )
+    app.add_middleware(ErrorHandlingMiddleware)
+    app.add_middleware(RequestIdMiddleware)
+    app.add_middleware(TimingMiddleware)
+
     # CORS（开发期开放）
     app.add_middleware(
         CORSMiddleware,
@@ -82,6 +92,12 @@ def create_app() -> FastAPI:
     # 注册 WebSocket
     from presentation.ws import ws_router
     app.include_router(ws_router)
+
+    # 静态资源：React SPA（Vite 构建产物落到 backend/presentation/static/react/）
+    from fastapi.staticfiles import StaticFiles
+    react_dir = Path(_BACKEND_DIR) / "static" / "react"
+    if react_dir.exists():
+        app.mount("/react", StaticFiles(directory=str(react_dir), html=True), name="react")
 
     return app
 

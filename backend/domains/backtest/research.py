@@ -4,14 +4,14 @@ vectorbt 向量化回测筛选器 - 研究阶段参数快速扫描
 设计定位:
     两层回测架构（行业标准做法）
     - 第一层: vectorbt 向量化快速扫描（100-1000x 加速），找出 Top-N 参数组合
-    - 第二层: BaseStrategy.backtest() 事件驱动精细回测（含 A 股 T+1、涨跌停规则）
+    - 第二层: BacktestEngine 事件驱动精细回测（含 A 股 T+1、涨跌停规则）
 
-    本模块只负责第一层（快速初筛），精细验证交给 strategies/ 下的策略引擎。
+    本模块只负责第一层（快速初筛），精细验证交给 BacktestEngine。
 
 约束:
     - vectorbt 开源版 (MIT)，不使用 PRO 功能
     - 佣金/滑点设置为 A 股近似值（0.1% + 0.1%）
-    - 不做 T+1 检查（容忍少量误差，精细验证交给 BaseStrategy）
+    - 不做 T+1 检查（容忍少量误差，精细验证交给 BacktestEngine）
 
 用法:
     from research.vectorbt_screener import VectorBTScreener
@@ -20,10 +20,13 @@ vectorbt 向量化回测筛选器 - 研究阶段参数快速扫描
     result = screener.scan_ma_parameters(kline_df, fast_range=range(5,31,5), slow_range=range(20,121,10))
     top10 = result["top_n"]
 
-    # 然后交给 BaseStrategy 精细回测
+    # 然后交给 BacktestEngine 精细回测
+    from domains.backtest.services import BacktestEngine
+    from domains.strategy.strategies.ma_strategy import MACrossStrategy
+    engine = BacktestEngine()
     for params in top10:
-        strategy = MAStrategy(params={"fast": params["fast"], "slow": params["slow"]})
-        detail = strategy.backtest(kline_df, code="SH.601138")
+        strategy = MACrossStrategy(params={"fast": params["fast"], "slow": params["slow"]})
+        bt = engine.run_strategy(df=kline_df, strategy=strategy, code="SH.601138")
 """
 import logging
 from typing import Dict, List, Optional, Tuple

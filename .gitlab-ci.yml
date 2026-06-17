@@ -204,6 +204,9 @@ pytest:ddd:
     - powershell -NoProfile -Command "$ErrorActionPreference = 'Stop'"
     - if (-not (Test-Path "${VENV_DIR}/Scripts/python.exe")) { throw "[FAIL] 需要先跑 venv:setup" }
     - $VPY = "${VENV_DIR}/Scripts/python.exe"
+    # 架构依赖方向检查（v2 §2.2 ADR-004 + §6.4）
+    - & $VPY scripts/ci/check_architecture.py
+    - Write-Host "[OK] architecture lint passed"
     # 跑全部测试（verbose + 短 traceback）
     - & $VPY -m pytest backend/tests/ -v --tb=short
     - Write-Host "[OK] all backend tests passed"
@@ -213,6 +216,7 @@ pytest:ddd:
         - backend/applications/**/*
         - backend/presentation/**/*
         - backend/tests/**/*
+        - scripts/ci/check_architecture.py
         - requirements.txt
 
 # =============================================================================

@@ -1,3 +1,7 @@
-// Empty placeholder. V3 §9.2 + §6.2 (market_data context upstream of factor/backtest).
-// Will be populated during Phase 2 (backend market_data module refactor) + Phase 5.
-// Components/hooks/services/types/utils all empty for now.
+/**
+ * 回测 领域类型定义桶出口
+ *
+ * 依据 docs/API架构升级/前端DDD架构与各领域设计-v2.md §6
+ */
+
+export {};

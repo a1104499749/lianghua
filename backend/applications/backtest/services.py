@@ -69,10 +69,12 @@ class BacktestApplicationService:
         engine: Optional[BacktestEngine] = None,
         benchmark_comparator: Optional[BenchmarkComparator] = None,
         pnl_generator: Optional[PnLReportGenerator] = None,
+        repository: Optional[Any] = None,
     ):
         self.engine = engine or BacktestEngine()
         self.benchmark = benchmark_comparator or BenchmarkComparator()
         self.pnl = pnl_generator or PnLReportGenerator()
+        self.repository = repository  # 可选：SQLiteBacktestRepository 持久化回测结果
 
     def run_backtest(self, req: BacktestRequest) -> BacktestResponse:
         """执行单次回测

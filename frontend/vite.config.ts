@@ -52,8 +52,8 @@ export default defineConfig({
     },
   },
   build: {
-    // Vite build → FastAPI serves from backend/web/static/react/
-    outDir: '../backend/web/static/react',
+    // Vite build → FastAPI serves from backend/presentation/static/react/
+    outDir: '../backend/presentation/static/react',
     emptyOutDir: true,
     sourcemap: true,
     rollupOptions: {

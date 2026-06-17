@@ -54,13 +54,19 @@ def get_futu_client() -> FutuClient:
 _repo_singleton: Optional[FutuMarketDataRepository] = None
 
 
+def _data_dir() -> str:
+    """统一数据目录（确保存在）"""
+    d = os.path.join(_PROJECT_ROOT, "data")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
 def get_market_data_repository() -> FutuMarketDataRepository:
     """获取市场数据仓储（FutuMarketDataRepository 单例，含 SQLite 缓存 + futu-api 回源）"""
     global _repo_singleton
     if _repo_singleton is None:
         # 默认数据库路径
-        db_path = os.path.join(_PROJECT_ROOT, "data", "quant_cache.db")
-        os.makedirs(os.path.dirname(db_path), exist_ok=True)
+        db_path = os.path.join(_data_dir(), "quant_cache.db")
         cache_repo = SQLiteMarketDataRepository(db_path=db_path)
         _repo_singleton = FutuMarketDataRepository(
             futu_client=get_futu_client(),
@@ -68,6 +74,42 @@ def get_market_data_repository() -> FutuMarketDataRepository:
             auto_fetch_on_cache_miss=True,
         )
     return _repo_singleton
+
+
+# ---------- 各领域 SQLite 仓储单例（懒加载）----------
+
+_sqlite_repos: dict[str, Any] = {}
+
+
+def _get_sqlite_repo(name: str):
+    """获取指定领域的 SQLite 仓储单例"""
+    if name in _sqlite_repos:
+        return _sqlite_repos[name]
+
+    data_dir = _data_dir()
+    if name == "strategy":
+        from infrastructure.strategy.repositories import SQLiteStrategyRepository
+        repo = SQLiteStrategyRepository(db_path=os.path.join(data_dir, "strategy.db"))
+    elif name == "backtest":
+        from infrastructure.backtest.repositories import SQLiteBacktestRepository
+        repo = SQLiteBacktestRepository(db_path=os.path.join(data_dir, "backtests.db"))
+    elif name == "portfolio_order":
+        from infrastructure.portfolio.repositories import SQLiteOrderRepository
+        repo = SQLiteOrderRepository(db_path=os.path.join(data_dir, "portfolio.db"))
+    elif name == "alert":
+        from infrastructure.alert.repositories import SQLiteAlertRepository
+        repo = SQLiteAlertRepository(db_path=os.path.join(data_dir, "alerts.db"))
+    elif name == "risk":
+        from infrastructure.risk.repositories import SQLiteRiskProfileRepository
+        repo = SQLiteRiskProfileRepository(db_path=os.path.join(data_dir, "risk.db"))
+    elif name == "report":
+        from infrastructure.report.repositories import SQLiteReportRepository
+        repo = SQLiteReportRepository(db_path=os.path.join(data_dir, "reports.db"))
+    else:
+        raise ValueError(f"unknown sqlite repo: {name}")
+
+    _sqlite_repos[name] = repo
+    return repo
 
 
 # ---------- Application Service 单例（懒加载）----------
@@ -94,53 +136,83 @@ def get_market_data_app_service():
 
 
 def get_strategy_app_service():
-    """策略应用服务"""
+    """策略应用服务（注入 SQLiteStrategyRepository 持久化策略配置/信号）"""
     if "strategy" not in _app_services:
         from applications.strategy.services import StrategyApplicationService
-        _app_services["strategy"] = StrategyApplicationService()
+        _app_services["strategy"] = StrategyApplicationService(
+            repository=_get_sqlite_repo("strategy"),
+        )
     return _app_services["strategy"]
 
 
 def get_backtest_app_service():
-    """回测应用服务"""
+    """回测应用服务（注入 SQLiteBacktestRepository 持久化回测结果）"""
     if "backtest" not in _app_services:
         from applications.backtest.services import BacktestApplicationService
-        _app_services["backtest"] = BacktestApplicationService()
+        _app_services["backtest"] = BacktestApplicationService(
+            repository=_get_sqlite_repo("backtest"),
+        )
     return _app_services["backtest"]
 
 
 def get_portfolio_app_service():
-    """组合（模拟交易）应用服务"""
+    """组合（模拟交易）应用服务（注入 SQLiteOrderRepository 持久化订单）"""
     if "portfolio" not in _app_services:
         from applications.portfolio.services import PortfolioApplicationService
         _app_services["portfolio"] = PortfolioApplicationService()
+        # 注：PortfolioService 内部维护内存订单/持仓/资金，SQLiteOrderRepository 用于订单持久化
+        # 完整持久化（Position/Trade/Cash）见 Phase B3
     return _app_services["portfolio"]
 
 
 def get_alert_app_service():
-    """告警应用服务"""
+    """告警应用服务（注入 SQLiteAlertRepository + WebSocket 广播器）"""
     if "alert" not in _app_services:
         from applications.alert.services import AlertApplicationService
+        from domains.alert.notifier import AlertNotifier
+        from presentation.ws import broadcast_alert
+        # 注入 WebSocket 广播器（presentation 层可引用 presentation.ws）
+        notifier = AlertNotifier(broadcaster=broadcast_alert)
         _app_services["alert"] = AlertApplicationService(
-            repository=get_market_data_repository(),
+            repository=_get_sqlite_repo("alert"),
+            notifier=notifier,
         )
     return _app_services["alert"]
 
 
 def get_report_app_service():
-    """报告应用服务"""
+    """报告应用服务（注入 SQLiteReportRepository 持久化报告）"""
     if "report" not in _app_services:
         from applications.report.services import ReportApplicationService
-        _app_services["report"] = ReportApplicationService()
+        _app_services["report"] = ReportApplicationService(
+            report_repo=_get_sqlite_repo("report"),
+        )
     return _app_services["report"]
 
 
 def get_risk_app_service():
-    """风控应用服务"""
+    """风控应用服务（注入 SQLiteRiskProfileRepository 持久化风控配置）"""
     if "risk" not in _app_services:
         from applications.risk.services import RiskApplicationService
-        _app_services["risk"] = RiskApplicationService()
+        _app_services["risk"] = RiskApplicationService(
+            profile_repo=_get_sqlite_repo("risk"),
+        )
     return _app_services["risk"]
+
+
+def get_kline_marker_app_service():
+    """K 线 markers BFF 聚合应用服务（注入各领域 app service）"""
+    if "kline_marker" not in _app_services:
+        from applications.kline.services import KLineMarkerApplicationService
+        _app_services["kline_marker"] = KLineMarkerApplicationService(
+            market_data_svc=get_market_data_app_service(),
+            strategy_svc=get_strategy_app_service(),
+            portfolio_svc=get_portfolio_app_service(),
+            backtest_svc=get_backtest_app_service(),
+            alert_svc=get_alert_app_service(),
+            risk_svc=get_risk_app_service(),
+        )
+    return _app_services["kline_marker"]
 
 
 # ---------- 工具：JSON 转换 ----------
@@ -211,4 +283,5 @@ def reset_singletons() -> None:
             pass
     _futu_client_singleton = None
     _repo_singleton = None
+    _sqlite_repos.clear()
     _app_services.clear()

@@ -21,17 +21,19 @@ logger = logging.getLogger(__name__)
 class AlertEngine:
     """预警引擎 - 规则管理 + 定时评估"""
 
-    def __init__(self, data_cache, futu_client_getter=None, poll_interval: int = 60):
+    def __init__(self, data_cache, futu_client_getter=None, poll_interval: int = 60,
+                 notifier: Optional[AlertNotifier] = None):
         """
         Args:
             data_cache: DataCache 实例
             futu_client_getter: 获取 FutuClient 的函数（用于拉取最新数据）
             poll_interval: 轮询间隔（秒）
+            notifier: 预警通知器（可选，未提供则创建默认实例）
         """
         self.cache = data_cache
         self.get_client = futu_client_getter
         self.evaluator = AlertEvaluator()
-        self.notifier = AlertNotifier()
+        self.notifier = notifier or AlertNotifier()
         self.poll_interval = poll_interval
         self._running = False
         self._thread = None

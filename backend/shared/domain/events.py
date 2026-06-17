@@ -11,45 +11,60 @@ DDD 领域事件是聚合根状态变化的不可变记录。
 2. 命名：过去时态（OrderPlaced / TradeExecuted / RiskLimitHit）
 3. 类型化：每个事件一个 dataclass，类型安全
 4. 自动 event_id：UUID4 唯一标识
+
+v2.7 重构：shared 不再 import event_bus（分层合规）。
+DomainEventPublisher 通过依赖注入接收 bus（可选），
+由 application 层在编排时注入 event_bus.bus.event_bus。
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
-from typing import Any, Dict, List
+from datetime import datetime, UTC
+from typing import Any, Callable, Dict, List, Optional
 from uuid import uuid4
-
-from event_bus.bus import BaseEvent as _BaseEvent, event_bus
 
 
 @dataclass
-class DomainEvent(_BaseEvent):
-    """领域事件基类（DDD 风格）
+class DomainEvent:
+    """领域事件基类（DDD 风格，独立于 event_bus.BaseEvent）
 
     字段：
     - event_id: 唯一 ID（UUID4，自动生成）
     - occurred_at: 发生时间（UTC）
     - aggregate_id: 聚合根 ID（如订单号、回测 ID）
     - aggregate_type: 聚合根类型（如 Order / Backtest）
-    - payload: 事件数据
-    - event_type / source / priority: 继承自 BaseEvent
+    - event_type / source / priority / payload: 事件元数据
 
-    注意：未使用 frozen=True，因为 BaseEvent 已 frozen 会冲突。
-    实际"不可变"语义通过子类的事件驱动模式保证。
+    注意：未使用 frozen=True，实际"不可变"语义通过事件驱动模式保证。
     """
     event_id: str = field(default_factory=lambda: str(uuid4()))
-    occurred_at: datetime = field(default_factory=datetime.utcnow)
+    occurred_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     aggregate_id: str = ""
     aggregate_type: str = ""
+    event_type: str = ""
+    source: str = ""
+    priority: int = 1  # 0=LOW, 1=NORMAL, 2=HIGH, 3=CRITICAL
+    payload: Dict[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if not self.event_type:
+            self.event_type = self.__class__.__name__
+
+
+# 事件发布回调类型（由 application 层注入 event_bus.publish 或其他实现）
+EventPublisher = Callable[[DomainEvent], None]
 
 
 class DomainEventPublisher:
     """领域事件发布器（在上下文内统一发布接口）
 
+    v2.7: 通过依赖注入接收 bus，避免 shared 依赖 event_bus。
+    未注入 bus 时仅本地记录（不发布到全局事件总线）。
+
     用法：
         class OrderService:
-            def __init__(self):
-                self.publisher = DomainEventPublisher()
+            def __init__(self, publisher=None):
+                self.publisher = publisher or DomainEventPublisher()
 
             def place_order(self, order):
                 # ... 业务逻辑 ...
@@ -60,13 +75,14 @@ class DomainEventPublisher:
                 ))
     """
 
-    def __init__(self, use_global_bus: bool = True):
+    def __init__(self, bus: Optional[EventPublisher] = None) -> None:
         """初始化发布器
 
         Args:
-            use_global_bus: True=使用全局 event_bus；False=仅本地记录
+            bus: 可选的事件发布回调（如 event_bus.publish）。
+                 None=仅本地记录，不发布到全局总线。
         """
-        self._use_global_bus = use_global_bus
+        self._bus = bus
         self._local_events: List[DomainEvent] = []
 
     def publish(self, event: DomainEvent) -> None:
@@ -75,10 +91,9 @@ class DomainEventPublisher:
         Args:
             event: 领域事件实例
         """
-        if not self._use_global_bus:
-            self._local_events.append(event)
-            return
-        event_bus.publish(event)
+        self._local_events.append(event)
+        if self._bus is not None:
+            self._bus(event)
 
     def collect_local(self) -> List[DomainEvent]:
         """获取本地记录的事件（清空列表）
@@ -167,6 +182,7 @@ class AlertTriggered(DomainEvent):
 __all__ = [
     "DomainEvent",
     "DomainEventPublisher",
+    "EventPublisher",
     "KLineUpdated",
     "StockAdjusted",
     "FactorComputed",

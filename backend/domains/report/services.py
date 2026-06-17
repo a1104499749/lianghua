@@ -37,22 +37,11 @@ class HTMLReportRenderer:
 
     @staticmethod
     def render_pnl_html(report: Report) -> str:
-        """渲染 PnL 报告为 HTML"""
-        # 优先尝试 quantstats
-        try:
-            return HTMLReportRenderer._render_with_quantstats(report)
-        except ImportError:
-            logger.info("quantstats not available, using fallback HTML")
-            return HTMLReportRenderer._render_fallback(report)
+        """渲染 PnL 报告为 HTML
 
-    @staticmethod
-    def _render_with_quantstats(report: Report) -> str:
-        """用 quantstats 渲染（实现见 applications/report）"""
-        # 委托给 application 层（避免 domain 依赖 quantstats）
-        try:
-            from applications.report.services import ReportApplicationService  # noqa: F401
-        except ImportError:
-            pass
+        v2.7: quantstats 集成由 application 层负责（避免 domain 依赖第三方库）。
+        domain 层仅提供纯 HTML 模板兜底。
+        """
         return HTMLReportRenderer._render_fallback(report)
 
     @staticmethod

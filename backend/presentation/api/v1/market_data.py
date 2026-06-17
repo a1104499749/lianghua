@@ -11,6 +11,7 @@ from fastapi import APIRouter, Body, Query
 from presentation.deps import (
     get_market_data_app_service,
     get_market_data_repository,
+    get_kline_marker_app_service,
     to_json_safe,
 )
 from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
@@ -202,3 +203,35 @@ async def futu_status():
     return api_success({
         "available": repo.is_futu_available(),
     })
+
+
+# ---------- K 线 markers BFF 聚合（v2.7 新增）----------
+
+@router.get("/kline/{code}/markers", summary="K 线 markers BFF 聚合查询")
+@handle_api_exceptions
+async def get_kline_markers(
+    code: str,
+    sources: str = Query("", description="来源列表，逗号分隔（factor,strategy,portfolio,risk,backtest,monitor）"),
+    time_range: str = Query("1Y", description="时间范围 1M/3M/6M/1Y/3Y/ALL"),
+    kline_type: str = Query("K_DAY", description="K线类型"),
+):
+    """BFF 聚合 6 个领域的 K 线 markers
+
+    依据 docs/ui/10_渲染架构设计_SmartWorkspace_v3.md §6.2 + §8.1
+    依据 docs/API架构升级/前端DDD架构与各领域设计-v2.md §4.4 方案 A
+
+    前端通过单一 HTTP 请求获取所有 markers，不跨领域 import。
+    """
+    from applications.kline.services import KLineMarkerRequest
+
+    source_list = [s.strip() for s in sources.split(",") if s.strip()]
+    if not source_list:
+        return api_success([])
+
+    svc = get_kline_marker_app_service()
+    req = KLineMarkerRequest(
+        code=code, sources=source_list,
+        time_range=time_range, kline_type=kline_type,
+    )
+    markers = svc.aggregate(req)
+    return api_success(to_json_safe(markers))
