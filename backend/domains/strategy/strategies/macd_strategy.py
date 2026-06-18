@@ -1,35 +1,17 @@
 """
 MACD 策略（v2.7 DDD domains/strategy/strategies/macd_strategy.py）
 
-- DIF/DEA/MACD柱 计算
+- DIF/DEA/MACD柱 计算（共享 shared.indicators，TA-Lib 优先）
 - 金叉/死叉信号
 """
 from __future__ import annotations
 
 import pandas as pd
 
+from shared.indicators import calc_macd
 from .base import BaseStrategy
 
-
-def calc_macd(
-    close_series: pd.Series,
-    fast: int = 12,
-    slow: int = 26,
-    signal: int = 9,
-) -> pd.DataFrame:
-    """计算 MACD 指标"""
-    ema_fast = close_series.ewm(span=fast, adjust=False).mean()
-    ema_slow = close_series.ewm(span=slow, adjust=False).mean()
-
-    dif = ema_fast - ema_slow
-    dea = dif.ewm(span=signal, adjust=False).mean()
-    hist = (dif - dea) * 2
-
-    return pd.DataFrame({
-        "macd_dif": dif,
-        "macd_dea": dea,
-        "macd_hist": hist,
-    }, index=close_series.index)
+__all__ = ["calc_macd", "MACDStrategy"]
 
 
 class MACDStrategy(BaseStrategy):
@@ -75,15 +57,15 @@ class MACDStrategy(BaseStrategy):
         """生成 MACD 金叉/死叉信号"""
         df = df.copy()
 
-        macd = calc_macd(
+        dif, dea, hist = calc_macd(
             df["close"],
             fast=self.params["fast_period"],
             slow=self.params["slow_period"],
             signal=self.params["signal_period"],
         )
-        df["macd_dif"] = macd["macd_dif"]
-        df["macd_dea"] = macd["macd_dea"]
-        df["macd_hist"] = macd["macd_hist"]
+        df["macd_dif"] = dif
+        df["macd_dea"] = dea
+        df["macd_hist"] = hist
 
         # 金叉/死叉检测
         df["dif_above"] = (df["macd_dif"] > df["macd_dea"]).astype(int)

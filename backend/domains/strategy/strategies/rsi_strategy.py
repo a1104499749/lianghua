@@ -1,35 +1,17 @@
 """
 RSI 策略（v2.7 DDD domains/strategy/strategies/rsi_strategy.py）
 
-- RSI 指标计算
+- RSI 指标计算（共享 shared.indicators，TA-Lib 优先）
 - 超买/超卖信号
 """
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
+from shared.indicators import calc_rsi
 from .base import BaseStrategy
 
-
-def calc_rsi(close_series: pd.Series, period: int = 14) -> pd.Series:
-    """计算 RSI（相对强弱指标）
-
-    使用 Wilder 平滑法（等价于 span=2*period-1 的 EMA）。
-    """
-    delta = close_series.diff()
-
-    gain = delta.where(delta > 0, 0.0)
-    loss = (-delta).where(delta < 0, 0.0)
-
-    avg_gain = gain.ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean()
-    avg_loss = loss.ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean()
-
-    rs = avg_gain / avg_loss.replace(0, np.nan)
-    rsi = 100.0 - (100.0 / (1.0 + rs))
-
-    # avg_loss 为 0 时 RSI = 100
-    return rsi.fillna(100.0)
+__all__ = ["calc_rsi", "RSIStrategy"]
 
 
 class RSIStrategy(BaseStrategy):

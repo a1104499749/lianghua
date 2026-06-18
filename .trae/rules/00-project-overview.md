@@ -102,3 +102,10 @@ grep -rn "from flask" backend/ --include="*.py" 2>/dev/null
 grep -rn '"/api/[^v]' backend/ --include="*.py" 2>/dev/null
 grep -rn "features/.*/" frontend/src/ --include="*.tsx" 2>/dev/null
 ```
+## 文档
+- 项目总览：`docs/project-overview.md`
+- 项目架构：`docs/project-architecture.md`
+- 项目代码规范：`docs/project-code-style.md`
+- 项目数据库设计：`docs/project-database.md`
+- 项目前端设计：`docs/project-frontend.md`
+- 项目后端设计：`docs/project-backend.md`

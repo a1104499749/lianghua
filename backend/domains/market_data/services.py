@@ -188,9 +188,10 @@ class MultiPeriodAnalyzer:
     """多周期对齐分析服务"""
 
     PERIOD_MAP = {
-        "K_1M": "1T", "K_5M": "5T", "K_15M": "15T",
-        "K_30M": "30T", "K_60M": "60T", "K_DAY": "D",
-        "K_WEEK": "W", "K_MONTH": "ME",
+        "K_1M": "1T", "K_3M": "3T", "K_5M": "5T", "K_10M": "10T",
+        "K_15M": "15T", "K_30M": "30T", "K_60M": "60T", "K_120M": "120T",
+        "K_DAY": "D", "K_WEEK": "W", "K_MON": "ME",
+        "K_QUARTER": "QE", "K_YEAR": "YE",
     }
 
     def analyze(self, df: pd.DataFrame, periods: List[str] = None) -> dict:

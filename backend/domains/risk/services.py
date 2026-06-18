@@ -446,7 +446,7 @@ class ConcentrationController:
             (是否超限, 原因)  — 与 check() 方法保持一致
         """
         if total_value <= 0:
-            return False, "无组合价值，跳过"
+            return True, "无组合价值，拒绝开仓"
         if position_value / total_value > self.max_single_position:
             return True, f"单股 {code} 仓位超限 {self.max_single_position*100:.0f}%"
         return False, "通过"

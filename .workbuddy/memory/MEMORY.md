@@ -9,6 +9,16 @@
 4. **跨领域必须用 application service 编排**，domain service 不可跨领域直接调用
 5. **前端业务必须放 `domains/{x}/`**
 
+## 快速导航
+| 规则文件 | 适用场景 | 生效方式 |
+|----------|----------|----------|
+| `.trae/rules/00-project-overview.md` | 项目总览、技术栈、核心约束 | 始终生效 |
+| `.trae/rules/01-backend.md` | 后端 Python/Flask 代码编写 | 文件匹配 `backend/**/*.py` |
+| `.trae/rules/02-frontend.md` | 前端 React/TypeScript 代码 | 文件匹配 `frontend/src/**/*.{ts,tsx}` |
+| `.trae/rules/03-api-contract.md` | API 设计与前后端契约 | .trae\skills\futuapi-copylint\SKILL.md |
+| `.trae/rules/04-git-workflow.md` | Git 提交信息格式 | 生成提交信息时自动生效 |
+| `.trae/rules/05-testingmd` | 测试代码编写 |文件匹配 `tests/**/*.py`|
+
 ### 全局严禁清单
 **后端**
 - ❌ 新增 Flask 兼容层 / `from flask import`

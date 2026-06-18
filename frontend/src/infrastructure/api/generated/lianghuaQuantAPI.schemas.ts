@@ -27,7 +27,7 @@ export type GetKlineApiV1MarketDataKlineGetParams = {
  */
 code: string;
 /**
- * K线类型 K_DAY/K_WEEK/K_MONTH/K_1M/K_5M/...
+ * K线类型 K_DAY/K_WEEK/K_MON/K_QUARTER/K_YEAR/K_1M/K_3M/K_5M/K_10M/K_15M/K_30M/K_60M/K_120M
  */
 kline_type?: string;
 /**

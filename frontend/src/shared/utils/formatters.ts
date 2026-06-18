@@ -66,12 +66,16 @@ export function formatKlineType(t: string): string {
     K_1M: '1分钟',
     K_3M: '3分钟',
     K_5M: '5分钟',
+    K_10M: '10分钟',
     K_15M: '15分钟',
     K_30M: '30分钟',
     K_60M: '60分钟',
+    K_120M: '120分钟',
     K_DAY: '日K',
     K_WEEK: '周K',
-    K_MONTH: '月K',
+    K_MON: '月K',
+    K_QUARTER: '季K',
+    K_YEAR: '年K',
   };
   return map[t] ?? t;
 }
