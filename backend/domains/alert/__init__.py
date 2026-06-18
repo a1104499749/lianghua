@@ -18,6 +18,7 @@ from .notifier import (
     SignalBroadcaster,
     EventBroadcaster,
 )
+from .anomaly import AnomalyDetector
 
 __all__ = [
     "AlertRule", "AlertEvent", "AlertSeverity",
@@ -25,4 +26,5 @@ __all__ = [
     "AlertEvaluator", "INDICATOR_TO_FACTOR_ID_MAP", "INDICATOR_NOT_CACHEABLE",
     "AlertNotifier", "SignalNotifier",
     "AlertBroadcaster", "SignalBroadcaster", "EventBroadcaster",
+    "AnomalyDetector",
 ]

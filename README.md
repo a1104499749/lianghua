@@ -10,9 +10,9 @@
 
 
 # 开发模式：FastAPI + Vite 热更新（需 frontend/node_modules）
----
+```python
 python start.py --dev
---bash
+```
 
 ## 1. 项目定位
 
@@ -59,18 +59,25 @@ python start.py --dev
 # 生产模式：FastAPI 服务静态 React 资源
 python start.py
 
-# 开发模式：FastAPI + Vite 热更新（需 frontend/node_modules）
+# 开发模式：FastAPI + Vite 热更新（自动检查环境+安装依赖）
 python start.py --dev
 
 # 自定义端口
 python start.py --port 8080
 
-# 强制重装依赖
+# 强制重装依赖（依赖变更后使用）
 python start.py --setup
 
 # Windows 双击启动
 start.bat
 ```
+
+**智能特性**:
+- ✅ 自动检查 Python 版本（必须 >= 3.13，不满足时自动下载安装）
+- ✅ 自动创建虚拟环境（`.venv`）
+- ✅ 自动安装 Python 依赖（优先使用国内镜像源）
+- ✅ 自动检查并安装前端依赖（`pnpm install`）
+- ✅ 环境检查失败时给出清晰的排查步骤
 
 `start.py` 自动完成：检测 venv → 创建 `.venv` → 安装 `requirements.txt` → 安装前端依赖（`--dev`）→ 启动 FastAPI + Vite
 

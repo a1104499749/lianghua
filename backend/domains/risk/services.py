@@ -171,19 +171,46 @@ class TrailingTakeProfit(TakeProfitStrategy):
 
 
 class PartialTakeProfit(TakeProfitStrategy):
-    """分批止盈"""
+    """分批止盈（多级别）
+
+    维护已执行级别集合，每次 check 返回所有达到但未执行的级别。
+    返回动作格式：
+      "reduce:N" — 需要减仓 N%（N 为该级别对应的 pcts 值）
+      "reduce:done" — 所有级别已执行完毕
+      "" — 未达到任何级别
+    """
 
     def __init__(self, levels: List[float], pcts: List[float]):
-        self.levels = sorted(levels)
-        self.pcts = pcts
+        if len(levels) != len(pcts):
+            raise ValueError("levels 和 pcts 长度必须相同")
+        paired = sorted(zip(levels, pcts), key=lambda x: x[0])
+        self.levels: List[float] = [lv for lv, _ in paired]
+        self.pcts: List[float] = [pc for _, pc in paired]
+        self._executed: set = set()  # 已执行级别的索引
 
-    def check(self, entry_price, current_price, **kw) -> Tuple[str, str]:
+    def reset(self) -> None:
+        """重置已执行状态（新持仓时调用）"""
+        self._executed.clear()
+
+    def check(self, entry_price, current_price, shares: int = 0, **kw) -> Tuple[str, str]:
+        """检查分批止盈。
+
+        通过 **kw 可传入 executed: Set[int] 来维护跨调用的已执行级别状态。
+        若不传入，则每次调用独立判断（适合单持仓场景）。
+        """
         if entry_price <= 0:
             return "", ""
         pnl_pct = (current_price - entry_price) / entry_price
-        for level in self.levels:
+
+        executed: set = kw.get("executed", set())
+
+        for i, (level, pct) in enumerate(zip(self.levels, self.pcts)):
+            if i in executed:
+                continue
             if pnl_pct >= level:
-                return "reduce", f"分批止盈 {level*100:.1f}%"
+                executed.add(i)
+                return "reduce", f"分批止盈 {level*100:.1f}%，减仓 {int(pct*100)}%"
+
         return "", ""
 
 
@@ -413,12 +440,16 @@ class ConcentrationController:
         total_value: float,
         positions: Dict[str, PositionInfo],
     ) -> Tuple[bool, str]:
-        """检查单笔仓位"""
+        """检查单笔仓位是否超限
+
+        Returns:
+            (是否超限, 原因)  — 与 check() 方法保持一致
+        """
         if total_value <= 0:
-            return True, "无组合价值，跳过"
+            return False, "无组合价值，跳过"
         if position_value / total_value > self.max_single_position:
-            return False, f"单股仓位超限 {self.max_single_position*100:.0f}%"
-        return True, "通过"
+            return True, f"单股 {code} 仓位超限 {self.max_single_position*100:.0f}%"
+        return False, "通过"
 
 
 # ===== 6. 风险指标 =====
@@ -598,10 +629,10 @@ class RiskManager:
 
         # 集中度
         position_value = price * shares
-        can_add, reason = self.concentration_control.check_position(
+        is_exceeded, reason = self.concentration_control.check_position(
             code, position_value, self.portfolio_value, self.positions,
         )
-        if not can_add:
+        if is_exceeded:
             return False, 0, reason
 
         # 登记持仓
@@ -662,6 +693,7 @@ class RiskManager:
                 current_price=current_price,
                 highest_price=pos.highest_price,
                 shares=pos.shares,
+                executed=pos.take_profit_executed,
             )
             if tp_action == "close":
                 self._emit_risk_event(RISK_EVENT_TAKE_PROFIT, {

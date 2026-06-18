@@ -147,7 +147,10 @@ def check(root: Path) -> list[dict]:
                 txt = p.read_text(encoding="utf-8", errors="ignore")
             except OSError:
                 continue
-            if re.search(r"\bfetch\s*\(", txt):
+            # 仅检查非注释行:逐行剔除 // / /* */ 注释
+            code_only = re.sub(r"//[^\n]*", "", txt)
+            code_only = re.sub(r"/\*.*?\*/", "", code_only, flags=re.DOTALL)
+            if re.search(r"\bfetch\s*\(", code_only):
                 fetch_in_domains.append(str(p.relative_to(root)))
     results.append({
         "id": 7, "name": "orval 单一真相源",
@@ -208,7 +211,8 @@ def check(root: Path) -> list[dict]:
     if tsconfig.exists():
         try:
             txt = tsconfig.read_text(encoding="utf-8", errors="ignore")
-            ts_strict = '"strict": true' in txt.replace(" ", "")
+            # 容错匹配:支持任意空白/换行/末尾逗号,避免 "strict": true 假阴性
+            ts_strict = bool(re.search(r'"strict"\s*:\s*true\b', txt))
         except OSError:
             pass
     ts_ignore: list[str] = []

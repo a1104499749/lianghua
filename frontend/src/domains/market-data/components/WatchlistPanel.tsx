@@ -21,6 +21,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Plus, Search, Star, TrendingDown, TrendingUp, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useWatchlistStore, type WatchlistItem } from '../store/useWatchlistStore';
+import { getSnapshotApiV1MarketDataSnapshotGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
 
 /** 行情快照（来自 futu-api get_market_snapshot） */
 interface QuoteSnapshot {
@@ -79,18 +80,19 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
   const [sortBy, setSortBy] = useState<'default' | 'changePct'>('default');
 
   // 批量拉取自选股实时快照（futu-api）
+  // 走 orval 生成的 queryFn（无 fetch() 直接调用，符合 arch-audit §7）
   const codes = useMemo(() => items.map((i) => i.code), [items]);
   const { data: snapshotMap } = useQuery<Record<string, QuoteSnapshot>>({
     queryKey: ['watchlist-snapshot', codes],
     queryFn: async () => {
       if (codes.length === 0) return {};
-      const resp = await fetch(
-        `/api/v1/market-data/snapshot?codes=${encodeURIComponent(codes.join(','))}`,
-      );
-      const json = await resp.json();
-      if (json.code !== 0 || !json.data?.rows) return {};
+      const resp = await getSnapshotApiV1MarketDataSnapshotGet({
+        codes: codes.join(','),
+      });
+      const rows = (resp as { data?: { rows?: Record<string, unknown>[] } })
+        .data?.rows ?? [];
       const map: Record<string, QuoteSnapshot> = {};
-      for (const row of json.data.rows) {
+      for (const row of rows) {
         const code = String(row.code ?? '');
         if (code) map[code] = parseSnapshotRow(row);
       }

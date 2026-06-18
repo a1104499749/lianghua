@@ -115,17 +115,20 @@ class AnalyticsDB:
         adapted = adapted.replace("DATE_TRUNC('month', ", "SUBSTR(")  # 简化
         adapted = adapted.replace("CURRENT_DATE - INTERVAL", "DATE('now', '-')")
 
+        conn = None
         try:
             conn = sqlite3.connect(self.sqlite_db_path)
             if params:
                 df = pd.read_sql_query(adapted, conn, params=params)
             else:
                 df = pd.read_sql_query(adapted, conn)
-            conn.close()
             return df
         except Exception as e:
             logger.error("SQLite fallback also failed: %s", e)
             return pd.DataFrame()
+        finally:
+            if conn:
+                conn.close()
 
     def close(self):
         """关闭 DuckDB 连接"""

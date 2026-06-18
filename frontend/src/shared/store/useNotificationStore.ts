@@ -1,4 +1,6 @@
 /**
+ * @deprecated - 保留但不再使用，Toast 统一由 shared/components/ui/Toast.tsx 提供
+ *
  * Notification store (Zustand) - Toast 通知队列
  *
  * V3 §9.3: 客户端状态分两类 — UI 偏好 (uiStore) + 业务状态（拆多个 store）

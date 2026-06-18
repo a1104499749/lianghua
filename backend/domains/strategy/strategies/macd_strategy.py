@@ -98,5 +98,7 @@ class MACDStrategy(BaseStrategy):
             vol_ma = df["volume"].rolling(20, min_periods=1).mean()
             vol_ratio = self.params.get("volume_ratio", 1.5)
             df["vol_confirmed"] = df["volume"] > vol_ma * vol_ratio
+            # 未通过成交量确认的金叉/死叉信号一律置 0
+            df.loc[~df["vol_confirmed"], "signal"] = 0
 
         return df

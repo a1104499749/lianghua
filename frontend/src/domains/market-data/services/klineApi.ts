@@ -32,7 +32,7 @@ export interface GetKLineParams {
   /** 结束日期 YYYY-MM-DD */
   end?: string;
   /** 复权类型 */
-  adjust?: 'NONE' | 'FORWARD' | 'BACKWARD';
+  adjust?: 'NONE' | 'QFQ' | 'HFQ';
   /** 返回条数（0 = 全部） */
   count?: number;
 }
@@ -69,7 +69,7 @@ export const klineApi = {
     const query: Record<string, string | number> = { code, kline_type, adjust, count };
     if (start) query.start = start;
     if (end) query.end = end;
-    return apiClient.get<GetKLineResponse>(`/api/v1/market-data/kline`, { params: query });
+    return apiClient.get<GetKLineResponse>(`/market-data/kline`, { params: query });
   },
 
   /**
@@ -78,7 +78,7 @@ export const klineApi = {
    * K 线摘要：起止日期、价格区间、收益率。
    */
   async getKLineSummary(code: string, kline_type: KLinePeriod = 'K_DAY'): Promise<KLineSummary> {
-    return apiClient.get<KLineSummary>(`/api/v1/market-data/summary`, {
+    return apiClient.get<KLineSummary>(`/market-data/summary`, {
       params: { code, kline_type },
     });
   },
@@ -96,7 +96,7 @@ export const klineApi = {
     ic: Record<string, number>;
   }> {
     const { code, kline_type, start, end, adjust = 'NONE', factors } = params;
-    return apiClient.get(`/api/v1/market-data/kline/with_factors`, {
+    return apiClient.get(`/market-data/kline/with_factors`, {
       params: {
         code,
         kline_type,

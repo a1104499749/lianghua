@@ -6,7 +6,7 @@
  */
 
 /** 报告类型 */
-export type ReportType = 'PNL' | 'POSITION' | 'TRADE';
+export type ReportType = 'pnl' | 'position' | 'trade' | 'backtest' | 'portfolio';
 
 /** PnL 报告生成请求（POST /report/pnl） */
 export interface GeneratePnlReportRequest {

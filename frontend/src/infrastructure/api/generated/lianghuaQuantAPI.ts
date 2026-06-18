@@ -26,13 +26,16 @@ import type {
 
 import type {
   BacktestApiV1StrategyBacktestPostBody,
+  BatchFactorScoreApiV1SignalScoreBatchPostBody,
   BestFactorsApiV1FactorBestPostBody,
   CancelOrderApiV1PortfolioOrdersCancelPostBody,
   CheckConcentrationApiV1RiskCheckConcentrationPostBody,
   CheckDrawdownApiV1RiskCheckDrawdownPostBody,
   CheckEntryApiV1RiskCheckEntryPostBody,
   CheckExitApiV1RiskCheckExitPostBody,
+  CorrelationAnalysisApiV1SignalCorrelationPostBody,
   CreateRuleApiV1AlertRulesPostBody,
+  CreateRuleApiV1SignalRulesPostBody,
   DetectAnomalyApiV1AlertAnomalyDetectPostBody,
   EvaluateFactorApiV1FactorEvaluatePostBody,
   EvaluateMetricsApiV1RiskMetricsPostBody,
@@ -43,6 +46,7 @@ import type {
   GeneratePositionsApiV1ReportPositionsPostBody,
   GenerateSignalsApiV1StrategySignalsPostBody,
   GenerateTradesApiV1ReportTradesPostBody,
+  GetFactorScoreApiV1SignalScoreCodeGetParams,
   GetKlineApiV1MarketDataKlineGetParams,
   GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams,
   GetSnapshotApiV1MarketDataSnapshotGetParams,
@@ -58,9 +62,12 @@ import type {
   NameFactorApiV1FactorNamePostBody,
   RunBacktestApiV1BacktestRunPostBody,
   SaveKlineApiV1MarketDataKlineSavePostBody,
+  ScanSignalsApiV1SignalScanPostBody,
   SearchStockApiV1MarketDataSearchGetParams,
+  SignalHistoryApiV1SignalHistoryGetParams,
   SubmitOrderApiV1PortfolioOrdersSubmitPostBody,
-  UpdateProfileApiV1RiskProfilePostBody
+  UpdateProfileApiV1RiskProfilePostBody,
+  UpdateRuleApiV1SignalRulesRuleIdPutBody
 } from './lianghuaQuantAPI.schemas';
 
 import { customInstance } from '../customInstance';
@@ -411,7 +418,7 @@ Body:
     kline_type: K_DAY / K_1M / K_5M / K_15M / K_30M / K_60M / K_WEEK / K_MONTH
     start: 开始日期 YYYY-MM-DD（可选）
     end: 结束日期 YYYY-MM-DD（可选）
-    adjust: 复权类型 qfq/hfq/none（默认 qfq）
+    adjust: 复权类型 NONE/QFQ/HFQ（默认 QFQ）
     count: 最大返回数量（默认 1000）
  * @summary 从 futu-api 拉取 K 线并缓存
  */
@@ -3675,3 +3682,934 @@ export function useInfoApiV1MetaInfoGet<TData = Awaited<ReturnType<typeof infoAp
 
 
 
+/**
+ * 获取指定股票的因子评分（最新评分 + 最近60根历史）
+ * @summary 获取因子评分
+ */
+export const getFactorScoreApiV1SignalScoreCodeGet = (
+    code: string,
+    params?: GetFactorScoreApiV1SignalScoreCodeGetParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/signal/score/${code}`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+export const getGetFactorScoreApiV1SignalScoreCodeGetQueryKey = (code: string,
+    params?: GetFactorScoreApiV1SignalScoreCodeGetParams,) => {
+    return [`/api/v1/signal/score/${code}`, ...(params ? [params]: [])] as const;
+    }
+
+    
+export const getGetFactorScoreApiV1SignalScoreCodeGetQueryOptions = <TData = Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>, TError = HTTPValidationError>(code: string,
+    params?: GetFactorScoreApiV1SignalScoreCodeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFactorScoreApiV1SignalScoreCodeGetQueryKey(code,params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>> = ({ signal }) => getFactorScoreApiV1SignalScoreCodeGet(code,params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(code), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetFactorScoreApiV1SignalScoreCodeGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>>
+export type GetFactorScoreApiV1SignalScoreCodeGetQueryError = HTTPValidationError
+
+
+export function useGetFactorScoreApiV1SignalScoreCodeGet<TData = Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>, TError = HTTPValidationError>(
+ code: string,
+    params: undefined |  GetFactorScoreApiV1SignalScoreCodeGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>,
+          TError,
+          Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetFactorScoreApiV1SignalScoreCodeGet<TData = Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>, TError = HTTPValidationError>(
+ code: string,
+    params?: GetFactorScoreApiV1SignalScoreCodeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>,
+          TError,
+          Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetFactorScoreApiV1SignalScoreCodeGet<TData = Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>, TError = HTTPValidationError>(
+ code: string,
+    params?: GetFactorScoreApiV1SignalScoreCodeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 获取因子评分
+ */
+
+export function useGetFactorScoreApiV1SignalScoreCodeGet<TData = Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>, TError = HTTPValidationError>(
+ code: string,
+    params?: GetFactorScoreApiV1SignalScoreCodeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFactorScoreApiV1SignalScoreCodeGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetFactorScoreApiV1SignalScoreCodeGetQueryOptions(code,params,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 批量获取多只股票的因子评分
+ * @summary 批量获取因子评分
+ */
+export const batchFactorScoreApiV1SignalScoreBatchPost = (
+    batchFactorScoreApiV1SignalScoreBatchPostBody: BatchFactorScoreApiV1SignalScoreBatchPostBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/signal/score/batch`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: batchFactorScoreApiV1SignalScoreBatchPostBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getBatchFactorScoreApiV1SignalScoreBatchPostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof batchFactorScoreApiV1SignalScoreBatchPost>>, TError,{data: BatchFactorScoreApiV1SignalScoreBatchPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof batchFactorScoreApiV1SignalScoreBatchPost>>, TError,{data: BatchFactorScoreApiV1SignalScoreBatchPostBody}, TContext> => {
+
+const mutationKey = ['batchFactorScoreApiV1SignalScoreBatchPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof batchFactorScoreApiV1SignalScoreBatchPost>>, {data: BatchFactorScoreApiV1SignalScoreBatchPostBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  batchFactorScoreApiV1SignalScoreBatchPost(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BatchFactorScoreApiV1SignalScoreBatchPostMutationResult = NonNullable<Awaited<ReturnType<typeof batchFactorScoreApiV1SignalScoreBatchPost>>>
+    export type BatchFactorScoreApiV1SignalScoreBatchPostMutationBody = BatchFactorScoreApiV1SignalScoreBatchPostBody
+    export type BatchFactorScoreApiV1SignalScoreBatchPostMutationError = HTTPValidationError
+
+    /**
+ * @summary 批量获取因子评分
+ */
+export const useBatchFactorScoreApiV1SignalScoreBatchPost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof batchFactorScoreApiV1SignalScoreBatchPost>>, TError,{data: BatchFactorScoreApiV1SignalScoreBatchPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof batchFactorScoreApiV1SignalScoreBatchPost>>,
+        TError,
+        {data: BatchFactorScoreApiV1SignalScoreBatchPostBody},
+        TContext
+      > => {
+
+      const mutationOptions = getBatchFactorScoreApiV1SignalScoreBatchPostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * 扫描指定股票的信号（使用规则引擎）
+
+输入: {code, kline_type, rule_ids?}
+ * @summary 扫描信号
+ */
+export const scanSignalsApiV1SignalScanPost = (
+    scanSignalsApiV1SignalScanPostBody: ScanSignalsApiV1SignalScanPostBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/signal/scan`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: scanSignalsApiV1SignalScanPostBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getScanSignalsApiV1SignalScanPostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scanSignalsApiV1SignalScanPost>>, TError,{data: ScanSignalsApiV1SignalScanPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof scanSignalsApiV1SignalScanPost>>, TError,{data: ScanSignalsApiV1SignalScanPostBody}, TContext> => {
+
+const mutationKey = ['scanSignalsApiV1SignalScanPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof scanSignalsApiV1SignalScanPost>>, {data: ScanSignalsApiV1SignalScanPostBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  scanSignalsApiV1SignalScanPost(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ScanSignalsApiV1SignalScanPostMutationResult = NonNullable<Awaited<ReturnType<typeof scanSignalsApiV1SignalScanPost>>>
+    export type ScanSignalsApiV1SignalScanPostMutationBody = ScanSignalsApiV1SignalScanPostBody
+    export type ScanSignalsApiV1SignalScanPostMutationError = HTTPValidationError
+
+    /**
+ * @summary 扫描信号
+ */
+export const useScanSignalsApiV1SignalScanPost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scanSignalsApiV1SignalScanPost>>, TError,{data: ScanSignalsApiV1SignalScanPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof scanSignalsApiV1SignalScanPost>>,
+        TError,
+        {data: ScanSignalsApiV1SignalScanPostBody},
+        TContext
+      > => {
+
+      const mutationOptions = getScanSignalsApiV1SignalScanPostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * @summary 列出所有信号规则
+ */
+export const listRulesApiV1SignalRulesGet = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/signal/rules`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getListRulesApiV1SignalRulesGetQueryKey = () => {
+    return [`/api/v1/signal/rules`] as const;
+    }
+
+    
+export const getListRulesApiV1SignalRulesGetQueryOptions = <TData = Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListRulesApiV1SignalRulesGetQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>> = ({ signal }) => listRulesApiV1SignalRulesGet(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type ListRulesApiV1SignalRulesGetQueryResult = NonNullable<Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>>
+export type ListRulesApiV1SignalRulesGetQueryError = unknown
+
+
+export function useListRulesApiV1SignalRulesGet<TData = Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>,
+          TError,
+          Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListRulesApiV1SignalRulesGet<TData = Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>,
+          TError,
+          Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListRulesApiV1SignalRulesGet<TData = Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 列出所有信号规则
+ */
+
+export function useListRulesApiV1SignalRulesGet<TData = Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRulesApiV1SignalRulesGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getListRulesApiV1SignalRulesGetQueryOptions(options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary 创建自定义信号规则
+ */
+export const createRuleApiV1SignalRulesPost = (
+    createRuleApiV1SignalRulesPostBody: CreateRuleApiV1SignalRulesPostBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/signal/rules`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createRuleApiV1SignalRulesPostBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getCreateRuleApiV1SignalRulesPostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRuleApiV1SignalRulesPost>>, TError,{data: CreateRuleApiV1SignalRulesPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRuleApiV1SignalRulesPost>>, TError,{data: CreateRuleApiV1SignalRulesPostBody}, TContext> => {
+
+const mutationKey = ['createRuleApiV1SignalRulesPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRuleApiV1SignalRulesPost>>, {data: CreateRuleApiV1SignalRulesPostBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createRuleApiV1SignalRulesPost(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRuleApiV1SignalRulesPostMutationResult = NonNullable<Awaited<ReturnType<typeof createRuleApiV1SignalRulesPost>>>
+    export type CreateRuleApiV1SignalRulesPostMutationBody = CreateRuleApiV1SignalRulesPostBody
+    export type CreateRuleApiV1SignalRulesPostMutationError = HTTPValidationError
+
+    /**
+ * @summary 创建自定义信号规则
+ */
+export const useCreateRuleApiV1SignalRulesPost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRuleApiV1SignalRulesPost>>, TError,{data: CreateRuleApiV1SignalRulesPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createRuleApiV1SignalRulesPost>>,
+        TError,
+        {data: CreateRuleApiV1SignalRulesPostBody},
+        TContext
+      > => {
+
+      const mutationOptions = getCreateRuleApiV1SignalRulesPostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * @summary 获取单条信号规则
+ */
+export const getRuleApiV1SignalRulesRuleIdGet = (
+    ruleId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/signal/rules/${ruleId}`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getGetRuleApiV1SignalRulesRuleIdGetQueryKey = (ruleId: string,) => {
+    return [`/api/v1/signal/rules/${ruleId}`] as const;
+    }
+
+    
+export const getGetRuleApiV1SignalRulesRuleIdGetQueryOptions = <TData = Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>, TError = HTTPValidationError>(ruleId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRuleApiV1SignalRulesRuleIdGetQueryKey(ruleId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>> = ({ signal }) => getRuleApiV1SignalRulesRuleIdGet(ruleId, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(ruleId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetRuleApiV1SignalRulesRuleIdGetQueryResult = NonNullable<Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>>
+export type GetRuleApiV1SignalRulesRuleIdGetQueryError = HTTPValidationError
+
+
+export function useGetRuleApiV1SignalRulesRuleIdGet<TData = Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>, TError = HTTPValidationError>(
+ ruleId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>,
+          TError,
+          Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetRuleApiV1SignalRulesRuleIdGet<TData = Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>, TError = HTTPValidationError>(
+ ruleId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>,
+          TError,
+          Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetRuleApiV1SignalRulesRuleIdGet<TData = Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>, TError = HTTPValidationError>(
+ ruleId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 获取单条信号规则
+ */
+
+export function useGetRuleApiV1SignalRulesRuleIdGet<TData = Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>, TError = HTTPValidationError>(
+ ruleId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRuleApiV1SignalRulesRuleIdGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetRuleApiV1SignalRulesRuleIdGetQueryOptions(ruleId,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary 更新信号规则
+ */
+export const updateRuleApiV1SignalRulesRuleIdPut = (
+    ruleId: string,
+    updateRuleApiV1SignalRulesRuleIdPutBody: UpdateRuleApiV1SignalRulesRuleIdPutBody,
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/signal/rules/${ruleId}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateRuleApiV1SignalRulesRuleIdPutBody
+    },
+      options);
+    }
+  
+
+
+export const getUpdateRuleApiV1SignalRulesRuleIdPutMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRuleApiV1SignalRulesRuleIdPut>>, TError,{ruleId: string;data: UpdateRuleApiV1SignalRulesRuleIdPutBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateRuleApiV1SignalRulesRuleIdPut>>, TError,{ruleId: string;data: UpdateRuleApiV1SignalRulesRuleIdPutBody}, TContext> => {
+
+const mutationKey = ['updateRuleApiV1SignalRulesRuleIdPut'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateRuleApiV1SignalRulesRuleIdPut>>, {ruleId: string;data: UpdateRuleApiV1SignalRulesRuleIdPutBody}> = (props) => {
+          const {ruleId,data} = props ?? {};
+
+          return  updateRuleApiV1SignalRulesRuleIdPut(ruleId,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateRuleApiV1SignalRulesRuleIdPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateRuleApiV1SignalRulesRuleIdPut>>>
+    export type UpdateRuleApiV1SignalRulesRuleIdPutMutationBody = UpdateRuleApiV1SignalRulesRuleIdPutBody
+    export type UpdateRuleApiV1SignalRulesRuleIdPutMutationError = HTTPValidationError
+
+    /**
+ * @summary 更新信号规则
+ */
+export const useUpdateRuleApiV1SignalRulesRuleIdPut = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRuleApiV1SignalRulesRuleIdPut>>, TError,{ruleId: string;data: UpdateRuleApiV1SignalRulesRuleIdPutBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateRuleApiV1SignalRulesRuleIdPut>>,
+        TError,
+        {ruleId: string;data: UpdateRuleApiV1SignalRulesRuleIdPutBody},
+        TContext
+      > => {
+
+      const mutationOptions = getUpdateRuleApiV1SignalRulesRuleIdPutMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * @summary 删除信号规则
+ */
+export const deleteRuleApiV1SignalRulesRuleIdDelete = (
+    ruleId: string,
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/signal/rules/${ruleId}`, method: 'DELETE'
+    },
+      options);
+    }
+  
+
+
+export const getDeleteRuleApiV1SignalRulesRuleIdDeleteMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRuleApiV1SignalRulesRuleIdDelete>>, TError,{ruleId: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteRuleApiV1SignalRulesRuleIdDelete>>, TError,{ruleId: string}, TContext> => {
+
+const mutationKey = ['deleteRuleApiV1SignalRulesRuleIdDelete'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteRuleApiV1SignalRulesRuleIdDelete>>, {ruleId: string}> = (props) => {
+          const {ruleId} = props ?? {};
+
+          return  deleteRuleApiV1SignalRulesRuleIdDelete(ruleId,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteRuleApiV1SignalRulesRuleIdDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof deleteRuleApiV1SignalRulesRuleIdDelete>>>
+    
+    export type DeleteRuleApiV1SignalRulesRuleIdDeleteMutationError = HTTPValidationError
+
+    /**
+ * @summary 删除信号规则
+ */
+export const useDeleteRuleApiV1SignalRulesRuleIdDelete = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRuleApiV1SignalRulesRuleIdDelete>>, TError,{ruleId: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteRuleApiV1SignalRulesRuleIdDelete>>,
+        TError,
+        {ruleId: string},
+        TContext
+      > => {
+
+      const mutationOptions = getDeleteRuleApiV1SignalRulesRuleIdDeleteMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * @summary 列出内置信号模板
+ */
+export const listTemplatesApiV1SignalTemplatesGet = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/signal/templates`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getListTemplatesApiV1SignalTemplatesGetQueryKey = () => {
+    return [`/api/v1/signal/templates`] as const;
+    }
+
+    
+export const getListTemplatesApiV1SignalTemplatesGetQueryOptions = <TData = Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTemplatesApiV1SignalTemplatesGetQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>> = ({ signal }) => listTemplatesApiV1SignalTemplatesGet(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type ListTemplatesApiV1SignalTemplatesGetQueryResult = NonNullable<Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>>
+export type ListTemplatesApiV1SignalTemplatesGetQueryError = unknown
+
+
+export function useListTemplatesApiV1SignalTemplatesGet<TData = Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>,
+          TError,
+          Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListTemplatesApiV1SignalTemplatesGet<TData = Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>,
+          TError,
+          Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListTemplatesApiV1SignalTemplatesGet<TData = Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 列出内置信号模板
+ */
+
+export function useListTemplatesApiV1SignalTemplatesGet<TData = Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTemplatesApiV1SignalTemplatesGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getListTemplatesApiV1SignalTemplatesGetQueryOptions(options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary 查询历史信号
+ */
+export const signalHistoryApiV1SignalHistoryGet = (
+    params?: SignalHistoryApiV1SignalHistoryGetParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/signal/history`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+export const getSignalHistoryApiV1SignalHistoryGetQueryKey = (params?: SignalHistoryApiV1SignalHistoryGetParams,) => {
+    return [`/api/v1/signal/history`, ...(params ? [params]: [])] as const;
+    }
+
+    
+export const getSignalHistoryApiV1SignalHistoryGetQueryOptions = <TData = Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>, TError = HTTPValidationError>(params?: SignalHistoryApiV1SignalHistoryGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSignalHistoryApiV1SignalHistoryGetQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>> = ({ signal }) => signalHistoryApiV1SignalHistoryGet(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type SignalHistoryApiV1SignalHistoryGetQueryResult = NonNullable<Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>>
+export type SignalHistoryApiV1SignalHistoryGetQueryError = HTTPValidationError
+
+
+export function useSignalHistoryApiV1SignalHistoryGet<TData = Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>, TError = HTTPValidationError>(
+ params: undefined |  SignalHistoryApiV1SignalHistoryGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>,
+          TError,
+          Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useSignalHistoryApiV1SignalHistoryGet<TData = Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>, TError = HTTPValidationError>(
+ params?: SignalHistoryApiV1SignalHistoryGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>,
+          TError,
+          Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useSignalHistoryApiV1SignalHistoryGet<TData = Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>, TError = HTTPValidationError>(
+ params?: SignalHistoryApiV1SignalHistoryGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 查询历史信号
+ */
+
+export function useSignalHistoryApiV1SignalHistoryGet<TData = Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>, TError = HTTPValidationError>(
+ params?: SignalHistoryApiV1SignalHistoryGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof signalHistoryApiV1SignalHistoryGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getSignalHistoryApiV1SignalHistoryGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary 信号统计
+ */
+export const signalStatsApiV1SignalStatsGet = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/signal/stats`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getSignalStatsApiV1SignalStatsGetQueryKey = () => {
+    return [`/api/v1/signal/stats`] as const;
+    }
+
+    
+export const getSignalStatsApiV1SignalStatsGetQueryOptions = <TData = Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSignalStatsApiV1SignalStatsGetQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>> = ({ signal }) => signalStatsApiV1SignalStatsGet(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type SignalStatsApiV1SignalStatsGetQueryResult = NonNullable<Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>>
+export type SignalStatsApiV1SignalStatsGetQueryError = unknown
+
+
+export function useSignalStatsApiV1SignalStatsGet<TData = Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>,
+          TError,
+          Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useSignalStatsApiV1SignalStatsGet<TData = Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>,
+          TError,
+          Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useSignalStatsApiV1SignalStatsGet<TData = Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 信号统计
+ */
+
+export function useSignalStatsApiV1SignalStatsGet<TData = Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof signalStatsApiV1SignalStatsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getSignalStatsApiV1SignalStatsGetQueryOptions(options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 输入: {code, kline_type?, factor_names?, threshold?}
+输出: 高相关因子对 + 弱相关分组
+ * @summary 因子相关性分析
+ */
+export const correlationAnalysisApiV1SignalCorrelationPost = (
+    correlationAnalysisApiV1SignalCorrelationPostBody: CorrelationAnalysisApiV1SignalCorrelationPostBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/signal/correlation`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: correlationAnalysisApiV1SignalCorrelationPostBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getCorrelationAnalysisApiV1SignalCorrelationPostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof correlationAnalysisApiV1SignalCorrelationPost>>, TError,{data: CorrelationAnalysisApiV1SignalCorrelationPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof correlationAnalysisApiV1SignalCorrelationPost>>, TError,{data: CorrelationAnalysisApiV1SignalCorrelationPostBody}, TContext> => {
+
+const mutationKey = ['correlationAnalysisApiV1SignalCorrelationPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof correlationAnalysisApiV1SignalCorrelationPost>>, {data: CorrelationAnalysisApiV1SignalCorrelationPostBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  correlationAnalysisApiV1SignalCorrelationPost(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CorrelationAnalysisApiV1SignalCorrelationPostMutationResult = NonNullable<Awaited<ReturnType<typeof correlationAnalysisApiV1SignalCorrelationPost>>>
+    export type CorrelationAnalysisApiV1SignalCorrelationPostMutationBody = CorrelationAnalysisApiV1SignalCorrelationPostBody
+    export type CorrelationAnalysisApiV1SignalCorrelationPostMutationError = HTTPValidationError
+
+    /**
+ * @summary 因子相关性分析
+ */
+export const useCorrelationAnalysisApiV1SignalCorrelationPost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof correlationAnalysisApiV1SignalCorrelationPost>>, TError,{data: CorrelationAnalysisApiV1SignalCorrelationPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof correlationAnalysisApiV1SignalCorrelationPost>>,
+        TError,
+        {data: CorrelationAnalysisApiV1SignalCorrelationPostBody},
+        TContext
+      > => {
+
+      const mutationOptions = getCorrelationAnalysisApiV1SignalCorrelationPostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    

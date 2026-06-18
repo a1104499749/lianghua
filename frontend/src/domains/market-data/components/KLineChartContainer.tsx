@@ -42,7 +42,7 @@ export interface KLineChartContainerProps {
   /** End date (YYYY-MM-DD). Optional. */
   end?: string;
   /** Adjust type. Default 'NONE' (与后端 v2.7 默认对齐). */
-  adjust?: 'NONE' | 'FORWARD' | 'BACKWARD';
+  adjust?: 'NONE' | 'QFQ' | 'HFQ';
   /** Return latest N rows (0 = all). */
   count?: number;
   /** Crosshair update callback. */

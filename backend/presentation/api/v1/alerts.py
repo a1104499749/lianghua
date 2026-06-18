@@ -65,7 +65,7 @@ async def detect_anomaly(
     if not code:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code")
 
-    from domains.alert.anomaly import AnomalyDetector
+    from domains.alert import AnomalyDetector
     df = repo.get_kline(code=code, kline_type=kline_type)
     if df.empty:
         return api_error(ApiErrorCode.DATA_NOT_FOUND, f"无K线数据: {code}")

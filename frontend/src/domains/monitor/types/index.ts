@@ -93,16 +93,17 @@ export interface AlertStats {
   [key: string]: unknown;
 }
 
-/** 异常类型 */
+/** 异常类型（对齐后端 domains/alert/anomaly.py AnomalyDetector 返回值） */
 export type AnomalyType =
-  | 'price_spike'
-  | 'volume_spike'
-  | 'gap_up'
-  | 'gap_down'
-  | 'trend_break'
-  | 'volatility_clustering';
+  | 'VOLUME'
+  | 'PRICE_CHANGE'
+  | 'AMPLITUDE'
+  | 'CAPITAL_FLOW';
 
-/** 异常检测结果项（POST /alert/anomaly/detect 元素） */
+/** 异常严重等级 */
+export type AnomalySeverity = 'HIGH' | 'MEDIUM';
+
+/** 异常检测结果项（对齐后端 anomaly.py detect_all 返回的 dict） */
 export interface AnomalyItem {
   /** 异常类型 */
   type: AnomalyType;
@@ -112,12 +113,22 @@ export interface AnomalyItem {
   time: string;
   /** 异常值 */
   value: number;
-  /** 基准值（用于对比） */
-  baseline?: number;
-  /** 异常得分（0-1） */
-  score?: number;
+  /** 基准阈值 */
+  threshold?: number;
+  /** 严重等级 */
+  severity?: AnomalySeverity;
   /** 描述 */
   description?: string;
+  /** 收盘价 */
+  close?: number;
+  /** 量比（VOLUME 类型） */
+  vol_ratio?: number;
+  /** Z-Score（VOLUME 类型） */
+  z_score?: number;
+  /** 涨跌幅（VOLUME/PRICE_CHANGE 类型） */
+  change_rate?: number;
+  /** K 线类型 */
+  kline_type?: string;
 }
 
 /** 异常检测请求（POST /alert/anomaly/detect） */

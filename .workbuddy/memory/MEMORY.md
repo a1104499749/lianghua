@@ -1,5 +1,78 @@
 # 项目长期记忆
 
+## 🔴 最高优先级：项目约束规则（来自 .trae/rules）
+
+### 全局硬约束
+1. **API 路径必须是 `/api/v1/*`**
+2. **依赖注入必须用 FastAPI `Depends()` + Protocol**
+3. **业务逻辑必须落 `domains/{x}/`**
+4. **跨领域必须用 application service 编排**，domain service 不可跨领域直接调用
+5. **前端业务必须放 `domains/{x}/`**
+
+### 全局严禁清单
+**后端**
+- ❌ 新增 Flask 兼容层 / `from flask import`
+- ❌ 手写 `set_xxx_deps()` setter
+- ❌ `from core.data_cache` / `from core.utils`
+- ❌ 业务代码 `import sqlite3` / `import futu`（必须通过 Protocol Repository）
+- ❌ `/api/xxx` 路径（必须 `/api/v1/xxx`）
+- ❌ domain service 跨领域直接调用
+- ❌ Pydantic v1 语法（`@validator` / `.dict()` / `class Config`）
+- ❌ 新增 requirements.txt 之外的依赖
+- ❌ TA-Lib 已有的指标手写实现
+
+**前端**
+- ❌ 在 `frontend/src/features/` 写业务
+- ❌ 新增 `services/xxxService.ts`（除 `apiClient.ts` + `wsService.ts`）
+- ❌ 引入 MUI 5 / Emotion
+- ❌ 创建 `domains/{x}/pages/*.tsx`
+- ❌ 使用 react-resizable-panels v2/v3 API
+- ❌ 使用 lightweight-charts v4 API
+- ❌ 在 `useGlobalStore` 塞业务状态
+
+### 后端规范
+- **Python 3.13+** / FastAPI / Pydantic v2
+- **依赖注入**：Protocol 定义 → infrastructure 实现 → deps.py 工厂 → Depends 注入
+- **Application Service 三准则**：跨领域调用 / 事务边界 / 复杂流程编排（5+ 步）
+- **异步边界**：futu-api/pandas/numpy 是同步库，路由层用 async def，仓储层用同步实现
+- **长耗时任务**（>5s）：后台线程 + WebSocket 进度推送
+- **因子算法**：TA-Lib 优先，无映射的保留手写，TA-Lib 不可用时自动 fallback
+
+### 前端规范
+- **技术栈版本锁定**：Vite ^6.3.5 / React ^18.3.1 / orval ~7.10.0（禁止升级到 8.x）/ Lightweight Charts ^5.0.0 / react-resizable-panels ^4.11.2
+- **V3 SmartWorkspace 架构**：URL → `useLocation` → `useGlobalStore.currentDomain` → 各面板切换
+- **状态管理三层拆分**：
+  - 服务端状态 → `domains/{x}/hooks/`（React Query）
+  - 全局导航+布局 → `shared/store/useGlobalStore`（Zustand）
+  - 业务状态 → `domains/{x}/store/`（Zustand）
+- **orval + customInstance**：禁止手写 `services/xxxService.ts`
+- **Container/Engine 分层**：Engine 不知道 store，Container 是唯一桥接
+
+### API 契约规范
+- **统一响应格式**：`{"code": 0, "data": {...}, "message": "success"}`
+- **错误码同步 4 处**：exceptions.py / api_utils.py / errorCodes.ts / api.ts
+- **枚举统一约定**：KLineType 大写 / AdjustType 后端接受别名 / ReportType 小写字符串
+- **前后端契约同步流程**：后端改 schema → export_openapi.py → orval 生成 → tsc 验证
+
+### 安全规范
+- **输入验证**：FastAPI 类型注解 + Pydantic v2 模型
+- **SQL 安全**：所有查询使用 `?` 参数化占位符，禁止 f-string 构造 SQL
+- **外部服务隔离**：futu-api 必须通过 Repository Protocol 访问
+- **数据库文件安全**：`.db` 文件已在 `.gitignore` 中
+
+### 测试规范
+- **测试栈**：pytest 7+ / httpx (AsyncClient) / vitest + jsdom
+- **核心范式**：协议 fake + Depends override
+- **覆盖率要求**：`domains/{x}/services.py` 100% / 总覆盖率 > 70%
+
+### Git 工作流规范
+- **提交格式**：`<type>(<scope>): <subject>`（中文 subject，不超过 50 字）
+- **type**：feat / fix / refactor / docs / style / perf / test / chore
+- **scope**：backend / domain / app / infra / api / frontend / domains / shared / infra-fe / ws / config / deps / docs / ci / rules
+- **单 commit 单一职责**：后端 + 前端同时改，拆两个 commit
+
+---
+
 ## 项目基本信息
 - **项目名**: `lianghua`（禁止用"梁华"指代）
 - **全称**: lianghua 量化分析系统
@@ -23,15 +96,28 @@
 - `docs/` — 设计文档
 - `.venv/` — Python 虚拟环境 (Python 3.13.12)
 
-## 技术指标
-- **17个**: MA/EMA/BOLL/SAR/VWAP(叠加) + MACD/RSI/KDJ/ATR/OBV/WR/CCI/DMI/BIAS/TRIX/DMA/ROC(独立)
+## 代码铁律（2026-06-18 用户明确要求）
 
-## 开发路线图
-- **Phase 1** ✅ A股回测规则
-- **Phase 2** ✅ 风控模块 (risk/ 目录)
-- **Phase 3** ✅ 因子框架 (factors/ 目录，29因子)
-- **Phase 4** ✅ 基本面数据
-- **Phase 5** 🟢 自动报告
+### 🚫 不写向后兼容代码
+- **不写 from_str 兼容旧名** — KLineType 直接 `K_MON`,数据库/前端/旧代码迁移时**批量改**,不留"MONTH"别名
+- **不写函数式重导出** — `from config import get_settings`,调用方直接 `get_settings().FUTU_HOST`,不再 `from config.kline import FUTU_HOST`
+- **不写 _ALIAS 字典** — `FORWARD`/`BACKWARD` 是历史命名,前端传什么我们接什么,或直接 422 拒绝
+- **不写"如果 X 失败降级到 Y"** — 失败就失败,记日志/抛异常,不要静默兼容
+- **DDD 重叠定义必须删** — 一份定义,所有引用,共享 vs 域内只能留一份
+- **代码注释不提"兼容"** — 提"设计原则"或"feature",不提"向后兼容"
+
+### ✅ 优雅现代化
+- DDD 真相源唯一(shared vs domain 二选一,不留 alias)
+- 函数式 vs OOP 看场景;不要为了"兼容"加冗余入口
+- 删除零调用方的"过渡"代码,不要"以防万一"
+- 写完代码后主动问自己:"这里有没有兼容代码?可以删吗?"
+
+## .trae 规则文件（2026-06-18 新增）
+- **位置**: `.trae/rules/`
+- **文件**: 
+  - `project-conventions.md` - 项目开发规范
+  - `ddd-architecture.md` - DDD 架构规范
+- **内容**: 包含项目概述、技术栈、DDD 架构规范、代码铁律、API 规范、前端规范、测试规范、Git 工作流等
 
 ## 因子系统架构 (2026-06-14 定版)
 - **29因子**: A价格动量(8)+B K线形态(5)+C成交量(5)+D波动率(4)+E技术指标(5)+F资金流(2)
@@ -69,7 +155,6 @@
 - **关键技术**: LWC v5 Primitive（ZhongshuPrimitive）、FastAPI Depends + Protocol、Pydantic v2
 - **API 端点**: `POST /api/v1/chanlun/analyze`、`GET /api/v1/chanlun/result/{code}`
 - **WebSocket**: `chanlun_update` 消息（增量更新）
-- **规范依据**: `.trae/rules/00-project-overview.md`、`01-backend-python.md`、`02-frontend-react.md`、`03-api-design.md`
 
 ## 文档编写规范（2026-06-17 新增）
 

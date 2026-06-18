@@ -20,9 +20,11 @@ export interface VolumeColors {
 
 export class VolumeManager {
   private series: ISeriesApi<'Histogram'> | null = null;
+  private chart: IChartApi | null = null;
 
   attach(chart: IChartApi, data: KLineDataPoint[], colors: VolumeColors): ISeriesApi<'Histogram'> {
     this.detach();
+    this.chart = chart;
     this.series = chart.addSeries(HistogramSeries, {
       priceFormat: { type: 'volume' },
       priceScaleId: 'volume',
@@ -45,6 +47,12 @@ export class VolumeManager {
   }
 
   detach(): void {
+    if (this.chart && this.series) {
+      try {
+        this.chart.removeSeries(this.series);
+      } catch { /* chart 已销毁 */ }
+    }
     this.series = null;
+    this.chart = null;
   }
 }

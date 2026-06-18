@@ -1,5 +1,11 @@
 """
 市场数据上下文实体（v2.5 DDD domains/market_data/entities.py）
+
+设计原则:
+- KLineType 等原子值对象由 shared.domain.values 统一定义,本文件不重复定义。
+- Market 在本文件定义 SH/SZ 单市场(沪/深),与 shared.domain.Market(A_SHARE/HK/US/UNKNOWN)是
+  不同抽象层:本处面向"交易所",shared 面向"市场大类",不互相取代。
+- 业务实体(KLine / Stock)在本文件内定义。
 """
 from __future__ import annotations
 
@@ -9,43 +15,19 @@ from enum import Enum
 from typing import Optional
 
 
-class KLineType(str, Enum):
-    """K线周期"""
-    K_1M = "K_1M"
-    K_5M = "K_5M"
-    K_15M = "K_15M"
-    K_30M = "K_30M"
-    K_60M = "K_60M"
-    K_DAY = "K_DAY"
-    K_WEEK = "K_WEEK"
-    K_MONTH = "K_MONTH"
-    K_QUARTER = "K_QUARTER"
-    K_YEAR = "K_YEAR"
-
-    @classmethod
-    def from_str(cls, s: str) -> "KLineType":
-        s = (s or "").upper()
-        # 兼容旧命名
-        mapping = {
-            "1M": cls.K_1M, "5M": cls.K_5M, "15M": cls.K_15M, "30M": cls.K_30M,
-            "60M": cls.K_60M, "DAY": cls.K_DAY, "WEEK": cls.K_WEEK, "MONTH": cls.K_MONTH,
-        }
-        return mapping.get(s, cls.K_DAY) if s in mapping else cls(s)
-
-
 class AdjustType(str, Enum):
     """复权类型"""
-    NONE = "NONE"           # 不复权
-    QFQ = "QFQ"             # 前复权
-    HFQ = "HFQ"             # 后复权
+    NONE = "NONE"
+    QFQ = "QFQ"
+    HFQ = "HFQ"
 
 
 class Market(str, Enum):
-    """市场"""
-    SH = "SH"  # 沪市
-    SZ = "SZ"  # 深市
-    HK = "HK"  # 港股
-    US = "US"  # 美股
+    """交易所市场(沪/深/港/美)"""
+    SH = "SH"
+    SZ = "SZ"
+    HK = "HK"
+    US = "US"
 
 
 @dataclass(frozen=True)

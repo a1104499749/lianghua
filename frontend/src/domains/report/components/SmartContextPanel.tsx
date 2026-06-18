@@ -21,9 +21,9 @@ export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onActio
   const reports = resp?.reports ?? [];
   const topReports = reports.slice(0, 3);
   const totalCount = resp?.count ?? reports.length;
-  const pnlCount = reports.filter((r) => r.report_type === 'PNL').length;
-  const positionCount = reports.filter((r) => r.report_type === 'POSITION').length;
-  const tradeCount = reports.filter((r) => r.report_type === 'TRADE').length;
+  const pnlCount = reports.filter((r) => r.report_type === 'pnl').length;
+  const positionCount = reports.filter((r) => r.report_type === 'position').length;
+  const tradeCount = reports.filter((r) => r.report_type === 'trade').length;
 
   return (
     <div className="flex h-auto w-full flex-col gap-2 p-2">

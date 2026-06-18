@@ -36,21 +36,36 @@ class Market(str, Enum):
 
 
 class KLineType(str, Enum):
-    """K线周期类型（与 futu API 命名保持一致）。"""
+    """K线周期类型（与 futu API 命名保持一致）。
 
+    命名空间与 futu.KLType 一一对应(完全匹配),便于在 futu_client.py 中
+    `kl_map = {k: getattr(KLType, k) for k in _kl_candidates if hasattr(KLType, k)}` 安全映射。
+    富途支持 13 个枚举;本类完整暴露 13 个,与 futu.KLType 等价。
+    """
+
+    # 日级及以上
     K_DAY = "K_DAY"
     K_WEEK = "K_WEEK"
-    K_MONTH = "K_MONTH"
+    K_MON = "K_MON"
+    K_QUARTER = "K_QUARTER"
+    K_YEAR = "K_YEAR"
+    # 分钟级
     K_1M = "K_1M"
+    K_3M = "K_3M"
     K_5M = "K_5M"
+    K_10M = "K_10M"
     K_15M = "K_15M"
     K_30M = "K_30M"
     K_60M = "K_60M"
+    K_120M = "K_120M"
 
     @property
     def is_intraday(self) -> bool:
-        """是否日内 K 线。"""
-        return self in {KLineType.K_1M, KLineType.K_5M, KLineType.K_15M, KLineType.K_30M, KLineType.K_60M}
+        """是否日内 K 线(1M/3M/5M/10M/15M/30M/60M/120M)。"""
+        return self in {
+            KLineType.K_1M, KLineType.K_3M, KLineType.K_5M, KLineType.K_10M,
+            KLineType.K_15M, KLineType.K_30M, KLineType.K_60M, KLineType.K_120M,
+        }
 
     @property
     def seconds(self) -> int:
@@ -58,12 +73,17 @@ class KLineType(str, Enum):
         return {
             KLineType.K_DAY: 86400,
             KLineType.K_WEEK: 86400 * 7,
-            KLineType.K_MONTH: 86400 * 30,
+            KLineType.K_MON: 86400 * 30,
+            KLineType.K_QUARTER: 86400 * 90,
+            KLineType.K_YEAR: 86400 * 365,
             KLineType.K_1M: 60,
+            KLineType.K_3M: 180,
             KLineType.K_5M: 300,
+            KLineType.K_10M: 600,
             KLineType.K_15M: 900,
             KLineType.K_30M: 1800,
             KLineType.K_60M: 3600,
+            KLineType.K_120M: 7200,
         }[self]
 
 

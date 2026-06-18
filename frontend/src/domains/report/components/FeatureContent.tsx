@@ -24,16 +24,20 @@ import type { ReportMeta, ReportType } from '../types';
 /** 报告类型筛选选项 */
 const REPORT_TYPE_FILTERS: Array<{ label: string; value: ReportType | '' }> = [
   { label: '全部', value: '' },
-  { label: 'PnL', value: 'PNL' },
-  { label: '持仓', value: 'POSITION' },
-  { label: '交易', value: 'TRADE' },
+  { label: 'PnL', value: 'pnl' },
+  { label: '持仓', value: 'position' },
+  { label: '交易', value: 'trade' },
+  { label: '回测', value: 'backtest' },
+  { label: '组合', value: 'portfolio' },
 ];
 
 /** 报告类型中文标签 + 颜色 */
 const REPORT_TYPE_META: Record<ReportType, { label: string; color: string }> = {
-  PNL: { label: 'PnL', color: 'bg-quantum-pink/20 text-quantum-pink' },
-  POSITION: { label: '持仓', color: 'bg-quantum-cyan/20 text-quantum-cyan' },
-  TRADE: { label: '交易', color: 'bg-up/20 text-up' },
+  pnl: { label: 'PnL', color: 'bg-quantum-pink/20 text-quantum-pink' },
+  position: { label: '持仓', color: 'bg-quantum-cyan/20 text-quantum-cyan' },
+  trade: { label: '交易', color: 'bg-up/20 text-up' },
+  backtest: { label: '回测', color: 'bg-quantum-orange/20 text-quantum-orange' },
+  portfolio: { label: '组合', color: 'bg-text-secondary/20 text-text-secondary' },
 };
 
 /** 格式化时间（ISO → MM-dd HH:mm） */

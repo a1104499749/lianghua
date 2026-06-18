@@ -48,8 +48,11 @@ class ApiClient {
   private axios: AxiosInstance;
 
   constructor(baseURL: string = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:5023') {
+    // 统一在 baseURL 末尾追加 /api/v1（v2 §2.1 硬约束：所有 API 路径必须是 /api/v1/*）
+    // 各领域 API 客户端只需写 /domain/... 相对路径，无需重复前缀
+    const base = baseURL.endsWith('/') ? baseURL.slice(0, -1) : baseURL;
     this.axios = axios.create({
-      baseURL,
+      baseURL: `${base}/api/v1`,
       timeout: 30_000,
       headers: { 'Content-Type': 'application/json' },
     });
@@ -65,7 +68,8 @@ class ApiClient {
       (response: AxiosResponse<ApiEnvelope<unknown>>) => {
         const env = response.data;
         if (env && typeof env === 'object' && 'code' in env && 'data' in env) {
-          if (env.code !== 0 && env.code !== 200) {
+          // v2 契约：code===0 表示成功，其他均为错误（不再误判 200）
+          if (env.code !== 0) {
             throw new ApiError(env.message || 'API error', API_ERROR_CODES.VALIDATION, response.status, env);
           }
           // Replace response.data with the unwrapped payload

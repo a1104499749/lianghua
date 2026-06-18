@@ -2,7 +2,9 @@
 K线类型与全市场配置（v2.5 DDD config/kline.py）
 
 迁移自旧 config.py：KL_TYPE_MAP / KLINE_TYPE_PRIORITY / LONG_PERIOD_TYPES /
-MA_PERIODS / EMA_PERIODS / STOCK_INDUSTRY / FUTU_*。
+MA_PERIODS / EMA_PERIODS / STOCK_INDUSTRY。
+
+FUTU_* 配置在 settings.py,这里不再涉及。
 """
 # ===== K 线类型映射 =====
 KL_TYPE_MAP = {
@@ -51,8 +53,3 @@ STOCK_INDUSTRY = {
     "SZ.300059": "互联网金融",
     "SH.600905": "新能源发电",
 }
-
-# ===== Futu API 配置 =====
-FUTU_HOST = "127.0.0.1"
-FUTU_PORT = 11111
-FUTU_USER_ID = 7320091

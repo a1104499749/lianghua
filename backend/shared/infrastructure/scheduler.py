@@ -123,6 +123,7 @@ class TaskScheduler:
         """初始化持久化表结构"""
         if not self.db_path:
             return
+        conn = None
         try:
             conn = sqlite3.connect(self.db_path)
             conn.execute("""
@@ -140,9 +141,11 @@ class TaskScheduler:
                 )
             """)
             conn.commit()
-            conn.close()
         except Exception as e:
             logger.warning("Scheduler persistence init failed: %s", e)
+        finally:
+            if conn:
+                conn.close()
 
     def register_task_factory(self, task_id: str, factory: Callable[[str], Callable]):
         """
@@ -164,6 +167,7 @@ class TaskScheduler:
         """将单个任务状态写入 SQLite"""
         if not self.db_path:
             return
+        conn = None
         try:
             d = cfg.to_persist_dict()
             conn = sqlite3.connect(self.db_path)
@@ -179,26 +183,32 @@ class TaskScheduler:
                 d["hour"], d["minute"],
             ))
             conn.commit()
-            conn.close()
         except Exception as e:
             logger.warning("Scheduler save state for '%s' failed: %s", cfg.task_id, e)
+        finally:
+            if conn:
+                conn.close()
 
     def _delete_task_state(self, task_id: str):
         """从 SQLite 删除任务状态"""
         if not self.db_path:
             return
+        conn = None
         try:
             conn = sqlite3.connect(self.db_path)
             conn.execute("DELETE FROM task_state WHERE task_id = ?", (task_id,))
             conn.commit()
-            conn.close()
         except Exception as e:
             logger.warning("Scheduler delete state for '%s' failed: %s", task_id, e)
+        finally:
+            if conn:
+                conn.close()
 
     def _load_all_task_states(self) -> list:
         """从 SQLite 加载所有任务状态"""
         if not self.db_path or not os.path.exists(self.db_path):
             return []
+        conn = None
         try:
             conn = sqlite3.connect(self.db_path)
             cursor = conn.execute("""
@@ -207,7 +217,6 @@ class TaskScheduler:
                 FROM task_state
             """)
             rows = cursor.fetchall()
-            conn.close()
             return [
                 {
                     "task_id": r[0], "task_type": r[1], "enabled": bool(r[2]),
@@ -220,6 +229,9 @@ class TaskScheduler:
         except Exception as e:
             logger.warning("Scheduler load state failed: %s", e)
             return []
+        finally:
+            if conn:
+                conn.close()
 
     def restore_from_db(self) -> int:
         """

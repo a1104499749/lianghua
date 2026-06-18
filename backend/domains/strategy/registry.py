@@ -76,8 +76,8 @@ class StrategyRegistry:
     def __contains__(self, name: str) -> bool:
         return self.has(name)
 
-    def auto_discover(self, package: str = "domains.strategy.strategies") -> int:
-        """从 ``domains.strategy.strategies`` 包自动发现并注册策略类
+    def auto_discover(self, package: str = "backend.domains.strategy.strategies") -> int:
+        """从 ``backend.domains.strategy.strategies`` 包自动发现并注册策略类
 
         优先使用 ``cls.name`` 属性作为注册 key（与 BaseStrategy 子类约定一致），
         回退到类名转换（去除 Strategy 后缀转 snake_case）。
@@ -101,7 +101,8 @@ class StrategyRegistry:
                         continue
                     if cls.__name__ in ("BaseStrategy", "Strategy"):
                         continue
-                    if not hasattr(cls, "backtest") and not hasattr(cls, "generate_signals"):
+                    # BaseStrategy 只强制要求 generate_signals；backtest 由回测引擎提供
+                    if not hasattr(cls, "generate_signals"):
                         continue
                     # 优先用 cls.name
                     if hasattr(cls, "name") and isinstance(getattr(cls, "name", None), str):

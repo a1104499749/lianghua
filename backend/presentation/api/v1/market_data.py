@@ -31,7 +31,7 @@ async def get_kline(
     kline_type: str = Query("K_DAY", description="K线类型 K_DAY/K_WEEK/K_MONTH/K_1M/K_5M/..."),
     start: str = Query("", description="开始日期 YYYY-MM-DD"),
     end: str = Query("", description="结束日期 YYYY-MM-DD"),
-    adjust: str = Query("NONE", description="复权类型 NONE/FORWARD/BACKWARD"),
+    adjust: str = Query("NONE", description="复权类型 NONE/QFQ/HFQ"),
     count: int = Query(0, description="返回条数（0 = 全部）"),
     svc: MarketDataApplicationService = Depends(get_market_data_app_service),
 ):
@@ -90,7 +90,7 @@ async def kline_with_factors(
     factors: str = Query("", description="逗号分隔的因子名列表"),
     start: str = Query(""),
     end: str = Query(""),
-    adjust: str = Query("NONE"),
+    adjust: str = Query("NONE", description="复权类型 NONE/QFQ/HFQ"),
     svc: MarketDataApplicationService = Depends(get_market_data_app_service),
 ):
     from applications.market_data.services import KlineRequest
@@ -125,14 +125,14 @@ async def fetch_kline(
         kline_type: K_DAY / K_1M / K_5M / K_15M / K_30M / K_60M / K_WEEK / K_MONTH
         start: 开始日期 YYYY-MM-DD（可选）
         end: 结束日期 YYYY-MM-DD（可选）
-        adjust: 复权类型 qfq/hfq/none（默认 qfq）
+        adjust: 复权类型 NONE/QFQ/HFQ（默认 QFQ）
         count: 最大返回数量（默认 1000）
     """
     code = payload.get("code", "")
     kline_type = payload.get("kline_type", "K_DAY")
     start = payload.get("start") or None
     end = payload.get("end") or None
-    adjust = payload.get("adjust", "qfq")
+    adjust = payload.get("adjust", "QFQ")
     count = int(payload.get("count", 1000))
 
     if not code:

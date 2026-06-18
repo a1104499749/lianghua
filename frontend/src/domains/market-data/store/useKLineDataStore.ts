@@ -18,7 +18,7 @@ import type { KLinePeriod } from '../types/KLinePeriod';
 /**
  * 复权类型（对齐后端 v2 AdjustmentType）
  */
-export type AdjustmentType = 'NONE' | 'FORWARD' | 'BACKWARD';
+export type AdjustmentType = 'NONE' | 'QFQ' | 'HFQ';
 
 /**
  * 副图指标类型
@@ -81,7 +81,7 @@ export const useKLineDataStore = create<KLineDataState>()(
       currentPeriod: 'K_DAY',
       setCurrentPeriod: (currentPeriod) => set({ currentPeriod }),
 
-      adjustment: 'FORWARD',
+      adjustment: 'QFQ',
       setAdjustment: (adjustment) => set({ adjustment }),
 
       count: 240,

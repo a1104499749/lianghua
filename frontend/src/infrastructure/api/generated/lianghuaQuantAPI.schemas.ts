@@ -39,7 +39,7 @@ start?: string;
  */
 end?: string;
 /**
- * 复权类型 NONE/FORWARD/BACKWARD
+ * 复权类型 NONE/QFQ/HFQ
  */
 adjust?: string;
 /**
@@ -64,6 +64,9 @@ kline_type?: string;
 factors?: string;
 start?: string;
 end?: string;
+/**
+ * 复权类型 NONE/QFQ/HFQ
+ */
 adjust?: string;
 };
 
@@ -172,4 +175,36 @@ export type ListReportsApiV1ReportListGetParams = {
 report_type?: string;
 limit?: number;
 };
+
+export type GetFactorScoreApiV1SignalScoreCodeGetParams = {
+/**
+ * K线周期
+ */
+period?: string;
+};
+
+export type BatchFactorScoreApiV1SignalScoreBatchPostBody = { [key: string]: unknown };
+
+export type ScanSignalsApiV1SignalScanPostBody = { [key: string]: unknown };
+
+export type CreateRuleApiV1SignalRulesPostBody = { [key: string]: unknown };
+
+export type UpdateRuleApiV1SignalRulesRuleIdPutBody = { [key: string]: unknown };
+
+export type SignalHistoryApiV1SignalHistoryGetParams = {
+/**
+ * 股票代码
+ */
+code?: string;
+/**
+ * 规则ID
+ */
+rule_id?: string;
+/**
+ * 返回数量
+ */
+limit?: number;
+};
+
+export type CorrelationAnalysisApiV1SignalCorrelationPostBody = { [key: string]: unknown };
 

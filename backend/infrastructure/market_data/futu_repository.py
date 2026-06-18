@@ -22,11 +22,11 @@ from infrastructure.market_data.repositories import SQLiteMarketDataRepository
 
 logger = logging.getLogger(__name__)
 
-# 复权类型映射：API 层 NONE/FORWARD/BACKWARD → futu autype none/qfq/hfq
+# 复权类型映射：API 层 NONE/QFQ/HFQ → futu autype none/qfq/hfq
 _ADJUST_MAP = {
     "NONE": "none",
-    "FORWARD": "qfq",
-    "BACKWARD": "hfq",
+    "QFQ": "qfq",
+    "HFQ": "hfq",
     "qfq": "qfq",
     "hfq": "hfq",
     "none": "none",
@@ -194,13 +194,13 @@ class FutuMarketDataRepository(IMarketDataRepository):
         if df.empty:
             return df
 
-        # 写入缓存（adjust 类型映射回 API 层的 NONE/FORWARD/BACKWARD）
+        # 写入缓存（adjust 类型映射回 API 层的 NONE/QFQ/HFQ）
         if self._cache is not None:
             api_adjust = "NONE"
             if adjust == "qfq":
-                api_adjust = "FORWARD"
+                api_adjust = "QFQ"
             elif adjust == "hfq":
-                api_adjust = "BACKWARD"
+                api_adjust = "HFQ"
             df_with_adjust = df.copy()
             df_with_adjust["adjust_type"] = api_adjust
             self._cache.save_kline(code, kline_type, df_with_adjust)

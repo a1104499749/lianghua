@@ -126,6 +126,7 @@ class RiskProfile:
 @dataclass
 class PositionInfo:
     """持仓信息（v2.7 risk 内部状态）"""
+
     code: str
     name: str
     entry_price: float
@@ -138,3 +139,5 @@ class PositionInfo:
     holding_days: int = 0
     unrealized_pnl: float = 0.0
     unrealized_pnl_pct: float = 0.0
+    # 分批止盈：已执行级别索引集合（PartialTakeProfit 使用）
+    take_profit_executed: set = field(default_factory=set)

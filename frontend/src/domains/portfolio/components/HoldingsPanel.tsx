@@ -70,7 +70,7 @@ export function HoldingsPanel({ className }: HoldingsPanelProps) {
                       {pos.code}
                     </span>
                     <span className="font-mono text-[10px] text-text-secondary">
-                      {pos.shares} 股 @ {pos.entry_price.toFixed(2)}
+                      {pos.shares} 股 @ {(pos.entry_price ?? 0).toFixed(2)}
                     </span>
                   </div>
                   <div className="flex flex-col items-end gap-0.5">
@@ -80,7 +80,7 @@ export function HoldingsPanel({ className }: HoldingsPanelProps) {
                         isUp ? 'color-up' : 'color-down',
                       )}
                     >
-                      {pos.current_price.toFixed(2)}
+                      {(pos.current_price ?? 0).toFixed(2)}
                     </span>
                     <span
                       className={cn(
@@ -94,7 +94,7 @@ export function HoldingsPanel({ className }: HoldingsPanelProps) {
                         <TrendingDown className="h-2.5 w-2.5" />
                       )}
                       {isUp ? '+' : ''}
-                      {pos.unrealized_pnl_pct.toFixed(2)}%
+                      {(pos.unrealized_pnl_pct ?? 0).toFixed(2)}%
                     </span>
                   </div>
                 </li>

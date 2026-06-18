@@ -1,11 +1,11 @@
 ---
 name: arch-audit
-description: 扫描项目代码与文档，验证 11 条 v2 架构硬约束（无 Flask / 无微服务 / 7 contexts / 8 域镜像 / 风险独立 / Portfolio 独立 / Pydantic v2 / orval 唯一来源 / 不写兼容层 / CI 锁 Python 3.13 / 严格 TS strict）。扫描结果含违规位置、影响范围、修复建议。
+description: 扫描项目代码与文档，验证 11 条架构硬约束（无 Flask / 无微服务 / 8 contexts / 8 域镜像 / 风险独立 / Portfolio 独立 / Pydantic v2 / orval 唯一来源 / 不写兼容层 / CI 锁 Python 3.13 / 严格 TS strict）。扫描结果含违规位置、影响范围、修复建议。
 ---
 
 # 架构合规审计 (arch-audit)
 
-**目的**：在 v2 重构期间，每次大改动后自动验证 11 条硬约束。**早发现、早修复**，避免老项目 V1 的"Flask 时代残片"混入 v2。
+**目的**：每次大改动后自动验证 11 条硬约束。**早发现、早修复**，避免架构退化。
 
 ## 何时触发
 
@@ -14,13 +14,13 @@ description: 扫描项目代码与文档，验证 11 条 v2 架构硬约束（�
 - 准备合并到 main 之前的最后一道关卡
 - `@scene#18:"Skill 开发"` 主动调用
 
-## 11 条硬约束（来源：`docs/后端DDD重构迁移计划-v2.md` §0 + `docs/前端DDD架构与各领域设计-v1.md` §0）
+## 11 条硬约束（来源：`docs/后端DDD重构迁移计划-v2.md` + `docs/前端DDD架构与各领域设计-v1.md`）
 
 | # | 约束 | 检测方式 |
 |---|---|---|
 | 1 | **无 Flask / 无兼容层** | `grep -rE "from flask\|import flask" backend/ scripts/ 2>/dev/null` 必须为空 |
 | 2 | **FastAPI + Pydantic v2** | `grep -rE "\.dict\(\)\|@validator\b\|Config class" backend/` —— v1 语法必须为 0 |
-| 3 | **7 后端 contexts** | `ls backend/domains/` 计数必须 = 7（market_data/factor/strategy/backtest/portfolio/alert + risk 独立） |
+| 3 | **8 后端 contexts** | `ls backend/domains/` 计数必须 = 8（market_data/factor/strategy/backtest/portfolio/alert/report + risk 独立） |
 | 4 | **风险独立** | `ls backend/domains/risk/` 必须存在，且 `backend/domains/strategy/` 不能 import risk |
 | 5 | **Portfolio 独立** | `ls backend/domains/portfolio/` 必须存在；不能塞进 backtest/alert |
 | 6 | **8 前端 domains** | `ls frontend/src/domains/` 计数必须 = 8（1:1 镜像后端 + monitor + report UX 差异） |
@@ -46,7 +46,7 @@ python .trae/skills/arch-audit/scripts/scan.py
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ✅ 1. 无 Flask                       (0 hits)
 ✅ 2. Pydantic v2 only              (0 v1 syntax)
-❌ 3. 7 contexts expected, found 6  (backend/domains/)
+❌ 3. 8 contexts expected, found 6  (backend/domains/)
        缺失: risk
        修复: 参考 docs/后端DDD重构迁移计划-v2.md §3.4 创建
 ✅ 4. risk 独立                      (domains/risk/ 存在)

@@ -33,10 +33,14 @@ try:
         FUTU_PORT: int = 11111
         FUTU_TRADE_PWD: str = ""
         FUTU_MARKET: str = "HK"
+        FUTU_USER_ID: int = 0
 
-        # 数据目录
+        # 数据目录(统一为 Path 对象,不再 str 拼接)
         DATA_DIR: Path = Path("data")
-        CACHE_DB_PATH: str = "data/quant_cache.db"
+        # CACHE_DB_PATH 由 DATA_DIR 派生(单一真相源),转换 str 给 sqlite3/duckdb 用
+        @property
+        def CACHE_DB_PATH(self) -> str:
+            return str(self.DATA_DIR / "quant_cache.db")
         DUCKDB_PATH: str = "data/analytics.duckdb"
 
         # 日志
@@ -64,9 +68,13 @@ except ImportError:
         FUTU_PORT: int = 11111
         FUTU_TRADE_PWD: str = ""
         FUTU_MARKET: str = "HK"
+        FUTU_USER_ID: int = 0
 
         DATA_DIR: Path = Path("data")
-        CACHE_DB_PATH: str = "data/quant_cache.db"
+        # dataclass 模式下 @property 仍可用,所以行为与 pydantic 版一致
+        @property
+        def CACHE_DB_PATH(self) -> str:
+            return str(self.DATA_DIR / "quant_cache.db")
         DUCKDB_PATH: str = "data/analytics.duckdb"
 
         LOG_LEVEL: str = "INFO"
