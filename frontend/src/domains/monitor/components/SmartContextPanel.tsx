@@ -1,22 +1,26 @@
 /**
- * SmartContextPanel — monitor 领域 Smart Context（骨架接口）
+ * SmartContextPanel — monitor 领域 Smart Context（接入真实 API）
  *
  * 依据 docs/ui/10_UI线框设计_SmartWorkspace_v3.md §8.6
  *
  * 内容：Alert Dashboard
- *   - 当前股票告警头部（启用规则数/今日触发数）
- *   - 关键指标（启用/触发/静默/异常）
- *   - 今日触发 TOP3
+ *   - 关键指标（总规则/启用/今日触发）
+ *   - 今日触发 TOP3（时间/规则名/代码）
  *   - 操作按钮
  *
  * 关键操作：添加到K线叠加 / 新建规则 / 一键静默
  */
 
 import type { SmartContextProps } from '@shared/config/smartContextRegistry';
-import { cn } from '@shared/utils/cn';
-import { Bell } from 'lucide-react';
+import { Bell, Loader2 } from 'lucide-react';
+import { useAlertLogs, useAlertStats } from '../hooks';
 
 export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onAction }) => {
+  const { data: stats, isLoading: statsLoading, error: statsError } = useAlertStats();
+  const { data: logsResp, isLoading: logsLoading, error: logsError } = useAlertLogs({ limit: 3 });
+
+  const topLogs = logsResp?.logs?.slice(0, 3) ?? [];
+
   return (
     <div className="flex h-auto w-full flex-col gap-2 p-2">
       <div className="flex items-center gap-2 rounded-md border border-border bg-deep-space/40 p-2">
@@ -28,39 +32,64 @@ export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onActio
       </div>
 
       <section className="rounded-md border border-border bg-deep-space/40 p-2">
-        <h3 className="mb-1.5 font-display text-[10px] font-semibold text-text-secondary">关键指标</h3>
-        <dl className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-[10px]">
-          <MetricRow label="启用规则" value="12" />
-          <MetricRow label="今日触发" value="8" tone="up" />
-          <MetricRow label="静默中" value="2" />
-          <MetricRow label="异常" value="1" tone="down" />
-        </dl>
+        <div className="mb-1 flex items-center justify-between border-b border-border pb-1">
+          <span className="font-display text-[10px] font-semibold text-text-secondary">关键指标</span>
+          {statsLoading && <Loader2 className="h-3 w-3 animate-spin text-text-secondary" />}
+        </div>
+        {statsError ? (
+          <div className="py-2 text-center text-[10px] text-down">
+            加载失败：{statsError instanceof Error ? statsError.message : '未知错误'}
+          </div>
+        ) : stats ? (
+          <div className="grid grid-cols-3 gap-1.5 font-mono text-[10px]">
+            <div className="flex flex-col items-center rounded bg-deep-space-2/40 px-1 py-1">
+              <span className="text-sm font-semibold text-text-primary">{stats.total_rules}</span>
+              <span className="text-[9px] text-text-secondary">总规则</span>
+            </div>
+            <div className="flex flex-col items-center rounded bg-deep-space-2/40 px-1 py-1">
+              <span className="text-sm font-semibold text-text-primary">{stats.enabled_rules}</span>
+              <span className="text-[9px] text-text-secondary">启用</span>
+            </div>
+            <div className="flex flex-col items-center rounded bg-deep-space-2/40 px-1 py-1">
+              <span className="text-sm font-semibold color-up">{stats.today_triggers}</span>
+              <span className="text-[9px] text-text-secondary">今日触发</span>
+            </div>
+          </div>
+        ) : (
+          <div className="py-2 text-center text-[10px] text-text-secondary">暂无数据</div>
+        )}
       </section>
 
       <section className="rounded-md border border-border bg-deep-space/40 p-2">
-        <h3 className="mb-1.5 font-display text-[10px] font-semibold text-text-secondary">今日触发 TOP3</h3>
-        <ul className="flex flex-col gap-0.5 font-mono text-[10px]">
-          {[
-            { time: '14:32', level: 'warn', msg: '价格突破 1750' },
-            { time: '11:20', level: 'info', msg: 'RSI 进入超卖' },
-            { time: '09:45', level: 'error', msg: '成交量异常' },
-          ].map((a) => (
-            <li key={a.time} className="flex items-center gap-2">
-              <span className="text-text-secondary">{a.time}</span>
-              <span
-                className={cn(
-                  'rounded px-1',
-                  a.level === 'error' && 'bg-down/20 text-down',
-                  a.level === 'warn' && 'bg-quantum-orange/20 text-quantum-orange',
-                  a.level === 'info' && 'bg-quantum-cyan/20 text-quantum-cyan',
-                )}
-              >
-                {a.level.toUpperCase()}
-              </span>
-              <span className="flex-1 truncate text-text-primary">{a.msg}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="mb-1 flex items-center justify-between border-b border-border pb-1">
+          <span className="font-display text-[10px] font-semibold text-text-secondary">今日触发 TOP3</span>
+          {logsLoading && <Loader2 className="h-3 w-3 animate-spin text-text-secondary" />}
+        </div>
+        {logsError ? (
+          <div className="py-2 text-center text-[10px] text-down">
+            加载失败：{logsError instanceof Error ? logsError.message : '未知错误'}
+          </div>
+        ) : topLogs.length > 0 ? (
+          <ul className="flex flex-col gap-0.5 font-mono text-[10px]">
+            {topLogs.map((log, idx) => {
+              const time = log.trigger_time
+                ? new Date(log.trigger_time).toLocaleTimeString('zh-CN', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })
+                : '--:--';
+              return (
+                <li key={log.log_id ?? idx} className="flex items-center gap-2">
+                  <span className="text-text-secondary">{time}</span>
+                  <span className="flex-1 truncate text-text-primary">{log.rule_name}</span>
+                  <span className="text-text-secondary">{log.code}</span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <div className="py-2 text-center text-[10px] text-text-secondary">暂无数据</div>
+        )}
       </section>
 
       <div className="flex flex-wrap gap-1.5">
@@ -73,12 +102,14 @@ export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onActio
         </button>
         <button
           type="button"
+          onClick={() => onAction?.('create-alert-rule', { symbol })}
           className="flex h-auto items-center gap-1 rounded border border-border bg-deep-space/40 px-2 py-1 text-[10px] text-text-secondary transition-colors hover:border-quantum-orange/50 hover:text-quantum-orange"
         >
           新建规则
         </button>
         <button
           type="button"
+          onClick={() => onAction?.('mute-all', { symbol })}
           className="flex h-auto items-center gap-1 rounded border border-border bg-deep-space/40 px-2 py-1 text-[10px] text-text-secondary transition-colors hover:border-quantum-orange/50 hover:text-quantum-orange"
         >
           一键静默
@@ -87,27 +118,5 @@ export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onActio
     </div>
   );
 };
-
-interface MetricRowProps {
-  label: string;
-  value: string;
-  tone?: 'up' | 'down';
-}
-
-const MetricRow: React.FC<MetricRowProps> = ({ label, value, tone }) => (
-  <div className="flex items-center justify-between">
-    <dt className="text-text-secondary">{label}</dt>
-    <dd
-      className={cn(
-        'tabular-nums',
-        tone === 'up' && 'color-up',
-        tone === 'down' && 'color-down',
-        !tone && 'text-text-primary',
-      )}
-    >
-      {value}
-    </dd>
-  </div>
-);
 
 export default SmartContextPanel;

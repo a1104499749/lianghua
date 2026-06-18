@@ -24,7 +24,7 @@ import { AppLayout } from '@app/AppLayout';
 import { ErrorBoundary } from '@app/ErrorBoundary';
 import { queryClient } from '@infrastructure/cache/queryClient';
 import { QuantumBackground } from '@shared/components/quantum';
-import { TooltipProvider } from '@shared/components/ui';
+import { ToastContainer, TooltipProvider } from '@shared/components/ui';
 // 关键：导入 shadcn/ui + Quant Terminal Pro 设计 Token
 // 没有这一行，Tailwind @tailwind 指令不被 Vite 处理，页面会渲染成"无样式裸 HTML"。
 // 依据：docs/ui/06_UI设计方案_Quant_Terminal_Pro.md §3 + docs/ui/07_渲染架构设计_Quant_Terminal_Pro.md §1.2
@@ -49,6 +49,7 @@ if (rootEl) {
               }}
             >
               <QuantumBackground opacity={0.25} />
+              <ToastContainer />
               <Routes>
                 {/* 8 领域路由全部指向 AppLayout（URL 作为 currentDomain 单一数据源） */}
                 <Route element={<AppLayout />}>

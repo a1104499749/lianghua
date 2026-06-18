@@ -220,40 +220,45 @@ function WatchlistRow({ item, quote, active, onClick, onRemove }: WatchlistRowPr
   const isUp = quote.changePct >= 0;
   const hasData = quote.price > 0;
   return (
-    <li
-      onClick={onClick}
-      className={cn(
-        'group flex cursor-pointer items-center justify-between gap-2 px-3 py-2 transition-colors',
-        active ? 'bg-quantum-blue/15 glow-blue' : 'hover:bg-white/5',
-      )}
-    >
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-xs font-medium text-text-primary">{item.name}</span>
-        <span className="font-mono text-[10px] text-text-secondary">{item.code}</span>
-      </div>
-      <div className="flex flex-col items-end gap-0.5">
-        {hasData ? (
-          <>
-            <span className={cn('font-mono text-sm tabular-nums', isUp ? 'color-up' : 'color-down')}>
-              {quote.price.toFixed(2)}
-            </span>
-            <span className={cn('font-mono text-[10px] tabular-nums', isUp ? 'color-up' : 'color-down')}>
-              {isUp ? '+' : ''}
-              {quote.changePct.toFixed(2)}%
-            </span>
-          </>
-        ) : (
-          <span className="font-mono text-[10px] text-text-tertiary">--</span>
-        )}
-      </div>
+    <li className="list-none">
       <button
         type="button"
-        onClick={onRemove}
-        className="invisible h-5 w-5 shrink-0 rounded-sm text-text-secondary hover:bg-destructive/20 hover:text-destructive group-hover:visible"
-        aria-label={`删除 ${item.name}`}
-        title="删除自选"
+        onClick={onClick}
+        className={cn(
+          'group flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left transition-colors',
+          'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-quantum-blue',
+          active ? 'bg-quantum-blue/15 glow-blue' : 'hover:bg-white/5',
+        )}
       >
-        <X className="h-3 w-3" />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-xs font-medium text-text-primary">{item.name}</span>
+          <span className="font-mono text-[10px] text-text-secondary">{item.code}</span>
+        </div>
+        <div className="flex flex-col items-end gap-0.5">
+          {hasData ? (
+            <>
+              <span className={cn('font-mono text-sm tabular-nums', isUp ? 'color-up' : 'color-down')}>
+                {quote.price.toFixed(2)}
+              </span>
+              <span className={cn('font-mono text-[10px] tabular-nums', isUp ? 'color-up' : 'color-down')}>
+                {isUp ? '+' : ''}
+                {quote.changePct.toFixed(2)}%
+              </span>
+            </>
+          ) : (
+            <span className="font-mono text-[10px] text-text-tertiary">--</span>
+          )}
+        </div>
+        <span
+          role="button"
+          tabIndex={-1}
+          onClick={onRemove}
+          className="invisible h-5 w-5 shrink-0 rounded-sm text-text-secondary hover:bg-destructive/20 hover:text-destructive group-hover:visible"
+          aria-label={`删除 ${item.name}`}
+          title="删除自选"
+        >
+          <X className="h-3 w-3" />
+        </span>
       </button>
     </li>
   );

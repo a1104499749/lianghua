@@ -46,9 +46,13 @@ export const CenterPanel: React.FC<CenterPanelProps> = ({ className }) => {
         {/* Section 2: KLineWorkspace (flex:1, min:300px) */}
         <Panel minSize="30%">
           {collapsed ? (
-            <div className="flex h-full items-center justify-center rounded-md border border-border bg-deep-space-2/40 text-xs text-text-secondary">
+            <button
+              type="button"
+              onClick={() => useKLineLayoutStore.getState().toggleCollapsed(currentDomain)}
+              className="flex h-full w-full items-center justify-center rounded-md border border-border bg-deep-space-2/40 text-xs text-text-secondary transition-colors hover:border-quantum-blue/50 hover:text-quantum-blue-light focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-quantum-blue"
+            >
               K 线已折叠（点击展开）
-            </div>
+            </button>
           ) : (
             <KLineWorkspace
               leftPanel={<StrategyMonitorPanel symbol={currentSymbol} />}

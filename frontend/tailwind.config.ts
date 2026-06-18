@@ -61,11 +61,18 @@ const config: Config = {
         quantum: {
           blue: '#0066FF',
           'blue-light': '#00D4FF',
+          cyan: '#00D4FF', // = blue-light，strategy 领域主题色
           purple: '#6B00FF',
           'purple-light': '#D400FF',
+          pink: '#D400FF', // = purple-light，report 领域主题色
+          orange: '#FF8C00', // monitor 领域主题色、告警
+          green: '#00C853', // = growth，portfolio 领域主题色
           growth: '#00C853',
           loss: '#FF5252',
         },
+        // A股涨跌色（红涨绿跌，HK/US 由 MarketRegistry 配置反转）
+        up: '#f85149',
+        down: '#3fb950',
         deep: {
           space: '#0A0E27',
           'space-2': '#1A1F3A',
@@ -75,6 +82,7 @@ const config: Config = {
         text: {
           primary: '#E8EAFF',
           secondary: '#8B92B0',
+          tertiary: '#6B7299', // 占位/禁用文字
         },
       },
       borderRadius: {

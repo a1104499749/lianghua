@@ -11,11 +11,12 @@
  */
 
 import { getSmartContextComponent, type SmartContextProps } from '@shared/config/smartContextRegistry';
+import { useLocalStorage } from '@shared/hooks/useLocalStorage';
 import { useGlobalStore } from '@shared/store/useGlobalStore';
 import { cn } from '@shared/utils/cn';
 import { Languages, Moon, Sun, Wifi } from 'lucide-react';
 import type React from 'react';
-import { Suspense, useState } from 'react';
+import { Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export interface RightPanelProps {
@@ -62,9 +63,18 @@ export const RightPanel: React.FC<RightPanelProps> = ({ className }) => {
  * 全局设置 + 快速笔记区
  */
 const SettingsSection: React.FC = () => {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-  const [notes, setNotes] = useState<string[]>(['今日关注: 半导体板块', '策略V2 待验证回测', '关注比亚迪Q2财报']);
-  const [newNote, setNewNote] = useState('');
+  const [theme, setTheme] = useLocalStorage<'dark' | 'light'>('lianghua:theme', 'dark');
+  const [notes, setNotes] = useLocalStorage<string[]>('lianghua:notes', []);
+  const [newNote, setNewNote] = useLocalStorage<string>('lianghua:new-note', '');
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      document.documentElement.classList.toggle('light', next === 'light');
+    }
+  };
 
   const handleAddNote = () => {
     const trimmed = newNote.trim();
@@ -81,7 +91,7 @@ const SettingsSection: React.FC = () => {
       <div className="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          onClick={toggleTheme}
           className="flex h-auto items-center gap-1 rounded border border-border bg-deep-space-2/40 px-2 py-1 text-[10px] text-text-secondary transition-colors hover:text-text-primary"
         >
           {theme === 'dark' ? <Moon className="h-3 w-3" /> : <Sun className="h-3 w-3" />}
