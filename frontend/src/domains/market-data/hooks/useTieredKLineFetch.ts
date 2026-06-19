@@ -1,0 +1,158 @@
+/**
+ * useTieredKLineFetch — K 线分层异步预取 Hook
+ *
+ * 1. 当股票代码变化时，先查询该股票已有的未完成/已完成任务，恢复进度；
+ * 2. 无未完成任务时，提交新的分层预取任务（日线立即返回 + 分钟后台拉取）；
+ * 3. 后台按年度分段拉取分钟数据，通过 useAppStore.systemProgress 暴露进度；
+ * 4. 网络中断时保留任务 ID，采用指数退避重试，恢复后继续轮询；
+ * 5. 完成后通知 React Query 刷新对应周期缓存。
+ */
+import { useAppStore } from '@shared/store/useAppStore';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef } from 'react';
+
+import { klineApi } from '../services/klineApi';
+
+const PROGRESS_ID = 'kline-fetch';
+const POLL_INTERVAL_MS = 1500;
+const MAX_POLL_INTERVAL_MS = 15000;
+
+export function useTieredKLineFetch(symbol: string | undefined) {
+  const qc = useQueryClient();
+  const updateProgress = useAppStore((s) => s.updateSystemProgress);
+  const removeProgress = useAppStore((s) => s.removeSystemProgress);
+  const addNotification = useAppStore((s) => s.addNotification);
+
+  const activeTaskRef = useRef<string | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pollIntervalRef = useRef<number>(POLL_INTERVAL_MS);
+  const consecutiveErrorsRef = useRef<number>(0);
+
+  const stopPolling = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  const startPolling = useCallback(
+    (taskId: string, taskSymbol: string, cancelledRef: { current: boolean }) => {
+      stopPolling();
+      activeTaskRef.current = taskId;
+      pollIntervalRef.current = POLL_INTERVAL_MS;
+      consecutiveErrorsRef.current = 0;
+
+      const tick = async () => {
+        if (cancelledRef.current || activeTaskRef.current !== taskId) return;
+        try {
+          const progress = await klineApi.getFetchProgress(taskId);
+          consecutiveErrorsRef.current = 0;
+          pollIntervalRef.current = POLL_INTERVAL_MS;
+
+          if (cancelledRef.current || activeTaskRef.current !== taskId) return;
+
+          const percent = Math.max(10, Math.min(100, progress.progress * 100));
+          updateProgress(PROGRESS_ID, `${taskSymbol} ${progress.message}`, progress.status === 'done' ? 100 : percent);
+
+          if (progress.status === 'done') {
+            stopPolling();
+            activeTaskRef.current = null;
+            qc.invalidateQueries({ queryKey: ['kline', taskSymbol] });
+            setTimeout(() => removeProgress(PROGRESS_ID), 3000);
+            return;
+          }
+          if (progress.status === 'failed') {
+            stopPolling();
+            activeTaskRef.current = null;
+            addNotification({
+              type: 'error',
+              title: 'K线加载失败',
+              message: progress.error || `${taskSymbol} 分钟数据预取失败`,
+            });
+            return;
+          }
+        } catch (_e) {
+          consecutiveErrorsRef.current += 1;
+          // 指数退避：网络中断时延长轮询间隔，避免频繁请求
+          pollIntervalRef.current = Math.min(
+            MAX_POLL_INTERVAL_MS,
+            POLL_INTERVAL_MS * 2 ** Math.min(consecutiveErrorsRef.current, 5),
+          );
+          updateProgress(
+            PROGRESS_ID,
+            `${taskSymbol} K线进度同步中断，${pollIntervalRef.current / 1000}s 后重试…`,
+            Math.max(10, 100 - consecutiveErrorsRef.current * 10),
+          );
+        }
+        // 递归调度下一次轮询，动态间隔
+        if (!cancelledRef.current && activeTaskRef.current === taskId) {
+          timerRef.current = setTimeout(() => {
+            void tick();
+          }, pollIntervalRef.current);
+        }
+      };
+
+      void tick();
+    },
+    [addNotification, qc, removeProgress, stopPolling, updateProgress],
+  );
+
+  useEffect(() => {
+    if (!symbol) {
+      stopPolling();
+      activeTaskRef.current = null;
+      return;
+    }
+
+    const cancelledRef = { current: false };
+
+    const start = async () => {
+      try {
+        updateProgress(PROGRESS_ID, `${symbol} 检查数据加载状态…`, 0);
+
+        // 1. 先查询该股票是否有未完成的任务（应用重启/页面刷新后恢复）
+        const { tasks } = await klineApi.listFetchTasks(symbol);
+        if (cancelledRef.current) return;
+
+        const running = tasks.find((t) => t.status === 'running' || t.status === 'pending');
+        const latestDone = tasks.find((t) => t.status === 'done');
+
+        if (running) {
+          updateProgress(PROGRESS_ID, `${symbol} 恢复分钟数据加载…`, running.progress * 100);
+          startPolling(running.task_id, symbol, cancelledRef);
+          return;
+        }
+
+        if (latestDone) {
+          updateProgress(PROGRESS_ID, `${symbol} 分钟数据已加载`, 100);
+          setTimeout(() => removeProgress(PROGRESS_ID), 2000);
+          qc.invalidateQueries({ queryKey: ['kline', symbol] });
+          return;
+        }
+
+        // 2. 无历史任务：提交新的分层预取
+        updateProgress(PROGRESS_ID, `${symbol} 日线加载中…`, 0);
+        const task = await klineApi.fetchTiered(symbol, 'K_1M', 'QFQ');
+        if (cancelledRef.current) return;
+
+        updateProgress(PROGRESS_ID, `${symbol} 日线已就绪，分钟数据后台加载中…`, 10);
+        qc.invalidateQueries({ queryKey: ['kline', symbol, 'K_DAY'] });
+        startPolling(task.task_id, symbol, cancelledRef);
+      } catch (e) {
+        updateProgress(PROGRESS_ID, `${symbol} K线预取失败`, 0);
+        addNotification({
+          type: 'error',
+          title: 'K线加载失败',
+          message: e instanceof Error ? e.message : '未知错误',
+        });
+      }
+    };
+
+    void start();
+
+    return () => {
+      cancelledRef.current = true;
+      stopPolling();
+    };
+  }, [symbol, qc, updateProgress, removeProgress, addNotification, startPolling, stopPolling]);
+}

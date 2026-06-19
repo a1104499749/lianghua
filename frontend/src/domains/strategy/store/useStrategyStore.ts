@@ -69,3 +69,6 @@ export const useStrategyStore = create<StrategyUiState>()(
     {
       name: 'strategy-ui.v1',
       storage: createJSONStorage(() => localStorage),
+    },
+  ),
+);

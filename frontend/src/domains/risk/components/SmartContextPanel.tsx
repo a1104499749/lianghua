@@ -49,10 +49,7 @@ export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onActio
               value={`${(profile.drawdown.max_drawdown_pct * 100).toFixed(1)}%`}
               tone="down"
             />
-            <MetricRow
-              label="单仓上限"
-              value={`${(profile.concentration.max_single_position * 100).toFixed(1)}%`}
-            />
+            <MetricRow label="单仓上限" value={`${(profile.concentration.max_single_position * 100).toFixed(1)}%`} />
           </dl>
         ) : (
           <div className="py-2 text-center text-[10px] text-text-secondary">暂无数据</div>
@@ -70,10 +67,7 @@ export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onActio
           </div>
         ) : metrics ? (
           <dl className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-[10px]">
-            <MetricRow
-              label="夏普比率"
-              value={metrics.sharpe != null ? metrics.sharpe.toFixed(2) : '--'}
-            />
+            <MetricRow label="夏普比率" value={metrics.sharpe != null ? metrics.sharpe.toFixed(2) : '--'} />
             <MetricRow
               label="最大回撤"
               value={metrics.max_drawdown != null ? `${(metrics.max_drawdown * 100).toFixed(2)}%` : '--'}

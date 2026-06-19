@@ -29,7 +29,7 @@ export interface ListReportsParams {
 export const reportApi = {
   /** POST /report/pnl — 生成 PnL 报告 */
   async generatePnl(params: GeneratePnlReportRequest): Promise<ReportResponse> {
-    return apiClient.post<ReportResponse>('/report/pnl', {
+    return apiClient.post<ReportResponse>('/api/v1/report/pnl', {
       backtest_result: params.backtest_result,
       risk_metrics: params.risk_metrics ?? null,
       benchmark_result: params.benchmark_result ?? null,
@@ -39,7 +39,7 @@ export const reportApi = {
 
   /** POST /report/positions — 生成持仓报告 */
   async generatePositions(params: GeneratePositionReportRequest): Promise<ReportResponse> {
-    return apiClient.post<ReportResponse>('/report/positions', {
+    return apiClient.post<ReportResponse>('/api/v1/report/positions', {
       positions: params.positions,
       title: params.title ?? '持仓分析报告',
     });
@@ -47,7 +47,7 @@ export const reportApi = {
 
   /** POST /report/trades — 生成交易报告 */
   async generateTrades(params: GenerateTradeReportRequest): Promise<ReportResponse> {
-    return apiClient.post<ReportResponse>('/report/trades', {
+    return apiClient.post<ReportResponse>('/api/v1/report/trades', {
       trades: params.trades,
       title: params.title ?? '交易记录报告',
     });
@@ -55,7 +55,7 @@ export const reportApi = {
 
   /** GET /report/list — 列出报告 */
   async listReports(params?: ListReportsParams): Promise<ReportListResponse> {
-    return apiClient.get<ReportListResponse>('/report/list', {
+    return apiClient.get<ReportListResponse>('/api/v1/report/list', {
       params: {
         report_type: params?.report_type ?? '',
         limit: params?.limit ?? 100,
@@ -65,6 +65,6 @@ export const reportApi = {
 
   /** GET /report/{report_id}/html — 下载报告 HTML */
   async getReportHtml(reportId: string): Promise<ReportHtmlResponse> {
-    return apiClient.get<ReportHtmlResponse>(`/report/${reportId}/html`);
+    return apiClient.get<ReportHtmlResponse>(`/api/v1/report/${reportId}/html`);
   },
 };

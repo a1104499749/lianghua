@@ -10,7 +10,7 @@
  */
 
 import { cn } from '@shared/utils/cn';
-import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { create } from 'zustand';

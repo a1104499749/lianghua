@@ -108,6 +108,15 @@ time_range?: string;
 kline_type?: string;
 };
 
+export type FetchTieredKlineApiV1MarketDataKlineFetchTieredPostBody = { [key: string]: unknown };
+
+export type ListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGetParams = {
+/**
+ * 按状态过滤 pending/running/done/failed
+ */
+status?: string;
+};
+
 export type EvaluateFactorApiV1FactorEvaluatePostBody = { [key: string]: unknown };
 
 export type FullEvaluationApiV1FactorFullEvaluationPostBody = { [key: string]: unknown };

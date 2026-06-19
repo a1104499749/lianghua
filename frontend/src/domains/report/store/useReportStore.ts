@@ -28,7 +28,10 @@ interface ReportUiState {
   reset: () => void;
 }
 
-const DEFAULTS: Omit<ReportUiState, 'setFilterType' | 'setListLimit' | 'setSelectedReportId' | 'setPreviewMode' | 'reset'> = {
+const DEFAULTS: Omit<
+  ReportUiState,
+  'setFilterType' | 'setListLimit' | 'setSelectedReportId' | 'setPreviewMode' | 'reset'
+> = {
   filterType: '',
   listLimit: 100,
   selectedReportId: null,

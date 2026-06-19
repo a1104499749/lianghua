@@ -31,7 +31,10 @@ interface BacktestUiState {
   reset: () => void;
 }
 
-const DEFAULTS: Omit<BacktestUiState, 'setSelectedCode' | 'setKlineType' | 'setInitialCapital' | 'setExecution' | 'setLastResult' | 'reset'> = {
+const DEFAULTS: Omit<
+  BacktestUiState,
+  'setSelectedCode' | 'setKlineType' | 'setInitialCapital' | 'setExecution' | 'setLastResult' | 'reset'
+> = {
   selectedCode: null,
   klineType: 'K_DAY',
   initialCapital: 1_000_000,

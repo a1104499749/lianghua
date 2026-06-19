@@ -6,17 +6,31 @@
  * 职责：
  *   - subscribeCrosshairMove 订阅
  *   - Magnet 模式默认（修复 U1）
- *   - 回调通知 Container 层 OHLC 状态
+ *   - 回调通知 Container 层 OHLC 状态 + 叠加指标数值
  *   - 通过 requestAnimationFrame 节流，避免 React 渲染超过 60fps
  *
  * 智能避让算法（U11）由 Container 层的 UI 组件实现，
  * 本 Manager 只提供原始数据。
  */
-import type { IChartApi, MouseEventParams } from 'lightweight-charts';
+import type { IChartApi, ISeriesApi, MouseEventParams, SeriesType } from 'lightweight-charts';
 
 import type { CrosshairUpdate } from '../types';
 
 export type CrosshairHandler = (update: CrosshairUpdate) => void;
+
+export interface CrosshairManagerOptions {
+  /** 系列 -> 名称映射（用于返回 MA/BOLL 等叠加指标数值） */
+  getSeriesName?: (series: ISeriesApi<SeriesType>) => string | undefined;
+}
+
+interface CrosshairSeriesData {
+  open?: number;
+  high?: number;
+  low?: number;
+  close?: number;
+  volume?: number;
+  value?: number;
+}
 
 export class CrosshairManager {
   private chart: IChartApi | null = null;
@@ -24,10 +38,12 @@ export class CrosshairManager {
   private callback: ((param: MouseEventParams) => void) | null = null;
   private rafId: number | null = null;
   private pendingUpdate: CrosshairUpdate | null = null;
+  private getSeriesName: CrosshairManagerOptions['getSeriesName'] = undefined;
 
-  attach(chart: IChartApi, handler: CrosshairHandler): void {
+  attach(chart: IChartApi, handler: CrosshairHandler, options: CrosshairManagerOptions = {}): void {
     this.chart = chart;
     this.handler = handler;
+    this.getSeriesName = options.getSeriesName;
 
     this.callback = (param: MouseEventParams) => {
       if (!this.handler) return;
@@ -41,16 +57,37 @@ export class CrosshairManager {
         update.cursorPoint = { x: param.point.x, y: param.point.y };
       }
 
+      const overlayValues: CrosshairUpdate['overlayValues'] = [];
+
       if (param.seriesData) {
-        const seriesArr = Object.values(param.seriesData);
-        const first = seriesArr[0] as Record<string, number> | undefined;
-        if (first) {
-          if ('open' in first) update.open = first.open;
-          if ('high' in first) update.high = first.high;
-          if ('low' in first) update.low = first.low;
-          if ('close' in first) update.close = first.close;
-          if ('volume' in first) update.volume = first.volume;
+        for (const [series, data] of param.seriesData.entries()) {
+          const first = data as CrosshairSeriesData | undefined;
+          if (!first || typeof first !== 'object') continue;
+
+          const isMainSeries =
+            first.open !== undefined ||
+            first.high !== undefined ||
+            first.low !== undefined ||
+            first.close !== undefined;
+
+          if (isMainSeries) {
+            if (first.open !== undefined) update.open = first.open;
+            if (first.high !== undefined) update.high = first.high;
+            if (first.low !== undefined) update.low = first.low;
+            if (first.close !== undefined) update.close = first.close;
+            if (first.volume !== undefined) update.volume = first.volume;
+          } else if (first.value !== undefined) {
+            overlayValues.push({
+              name: this.getSeriesName?.(series) ?? '指标',
+              value: first.value,
+              color: this.tryGetSeriesColor(series),
+            });
+          }
         }
+      }
+
+      if (overlayValues.length > 0) {
+        update.overlayValues = overlayValues;
       }
 
       this.pendingUpdate = update;
@@ -66,6 +103,15 @@ export class CrosshairManager {
     };
 
     chart.subscribeCrosshairMove(this.callback);
+  }
+
+  private tryGetSeriesColor(series: ISeriesApi<SeriesType>): string | undefined {
+    try {
+      const opts = series.options() as unknown as Record<string, unknown>;
+      return typeof opts.color === 'string' ? opts.color : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   detach(): void {
@@ -85,5 +131,6 @@ export class CrosshairManager {
     this.chart = null;
     this.handler = null;
     this.callback = null;
+    this.getSeriesName = undefined;
   }
 }

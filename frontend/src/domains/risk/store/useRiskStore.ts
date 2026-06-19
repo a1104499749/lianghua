@@ -27,7 +27,10 @@ interface RiskUiState {
   reset: () => void;
 }
 
-const DEFAULTS: Omit<RiskUiState, 'setSelectedCode' | 'setCurrentPrice' | 'setPendingShares' | 'setLastCheckResult' | 'reset'> = {
+const DEFAULTS: Omit<
+  RiskUiState,
+  'setSelectedCode' | 'setCurrentPrice' | 'setPendingShares' | 'setLastCheckResult' | 'reset'
+> = {
   selectedCode: null,
   currentPrice: 0,
   pendingShares: 0,

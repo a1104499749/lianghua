@@ -15,11 +15,7 @@ import type { FeatureContentProps } from '@shared/config/featureContentRegistry'
 import { cn } from '@shared/utils/cn';
 import { Loader2, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
-import {
-  useCheckEntry,
-  useEvaluateRiskMetrics,
-  useRiskProfile,
-} from '../hooks';
+import { useCheckEntry, useEvaluateRiskMetrics, useRiskProfile } from '../hooks';
 
 export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
   const [checkPrice, setCheckPrice] = useState(0);
@@ -38,8 +34,16 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
         { label: '止损', value: fmtPct(profile.stop_loss?.pct ?? 0), key: 'stop_loss_pct' },
         { label: '止盈', value: fmtPct(profile.take_profit?.pct ?? 0), key: 'take_profit_pct' },
         { label: '最大回撤', value: fmtPct(profile.drawdown?.max_drawdown_pct ?? 0), key: 'max_drawdown_pct' },
-        { label: '单持仓上限', value: fmtPct(profile.concentration?.max_single_position ?? 0), key: 'max_single_position' },
-        { label: '行业暴露上限', value: fmtPct(profile.concentration?.max_sector_exposure ?? 0), key: 'max_sector_exposure' },
+        {
+          label: '单持仓上限',
+          value: fmtPct(profile.concentration?.max_single_position ?? 0),
+          key: 'max_single_position',
+        },
+        {
+          label: '行业暴露上限',
+          value: fmtPct(profile.concentration?.max_sector_exposure ?? 0),
+          key: 'max_sector_exposure',
+        },
       ]
     : [];
 
@@ -48,10 +52,26 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
   const metricsItems = metricsResult
     ? [
         { label: '夏普', value: metricsResult.sharpe?.toFixed(2) ?? '-', positive: (metricsResult.sharpe ?? 0) >= 1 },
-        { label: '最大回撤', value: metricsResult.max_drawdown !== undefined ? fmtPct(metricsResult.max_drawdown) : '-', positive: (metricsResult.max_drawdown ?? 0) >= -0.1 },
-        { label: '波动率', value: metricsResult.volatility !== undefined ? fmtPct(metricsResult.volatility) : '-', positive: (metricsResult.volatility ?? 0) < 0.25 },
-        { label: 'VaR(95%)', value: metricsResult.var_95 !== undefined ? fmtPct(metricsResult.var_95) : '-', positive: (metricsResult.var_95 ?? 0) >= -0.03 },
-        { label: 'CVaR(95%)', value: metricsResult.cvar_95 !== undefined ? fmtPct(metricsResult.cvar_95) : '-', positive: (metricsResult.cvar_95 ?? 0) >= -0.05 },
+        {
+          label: '最大回撤',
+          value: metricsResult.max_drawdown !== undefined ? fmtPct(metricsResult.max_drawdown) : '-',
+          positive: (metricsResult.max_drawdown ?? 0) >= -0.1,
+        },
+        {
+          label: '波动率',
+          value: metricsResult.volatility !== undefined ? fmtPct(metricsResult.volatility) : '-',
+          positive: (metricsResult.volatility ?? 0) < 0.25,
+        },
+        {
+          label: 'VaR(95%)',
+          value: metricsResult.var_95 !== undefined ? fmtPct(metricsResult.var_95) : '-',
+          positive: (metricsResult.var_95 ?? 0) >= -0.03,
+        },
+        {
+          label: 'CVaR(95%)',
+          value: metricsResult.cvar_95 !== undefined ? fmtPct(metricsResult.cvar_95) : '-',
+          positive: (metricsResult.cvar_95 ?? 0) >= -0.05,
+        },
         { label: 'Calmar', value: metricsResult.calmar?.toFixed(2) ?? '-', positive: (metricsResult.calmar ?? 0) >= 1 },
       ]
     : null;
@@ -99,9 +119,7 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
       {/* 开仓风控检查 */}
       {symbol && (
         <section className="rounded-md border border-border bg-deep-space/40 p-2">
-          <h3 className="mb-1.5 font-display text-[10px] font-semibold text-text-secondary">
-            开仓风控检查 · {symbol}
-          </h3>
+          <h3 className="mb-1.5 font-display text-[10px] font-semibold text-text-secondary">开仓风控检查 · {symbol}</h3>
           <div className="flex flex-col gap-1.5 font-mono text-[10px]">
             <label className="flex items-center justify-between gap-2">
               <span className="text-text-secondary">价格</span>
@@ -141,9 +159,7 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
             <div
               className={cn(
                 'mt-1.5 rounded border px-2 py-1 text-[10px]',
-                entryResult.passed
-                  ? 'border-up/40 bg-up/10 text-up'
-                  : 'border-down/40 bg-down/10 text-down',
+                entryResult.passed ? 'border-up/40 bg-up/10 text-up' : 'border-down/40 bg-down/10 text-down',
               )}
             >
               {entryResult.passed ? '✓ 开仓检查通过' : `✗ ${entryResult.reason ?? '开仓被拒'}`}

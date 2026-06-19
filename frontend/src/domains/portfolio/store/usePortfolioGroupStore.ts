@@ -116,16 +116,13 @@ export const usePortfolioGroupStore = create<PortfolioGroupState>()(
 
       updateGroup: (id, patch) =>
         set((s) => ({
-          groups: s.groups.map((g) =>
-            g.id === id ? { ...g, ...patch, updatedAt: Date.now() } : g,
-          ),
+          groups: s.groups.map((g) => (g.id === id ? { ...g, ...patch, updatedAt: Date.now() } : g)),
         })),
 
       deleteGroup: (id) =>
         set((s) => {
           const groups = s.groups.filter((g) => g.id !== id);
-          const activeGroupId =
-            s.activeGroupId === id ? (groups[0]?.id ?? null) : s.activeGroupId;
+          const activeGroupId = s.activeGroupId === id ? (groups[0]?.id ?? null) : s.activeGroupId;
           return { groups, activeGroupId };
         }),
 

@@ -14,7 +14,7 @@
 import type { SmartContextProps } from '@shared/config/smartContextRegistry';
 import { cn } from '@shared/utils/cn';
 import { Loader2, Wallet } from 'lucide-react';
-import { usePositions, usePortfolioStatus } from '../hooks';
+import { usePortfolioStatus, usePositions } from '../hooks';
 
 export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onAction }) => {
   const { data: status, isLoading: statusLoading, error: statusError } = usePortfolioStatus();

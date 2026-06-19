@@ -41,7 +41,11 @@ interface SignalHistoryItem {
 
 export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onAction }) => {
   const { data: statsRaw, isLoading: statsLoading, error: statsError } = useSignalStats();
-  const { data: historyRaw, isLoading: historyLoading, error: historyError } = useSignalHistory({
+  const {
+    data: historyRaw,
+    isLoading: historyLoading,
+    error: historyError,
+  } = useSignalHistory({
     limit: 3,
   });
 
@@ -119,12 +123,7 @@ export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onActio
                   <span className="truncate text-text-secondary" title={time}>
                     {time}
                   </span>
-                  <span
-                    className={cn(
-                      'rounded px-1',
-                      isBuy ? 'bg-up/20 text-up' : 'bg-down/20 text-down',
-                    )}
-                  >
+                  <span className={cn('rounded px-1', isBuy ? 'bg-up/20 text-up' : 'bg-down/20 text-down')}>
                     {sig.direction ?? '-'}
                   </span>
                   <span className="tabular-nums text-text-primary">{sig.code ?? '-'}</span>

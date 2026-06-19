@@ -5,7 +5,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { portfolioApi, type Position, type PortfolioStatus, type Order, type Trade, type KLineMarker } from '../services/portfolioApi';
+import { portfolioApi, type Position, type PortfolioStatus, type Order, type Trade, type KLineMarker, type TradesSummary } from '../services/portfolioApi';
 
 /** 持仓列表 Query */
 export function usePositions() {
@@ -49,11 +49,25 @@ export function useTrades(params?: { code?: string; limit?: number }) {
   });
 }
 
+/** 成交记录统计摘要 Query */
+export function useTradesSummary() {
+  return useQuery<TradesSummary>({
+    queryKey: ['portfolio', 'trades-summary'],
+    queryFn: () => portfolioApi.getTradesSummary(),
+    staleTime: 15_000,
+    gcTime: 60_000,
+    retry: 1,
+  });
+}
+
 /** 成交 K 线 markers Query */
 export function useTradeMarkers(code: string | null) {
   return useQuery<KLineMarker[]>({
     queryKey: ['portfolio', 'trade-markers', code],
-    queryFn: () => portfolioApi.getTradeMarkers(code!),
+    queryFn: () => {
+      if (!code) throw new Error('useTradeMarkers: code is required');
+      return portfolioApi.getTradeMarkers(code);
+    },
     enabled: !!code,
     staleTime: 30_000,
     retry: 1,

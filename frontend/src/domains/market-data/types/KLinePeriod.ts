@@ -3,8 +3,19 @@
  * which mirrors futu.KLType (13 periods).
  */
 export type KLinePeriod =
-  | 'K_1M' | 'K_3M' | 'K_5M' | 'K_10M' | 'K_15M' | 'K_30M' | 'K_60M' | 'K_120M'
-  | 'K_DAY' | 'K_WEEK' | 'K_MON' | 'K_QUARTER' | 'K_YEAR';
+  | 'K_1M'
+  | 'K_3M'
+  | 'K_5M'
+  | 'K_10M'
+  | 'K_15M'
+  | 'K_30M'
+  | 'K_60M'
+  | 'K_120M'
+  | 'K_DAY'
+  | 'K_WEEK'
+  | 'K_MON'
+  | 'K_QUARTER'
+  | 'K_YEAR';
 
 /**
  * 完整 K_LINE 周期选项(13 个,后端全部支持)

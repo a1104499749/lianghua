@@ -25,10 +25,7 @@ export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onActio
   const factors: FactorSpec[] = useMemo(() => data?.factors ?? [], [data]);
 
   // TOP 因子：按名称排序取前 3
-  const topFactors = useMemo(
-    () => [...factors].sort((a, b) => a.name.localeCompare(b.name)).slice(0, 3),
-    [factors],
-  );
+  const topFactors = useMemo(() => [...factors].sort((a, b) => a.name.localeCompare(b.name)).slice(0, 3), [factors]);
 
   // 因子分布：按 category 分组计数
   const categoryStats = useMemo(() => {
@@ -67,9 +64,7 @@ export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onActio
             {topFactors.map((f) => (
               <li key={f.name} className="flex items-center justify-between">
                 <span className="text-text-primary">{f.name}</span>
-                <span className="rounded bg-quantum-purple/10 px-1 text-[9px] text-quantum-purple">
-                  {f.category}
-                </span>
+                <span className="rounded bg-quantum-purple/10 px-1 text-[9px] text-quantum-purple">{f.category}</span>
               </li>
             ))}
           </ul>

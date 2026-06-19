@@ -89,3 +89,48 @@ class Stock:
     is_active: bool = True
     industry: Optional[str] = None
     list_date: Optional[str] = None
+
+
+class PrefetchStatus(str, Enum):
+    """分层预取任务状态"""
+    PENDING = "pending"
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
+
+
+@dataclass
+class TieredPrefetchTask:
+    """K 线分层预取任务实体"""
+    task_id: str
+    code: str
+    target_kline_type: str
+    adjust: str
+    status: PrefetchStatus
+    progress: float = 0.0
+    message: str = ""
+    daily_rows: int = 0
+    minute_total_rows: int = 0
+    segments_done: int = 0
+    segments_total: int = 0
+    error: Optional[str] = None
+    created_at: str = field(default_factory=lambda: datetime.now().isoformat())
+    updated_at: str = field(default_factory=lambda: datetime.now().isoformat())
+
+    def to_dict(self) -> dict:
+        return {
+            "task_id": self.task_id,
+            "code": self.code,
+            "target_kline_type": self.target_kline_type,
+            "adjust": self.adjust,
+            "status": self.status.value,
+            "progress": round(self.progress, 4),
+            "message": self.message,
+            "daily_rows": self.daily_rows,
+            "minute_total_rows": self.minute_total_rows,
+            "segments_done": self.segments_done,
+            "segments_total": self.segments_total,
+            "error": self.error,
+            "created_at": self.created_at,
+            "updated_at": self.updated_at,
+        }

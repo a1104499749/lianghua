@@ -51,19 +51,23 @@ export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onActio
       <section className="rounded-md border border-border bg-deep-space/40 p-2">
         <div className="mb-1 flex items-center justify-between border-b border-border pb-1">
           <span className="font-display text-[10px] font-semibold text-text-secondary">关键指标</span>
-          {result && (
-            <span className="font-mono text-[9px] text-text-secondary">
-              {result.execution_mode}
-            </span>
-          )}
+          {result && <span className="font-mono text-[9px] text-text-secondary">{result.execution_mode}</span>}
         </div>
         {result ? (
           <dl className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-[10px]">
             <MetricRow label="策略" value={result.strategy} />
-            <MetricRow label="总收益" value={`${(result.total_return * 100).toFixed(2)}%`} tone={result.total_return >= 0 ? 'up' : 'down'} />
+            <MetricRow
+              label="总收益"
+              value={`${(result.total_return * 100).toFixed(2)}%`}
+              tone={result.total_return >= 0 ? 'up' : 'down'}
+            />
             <MetricRow label="夏普" value={result.sharpe.toFixed(2)} />
             <MetricRow label="最大回撤" value={`${(result.max_drawdown * 100).toFixed(2)}%`} tone="down" />
-            <MetricRow label="胜率" value={`${(result.win_rate * 100).toFixed(1)}%`} tone={result.win_rate >= 0.5 ? 'up' : 'down'} />
+            <MetricRow
+              label="胜率"
+              value={`${(result.win_rate * 100).toFixed(1)}%`}
+              tone={result.win_rate >= 0.5 ? 'up' : 'down'}
+            />
             <MetricRow label="交易次数" value={String(result.total_trades)} />
           </dl>
         ) : (

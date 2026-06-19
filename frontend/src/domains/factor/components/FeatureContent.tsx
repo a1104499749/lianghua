@@ -28,7 +28,9 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
   const categories = useMemo(() => {
     if (!factorList?.factors) return ['全部'];
     const cats = new Set<string>();
-    factorList.factors.forEach((f) => cats.add(f.category || '其他'));
+    factorList.factors.forEach((f) => {
+      cats.add(f.category || '其他');
+    });
     return ['全部', ...Array.from(cats).sort()];
   }, [factorList]);
 

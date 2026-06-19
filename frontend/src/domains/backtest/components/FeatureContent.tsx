@@ -16,8 +16,8 @@ import { cn } from '@shared/utils/cn';
 import { History, Loader2, Play } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useRunBacktest } from '../hooks';
-import type { ExecutionMode } from '../types';
 import { useBacktestStore } from '../store/useBacktestStore';
+import type { ExecutionMode } from '../types';
 
 export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
   const [strategy, setStrategy] = useState('ma_cross');
@@ -114,11 +114,7 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
           disabled={runBacktestMutation.isPending || !symbol}
           className="mt-2 flex w-full items-center justify-center gap-1 rounded border border-quantum-blue/40 bg-quantum-blue/10 px-2 py-1 text-[10px] font-semibold text-quantum-blue transition-colors hover:bg-quantum-blue/20 disabled:opacity-50"
         >
-          {runBacktestMutation.isPending ? (
-            <Loader2 className="h-3 w-3 animate-spin" />
-          ) : (
-            <Play className="h-3 w-3" />
-          )}
+          {runBacktestMutation.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Play className="h-3 w-3" />}
           执行回测
         </button>
       </section>
@@ -132,19 +128,9 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
           </div>
           <div className="grid grid-cols-2 gap-1.5 font-mono text-[10px]">
             {metrics.map((m) => (
-              <div
-                key={m.label}
-                className="flex items-center justify-between rounded bg-deep-space-2/40 px-1.5 py-1"
-              >
+              <div key={m.label} className="flex items-center justify-between rounded bg-deep-space-2/40 px-1.5 py-1">
                 <span className="text-text-secondary">{m.label}</span>
-                <span
-                  className={cn(
-                    'font-semibold',
-                    m.positive ? 'text-up' : 'text-down',
-                  )}
-                >
-                  {m.value}
-                </span>
+                <span className={cn('font-semibold', m.positive ? 'text-up' : 'text-down')}>{m.value}</span>
               </div>
             ))}
           </div>

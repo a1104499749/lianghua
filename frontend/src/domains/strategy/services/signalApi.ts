@@ -44,14 +44,14 @@ export interface CorrelationRequest {
 export const signalApi = {
   /** GET /signal/score/{code} — 获取因子评分（最新评分 + 最近60根历史） */
   async getFactorScore(code: string, period = 'K_DAY'): Promise<FactorScoreResponse> {
-    return apiClient.get<FactorScoreResponse>(`/signal/score/${encodeURIComponent(code)}`, {
+    return apiClient.get<FactorScoreResponse>(`/api/v1/signal/score/${encodeURIComponent(code)}`, {
       params: { period },
     });
   },
 
   /** POST /signal/score/batch — 批量获取因子评分 */
   async batchFactorScore(params: BatchFactorScoreRequest): Promise<BatchFactorScoreResponse> {
-    return apiClient.post<BatchFactorScoreResponse>('/signal/score/batch', {
+    return apiClient.post<BatchFactorScoreResponse>('/api/v1/signal/score/batch', {
       codes: params.codes,
       period: params.period ?? 'K_DAY',
     });
@@ -59,7 +59,7 @@ export const signalApi = {
 
   /** POST /signal/scan — 扫描信号（使用规则引擎） */
   async scanSignals(params: ScanSignalsRequest) {
-    return apiClient.post('/signal/scan', {
+    return apiClient.post('/api/v1/signal/scan', {
       code: params.code,
       kline_type: params.kline_type ?? 'K_DAY',
       rule_ids: params.rule_ids,
@@ -68,47 +68,47 @@ export const signalApi = {
 
   /** GET /signal/rules — 列出所有信号规则 */
   async listRules() {
-    return apiClient.get('/signal/rules');
+    return apiClient.get('/api/v1/signal/rules');
   },
 
   /** GET /signal/rules/{rule_id} — 获取单条信号规则 */
   async getRule(ruleId: string) {
-    return apiClient.get(`/signal/rules/${encodeURIComponent(ruleId)}`);
+    return apiClient.get(`/api/v1/signal/rules/${encodeURIComponent(ruleId)}`);
   },
 
   /** POST /signal/rules — 创建自定义信号规则 */
   async createRule(payload: Record<string, unknown>) {
-    return apiClient.post('/signal/rules', payload);
+    return apiClient.post('/api/v1/signal/rules', payload);
   },
 
   /** PUT /signal/rules/{rule_id} — 更新信号规则 */
   async updateRule(ruleId: string, payload: Record<string, unknown>) {
-    return apiClient.put(`/signal/rules/${encodeURIComponent(ruleId)}`, { ...payload, id: ruleId });
+    return apiClient.put(`/api/v1/signal/rules/${encodeURIComponent(ruleId)}`, { ...payload, id: ruleId });
   },
 
   /** DELETE /signal/rules/{rule_id} — 删除信号规则 */
   async deleteRule(ruleId: string) {
-    return apiClient.delete(`/signal/rules/${encodeURIComponent(ruleId)}`);
+    return apiClient.delete(`/api/v1/signal/rules/${encodeURIComponent(ruleId)}`);
   },
 
   /** GET /signal/templates — 列出内置信号模板 */
   async listTemplates() {
-    return apiClient.get('/signal/templates');
+    return apiClient.get('/api/v1/signal/templates');
   },
 
   /** GET /signal/history — 查询历史信号 */
   async getSignalHistory(params: { code?: string; rule_id?: string; limit?: number } = {}) {
-    return apiClient.get('/signal/history', { params });
+    return apiClient.get('/api/v1/signal/history', { params });
   },
 
   /** GET /signal/stats — 信号统计 */
   async getSignalStats() {
-    return apiClient.get('/signal/stats');
+    return apiClient.get('/api/v1/signal/stats');
   },
 
   /** POST /signal/correlation — 因子相关性分析 */
   async analyzeCorrelation(params: CorrelationRequest) {
-    return apiClient.post('/signal/correlation', {
+    return apiClient.post('/api/v1/signal/correlation', {
       code: params.code,
       kline_type: params.kline_type ?? 'K_DAY',
       factor_names: params.factor_names,

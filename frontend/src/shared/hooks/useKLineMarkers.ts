@@ -11,7 +11,7 @@
  *   - 当所有来源都被筛选掉时禁用查询
  */
 
-import { KLineMarkersBFF } from '@infrastructure/bff/klineMarkers';
+import { aggregateKLineMarkers } from '@infrastructure/bff/klineMarkers';
 import { queryKeys } from '@infrastructure/cache/queryKeys';
 import { useKLineLayoutStore } from '@shared/store/useKLineLayoutStore';
 import type { KLineMarker, MarkerSource } from '@shared/types/kline';
@@ -59,7 +59,7 @@ export function useKLineMarkers(symbol: string, options: UseKLineMarkersOptions 
 
   const query = useQuery({
     queryKey: queryKeys.kline.markers(symbol, sources),
-    queryFn: () => KLineMarkersBFF.aggregate({ symbol, sources, timeRange }),
+    queryFn: () => aggregateKLineMarkers({ symbol, sources, timeRange }),
     staleTime: 0,
     refetchInterval: refetch ? refetchInterval : false,
     enabled: sources.length > 0 && !!symbol,

@@ -12,6 +12,38 @@ from typing import List, Optional
 import pandas as pd
 
 
+from domains.market_data.entities import TieredPrefetchTask
+
+
+class IPrefetchTaskRepository(ABC):
+    """K 线分层预取任务仓储接口
+
+    用于持久化预取任务状态，支持应用重启后恢复未完成的分钟数据拉取。
+    """
+
+    @abstractmethod
+    def save(self, task: TieredPrefetchTask) -> None:
+        """保存或更新任务状态"""
+        ...
+
+    @abstractmethod
+    def get(self, task_id: str) -> Optional[TieredPrefetchTask]:
+        """根据任务 ID 查询任务"""
+        ...
+
+    @abstractmethod
+    def list_by_code(
+        self, code: str, status: Optional[str] = None
+    ) -> List[TieredPrefetchTask]:
+        """列出某只股票的任务，可按状态过滤"""
+        ...
+
+    @abstractmethod
+    def list_running(self) -> List[TieredPrefetchTask]:
+        """列出所有未完成（pending/running）的任务，用于重启后恢复"""
+        ...
+
+
 class IMarketDataRepository(ABC):
     """市场数据仓储接口"""
 

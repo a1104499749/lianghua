@@ -49,17 +49,12 @@ export class ErrorBoundary extends Component<Props, State> {
       <div className="flex h-screen w-screen items-center justify-center bg-background p-8">
         <div className="max-w-md space-y-4 text-center">
           <h1 className="text-2xl font-bold text-foreground">页面出错了</h1>
-          <p className="text-sm text-muted-foreground">
-            {this.state.error?.message ?? '未知错误'}
-          </p>
+          <p className="text-sm text-muted-foreground">{this.state.error?.message ?? '未知错误'}</p>
           <div className="flex justify-center gap-2">
             <Button onClick={this.handleReset} variant="default">
               重试
             </Button>
-            <Button
-              onClick={() => window.location.reload()}
-              variant="outline"
-            >
+            <Button onClick={() => window.location.reload()} variant="outline">
               刷新页面
             </Button>
           </div>

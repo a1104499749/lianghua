@@ -15,10 +15,7 @@ import type { FeatureContentProps } from '@shared/config/featureContentRegistry'
 import { cn } from '@shared/utils/cn';
 import { FileText, Loader2, X } from 'lucide-react';
 import { useState } from 'react';
-import {
-  useReportHtml,
-  useReportList,
-} from '../hooks';
+import { useReportHtml, useReportList } from '../hooks';
 import type { ReportMeta, ReportType } from '../types';
 
 /** 报告类型筛选选项 */
@@ -59,7 +56,11 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
 
   // 数据层
-  const { data: reportsResp, isLoading, error } = useReportList({
+  const {
+    data: reportsResp,
+    isLoading,
+    error,
+  } = useReportList({
     report_type: filterType,
     limit: 50,
   });

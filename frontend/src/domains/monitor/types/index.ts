@@ -94,11 +94,7 @@ export interface AlertStats {
 }
 
 /** 异常类型（对齐后端 domains/alert/anomaly.py AnomalyDetector 返回值） */
-export type AnomalyType =
-  | 'VOLUME'
-  | 'PRICE_CHANGE'
-  | 'AMPLITUDE'
-  | 'CAPITAL_FLOW';
+export type AnomalyType = 'VOLUME' | 'PRICE_CHANGE' | 'AMPLITUDE' | 'CAPITAL_FLOW';
 
 /** 异常严重等级 */
 export type AnomalySeverity = 'HIGH' | 'MEDIUM';

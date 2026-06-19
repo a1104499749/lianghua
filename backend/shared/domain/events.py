@@ -19,7 +19,7 @@ DomainEventPublisher 通过依赖注入接收 bus（可选），
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, UTC
+from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional
 from uuid import uuid4
 
@@ -38,7 +38,7 @@ class DomainEvent:
     注意：未使用 frozen=True，实际"不可变"语义通过事件驱动模式保证。
     """
     event_id: str = field(default_factory=lambda: str(uuid4()))
-    occurred_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    occurred_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     aggregate_id: str = ""
     aggregate_type: str = ""
     event_type: str = ""

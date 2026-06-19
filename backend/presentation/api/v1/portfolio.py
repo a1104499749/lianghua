@@ -174,28 +174,13 @@ async def portfolio_status(
 @handle_api_exceptions
 async def list_positions(
     svc: PortfolioApplicationService = Depends(get_portfolio_app_service),
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
 ):
-    """列出所有持仓明细（含实时市值，需 futu-api 快照）"""
-    # 尝试从 futu-api 拉取持仓股票的实时价格
-    current_prices: dict[str, float] = {}
-    try:
-        if repo.is_futu_available():
-            # 先获取持仓列表（不带价格），再批量拉快照
-            positions = svc.list_positions()
-            if positions:
-                codes = [p["code"] for p in positions]
-                snapshot_df = repo.get_snapshot(codes)
-                if not snapshot_df.empty:
-                    for _, row in snapshot_df.iterrows():
-                        code = str(row.get("code", ""))
-                        price = float(row.get("last_price", 0))
-                        if code and price > 0:
-                            current_prices[code] = price
-    except Exception:
-        pass  # futu 不可用时用 entry_price 兜底
+    """列出所有持仓明细。
 
-    positions = svc.list_positions(current_prices=current_prices or None)
+    注意：本接口只返回 portfolio 持久化的持仓数据（current_price 为持仓记录中的最新价）。
+    实时行情快照由前端通过 market-data 领域单独获取，避免 portfolio API 阻塞在 futu-api 上。
+    """
+    positions = svc.list_positions()
     return api_success({"positions": positions, "count": len(positions)})
 
 

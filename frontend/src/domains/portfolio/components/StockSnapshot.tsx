@@ -26,7 +26,8 @@ interface SnapshotRow {
 }
 
 function parseSnapshot(resp: unknown): SnapshotRow | null {
-  const data = (resp as { rows?: unknown[] } | undefined)?.rows?.[0];
+  const rows = (resp as { rows?: unknown[] } | undefined)?.rows;
+  const data = Array.isArray(rows) ? rows[0] : undefined;
   if (!data || typeof data !== 'object') return null;
   const row = data as Record<string, unknown>;
   return {
@@ -34,9 +35,9 @@ function parseSnapshot(resp: unknown): SnapshotRow | null {
     name: row.name ? String(row.name) : undefined,
     last_price: Number(row.last_price ?? 0),
     prev_close: Number(row.prev_close ?? 0),
-    open_price: Number(row.open_price ?? 0),
-    high_price: Number(row.high_price ?? 0),
-    low_price: Number(row.low_price ?? 0),
+    open_price: Number(row.open_price ?? row.open ?? 0),
+    high_price: Number(row.high_price ?? row.high ?? 0),
+    low_price: Number(row.low_price ?? row.low ?? 0),
   };
 }
 
@@ -45,7 +46,7 @@ export function StockSnapshot({ code, className }: StockSnapshotProps) {
     queryKey: ['market-data', 'snapshot', code],
     queryFn: async () => {
       const resp = await getSnapshotApiV1MarketDataSnapshotGet({ codes: code });
-      return parseSnapshot((resp as { data?: unknown }).data);
+      return parseSnapshot(resp as { rows?: unknown[] });
     },
     enabled: !!code,
     staleTime: 10_000,

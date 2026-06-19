@@ -46,45 +46,39 @@ export interface KLineMarkersBFFResponse {
 }
 
 /**
- * K 线 markers BFF 聚合客户端
+ * 聚合多个领域的 markers
  *
- * 对应后端 applications/kline/services.py::KLineMarkerApplicationService
+ * @param params 请求参数
+ * @returns 聚合后的 markers
  */
-export class KLineMarkersBFF {
-  /**
-   * 聚合多个领域的 markers
-   *
-   * @param params 请求参数
-   * @returns 聚合后的 markers
-   */
-  static async aggregate(params: KLineMarkersBFFParams): Promise<KLineMarker[]> {
-    const { symbol, sources, timeRange = '1Y' } = params;
-    if (sources.length === 0) return [];
+export async function aggregateKLineMarkers(params: KLineMarkersBFFParams): Promise<KLineMarker[]> {
+  const { symbol, sources, timeRange = '1Y' } = params;
+  if (sources.length === 0) return [];
 
-    const data = await apiClient.get<KLineMarker[]>(`/api/v1/market_data/kline/${encodeURIComponent(symbol)}/markers`, {
-      params: {
-        sources: sources.join(','),
-        time_range: timeRange,
-      },
-    });
-    return data;
+  return apiClient.get<KLineMarker[]>(`/api/v1/market-data/kline/${encodeURIComponent(symbol)}/markers`, {
+    params: {
+      sources: sources.join(','),
+      time_range: timeRange,
+    },
+  });
+}
+
+/**
+ * 聚合并返回详细统计信息
+ */
+export async function aggregateKLineMarkersWithStats(
+  params: KLineMarkersBFFParams,
+): Promise<KLineMarkersBFFResponse> {
+  const markers = await aggregateKLineMarkers(params);
+
+  const counts: Partial<Record<MarkerSource, number>> = {};
+  for (const m of markers) {
+    counts[m.source] = (counts[m.source] ?? 0) + 1;
   }
 
-  /**
-   * 聚合并返回详细统计信息
-   */
-  static async aggregateWithStats(params: KLineMarkersBFFParams): Promise<KLineMarkersBFFResponse> {
-    const markers = await KLineMarkersBFF.aggregate(params);
-
-    const counts: Partial<Record<MarkerSource, number>> = {};
-    for (const m of markers) {
-      counts[m.source] = (counts[m.source] ?? 0) + 1;
-    }
-
-    return {
-      markers,
-      counts,
-      durationMs: 0, // 由后端填充，前端默认 0
-    };
-  }
+  return {
+    markers,
+    counts,
+    durationMs: 0, // 由后端填充，前端默认 0
+  };
 }

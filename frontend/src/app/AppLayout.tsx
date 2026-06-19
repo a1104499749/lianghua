@@ -28,11 +28,11 @@
  *     → LeftSidebar 的导航高亮切换
  */
 
+import { useWsQuerySync } from '@shared/hooks/useWsQuerySync';
 import { useGlobalStore } from '@shared/store/useGlobalStore';
 import type { DomainType } from '@shared/types/common';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useWsQuerySync } from '@shared/hooks/useWsQuerySync';
 import { CenterPanel } from './components/CenterPanel';
 import { LeftSidebar } from './components/LeftSidebar';
 import { RightPanel } from './components/RightPanel';

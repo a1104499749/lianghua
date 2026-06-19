@@ -57,6 +57,31 @@ export interface KLineSummary {
   error?: string;
 }
 
+export interface TieredPrefetchTask {
+  task_id: string;
+  code: string;
+  target_kline_type: KLinePeriod;
+  adjust: string;
+  status: 'pending' | 'running' | 'done' | 'failed';
+  progress: number;
+  message: string;
+  daily?: { kline_type: KLinePeriod; rows: KLineDataPoint[]; count: number };
+}
+
+export interface TieredFetchProgress {
+  task_id: string;
+  code: string;
+  target_kline_type: KLinePeriod;
+  status: 'pending' | 'running' | 'done' | 'failed';
+  progress: number;
+  message: string;
+  daily_rows: number;
+  minute_total_rows: number;
+  segments_done: number;
+  segments_total: number;
+  error?: string;
+}
+
 export const klineApi = {
   /**
    * GET /api/v1/market-data/kline
@@ -69,7 +94,7 @@ export const klineApi = {
     const query: Record<string, string | number> = { code, kline_type, adjust, count };
     if (start) query.start = start;
     if (end) query.end = end;
-    return apiClient.get<GetKLineResponse>(`/market-data/kline`, { params: query });
+    return apiClient.get<GetKLineResponse>(`/api/v1/market-data/kline`, { params: query });
   },
 
   /**
@@ -78,7 +103,7 @@ export const klineApi = {
    * K 线摘要：起止日期、价格区间、收益率。
    */
   async getKLineSummary(code: string, kline_type: KLinePeriod = 'K_DAY'): Promise<KLineSummary> {
-    return apiClient.get<KLineSummary>(`/market-data/summary`, {
+    return apiClient.get<KLineSummary>(`/api/v1/market-data/summary`, {
       params: { code, kline_type },
     });
   },
@@ -96,7 +121,7 @@ export const klineApi = {
     ic: Record<string, number>;
   }> {
     const { code, kline_type, start, end, adjust = 'NONE', factors } = params;
-    return apiClient.get(`/market-data/kline/with_factors`, {
+    return apiClient.get(`/api/v1/market-data/kline/with_factors`, {
       params: {
         code,
         kline_type,
@@ -106,5 +131,44 @@ export const klineApi = {
         adjust,
       },
     });
+  },
+
+  /**
+   * POST /api/v1/market-data/kline/fetch-tiered
+   *
+   * 分层异步预取：立即返回日线，后台分段拉取分钟数据。
+   */
+  async fetchTiered(code: string, targetKlineType: KLinePeriod = 'K_1M', adjust = 'QFQ'): Promise<TieredPrefetchTask> {
+    return apiClient.post<TieredPrefetchTask>('/api/v1/market-data/kline/fetch-tiered', {
+      code,
+      target_kline_type: targetKlineType,
+      adjust,
+    });
+  },
+
+  /**
+   * GET /api/v1/market-data/kline/fetch-progress/{task_id}
+   *
+   * 查询分层预取任务进度。
+   */
+  async getFetchProgress(taskId: string): Promise<TieredFetchProgress> {
+    return apiClient.get<TieredFetchProgress>(`/api/v1/market-data/kline/fetch-progress/${encodeURIComponent(taskId)}`);
+  },
+
+  /**
+   * GET /api/v1/market-data/kline/fetch-tasks/{code}
+   *
+   * 按股票代码列出分层预取任务，用于页面刷新或切换股票后恢复进度。
+   */
+  async listFetchTasks(
+    code: string,
+    status?: 'pending' | 'running' | 'done' | 'failed',
+  ): Promise<{ tasks: TieredFetchProgress[]; count: number }> {
+    const params: Record<string, string> = {};
+    if (status) params.status = status;
+    return apiClient.get<{ tasks: TieredFetchProgress[]; count: number }>(
+      `/api/v1/market-data/kline/fetch-tasks/${encodeURIComponent(code)}`,
+      { params },
+    );
   },
 };

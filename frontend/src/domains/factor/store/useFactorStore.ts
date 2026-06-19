@@ -31,7 +31,10 @@ interface FactorUiState {
   reset: () => void;
 }
 
-const DEFAULTS: Omit<FactorUiState, 'setSelectedFactor' | 'setSelectedCode' | 'setKlineType' | 'setForwardDays' | 'setIncludeDecay' | 'reset'> = {
+const DEFAULTS: Omit<
+  FactorUiState,
+  'setSelectedFactor' | 'setSelectedCode' | 'setKlineType' | 'setForwardDays' | 'setIncludeDecay' | 'reset'
+> = {
   selectedFactor: null,
   selectedCode: null,
   klineType: 'K_DAY',

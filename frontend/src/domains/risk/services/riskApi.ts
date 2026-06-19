@@ -24,17 +24,17 @@ import type {
 export const riskApi = {
   /** GET /risk/profile — 获取风控配置 */
   async getProfile(): Promise<RiskProfile> {
-    return apiClient.get<RiskProfile>('/risk/profile');
+    return apiClient.get<RiskProfile>('/api/v1/risk/profile');
   },
 
   /** POST /risk/profile — 更新风控配置 */
   async updateProfile(payload: UpdateRiskProfileRequest): Promise<RiskProfile> {
-    return apiClient.post<RiskProfile>('/risk/profile', payload);
+    return apiClient.post<RiskProfile>('/api/v1/risk/profile', payload);
   },
 
   /** POST /risk/check/entry — 开仓风控检查 */
   async checkEntry(payload: CheckEntryRequest): Promise<RiskCheckResult> {
-    return apiClient.post<RiskCheckResult>('/risk/check/entry', {
+    return apiClient.post<RiskCheckResult>('/api/v1/risk/check/entry', {
       code: payload.code,
       name: payload.name ?? '',
       price: payload.price,
@@ -44,7 +44,7 @@ export const riskApi = {
 
   /** POST /risk/check/exit — 出场风控检查 */
   async checkExit(payload: CheckExitRequest): Promise<RiskCheckResult> {
-    return apiClient.post<RiskCheckResult>('/risk/check/exit', {
+    return apiClient.post<RiskCheckResult>('/api/v1/risk/check/exit', {
       code: payload.code,
       current_price: payload.current_price,
     });
@@ -52,7 +52,7 @@ export const riskApi = {
 
   /** POST /risk/check/concentration — 集中度检查 */
   async checkConcentration(payload: CheckConcentrationRequest): Promise<RiskCheckResult> {
-    return apiClient.post<RiskCheckResult>('/risk/check/concentration', {
+    return apiClient.post<RiskCheckResult>('/api/v1/risk/check/concentration', {
       positions: payload.positions,
       sector_map: payload.sector_map,
     });
@@ -60,14 +60,14 @@ export const riskApi = {
 
   /** POST /risk/check/drawdown — 回撤检查 */
   async checkDrawdown(payload: CheckDrawdownRequest): Promise<RiskCheckResult> {
-    return apiClient.post<RiskCheckResult>('/risk/check/drawdown', {
+    return apiClient.post<RiskCheckResult>('/api/v1/risk/check/drawdown', {
       equity_curve: payload.equity_curve,
     });
   },
 
   /** POST /risk/metrics — 风险指标评估 */
   async evaluateMetrics(payload: EvaluateRiskMetricsRequest): Promise<RiskMetricsResult> {
-    return apiClient.post<RiskMetricsResult>('/risk/metrics', {
+    return apiClient.post<RiskMetricsResult>('/api/v1/risk/metrics', {
       equity_curve: payload.equity_curve,
     });
   },

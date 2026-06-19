@@ -8,8 +8,8 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { signalApi } from '../services/signalApi';
 import type { BatchFactorScoreRequest } from '../services/signalApi';
+import { signalApi } from '../services/signalApi';
 
 /** 因子评分 Query（K 线面板 markers 数据源） */
 export function useFactorScore(code: string | null | undefined, period = 'K_DAY') {

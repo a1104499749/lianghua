@@ -159,3 +159,4 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   );
 };
 
+export default KLineChartContainer;

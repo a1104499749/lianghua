@@ -20,12 +20,12 @@ import type {
 export const strategyApi = {
   /** GET /strategy/list — 列出已注册策略 */
   async listStrategies(): Promise<StrategyListResponse> {
-    return apiClient.get<StrategyListResponse>('/strategy/list');
+    return apiClient.get<StrategyListResponse>('/api/v1/strategy/list');
   },
 
   /** POST /strategy/signals — 生成信号（不含风控） */
   async generateSignals(params: GenerateSignalsRequest): Promise<GenerateSignalsResponse> {
-    return apiClient.post<GenerateSignalsResponse>('/strategy/signals', {
+    return apiClient.post<GenerateSignalsResponse>('/api/v1/strategy/signals', {
       code: params.code,
       strategy: params.strategy,
       kline_type: params.kline_type ?? 'K_DAY',
@@ -35,7 +35,7 @@ export const strategyApi = {
 
   /** POST /strategy/backtest — 单策略回测（不含风控） */
   async backtest(params: StrategyBacktestRequest): Promise<StrategyBacktestResponse> {
-    return apiClient.post<StrategyBacktestResponse>('/strategy/backtest', {
+    return apiClient.post<StrategyBacktestResponse>('/api/v1/strategy/backtest', {
       code: params.code,
       strategy: params.strategy,
       kline_type: params.kline_type ?? 'K_DAY',

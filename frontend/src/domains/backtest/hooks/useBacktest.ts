@@ -33,10 +33,7 @@ export function useMultiStrategyBacktest() {
   return useMutation({
     mutationFn: (params: MultiStrategyRequest) => backtestApi.multi(params),
     onSuccess: (data, variables) => {
-      qc.setQueryData(
-        ['backtest', 'multi', variables.code, variables.kline_type ?? 'K_DAY'],
-        data,
-      );
+      qc.setQueryData(['backtest', 'multi', variables.code, variables.kline_type ?? 'K_DAY'], data);
     },
   });
 }

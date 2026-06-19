@@ -11,7 +11,152 @@ from typing import List, Optional
 
 import pandas as pd
 
-from domains.market_data.repositories import IMarketDataRepository
+from domains.market_data.entities import PrefetchStatus, TieredPrefetchTask
+from domains.market_data.repositories import IMarketDataRepository, IPrefetchTaskRepository
+
+
+class InMemoryPrefetchTaskRepository(IPrefetchTaskRepository):
+    """内存版预取任务仓储（用于测试）。"""
+
+    def __init__(self):
+        self._tasks: dict[str, TieredPrefetchTask] = {}
+
+    def save(self, task: TieredPrefetchTask) -> None:
+        self._tasks[task.task_id] = task
+
+    def get(self, task_id: str) -> Optional[TieredPrefetchTask]:
+        return self._tasks.get(task_id)
+
+    def list_by_code(
+        self, code: str, status: Optional[str] = None
+    ) -> List[TieredPrefetchTask]:
+        tasks = [t for t in self._tasks.values() if t.code == code]
+        if status:
+            tasks = [t for t in tasks if t.status.value == status]
+        return tasks
+
+    def list_running(self) -> List[TieredPrefetchTask]:
+        return [
+            t
+            for t in self._tasks.values()
+            if t.status in (PrefetchStatus.PENDING, PrefetchStatus.RUNNING)
+        ]
+
+
+class SQLitePrefetchTaskRepository(IPrefetchTaskRepository):
+    """SQLite 预取任务仓储实现。"""
+
+    def __init__(self, db_path: str = "data/quant_cache.db"):
+        self.db_path = db_path
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+        self._init_schema()
+
+    def _init_schema(self):
+        conn = self._connect()
+        try:
+            conn.executescript("""
+                CREATE TABLE IF NOT EXISTS prefetch_tasks (
+                    task_id TEXT PRIMARY KEY,
+                    code TEXT NOT NULL,
+                    target_kline_type TEXT NOT NULL,
+                    adjust TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    progress REAL DEFAULT 0.0,
+                    message TEXT DEFAULT '',
+                    daily_rows INTEGER DEFAULT 0,
+                    minute_total_rows INTEGER DEFAULT 0,
+                    segments_done INTEGER DEFAULT 0,
+                    segments_total INTEGER DEFAULT 0,
+                    error TEXT,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_prefetch_code ON prefetch_tasks(code);
+                CREATE INDEX IF NOT EXISTS idx_prefetch_status ON prefetch_tasks(status);
+            """)
+            conn.commit()
+        finally:
+            conn.close()
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def save(self, task: TieredPrefetchTask) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO prefetch_tasks (
+                    task_id, code, target_kline_type, adjust, status, progress,
+                    message, daily_rows, minute_total_rows, segments_done, segments_total,
+                    error, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    task.task_id,
+                    task.code,
+                    task.target_kline_type,
+                    task.adjust,
+                    task.status.value,
+                    task.progress,
+                    task.message,
+                    task.daily_rows,
+                    task.minute_total_rows,
+                    task.segments_done,
+                    task.segments_total,
+                    task.error,
+                    task.created_at,
+                    task.updated_at,
+                ),
+            )
+            conn.commit()
+
+    def get(self, task_id: str) -> Optional[TieredPrefetchTask]:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM prefetch_tasks WHERE task_id=?", (task_id,)
+            ).fetchone()
+            return self._row_to_task(row) if row else None
+
+    def list_by_code(
+        self, code: str, status: Optional[str] = None
+    ) -> List[TieredPrefetchTask]:
+        sql = "SELECT * FROM prefetch_tasks WHERE code=?"
+        params = [code]
+        if status:
+            sql += " AND status=?"
+            params.append(status)
+        sql += " ORDER BY created_at DESC"
+        with self._connect() as conn:
+            rows = conn.execute(sql, params).fetchall()
+            return [self._row_to_task(r) for r in rows]
+
+    def list_running(self) -> List[TieredPrefetchTask]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM prefetch_tasks WHERE status IN ('pending', 'running')"
+            ).fetchall()
+            return [self._row_to_task(r) for r in rows]
+
+    @staticmethod
+    def _row_to_task(row: sqlite3.Row) -> TieredPrefetchTask:
+        return TieredPrefetchTask(
+            task_id=str(row["task_id"]),
+            code=str(row["code"]),
+            target_kline_type=str(row["target_kline_type"]),
+            adjust=str(row["adjust"]),
+            status=PrefetchStatus(str(row["status"])),
+            progress=float(row["progress"]),
+            message=str(row["message"] or ""),
+            daily_rows=int(row["daily_rows"]),
+            minute_total_rows=int(row["minute_total_rows"]),
+            segments_done=int(row["segments_done"]),
+            segments_total=int(row["segments_total"]),
+            error=row["error"],
+            created_at=str(row["created_at"]),
+            updated_at=str(row["updated_at"]),
+        )
 
 
 class InMemoryMarketDataRepository(IMarketDataRepository):

@@ -34,19 +34,19 @@ export interface ListAlertLogsParams {
 export const monitorApi = {
   /** POST /alert/rules — 创建告警规则 */
   async createRule(payload: CreateAlertRuleRequest): Promise<AlertRule> {
-    return apiClient.post<AlertRule>('/alert/rules', payload);
+    return apiClient.post<AlertRule>('/api/v1/alert/rules', payload);
   },
 
   /** GET /alert/rules — 查询告警规则 */
   async listRules(params?: ListAlertRulesParams): Promise<AlertRuleListResponse> {
-    return apiClient.get<AlertRuleListResponse>('/alert/rules', {
+    return apiClient.get<AlertRuleListResponse>('/api/v1/alert/rules', {
       params: { code: params?.code ?? '' },
     });
   },
 
   /** GET /alert/logs — 查询告警日志 */
   async listLogs(params?: ListAlertLogsParams): Promise<AlertLogListResponse> {
-    return apiClient.get<AlertLogListResponse>('/alert/logs', {
+    return apiClient.get<AlertLogListResponse>('/api/v1/alert/logs', {
       params: {
         code: params?.code ?? '',
         limit: params?.limit ?? 100,
@@ -56,12 +56,12 @@ export const monitorApi = {
 
   /** GET /alert/stats — 告警统计 */
   async getStats(): Promise<AlertStats> {
-    return apiClient.get<AlertStats>('/alert/stats');
+    return apiClient.get<AlertStats>('/api/v1/alert/stats');
   },
 
   /** POST /alert/anomaly/detect — 异常检测 */
   async detectAnomaly(params: DetectAnomalyRequest): Promise<DetectAnomalyResponse> {
-    return apiClient.post<DetectAnomalyResponse>('/alert/anomaly/detect', {
+    return apiClient.post<DetectAnomalyResponse>('/api/v1/alert/anomaly/detect', {
       code: params.code,
       kline_type: params.kline_type ?? 'K_DAY',
     });

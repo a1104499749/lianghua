@@ -8,7 +8,7 @@
  *   - 增量更新（add/remove/update 单条线）
  *   - 切换图表类型时清理旧 overlay
  */
-import { LineSeries, type IChartApi, type ISeriesApi, type Time } from 'lightweight-charts';
+import { LineSeries, type IChartApi, type ISeriesApi, type SeriesType, type Time } from 'lightweight-charts';
 
 import { toLwcTime } from '../../utils/toLwcTime';
 
@@ -25,6 +25,14 @@ export class OverlayManager {
 
   attach(chart: IChartApi): void {
     this.chart = chart;
+  }
+
+  /** 根据 series 实例反查指标名称 */
+  getSeriesName(series: ISeriesApi<SeriesType>): string | undefined {
+    for (const [name, s] of this.lines.entries()) {
+      if (s === series) return name;
+    }
+    return undefined;
   }
 
   setLines(lines: OverlayLineData[]): void {

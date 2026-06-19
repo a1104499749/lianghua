@@ -24,7 +24,7 @@
 
 import { queryClient } from '@infrastructure/cache/queryClient';
 import { queryKeys } from '@infrastructure/cache/queryKeys';
-import { wsService, type WsMessage } from '@shared/services/wsService';
+import { type WsMessage, wsService } from '@shared/services/wsService';
 import { useEffect } from 'react';
 
 /**
@@ -68,25 +68,20 @@ function routeWsMessageToQuery(msg: WsMessage): void {
 
     // 回测进度：部分更新 result 缓存
     case 'backtest_progress': {
-      const runId = (data as { run_id?: string; runId?: string })?.run_id
-        ?? (data as { runId?: string })?.runId;
+      const runId = (data as { run_id?: string; runId?: string })?.run_id ?? (data as { runId?: string })?.runId;
       if (runId) {
-        queryClient.setQueryData(
-          queryKeys.backtest.result(runId),
-          (old: unknown) => {
-            const oldObj = (old ?? {}) as Record<string, unknown>;
-            const dataObj = (data ?? {}) as Record<string, unknown>;
-            return { ...oldObj, ...dataObj };
-          },
-        );
+        queryClient.setQueryData(queryKeys.backtest.result(runId), (old: unknown) => {
+          const oldObj = (old ?? {}) as Record<string, unknown>;
+          const dataObj = (data ?? {}) as Record<string, unknown>;
+          return { ...oldObj, ...dataObj };
+        });
       }
       break;
     }
 
     // 回测完成：刷新列表 + 结果
     case 'backtest_result': {
-      const runId = (data as { run_id?: string; runId?: string })?.run_id
-        ?? (data as { runId?: string })?.runId;
+      const runId = (data as { run_id?: string; runId?: string })?.run_id ?? (data as { runId?: string })?.runId;
       queryClient.invalidateQueries({ queryKey: ['backtest', 'list'] });
       if (runId) {
         queryClient.invalidateQueries({ queryKey: queryKeys.backtest.result(runId) });

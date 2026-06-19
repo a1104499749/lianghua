@@ -5,5 +5,5 @@
  * 所有 API 调用走 @shared/services/apiClient（自动解包 envelope）
  */
 
+export type { ListAlertLogsParams, ListAlertRulesParams } from './monitorApi';
 export { monitorApi } from './monitorApi';
-export type { ListAlertRulesParams, ListAlertLogsParams } from './monitorApi';

@@ -14,6 +14,7 @@ import { Link, useLocation } from 'react-router-dom';
 
 export function TopBar() {
   const wsStatus = useAppStore((s) => s.wsStatus);
+  const unreadCount = useAppStore((s) => s.unreadCount());
   const location = useLocation();
   const currentDomain = location.pathname.split('/').filter(Boolean)[0] || 'market-data';
 
@@ -85,12 +86,14 @@ export function TopBar() {
           aria-label="通知"
         >
           <Bell className="h-4 w-4" />
-          <Badge
-            variant="destructive"
-            className="absolute -right-1 -top-1 h-4 min-w-4 justify-center px-1 py-0 text-[10px]"
-          >
-            3
-          </Badge>
+          {unreadCount > 0 && (
+            <Badge
+              variant="destructive"
+              className="absolute -right-1 -top-1 h-4 min-w-4 justify-center px-1 py-0 text-[10px]"
+            >
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </Badge>
+          )}
         </button>
       </div>
     </header>

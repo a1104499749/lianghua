@@ -48,11 +48,12 @@ class ApiClient {
   private axios: AxiosInstance;
 
   constructor(baseURL: string = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:5023') {
-    // 统一在 baseURL 末尾追加 /api/v1（v2 §2.1 硬约束：所有 API 路径必须是 /api/v1/*）
-    // 各领域 API 客户端只需写 /domain/... 相对路径，无需重复前缀
+    // v2 §2.1 硬约束：所有 API 路径必须是 /api/v1/*。
+    // orval 生成的 hook 与手写调用统一使用完整路径（以 /api/v1/ 开头），
+    // baseURL 仅保留协议+host+端口，避免路径前缀重复。
     const base = baseURL.endsWith('/') ? baseURL.slice(0, -1) : baseURL;
     this.axios = axios.create({
-      baseURL: `${base}/api/v1`,
+      baseURL: base,
       timeout: 30_000,
       headers: { 'Content-Type': 'application/json' },
     });

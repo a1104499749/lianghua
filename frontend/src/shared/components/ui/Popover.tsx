@@ -4,8 +4,8 @@
  * 用于：股票详情悬浮卡、指标说明、快速预览等。
  */
 
-import { cn } from '@shared/utils/cn';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
+import { cn } from '@shared/utils/cn';
 import * as React from 'react';
 
 const Popover = PopoverPrimitive.Root;

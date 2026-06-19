@@ -40,6 +40,7 @@ async def lifespan(app: FastAPI):
     - broadcast_event_detected → 通过 get_signal_notifier() 注入 SignalNotifier
     """
     # 强制预实例化所有应用服务（确保启动时一切就绪）
+    import asyncio
     from presentation.deps import (
         get_market_data_app_service,
         get_factor_app_service,
@@ -50,6 +51,7 @@ async def lifespan(app: FastAPI):
         get_report_app_service,
         get_risk_app_service,
         get_signal_notifier,
+        get_tiered_prefetch_service,
     )
     get_market_data_app_service()
     get_factor_app_service()
@@ -62,10 +64,17 @@ async def lifespan(app: FastAPI):
     # v2.7 B-003: 显式初始化 SignalNotifier，确保 broadcast_signal_alert /
     # broadcast_event_detected 两个 WebSocket 通道在启动时注入
     get_signal_notifier()
-    logger.info(
-        "DDD application services initialized "
-        "(3 WebSocket channels: alert / signal_alert / event_detected)"
-    )
+    # v3.1: 恢复未完成的 K 线分层预取任务并在后台线程重启分钟数据拉取
+    prefetch_svc = get_tiered_prefetch_service()
+    recovered = prefetch_svc.recover_running_tasks()
+    if recovered:
+        for task in recovered:
+            asyncio.create_task(
+                asyncio.to_thread(prefetch_svc.run_async_minute_segments, task.task_id)
+            )
+        logger.info(f"DDD application services initialized; recovered {len(recovered)} prefetch tasks")
+    else:
+        logger.info("DDD application services initialized (3 WebSocket channels: alert / signal_alert / event_detected)")
     yield
     # 关闭时清理（目前单例无需特殊处理）
 

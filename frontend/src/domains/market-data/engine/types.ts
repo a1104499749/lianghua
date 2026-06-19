@@ -22,6 +22,12 @@ export interface TradeMarker {
   price: number;
   quantity: number;
   note?: string;
+  /** 自定义颜色（覆盖默认涨跌色） */
+  color?: string;
+  /** 自定义形状（覆盖默认箭头） */
+  shape?: 'circle' | 'square' | 'arrowUp' | 'arrowDown';
+  /** 自定义位置（覆盖默认 aboveBar/belowBar） */
+  position?: 'aboveBar' | 'belowBar' | 'inBar';
 }
 
 /** An overlay line (e.g. moving average) drawn on the main chart. */
@@ -40,6 +46,13 @@ export interface IndependentResult {
   paneHeight?: number;
 }
 
+/** 叠加指标数值 */
+export interface OverlayValue {
+  name: string;
+  value: number;
+  color?: string;
+}
+
 /** Pure callback for crosshair updates. */
 export interface CrosshairUpdate {
   time: string | number | null;
@@ -51,6 +64,8 @@ export interface CrosshairUpdate {
   volume?: number;
   /** Canvas 坐标（用于 UI 智能避让 / 精确位置计算） */
   cursorPoint?: { x: number; y: number };
+  /** 主图叠加指标数值（MA/BOLL/因子时序等） */
+  overlayValues?: OverlayValue[];
 }
 
 export interface KLineChartEngineProps {
@@ -72,3 +87,4 @@ export interface KLineChartEngineProps {
   showGrid?: boolean;
   /** 十字光标是否启用 Magnet 模式（默认 true） */
   crosshairMagnet?: boolean;
+}

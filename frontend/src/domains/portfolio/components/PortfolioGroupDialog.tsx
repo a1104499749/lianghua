@@ -10,12 +10,12 @@
  *   - 搜索股票（futu-api）
  */
 
-import { usePortfolioGroupStore, type PortfolioGroup } from '@domains/portfolio/store/usePortfolioGroupStore';
+import { type PortfolioGroup, usePortfolioGroupStore } from '@domains/portfolio/store/usePortfolioGroupStore';
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, Input, Label } from '@shared/components/ui';
 import { cn } from '@shared/utils/cn';
 import { Plus, Trash2, X } from 'lucide-react';
-import { useState } from 'react';
 import type React from 'react';
+import { useState } from 'react';
 
 export interface PortfolioGroupDialogProps {
   open: boolean;
@@ -46,11 +46,7 @@ export const PortfolioGroupDialog: React.FC<PortfolioGroupDialogProps> = ({ open
 
   const handleAddStock = (groupId: string) => {
     if (!newStockCode.trim()) return;
-    const market = newStockCode.startsWith('HK.')
-      ? 'hkstock'
-      : newStockCode.startsWith('US.')
-        ? 'usstock'
-        : 'ashare';
+    const market = newStockCode.startsWith('HK.') ? 'hkstock' : newStockCode.startsWith('US.') ? 'usstock' : 'ashare';
     addStock(groupId, {
       code: newStockCode.trim().toUpperCase(),
       name: newStockName.trim() || newStockCode.trim(),
@@ -87,9 +83,7 @@ export const PortfolioGroupDialog: React.FC<PortfolioGroupDialogProps> = ({ open
         {/* 组合列表 */}
         <div className="max-h-[400px] space-y-2 overflow-y-auto scrollbar-thin">
           {groups.length === 0 ? (
-            <div className="py-8 text-center text-sm text-text-secondary">
-              暂无组合，请先创建
-            </div>
+            <div className="py-8 text-center text-sm text-text-secondary">暂无组合，请先创建</div>
           ) : (
             groups.map((group) => (
               <GroupCard
@@ -97,9 +91,7 @@ export const PortfolioGroupDialog: React.FC<PortfolioGroupDialogProps> = ({ open
                 group={group}
                 isActive={group.id === activeGroupId}
                 isExpanded={group.id === expandedGroupId}
-                onToggleExpand={() =>
-                  setExpandedGroupId(expandedGroupId === group.id ? null : group.id)
-                }
+                onToggleExpand={() => setExpandedGroupId(expandedGroupId === group.id ? null : group.id)}
                 onSetActive={() => setActiveGroup(group.id)}
                 onDelete={() => deleteGroup(group.id)}
                 onAddStock={() => handleAddStock(group.id)}
@@ -155,19 +147,11 @@ const GroupCard: React.FC<GroupCardProps> = ({
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={onToggleExpand}
-          className="flex flex-1 items-center gap-2 text-left"
-        >
+        <button type="button" onClick={onToggleExpand} className="flex flex-1 items-center gap-2 text-left">
           <span className="font-display text-sm font-semibold">{group.name}</span>
-          <span className="font-mono text-[10px] text-text-secondary">
-            ({group.stocks.length} 只)
-          </span>
+          <span className="font-mono text-[10px] text-text-secondary">({group.stocks.length} 只)</span>
           {isActive && (
-            <span className="rounded bg-quantum-blue/20 px-1.5 py-0.5 text-[10px] text-quantum-blue-light">
-              当前
-            </span>
+            <span className="rounded bg-quantum-blue/20 px-1.5 py-0.5 text-[10px] text-quantum-blue-light">当前</span>
           )}
         </button>
         <div className="flex items-center gap-1">

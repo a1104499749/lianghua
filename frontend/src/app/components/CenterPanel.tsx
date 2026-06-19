@@ -14,13 +14,14 @@
 
 import { KLineChartArea } from '@domains/market-data/components/KLineChartArea';
 import { StrategyMonitorPanel } from '@domains/strategy/components/StrategyMonitorPanel';
+import { StrategyMarkerProvider } from '@domains/strategy/services/StrategyMarkerProvider';
 import { KLineWorkspace, MarketInsight } from '@shared/components/kline';
 import { getFeatureContentComponent } from '@shared/config/featureContentRegistry';
 import { useGlobalStore } from '@shared/store/useGlobalStore';
 import { useKLineLayoutStore } from '@shared/store/useKLineLayoutStore';
 import { cn } from '@shared/utils/cn';
 import type React from 'react';
-import { Suspense } from 'react';
+import { Suspense, useCallback, useRef, useState } from 'react';
 import { Group, Panel, Separator } from 'react-resizable-panels';
 
 export interface CenterPanelProps {
@@ -32,6 +33,18 @@ export const CenterPanel: React.FC<CenterPanelProps> = ({ className }) => {
   const currentSymbol = useGlobalStore((s) => s.currentSymbol);
   const FeatureContent = getFeatureContentComponent(currentDomain);
   const collapsed = useKLineLayoutStore((s) => s.collapsedByDomain[currentDomain]);
+
+  // 策略信号 overlay：由 FeatureContent 写入 Provider，KLineChartArea 读取并注册到 MarkerManager
+  const strategyProviderRef = useRef<StrategyMarkerProvider>(new StrategyMarkerProvider());
+  const [strategyMarkerVersion, setStrategyMarkerVersion] = useState(0);
+
+  const handleStrategyOverlayChange = useCallback(
+    (name: string, signals: Record<string, number> | null) => {
+      strategyProviderRef.current.setSignals(name, signals);
+      setStrategyMarkerVersion((v) => v + 1);
+    },
+    [],
+  );
 
   return (
     <main className={cn('flex h-full w-full min-w-0 flex-1 flex-col gap-2 overflow-hidden p-2', className)}>
@@ -56,7 +69,13 @@ export const CenterPanel: React.FC<CenterPanelProps> = ({ className }) => {
           ) : (
             <KLineWorkspace
               leftPanel={<StrategyMonitorPanel symbol={currentSymbol} />}
-              rightPanel={<KLineChartArea symbol={currentSymbol} />}
+              rightPanel={
+                <KLineChartArea
+                  symbol={currentSymbol}
+                  strategyMarkerProvider={strategyProviderRef.current}
+                  strategyMarkerVersion={strategyMarkerVersion}
+                />
+              }
               className="h-full"
             />
           )}
@@ -79,7 +98,11 @@ export const CenterPanel: React.FC<CenterPanelProps> = ({ className }) => {
                   <div className="flex h-full items-center justify-center text-xs text-text-secondary">加载中...</div>
                 }
               >
-                <FeatureContent domain={currentDomain} symbol={currentSymbol} />
+                <FeatureContent
+                  domain={currentDomain}
+                  symbol={currentSymbol}
+                  onOverlayChange={handleStrategyOverlayChange}
+                />
               </Suspense>
             </div>
           </section>

@@ -22,14 +22,16 @@ const COLOR_SELL = '#ef4444';
 
 /**
  * 将单个 TradeMarker 转换为 LWC SeriesMarker
+ *
+ * 优先使用 marker 自身定义的 color/shape/position；未定义时按买卖方向使用默认样式。
  */
 export function tradeMarkerToLwc(m: TradeMarker): SeriesMarker<Time> {
   const isBuy = m.side === 'BUY';
   return {
     time: toLwcTime(m.time) as Time,
-    position: isBuy ? 'belowBar' : 'aboveBar',
-    color: isBuy ? COLOR_BUY : COLOR_SELL,
-    shape: isBuy ? 'arrowUp' : 'arrowDown',
+    position: m.position ?? (isBuy ? 'belowBar' : 'aboveBar'),
+    color: m.color ?? (isBuy ? COLOR_BUY : COLOR_SELL),
+    shape: m.shape ?? (isBuy ? 'arrowUp' : 'arrowDown'),
     text: m.note ?? `${m.side} ${m.quantity}`,
   };
 }

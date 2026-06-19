@@ -23,6 +23,7 @@ if _PROJECT_ROOT not in sys.path:
 from infrastructure.market_data.repositories import (
     SQLiteMarketDataRepository,
     InMemoryMarketDataRepository,
+    SQLitePrefetchTaskRepository,
 )
 from infrastructure.market_data.futu_client import FutuClient
 from infrastructure.market_data.futu_repository import FutuMarketDataRepository
@@ -306,6 +307,30 @@ def get_kline_marker_app_service():
             risk_svc=get_risk_app_service(),
         )
     return _app_services["kline_marker"]
+
+
+_prefetch_task_repo_singleton: Optional[SQLitePrefetchTaskRepository] = None
+
+
+def get_prefetch_task_repository() -> SQLitePrefetchTaskRepository:
+    """预取任务 SQLite 仓储单例"""
+    global _prefetch_task_repo_singleton
+    if _prefetch_task_repo_singleton is None:
+        db_path = os.path.join(_data_dir(), "prefetch_tasks.db")
+        _prefetch_task_repo_singleton = SQLitePrefetchTaskRepository(db_path=db_path)
+    return _prefetch_task_repo_singleton
+
+
+def get_tiered_prefetch_service():
+    """K 线分层异步预取服务（单例，注入任务持久化仓储并自动恢复）"""
+    if "tiered_prefetch" not in _app_services:
+        from applications.market_data.prefetch import TieredPrefetchService
+        svc = TieredPrefetchService()
+        svc.set_repository(get_market_data_repository())
+        svc.set_task_repository(get_prefetch_task_repository())
+        svc.recover_running_tasks()
+        _app_services["tiered_prefetch"] = svc
+    return _app_services["tiered_prefetch"]
 
 
 # ---------- 工具：JSON 转换 ----------

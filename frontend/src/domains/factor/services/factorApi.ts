@@ -24,12 +24,12 @@ import type {
 export const factorApi = {
   /** GET /factor/list — 列出全部因子 */
   async listFactors(): Promise<FactorListResponse> {
-    return apiClient.get<FactorListResponse>('/factor/list');
+    return apiClient.get<FactorListResponse>('/api/v1/factor/list');
   },
 
   /** POST /factor/evaluate — 单因子综合评价（IC/IR/分层/衰减） */
   async evaluate(params: FactorEvaluateRequest): Promise<FactorEvaluationResult> {
-    return apiClient.post<FactorEvaluationResult>('/factor/evaluate', {
+    return apiClient.post<FactorEvaluationResult>('/api/v1/factor/evaluate', {
       code: params.code,
       kline_type: params.kline_type ?? 'K_DAY',
       factor: params.factor,
@@ -40,7 +40,7 @@ export const factorApi = {
 
   /** POST /factor/full_evaluation — 批量因子全量评价 */
   async fullEvaluation(params: FactorFullEvaluationRequest): Promise<FactorFullEvaluationResponse> {
-    return apiClient.post<FactorFullEvaluationResponse>('/factor/full_evaluation', {
+    return apiClient.post<FactorFullEvaluationResponse>('/api/v1/factor/full_evaluation', {
       code: params.code,
       kline_type: params.kline_type ?? 'K_DAY',
       factors: params.factors,
@@ -49,7 +49,7 @@ export const factorApi = {
 
   /** POST /factor/best — 选出 IR 最高的 top_n 因子 */
   async bestFactors(params: BestFactorsRequest): Promise<BestFactorsResponse> {
-    return apiClient.post<BestFactorsResponse>('/factor/best', {
+    return apiClient.post<BestFactorsResponse>('/api/v1/factor/best', {
       code: params.code,
       kline_type: params.kline_type ?? 'K_DAY',
       top_n: params.top_n ?? 5,
@@ -58,7 +58,7 @@ export const factorApi = {
 
   /** POST /factor/name — LLM 因子命名（Phase 7） */
   async nameFactor(params: FactorNameRequest): Promise<FactorNameResponse> {
-    return apiClient.post<FactorNameResponse>('/factor/name', {
+    return apiClient.post<FactorNameResponse>('/api/v1/factor/name', {
       factor: params.factor,
       code: params.code,
       kline_type: params.kline_type ?? 'K_DAY',

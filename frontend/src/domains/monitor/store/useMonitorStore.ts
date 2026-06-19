@@ -29,7 +29,10 @@ interface MonitorUiState {
   reset: () => void;
 }
 
-const DEFAULTS: Omit<MonitorUiState, 'setFilterCode' | 'setLogLimit' | 'setOnlyUnread' | 'markAsRead' | 'markAllAsRead' | 'clearRead' | 'reset'> = {
+const DEFAULTS: Omit<
+  MonitorUiState,
+  'setFilterCode' | 'setLogLimit' | 'setOnlyUnread' | 'markAsRead' | 'markAllAsRead' | 'clearRead' | 'reset'
+> = {
   filterCode: '',
   logLimit: 100,
   onlyUnread: false,
@@ -43,12 +46,7 @@ export const useMonitorStore = create<MonitorUiState>()(
       setFilterCode: (filterCode) => set({ filterCode }),
       setLogLimit: (logLimit) => set({ logLimit }),
       setOnlyUnread: (onlyUnread) => set({ onlyUnread }),
-      markAsRead: (logId) =>
-        set((s) =>
-          s.readLogIds.includes(logId)
-            ? s
-            : { readLogIds: [...s.readLogIds, logId] },
-        ),
+      markAsRead: (logId) => set((s) => (s.readLogIds.includes(logId) ? s : { readLogIds: [...s.readLogIds, logId] })),
       markAllAsRead: (logIds) =>
         set((s) => {
           const merged = new Set([...s.readLogIds, ...logIds]);

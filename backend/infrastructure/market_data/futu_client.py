@@ -108,7 +108,8 @@ class FutuClient:
         end: str = None,
         ktype: str = "K_DAY",
         autype: str = "qfq",
-        max_count: int = 1000
+        max_count: int = 1000,
+        total_max_count: int = 5000,
     ) -> Tuple[bool, pd.DataFrame]:
         """
         获取历史K线数据
@@ -119,7 +120,8 @@ class FutuClient:
             end: 结束日期 "YYYY-MM-DD"
             ktype: K线类型 K_1M/K_5M/K_15M/K_30M/K_60M/K_DAY/K_WEEK/K_MON
             autype: 复权类型 qfq/hfq/none
-            max_count: 最大返回数量
+            max_count: 每页最大返回数量
+            total_max_count: 总共最大返回数量（防止 1 分钟线一次性拉 5 万条）
 
         Returns:
             (成功标志, DataFrame)
@@ -148,7 +150,8 @@ class FutuClient:
         page_req_key = None
         max_pages = 50  # safety limit to prevent infinite pagination
         page_count = 0
-        
+        total_count = 0
+
         while page_count < max_pages:
             page_count += 1
             if page_req_key:
@@ -162,23 +165,26 @@ class FutuClient:
                     code, start=start, end=end,
                     ktype=kl_type, autype=au_type, max_count=max_count
                 )
-            
+
             if ret != RET_OK:
                 logger.error(f"Failed to get kline for {code}: {data}")
                 return False, pd.DataFrame()
-            
+
             if not data.empty:
                 all_data.append(data)
-            
-            if not page_req_key:  # 没有下一页
+                total_count += len(data)
+
+            if not page_req_key or total_count >= total_max_count:
                 break
-        
+
         if page_count >= max_pages:
             logger.warning(f"Pagination hit max_pages={max_pages} for {code} {ktype}")
-        
-        # 合并所有页数据
+
+        # 合并所有页数据并截断到 total_max_count
         if all_data:
             result = pd.concat(all_data, ignore_index=True) if len(all_data) > 1 else all_data[0]
+            if len(result) > total_max_count:
+                result = result.iloc[:total_max_count].copy()
             logger.info(f"Fetched {len(result)} {ktype} bars for {code} ({page_count} pages)")
             return True, result
         else:

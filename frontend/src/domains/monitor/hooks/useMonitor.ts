@@ -9,7 +9,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { monitorApi, type ListAlertLogsParams, type ListAlertRulesParams } from '../services/monitorApi';
+import { type ListAlertLogsParams, type ListAlertRulesParams, monitorApi } from '../services/monitorApi';
 import type { CreateAlertRuleRequest, DetectAnomalyRequest } from '../types';
 
 /** 告警规则列表 Query */

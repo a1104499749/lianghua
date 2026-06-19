@@ -10,9 +10,9 @@
 
 import { Button, Input } from '@shared/components/ui';
 import { cn } from '@shared/utils/cn';
-import { Loader2, RefreshCw, Search, Sync } from 'lucide-react';
+import { Loader2, RefreshCw, Search, RefreshCcw } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useSyncStatements, useTrades } from '../hooks';
+import { useSyncStatements, useTrades, useTradesSummary } from '../hooks';
 
 export interface TradesPanelProps {
   className?: string;
@@ -26,13 +26,14 @@ function formatDate(v?: string): string {
 }
 
 function formatMoney(v?: number): string {
-  if (!Number.isFinite(v)) return '-';
+  if (v == null || !Number.isFinite(v)) return '-';
   return `¥${v.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 export function TradesPanel({ className }: TradesPanelProps) {
   const [filter, setFilter] = useState('');
   const { data: trades, isLoading, error, refetch } = useTrades({ limit: 1000 });
+  const { data: summary } = useTradesSummary();
   const syncMutation = useSyncStatements();
 
   const filtered = useMemo(() => {
@@ -41,8 +42,8 @@ export function TradesPanel({ className }: TradesPanelProps) {
     return trades.filter(
       (t) =>
         t.code.toLowerCase().includes(kw) ||
-        (t.name && t.name.toLowerCase().includes(kw)) ||
-        (t.business_type && t.business_type.toLowerCase().includes(kw)),
+        t.name?.toLowerCase().includes(kw) ||
+        t.business_type?.toLowerCase().includes(kw),
     );
   }, [trades, filter]);
 
@@ -74,7 +75,7 @@ export function TradesPanel({ className }: TradesPanelProps) {
               disabled={syncMutation.isPending}
               title="从对账单同步"
             >
-              {syncMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sync className="h-3.5 w-3.5" />}
+              {syncMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCcw className="h-3.5 w-3.5" />}
             </Button>
           </div>
         </div>
@@ -89,6 +90,28 @@ export function TradesPanel({ className }: TradesPanelProps) {
           />
         </div>
       </div>
+
+      {/* Stats */}
+      {summary && summary.total_count > 0 && (
+        <div className="shrink-0 grid grid-cols-3 gap-2 border-b border-border px-3 py-2">
+          <div className="flex flex-col rounded bg-deep-space/40 px-2 py-1.5">
+            <span className="text-[10px] text-text-secondary">总成交</span>
+            <span className="font-mono text-xs font-semibold text-text-primary">{summary.total_count} 笔</span>
+          </div>
+          <div className="flex flex-col rounded bg-deep-space/40 px-2 py-1.5">
+            <span className="text-[10px] text-text-secondary">买入金额</span>
+            <span className="font-mono text-xs font-semibold text-quantum-loss">
+              {formatMoney(summary.by_stock.reduce((sum, s) => sum + s.buy_amount, 0))}
+            </span>
+          </div>
+          <div className="flex flex-col rounded bg-deep-space/40 px-2 py-1.5">
+            <span className="text-[10px] text-text-secondary">卖出金额</span>
+            <span className="font-mono text-xs font-semibold text-quantum-growth">
+              {formatMoney(summary.by_stock.reduce((sum, s) => sum + s.sell_amount, 0))}
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* List */}
       <div className="flex-1 overflow-y-auto scrollbar-thin">
@@ -109,7 +132,7 @@ export function TradesPanel({ className }: TradesPanelProps) {
           <ul className="divide-y divide-border/40">
             {filtered.map((trade) => {
               const side = trade.side?.toLowerCase() ?? '';
-              const isBuy = side === 'buy' || (trade.business_type && trade.business_type.includes('买') && !trade.business_type.includes('卖'));
+              const isBuy = side === 'buy' || (trade.business_type?.includes('买') && !trade.business_type.includes('卖'));
               return (
                 <li
                   key={trade.trade_id}

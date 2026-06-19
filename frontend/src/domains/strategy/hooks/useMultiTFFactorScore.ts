@@ -19,9 +19,14 @@
  *   if (resonance) render 顶部标签
  */
 
-import { useQueries, type UseQueryResult } from '@tanstack/react-query';
+import { useAppStore } from '@shared/store/useAppStore';
+import { type UseQueryResult, useQueries } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { signalApi } from '../services/signalApi';
 import type { FactorScoreResponse } from '../types';
+
+/** 进度条 ID（底部全局通知） */
+const PROGRESS_ID = 'factor-resonance';
 
 /** 多周期共振检测的周期列表（与 v3.0 文档 §5.2.3 对齐） */
 export const MULTI_TF_PERIODS = ['K_1M', 'K_5M', 'K_30M', 'K_DAY'] as const;
@@ -100,6 +105,9 @@ export function detectResonance(scores: FactorScoreResponse[]): ResonanceResult 
  * @returns 各周期评分 + 共振检测结果
  */
 export function useMultiTFFactorScore(code: string | null | undefined) {
+  const updateSystemProgress = useAppStore((s) => s.updateSystemProgress);
+  const removeSystemProgress = useAppStore((s) => s.removeSystemProgress);
+
   const queries = useQueries({
     queries: MULTI_TF_PERIODS.map((period) => ({
       queryKey: ['signal', 'score', code, period],
@@ -115,15 +123,33 @@ export function useMultiTFFactorScore(code: string | null | undefined) {
   const isError = queries.some((q) => q.isError);
   const allSuccess = queries.every((q) => q.isSuccess);
 
+  // 向底部全局状态栏报告多周期因子计算进度
+  const completedCount = queries.filter((q) => q.isSuccess || q.isError).length;
+  const totalCount = queries.length;
+  const percent = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
+
+  useEffect(() => {
+    if (!code) {
+      removeSystemProgress(PROGRESS_ID);
+      return;
+    }
+
+    if (isLoading || percent < 100) {
+      updateSystemProgress(PROGRESS_ID, `${code} 多周期因子计算中（${completedCount}/${totalCount}）…`, percent);
+    } else {
+      updateSystemProgress(PROGRESS_ID, `${code} 多周期因子计算完成`, 100);
+      const timer = setTimeout(() => removeSystemProgress(PROGRESS_ID), 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [code, completedCount, isLoading, percent, removeSystemProgress, totalCount, updateSystemProgress]);
+
   // 收集成功的评分数据
   const scores: FactorScoreResponse[] = queries
     .map((q) => (q as UseQueryResult<FactorScoreResponse>).data)
     .filter((d): d is FactorScoreResponse => !!d);
 
   // 共振检测（仅当所有周期数据都成功时才检测）
-  const resonance: ResonanceResult | null = allSuccess && scores.length > 0
-    ? detectResonance(scores)
-    : null;
+  const resonance: ResonanceResult | null = allSuccess && scores.length > 0 ? detectResonance(scores) : null;
 
   return {
     /** 各周期评分查询结果（按 MULTI_TF_PERIODS 顺序） */

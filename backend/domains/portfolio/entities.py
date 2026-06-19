@@ -13,7 +13,7 @@ v2 plan §2.3 ADR-004 明确 portfolio 为独立业务上下文。
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, UTC
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Optional, List, Dict, Any
 
@@ -59,7 +59,7 @@ class Order:
     commission: float = 0.0               # 实际佣金
     stamp_tax: float = 0.0                # 实际印花税
     transfer_fee: float = 0.0             # 实际过户费
-    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
+    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     filled_at: Optional[str] = None
     reject_reason: str = ""
     metadata: Dict[str, Any] = field(default_factory=dict)

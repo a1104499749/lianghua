@@ -6,12 +6,8 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { reportApi, type ListReportsParams } from '../services/reportApi';
-import type {
-  GeneratePnlReportRequest,
-  GeneratePositionReportRequest,
-  GenerateTradeReportRequest,
-} from '../types';
+import { type ListReportsParams, reportApi } from '../services/reportApi';
+import type { GeneratePnlReportRequest, GeneratePositionReportRequest, GenerateTradeReportRequest } from '../types';
 
 /** 报告列表 Query */
 export function useReportList(params?: ListReportsParams) {

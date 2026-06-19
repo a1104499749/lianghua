@@ -5,7 +5,7 @@
  * 业务组件用：import { Button, Card, ... } from '@shared/components/ui'
  */
 
-export { Alert, AlertTitle, AlertDescription, alertVariants, type AlertProps } from './Alert';
+export { Alert, AlertDescription, type AlertProps, AlertTitle, alertVariants } from './Alert';
 export { Badge, type BadgeProps, badgeVariants } from './Badge';
 export { Button, type ButtonProps, buttonVariants } from './Button';
 export {
@@ -68,7 +68,7 @@ export { Separator } from './Separator';
 export { Skeleton } from './Skeleton';
 export { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs';
 export { Textarea, type TextareaProps } from './Textarea';
-export { ToastContainer, useToast, type ToastConfig, type ToastVariant } from './Toast';
+export { type ToastConfig, ToastContainer, type ToastVariant, useToast } from './Toast';
 export {
   Tooltip,
   TooltipContent,

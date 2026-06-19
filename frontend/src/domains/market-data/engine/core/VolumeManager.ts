@@ -23,6 +23,10 @@ export class VolumeManager {
   private chart: IChartApi | null = null;
 
   attach(chart: IChartApi, data: KLineDataPoint[], colors: VolumeColors): ISeriesApi<'Histogram'> {
+    if (this.series && this.chart === chart) {
+      this.setData(data, colors);
+      return this.series;
+    }
     this.detach();
     this.chart = chart;
     this.series = chart.addSeries(HistogramSeries, {

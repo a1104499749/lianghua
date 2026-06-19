@@ -60,7 +60,7 @@ class BrowserNotifier:
     def __init__(self, ws_broadcaster=None):
         self._broadcaster = ws_broadcaster
 
-    def send(self, user_id: str, title: str, body: str, severity: str = "info") -> bool:
+    def send(self, _user_id: str, title: str, body: str, severity: str = "info") -> bool:
         """推送浏览器通知（通过 WS broadcaster）"""
         if self._broadcaster is None:
             logger.debug("browser notifier: no broadcaster, skip (title=%s)", title)

@@ -41,6 +41,7 @@ import type {
   EvaluateMetricsApiV1RiskMetricsPostBody,
   ExecuteOrderApiV1PortfolioOrdersExecutePostBody,
   FetchKlineApiV1MarketDataKlineFetchPostBody,
+  FetchTieredKlineApiV1MarketDataKlineFetchTieredPostBody,
   FullEvaluationApiV1FactorFullEvaluationPostBody,
   GeneratePnlApiV1ReportPnlPostBody,
   GeneratePositionsApiV1ReportPositionsPostBody,
@@ -55,6 +56,7 @@ import type {
   HTTPValidationError,
   KlineSummaryApiV1MarketDataSummaryGetParams,
   KlineWithFactorsApiV1MarketDataKlineWithFactorsGetParams,
+  ListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGetParams,
   ListLogsApiV1AlertLogsGetParams,
   ListOrdersApiV1PortfolioOrdersGetParams,
   ListReportsApiV1ReportListGetParams,
@@ -936,6 +938,265 @@ export function useGetKlineMarkersApiV1MarketDataKlineCodeMarkersGet<TData = Awa
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
 
   const queryOptions = getGetKlineMarkersApiV1MarketDataKlineCodeMarkersGetQueryOptions(code,params,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 分层拉取 K 线：
+1. 立即同步拉取日线数据并返回；
+2. 后台按年度分段拉取目标分钟周期数据并写入缓存。
+
+Body:
+    code: 股票代码
+    target_kline_type: 目标分钟周期（默认 K_1M）
+    adjust: 复权类型（默认 QFQ）
+ * @summary 分层异步预取 K 线（日线立即返回 + 分钟后台拉取）
+ */
+export const fetchTieredKlineApiV1MarketDataKlineFetchTieredPost = (
+    fetchTieredKlineApiV1MarketDataKlineFetchTieredPostBody: FetchTieredKlineApiV1MarketDataKlineFetchTieredPostBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/kline/fetch-tiered`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: fetchTieredKlineApiV1MarketDataKlineFetchTieredPostBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getFetchTieredKlineApiV1MarketDataKlineFetchTieredPostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fetchTieredKlineApiV1MarketDataKlineFetchTieredPost>>, TError,{data: FetchTieredKlineApiV1MarketDataKlineFetchTieredPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof fetchTieredKlineApiV1MarketDataKlineFetchTieredPost>>, TError,{data: FetchTieredKlineApiV1MarketDataKlineFetchTieredPostBody}, TContext> => {
+
+const mutationKey = ['fetchTieredKlineApiV1MarketDataKlineFetchTieredPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fetchTieredKlineApiV1MarketDataKlineFetchTieredPost>>, {data: FetchTieredKlineApiV1MarketDataKlineFetchTieredPostBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  fetchTieredKlineApiV1MarketDataKlineFetchTieredPost(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FetchTieredKlineApiV1MarketDataKlineFetchTieredPostMutationResult = NonNullable<Awaited<ReturnType<typeof fetchTieredKlineApiV1MarketDataKlineFetchTieredPost>>>
+    export type FetchTieredKlineApiV1MarketDataKlineFetchTieredPostMutationBody = FetchTieredKlineApiV1MarketDataKlineFetchTieredPostBody
+    export type FetchTieredKlineApiV1MarketDataKlineFetchTieredPostMutationError = HTTPValidationError
+
+    /**
+ * @summary 分层异步预取 K 线（日线立即返回 + 分钟后台拉取）
+ */
+export const useFetchTieredKlineApiV1MarketDataKlineFetchTieredPost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fetchTieredKlineApiV1MarketDataKlineFetchTieredPost>>, TError,{data: FetchTieredKlineApiV1MarketDataKlineFetchTieredPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof fetchTieredKlineApiV1MarketDataKlineFetchTieredPost>>,
+        TError,
+        {data: FetchTieredKlineApiV1MarketDataKlineFetchTieredPostBody},
+        TContext
+      > => {
+
+      const mutationOptions = getFetchTieredKlineApiV1MarketDataKlineFetchTieredPostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * 查询分层异步预取任务进度。
+ * @summary 查询分层预取任务进度
+ */
+export const getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet = (
+    taskId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/kline/fetch-progress/${taskId}`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getGetFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGetQueryKey = (taskId: string,) => {
+    return [`/api/v1/market-data/kline/fetch-progress/${taskId}`] as const;
+    }
+
+    
+export const getGetFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGetQueryOptions = <TData = Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>, TError = HTTPValidationError>(taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGetQueryKey(taskId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>> = ({ signal }) => getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet(taskId, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(taskId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>>
+export type GetFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGetQueryError = HTTPValidationError
+
+
+export function useGetFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet<TData = Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>, TError = HTTPValidationError>(
+ taskId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>,
+          TError,
+          Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet<TData = Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>, TError = HTTPValidationError>(
+ taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>,
+          TError,
+          Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet<TData = Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>, TError = HTTPValidationError>(
+ taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 查询分层预取任务进度
+ */
+
+export function useGetFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet<TData = Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>, TError = HTTPValidationError>(
+ taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGetQueryOptions(taskId,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 按股票代码列出分层预取任务，用于前端页面刷新或切换股票时恢复进度。
+ * @summary 按股票代码列出分层预取任务
+ */
+export const listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet = (
+    code: string,
+    params?: ListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGetParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/kline/fetch-tasks/${code}`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+export const getListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGetQueryKey = (code: string,
+    params?: ListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGetParams,) => {
+    return [`/api/v1/market-data/kline/fetch-tasks/${code}`, ...(params ? [params]: [])] as const;
+    }
+
+    
+export const getListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGetQueryOptions = <TData = Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>, TError = HTTPValidationError>(code: string,
+    params?: ListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGetQueryKey(code,params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>> = ({ signal }) => listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet(code,params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(code), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type ListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGetQueryResult = NonNullable<Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>>
+export type ListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGetQueryError = HTTPValidationError
+
+
+export function useListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet<TData = Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>, TError = HTTPValidationError>(
+ code: string,
+    params: undefined |  ListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>,
+          TError,
+          Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet<TData = Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>, TError = HTTPValidationError>(
+ code: string,
+    params?: ListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>,
+          TError,
+          Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet<TData = Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>, TError = HTTPValidationError>(
+ code: string,
+    params?: ListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 按股票代码列出分层预取任务
+ */
+
+export function useListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet<TData = Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>, TError = HTTPValidationError>(
+ code: string,
+    params?: ListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getListFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGetQueryOptions(code,params,options)
 
   const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
 
@@ -2297,7 +2558,10 @@ export function usePortfolioStatusApiV1PortfolioStatusGet<TData = Awaited<Return
 
 
 /**
- * 列出所有持仓明细（含实时市值，需 futu-api 快照）
+ * 列出所有持仓明细。
+
+注意：本接口只返回 portfolio 持久化的持仓数据（current_price 为持仓记录中的最新价）。
+实时行情快照由前端通过 market-data 领域单独获取，避免 portfolio API 阻塞在 futu-api 上。
  * @summary 持仓明细列表（DDD）
  */
 export const listPositionsApiV1PortfolioPositionsGet = (

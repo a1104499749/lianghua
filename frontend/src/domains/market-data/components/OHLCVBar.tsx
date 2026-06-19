@@ -7,7 +7,7 @@
 import { cn } from '@shared/utils/cn';
 import type React from 'react';
 
-import type { CrosshairUpdate } from '../engine/types';
+import type { CrosshairUpdate, OverlayValue } from '../engine/types';
 
 export interface OHLCVSnapshot {
   time?: string | number | null;
@@ -45,14 +45,14 @@ export const OHLCVBar: React.FC<OHLCVBarProps> = ({ snapshot, crosshairData, cla
       crosshairData.high != null ||
       crosshairData.low != null ||
       crosshairData.close != null);
+  const crosshair = hasCrosshairOHLC ? crosshairData : null;
 
-  const open = hasCrosshairOHLC ? crosshairData!.open ?? snapshot?.open : snapshot?.open;
-  const high = hasCrosshairOHLC ? crosshairData!.high ?? snapshot?.high : snapshot?.high;
-  const low = hasCrosshairOHLC ? crosshairData!.low ?? snapshot?.low : snapshot?.low;
-  const close = hasCrosshairOHLC ? crosshairData!.close ?? snapshot?.close : snapshot?.close;
-  const volume = hasCrosshairOHLC
-    ? crosshairData!.volume ?? snapshot?.volume
-    : snapshot?.volume;
+  const open = crosshair?.open ?? snapshot?.open;
+  const high = crosshair?.high ?? snapshot?.high;
+  const low = crosshair?.low ?? snapshot?.low;
+  const close = crosshair?.close ?? snapshot?.close;
+  const volume = crosshair?.volume ?? snapshot?.volume;
+  const overlays = crosshair?.overlayValues ?? [];
 
   if (open == null || high == null || low == null || close == null) {
     return (
@@ -67,9 +67,7 @@ export const OHLCVBar: React.FC<OHLCVBarProps> = ({ snapshot, crosshairData, cla
     );
   }
 
-  const basePrice = hasCrosshairOHLC
-    ? (crosshairData!.open ?? snapshot?.prevClose ?? open)
-    : (snapshot?.prevClose ?? open);
+  const basePrice = crosshair?.open ?? snapshot?.prevClose ?? open;
   const change = close - basePrice;
   const changePercent = basePrice !== 0 ? (change / basePrice) * 100 : 0;
   const isUp = change >= 0;
@@ -78,14 +76,18 @@ export const OHLCVBar: React.FC<OHLCVBarProps> = ({ snapshot, crosshairData, cla
     label,
     value,
     valueClassName,
+    valueStyle,
   }: {
     label: string;
     value: string;
     valueClassName?: string;
+    valueStyle?: React.CSSProperties;
   }) => (
     <div className="flex items-center gap-1">
       <span className="text-[10px] text-text-secondary">{label}</span>
-      <span className={cn('font-mono text-[10px] tabular-nums', valueClassName)}>{value}</span>
+      <span className={cn('font-mono text-[10px] tabular-nums', valueClassName)} style={valueStyle}>
+        {value}
+      </span>
     </div>
   );
 
@@ -101,6 +103,19 @@ export const OHLCVBar: React.FC<OHLCVBarProps> = ({ snapshot, crosshairData, cla
       <Item label="L" value={formatPrice(low)} />
       <Item label="C" value={formatPrice(close)} />
       <Item label="V" value={formatVolume(volume)} />
+      {overlays.length > 0 && (
+        <div className="flex items-center gap-2 border-l border-border pl-2">
+          {overlays.map((ov: OverlayValue) => (
+            <Item
+              key={ov.name}
+              label={ov.name}
+              value={formatPrice(ov.value)}
+              valueClassName={cn('tabular-nums', ov.color ? '' : 'text-text-primary')}
+              valueStyle={ov.color ? { color: ov.color } : undefined}
+            />
+          ))}
+        </div>
+      )}
       <div className="flex items-center gap-1">
         <span className={cn('font-mono text-[10px] tabular-nums', isUp ? 'color-up' : 'color-down')}>
           {isUp ? '+' : ''}

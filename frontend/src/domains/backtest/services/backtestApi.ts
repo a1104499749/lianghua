@@ -19,7 +19,7 @@ import type {
 export const backtestApi = {
   /** POST /backtest/run — 执行单次回测 */
   async run(params: RunBacktestRequest): Promise<RunBacktestResponse> {
-    return apiClient.post<RunBacktestResponse>('/backtest/run', {
+    return apiClient.post<RunBacktestResponse>('/api/v1/backtest/run', {
       code: params.code,
       strategy: params.strategy,
       kline_type: params.kline_type ?? 'K_DAY',
@@ -31,7 +31,7 @@ export const backtestApi = {
 
   /** POST /backtest/multi — 多策略对比 */
   async multi(params: MultiStrategyRequest): Promise<MultiStrategyResponse> {
-    return apiClient.post<MultiStrategyResponse>('/backtest/multi', {
+    return apiClient.post<MultiStrategyResponse>('/api/v1/backtest/multi', {
       code: params.code,
       kline_type: params.kline_type ?? 'K_DAY',
       strategies: params.strategies,

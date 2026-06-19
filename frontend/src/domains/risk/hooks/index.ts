@@ -5,11 +5,11 @@
  */
 
 export {
-  useRiskProfile,
-  useUpdateRiskProfile,
-  useCheckEntry,
-  useCheckExit,
   useCheckConcentration,
   useCheckDrawdown,
+  useCheckEntry,
+  useCheckExit,
   useEvaluateRiskMetrics,
+  useRiskProfile,
+  useUpdateRiskProfile,
 } from './useRisk';

@@ -4,8 +4,8 @@
  * 用于统一错误/警告/成功/信息状态展示。
  */
 
-import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@shared/utils/cn';
+import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
 
 const alertVariants = cva(
@@ -47,4 +47,4 @@ const AlertDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttrib
 );
 AlertDescription.displayName = 'AlertDescription';
 
-export { Alert, AlertTitle, AlertDescription, alertVariants };
+export { Alert, AlertDescription, AlertTitle, alertVariants };

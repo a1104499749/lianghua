@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import List, Optional
 
 from domains.backtest.entities import Backtest, EquityCurve, Trade
-from domains.backtest.repositories import BacktestRepository
 
 
 def _backtest_to_dict(bt: Backtest) -> dict:

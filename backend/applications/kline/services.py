@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, UTC
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 import pandas as pd
@@ -99,7 +99,7 @@ class KLineMarkerApplicationService:
 
     def _compute_start_date(self, time_range: str) -> Optional[datetime]:
         """根据 time_range 计算起始日期"""
-        now = datetime.now(UTC)
+        now = datetime.now(timezone.utc)
         mapping = {
             "1M": timedelta(days=30),
             "3M": timedelta(days=90),

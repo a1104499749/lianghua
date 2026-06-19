@@ -24,9 +24,7 @@ import { useKLineQuery } from '../hooks';
 
 export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onAction }) => {
   // 拉取最近 5 根 K 线，用末两根计算涨跌
-  const { data, isLoading, error } = useKLineQuery(
-    symbol ? { code: symbol, kline_type: 'K_DAY', count: 5 } : null,
-  );
+  const { data, isLoading, error } = useKLineQuery(symbol ? { code: symbol, kline_type: 'K_DAY', count: 5 } : null);
 
   const summary = useMemo(() => {
     const rows = data?.rows;

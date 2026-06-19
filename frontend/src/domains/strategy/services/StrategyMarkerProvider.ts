@@ -10,10 +10,10 @@
  *   - 0 / 其他值不显示 marker
  *   - 支持多个策略同时叠加，每策略独立维护一份 signals
  */
-import type { SeriesMarker, Time } from 'lightweight-charts';
 
 import type { MarkerProvider } from '@domains/market-data';
 import { toLwcTime } from '@domains/market-data/utils/toLwcTime';
+import type { SeriesMarker, Time } from 'lightweight-charts';
 
 /** 买入 marker 颜色（绿色） */
 const COLOR_BUY = '#22c55e';

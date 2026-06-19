@@ -5,13 +5,13 @@
  *   - 自选股列表 + 实时价格（futu-api 快照）
  *   - 点击切换当前股票 → 同步 currentSymbol 到 useGlobalStore + useKLineDataStore
  *   - 涨跌幅排序
+ *   - 股票搜索并添加到当前组合
  *
  * 数据源：
  *   - useWatchlistStore（自选股列表，持久化到 localStorage）
  *   - useSnapshot（futu-api 实时行情快照，React Query）
  */
 
-import { StockSnapshot } from '@domains/portfolio/components/StockSnapshot';
 import { usePositions } from '@domains/portfolio/hooks/usePortfolio';
 import { usePortfolioGroupStore } from '@domains/portfolio/store/usePortfolioGroupStore';
 import { Button, Input } from '@shared/components/ui';
@@ -19,10 +19,19 @@ import { useKLineDataStore } from '@domains/market-data/store/useKLineDataStore'
 import { useGlobalStore } from '@shared/store/useGlobalStore';
 import { cn } from '@shared/utils/cn';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Search, Star, TrendingDown, TrendingUp, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import {
+  Plus,
+  Search,
+  Star,
+  TrendingDown,
+  TrendingUp,
+  X,
+  Loader2,
+} from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 import { useWatchlistStore, type WatchlistItem } from '../store/useWatchlistStore';
 import { getSnapshotApiV1MarketDataSnapshotGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
+import { searchStockApiV1MarketDataSearchGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
 
 /** 行情快照（来自 futu-api get_market_snapshot） */
 interface QuoteSnapshot {
@@ -44,6 +53,13 @@ function parseSnapshotRow(row: Record<string, unknown>): QuoteSnapshot {
     changePct,
     name: row.name ? String(row.name) : undefined,
   };
+}
+
+/** 搜索结果的统一格式 */
+interface SearchResult {
+  code: string;
+  name: string;
+  market?: string;
 }
 
 export interface WatchlistPanelProps {
@@ -85,9 +101,10 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
 
   const [keyword, setKeyword] = useState('');
   const [sortBy, setSortBy] = useState<'default' | 'changePct'>('default');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
 
   // 批量拉取自选股实时快照（futu-api）
-  // 走 orval 生成的 queryFn（无 fetch() 直接调用，符合 arch-audit §7）
   const codes = useMemo(() => items.map((i) => i.code), [items]);
   const { data: snapshotMap } = useQuery<Record<string, QuoteSnapshot>>({
     queryKey: ['watchlist-snapshot', codes],
@@ -96,8 +113,7 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
       const resp = await getSnapshotApiV1MarketDataSnapshotGet({
         codes: codes.join(','),
       });
-      const rows = (resp as { data?: { rows?: Record<string, unknown>[] } })
-        .data?.rows ?? [];
+      const rows = (resp as { rows?: Record<string, unknown>[] })?.rows ?? [];
       const map: Record<string, QuoteSnapshot> = {};
       for (const row of rows) {
         const code = String(row.code ?? '');
@@ -108,6 +124,28 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
     enabled: codes.length > 0,
     staleTime: 10_000, // 10 秒刷新
     gcTime: 60_000,
+    retry: 1,
+  });
+
+  // 股票搜索（futu-api）
+  const { data: searchResults, isLoading: searchLoading } = useQuery({
+    queryKey: ['stock-search', keyword.trim()],
+    queryFn: async () => {
+      const kw = keyword.trim();
+      if (kw.length === 0) return [];
+      const resp = await searchStockApiV1MarketDataSearchGet({ keyword: kw });
+      const rows = (resp as { rows?: Record<string, unknown>[] })?.rows ?? [];
+      return rows
+        .map((row) => ({
+          code: String(row.code ?? ''),
+          name: String(row.name ?? ''),
+          market: row.market ? String(row.market) : undefined,
+        }))
+        .filter((r) => r.code) as SearchResult[];
+    },
+    enabled: keyword.trim().length > 0 && searchOpen,
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
     retry: 1,
   });
 
@@ -122,10 +160,16 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
   const filtered = useMemo(() => {
     const kw = keyword.trim().toLowerCase();
     const list = kw
-      ? items.filter((i) => i.code.toLowerCase().includes(kw) || getDisplayName(i).toLowerCase().includes(kw))
+      ? items.filter(
+          (i) =>
+            i.code.toLowerCase().includes(kw) ||
+            getDisplayName(i).toLowerCase().includes(kw),
+        )
       : items;
     if (sortBy === 'changePct') {
-      return [...list].sort((a, b) => getQuote(b.code).changePct - getQuote(a.code).changePct);
+      return [...list].sort(
+        (a, b) => getQuote(b.code).changePct - getQuote(a.code).changePct,
+      );
     }
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -144,6 +188,20 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
     if (groupId) {
       usePortfolioGroupStore.getState().removeStock(groupId, code);
     }
+  };
+
+  /** 从搜索结果添加股票到当前组合 */
+  const handleAddSearchResult = (result: SearchResult) => {
+    const groupId = activeGroup?.id;
+    if (!groupId) return;
+    usePortfolioGroupStore.getState().addStock(groupId, {
+      code: result.code,
+      name: result.name,
+      market: (result.market as 'ashare' | 'hkstock' | 'usstock') || 'ashare',
+    });
+    setKeyword('');
+    setSearchOpen(false);
+    handleSelect(result.code);
   };
 
   return (
@@ -175,37 +233,82 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
               <TrendingDown className="h-3.5 w-3.5 text-text-secondary" />
             )}
           </Button>
-          <Button variant="ghost" size="icon" className="h-6 w-6" aria-label="添加股票" title="添加自选">
-            <Plus className="h-3.5 w-3.5" />
-          </Button>
         </div>
       </div>
 
       {/* Search */}
       <div className="shrink-0 border-b border-border px-3 py-2">
-        <div className="relative">
+        <div className="relative" ref={searchRef}>
           <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-secondary" />
           <Input
             value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            placeholder="搜索代码/名称"
-            className="h-7 pl-7 font-mono text-xs"
+            onChange={(e) => {
+              setKeyword(e.target.value);
+              setSearchOpen(true);
+            }}
+            onFocus={() => setSearchOpen(true)}
+            placeholder="搜索代码/名称并添加"
+            className="h-7 pl-7 pr-7 font-mono text-xs"
           />
+          {keyword && (
+            <button
+              type="button"
+              onClick={() => {
+                setKeyword('');
+                setSearchOpen(false);
+              }}
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-text-secondary hover:bg-white/10 hover:text-text-primary"
+              aria-label="清空"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          )}
+
+          {/* Search dropdown */}
+          {searchOpen && keyword.trim().length > 0 && (
+            <div className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-md border border-border bg-deep-space-2/95 py-1 shadow-lg backdrop-blur">
+              {searchLoading ? (
+                <div className="flex items-center justify-center gap-2 px-3 py-4 text-xs text-text-secondary">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  搜索中…
+                </div>
+              ) : !searchResults || searchResults.length === 0 ? (
+                <div className="px-3 py-4 text-center text-xs text-text-secondary">
+                  未找到匹配股票
+                </div>
+              ) : (
+                <ul>
+                  {searchResults.map((result) => (
+                    <li key={result.code}>
+                      <button
+                        type="button"
+                        onClick={() => handleAddSearchResult(result)}
+                        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-white/5"
+                      >
+                        <div className="flex min-w-0 flex-1 flex-col">
+                          <span className="truncate text-xs font-medium text-text-primary">
+                            {result.name}
+                          </span>
+                          <span className="font-mono text-[10px] text-text-secondary">
+                            {result.code}
+                          </span>
+                        </div>
+                        <Plus className="h-3.5 w-3.5 shrink-0 text-quantum-blue-light" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Snapshot for selected */}
-      {selectedCode && (
-        <div className="shrink-0 border-b border-border px-3 py-2">
-          <StockSnapshot code={selectedCode} />
-        </div>
-      )}
 
       {/* List */}
       <div className="flex-1 overflow-y-auto scrollbar-thin">
         {filtered.length === 0 ? (
           <div className="px-3 py-8 text-center text-xs text-text-secondary">
-            {keyword ? '未找到匹配项' : '暂无自选股，点击 + 添加'}
+            {keyword.trim() ? '未找到匹配项' : '暂无自选股，上方搜索添加'}
           </div>
         ) : (
           <ul className="divide-y divide-border/40">
@@ -260,10 +363,20 @@ function WatchlistRow({ item, displayName, quote, active, onClick, onRemove }: W
         <div className="flex flex-col items-end gap-0.5">
           {hasData ? (
             <>
-              <span className={cn('font-mono text-sm tabular-nums', isUp ? 'color-up' : 'color-down')}>
+              <span
+                className={cn(
+                  'font-mono text-sm tabular-nums',
+                  isUp ? 'color-up' : 'color-down',
+                )}
+              >
                 {quote.price.toFixed(2)}
               </span>
-              <span className={cn('font-mono text-[10px] tabular-nums', isUp ? 'color-up' : 'color-down')}>
+              <span
+                className={cn(
+                  'font-mono text-[10px] tabular-nums',
+                  isUp ? 'color-up' : 'color-down',
+                )}
+              >
                 {isUp ? '+' : ''}
                 {quote.changePct.toFixed(2)}%
               </span>

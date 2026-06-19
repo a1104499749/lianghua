@@ -17,7 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shared/components/ui/
 import { cn } from '@shared/utils/cn';
 import type React from 'react';
 
-import { useKLineDataStore, type IndicatorConfig } from '../store/useKLineDataStore';
+import { useKLineDataStore, type IndicatorConfig, type AdjustmentType } from '../store/useKLineDataStore';
 import { ALL_KLINE_PERIODS } from '../types/KLinePeriod';
 import { ChartTypeSelector } from './ChartTypeSelector';
 
@@ -58,17 +58,40 @@ export const KLineSettingsPanel: React.FC<KLineSettingsPanelProps> = ({ open, on
 
           <TabsContent value="indicators" className="space-y-3">
             <div className="grid max-h-[360px] grid-cols-1 gap-3 overflow-y-auto pr-1">
-              {store.indicators
-                .filter((i) => i.enabled)
-                .map((indicator) => (
-                  <div
-                    key={indicator.type}
-                    className="rounded border border-border bg-deep-space/40 p-2"
-                  >
-                    <div className="mb-1.5 text-xs font-semibold text-text-primary">
+              {store.indicators.map((indicator) => (
+                <div
+                  key={indicator.type}
+                  className={cn(
+                    'rounded border p-2 transition-colors',
+                    indicator.enabled
+                      ? 'border-border bg-deep-space/40'
+                      : 'border-border/40 bg-deep-space/20',
+                  )}
+                >
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <span
+                      className={cn(
+                        'text-xs font-semibold',
+                        indicator.enabled ? 'text-text-primary' : 'text-text-secondary',
+                      )}
+                    >
                       {indicator.type}
-                    </div>
-                    {indicator.params.length === 0 ? (
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => store.toggleIndicator(indicator.type)}
+                      className={cn(
+                        'rounded px-1.5 py-0.5 text-[9px] transition-colors',
+                        indicator.enabled
+                          ? 'bg-quantum-blue/20 text-quantum-blue-light'
+                          : 'bg-white/5 text-text-secondary hover:bg-white/10',
+                      )}
+                    >
+                      {indicator.enabled ? '已启用' : '已禁用'}
+                    </button>
+                  </div>
+                  {indicator.enabled &&
+                    (indicator.params.length === 0 ? (
                       <span className="text-[10px] text-text-secondary">无参数</span>
                     ) : (
                       <div className="flex flex-wrap items-center gap-2">
@@ -91,12 +114,9 @@ export const KLineSettingsPanel: React.FC<KLineSettingsPanelProps> = ({ open, on
                           </div>
                         ))}
                       </div>
-                    )}
-                  </div>
-                ))}
-              {store.indicators.every((i) => !i.enabled) && (
-                <div className="text-[10px] text-text-secondary">暂无启用指标，请先在工具栏开启。</div>
-              )}
+                    ))}
+                </div>
+              ))}
             </div>
           </TabsContent>
 
@@ -143,6 +163,39 @@ export const KLineSettingsPanel: React.FC<KLineSettingsPanelProps> = ({ open, on
                 label="显示成交量"
                 enabled={store.showVolume}
                 onToggle={store.setShowVolume}
+              />
+            </div>
+
+            <div className="rounded border border-border bg-deep-space/40 p-3">
+              <Label className="mb-2 block text-[10px] text-text-secondary">复权类型</Label>
+              <div className="flex gap-1.5">
+                {(['NONE', 'QFQ', 'HFQ'] as AdjustmentType[]).map((adj) => (
+                  <button
+                    key={adj}
+                    type="button"
+                    onClick={() => store.setAdjustment(adj)}
+                    className={cn(
+                      'rounded border px-2 py-1 font-mono text-[10px] transition-all',
+                      store.adjustment === adj
+                        ? 'border-quantum-blue bg-quantum-blue/20 text-quantum-blue-light'
+                        : 'border-border bg-deep-space/40 text-text-secondary hover:bg-white/5 hover:text-text-primary',
+                    )}
+                  >
+                    {adj === 'NONE' ? '不复权' : adj === 'QFQ' ? '前复权' : '后复权'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded border border-border bg-deep-space/40 p-3">
+              <Label className="mb-2 block text-[10px] text-text-secondary">返回条数</Label>
+              <Input
+                type="number"
+                min={50}
+                max={2000}
+                value={store.count}
+                onChange={(e) => store.setCount(Number(e.target.value))}
+                className="h-7 w-24 text-[10px]"
               />
             </div>
           </TabsContent>

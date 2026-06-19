@@ -5,6 +5,6 @@
  */
 
 export {
-  useRunBacktest,
   useMultiStrategyBacktest,
+  useRunBacktest,
 } from './useBacktest';

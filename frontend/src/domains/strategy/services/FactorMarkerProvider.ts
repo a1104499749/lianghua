@@ -13,10 +13,10 @@
  *
  * 该 Provider 由 KLineChartContainer 实例化并注册到 MarkerManager。
  */
-import type { SeriesMarker, Time } from 'lightweight-charts';
 
 import type { MarkerProvider } from '@domains/market-data';
 import { toLwcTime } from '@domains/market-data/utils/toLwcTime';
+import type { SeriesMarker, Time } from 'lightweight-charts';
 import type { FactorScorePoint } from '../types';
 
 /** 显示阈值：|score| >= 阈值才显示 marker */

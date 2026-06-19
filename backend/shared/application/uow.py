@@ -18,7 +18,7 @@ class UnitOfWork(Protocol):
         """开启事务"""
         ...
 
-    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+    def __exit__(self, exc_type, _exc_val, _exc_tb) -> None:
         """提交或回滚事务（exc_type 非 None 时回滚）"""
         ...
 
@@ -44,7 +44,7 @@ class SQLiteUnitOfWork:
         self._conn.execute("BEGIN")
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+    def __exit__(self, exc_type, _exc_val, _exc_tb) -> None:
         if self._conn is None:
             return
         try:

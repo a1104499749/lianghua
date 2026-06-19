@@ -5,5 +5,5 @@
  * 所有 API 调用走 @shared/services/apiClient（自动解包 envelope）
  */
 
-export { reportApi } from './reportApi';
 export type { ListReportsParams } from './reportApi';
+export { reportApi } from './reportApi';

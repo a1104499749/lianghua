@@ -13,7 +13,7 @@ from __future__ import annotations
 import logging
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, UTC
+from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import pandas as pd
@@ -231,7 +231,7 @@ class PortfolioService:
             order_type=OrderType(order_type.lower()),
             shares=shares,
             price=price,
-            time_key=time_key or datetime.now(UTC).isoformat(),
+            time_key=time_key or datetime.now(timezone.utc).isoformat(),
             status=OrderStatus.PENDING,
         )
 
@@ -384,7 +384,7 @@ class PortfolioService:
 
         for pos in positions:
             cp = (current_prices or {}).get(pos.code, pos.current_price or pos.entry_price)
-            pos.mark_to_market(cp, datetime.now(UTC).isoformat())
+            pos.mark_to_market(cp, datetime.now(timezone.utc).isoformat())
             market_value += pos.shares * cp
             unrealized_pnl += pos.unrealized_pnl
             realized_pnl += pos.realized_pnl

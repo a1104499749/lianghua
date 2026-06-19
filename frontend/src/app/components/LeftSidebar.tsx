@@ -1,12 +1,13 @@
 /**
- * LeftSidebar — 左侧栏（三段式，V3 SmartWorkspace）
+ * LeftSidebar — 左侧栏（V3 SmartWorkspace）
  *
  * 依据 docs/ui/10_UI线框设计_SmartWorkspace_v3.md §4
  *
- * 三段式布局（自适应高度）：
+ * 布局：
  *   - Section 1: 股票列表（Tab 切换：自选股 / 持仓）+ 组合设置按钮
  *   - Section 2: Quick Actions（快捷操作按钮）
- *   - Section 3: Function Modules（8 领域模块入口）
+ *
+ * 顶部已由 TopNav 提供领域导航，此处不再重复功能模块入口。
  *
  * 自适应尺寸：w:auto, min:200px, max:280px
  */
@@ -14,7 +15,6 @@
 import { WatchlistPanel } from '@domains/market-data/components/WatchlistPanel';
 import { HoldingsPanel } from '@domains/portfolio/components/HoldingsPanel';
 import { PortfolioGroupDialog } from '@domains/portfolio/components/PortfolioGroupDialog';
-import { DOMAIN_NAV } from '@shared/config/domainNav';
 import { useGlobalStore } from '@shared/store/useGlobalStore';
 import { cn } from '@shared/utils/cn';
 import { Briefcase, FlaskConical, LineChart, RefreshCw, Settings, Star } from 'lucide-react';
@@ -28,7 +28,6 @@ export interface LeftSidebarProps {
 
 export const LeftSidebar: React.FC<LeftSidebarProps> = ({ className }) => {
   const navigate = useNavigate();
-  const currentDomain = useGlobalStore((s) => s.currentDomain);
   const collapsed = useGlobalStore((s) => s.leftSidebarCollapsed);
   const activeTab = useGlobalStore((s) => s.watchlistActiveTab);
   const setActiveTab = useGlobalStore((s) => s.setWatchlistActiveTab);
@@ -55,7 +54,6 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ className }) => {
     );
   }
 
-  // URL 作为 currentDomain 单一数据源：仅 navigate，AppLayout 通过 useLocation 同步
   const handleModuleClick = (domainId: string) => {
     navigate(`/${domainId}`);
   };
@@ -141,35 +139,6 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ className }) => {
             onClick={() => window.location.reload()}
           />
         </div>
-      </section>
-
-      {/* Section 3: Function Modules */}
-      <section className="flex h-auto shrink-0 flex-col gap-1 rounded-md border border-border bg-deep-space/40 p-2">
-        <span className="font-display text-[10px] font-semibold text-text-secondary">功能模块</span>
-        <ul className="flex flex-col gap-0.5">
-          {DOMAIN_NAV.map((d) => {
-            const active = currentDomain === d.id;
-            const Icon = d.icon;
-            return (
-              <li key={d.id}>
-                <button
-                  type="button"
-                  onClick={() => handleModuleClick(d.id)}
-                  className={cn(
-                    'flex h-auto w-full items-center gap-2 rounded px-2 py-1.5 text-xs transition-colors',
-                    active
-                      ? 'bg-quantum-blue/15 text-quantum-blue-light'
-                      : 'text-text-secondary hover:bg-white/5 hover:text-text-primary',
-                  )}
-                >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{d.label}</span>
-                  {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-quantum-blue-light" />}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
       </section>
 
       {/* 组合设置弹窗 */}

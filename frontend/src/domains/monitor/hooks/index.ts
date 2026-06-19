@@ -5,8 +5,8 @@
  */
 
 export {
-  useAlertRules,
   useAlertLogs,
+  useAlertRules,
   useAlertStats,
   useCreateAlertRule,
   useDetectAnomaly,

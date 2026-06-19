@@ -28,6 +28,8 @@ export interface FeatureContentProps {
   domain: DomainType;
   /** 当前股票代码 */
   symbol: string;
+  /** 策略信号 overlay 回调（仅 strategy 领域使用，其他领域可忽略） */
+  onOverlayChange?: (name: string, signals: Record<string, number> | null) => void;
 }
 
 /**

@@ -5,6 +5,7 @@
  * 对应后端 backend/presentation/api/v1/factors.py
  */
 
+import { useAppStore } from '@shared/store/useAppStore';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { factorApi } from '../services/factorApi';
 import type {
@@ -25,16 +26,28 @@ export function useFactorList() {
   });
 }
 
+const FACTOR_PROGRESS_ID = 'factor-compute';
+
 /** 单因子评价 Mutation（按需触发，结果缓存到 queryClient） */
 export function useFactorEvaluate() {
   const qc = useQueryClient();
+  const updateProgress = useAppStore((s) => s.updateSystemProgress);
+  const removeProgress = useAppStore((s) => s.removeSystemProgress);
   return useMutation({
     mutationFn: (params: FactorEvaluateRequest) => factorApi.evaluate(params),
+    onMutate: () => {
+      updateProgress(FACTOR_PROGRESS_ID, '因子计算中…', 30);
+    },
     onSuccess: (data, variables) => {
+      updateProgress(FACTOR_PROGRESS_ID, '因子计算完成', 100);
+      setTimeout(() => removeProgress(FACTOR_PROGRESS_ID), 2000);
       qc.setQueryData(
         ['factor', 'evaluate', variables.code, variables.factor, variables.forward_days ?? 5],
         data,
       );
+    },
+    onError: () => {
+      removeProgress(FACTOR_PROGRESS_ID);
     },
   });
 }
@@ -42,10 +55,20 @@ export function useFactorEvaluate() {
 /** 批量因子评价 Mutation */
 export function useFactorFullEvaluation() {
   const qc = useQueryClient();
+  const updateProgress = useAppStore((s) => s.updateSystemProgress);
+  const removeProgress = useAppStore((s) => s.removeSystemProgress);
   return useMutation({
     mutationFn: (params: FactorFullEvaluationRequest) => factorApi.fullEvaluation(params),
+    onMutate: () => {
+      updateProgress(FACTOR_PROGRESS_ID, '批量因子计算中…', 20);
+    },
     onSuccess: (data, variables) => {
+      updateProgress(FACTOR_PROGRESS_ID, '批量因子计算完成', 100);
+      setTimeout(() => removeProgress(FACTOR_PROGRESS_ID), 2000);
       qc.setQueryData(['factor', 'full_evaluation', variables.code, variables.factors], data);
+    },
+    onError: () => {
+      removeProgress(FACTOR_PROGRESS_ID);
     },
   });
 }

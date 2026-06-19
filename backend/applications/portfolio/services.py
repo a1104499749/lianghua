@@ -154,6 +154,7 @@ class PortfolioApplicationService:
             pos.mark_to_market(cp, "")
             result.append({
                 "code": pos.code,
+                 "name": pos.name,
                 "shares": pos.shares,
                 "available_shares": pos.available_shares,
                 "entry_price": pos.entry_price,

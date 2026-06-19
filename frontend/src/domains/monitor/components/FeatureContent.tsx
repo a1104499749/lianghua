@@ -61,12 +61,16 @@ function fmtTime(iso: string): string {
 export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
   // 数据层
   const { data: stats, isLoading: statsLoading, error: statsError } = useAlertStats();
-  const { data: rulesResp, isLoading: rulesLoading, error: rulesError } = useAlertRules(
-    symbol ? { code: symbol } : undefined,
-  );
-  const { data: logsResp, isLoading: logsLoading, error: logsError } = useAlertLogs(
-    symbol ? { code: symbol, limit: 50 } : { limit: 50 },
-  );
+  const {
+    data: rulesResp,
+    isLoading: rulesLoading,
+    error: rulesError,
+  } = useAlertRules(symbol ? { code: symbol } : undefined);
+  const {
+    data: logsResp,
+    isLoading: logsLoading,
+    error: logsError,
+  } = useAlertLogs(symbol ? { code: symbol, limit: 50 } : { limit: 50 });
 
   const rules = rulesResp?.rules ?? [];
   const logs = logsResp?.logs ?? [];
@@ -142,9 +146,7 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
                 <span
                   className={cn(
                     'ml-1 rounded px-1',
-                    r.enabled
-                      ? 'bg-up/20 text-up'
-                      : 'bg-white/10 text-text-secondary',
+                    r.enabled ? 'bg-up/20 text-up' : 'bg-white/10 text-text-secondary',
                   )}
                 >
                   {r.enabled ? '启用' : '暂停'}
@@ -172,9 +174,7 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
             {logs.map((log: AlertLog) => (
               <li key={log.log_id ?? `${log.rule_id}-${log.trigger_time}`} className="flex items-center gap-2">
                 <span className="text-text-secondary">{fmtTime(log.trigger_time)}</span>
-                <span className="rounded bg-quantum-orange/20 px-1 text-quantum-orange">
-                  {log.rule_name}
-                </span>
+                <span className="rounded bg-quantum-orange/20 px-1 text-quantum-orange">{log.rule_name}</span>
                 <span className="text-text-secondary">{log.code}</span>
                 {log.trigger_price !== undefined && (
                   <span className="ml-auto text-text-primary">@{log.trigger_price.toFixed(2)}</span>

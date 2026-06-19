@@ -72,7 +72,7 @@ export function QuantumBackground({ enabled = true, particleCount, opacity = 0.3
       canvas.height = window.innerHeight * dpr;
       canvas.style.width = `${window.innerWidth}px`;
       canvas.style.height = `${window.innerHeight}px`;
-      ctx.resetTransform();  // 显式重置变换矩阵，防止隐式累积
+      ctx.resetTransform(); // 显式重置变换矩阵，防止隐式累积
       ctx.scale(dpr, dpr);
       void api.resize({ width: window.innerWidth, height: window.innerHeight });
     };

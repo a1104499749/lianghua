@@ -1,3 +1,4 @@
+export * from './core';
 export { KLineChartEngine } from './KLineChartEngine';
 export type {
   CrosshairUpdate,
@@ -6,4 +7,3 @@ export type {
   OverlayLine,
   TradeMarker,
 } from './types';
-export * from './core';

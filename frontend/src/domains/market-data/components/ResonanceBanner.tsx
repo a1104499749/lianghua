@@ -28,11 +28,7 @@ export interface ResonanceBannerProps {
   className?: string;
 }
 
-export const ResonanceBanner: React.FC<ResonanceBannerProps> = ({
-  code,
-  enabled = true,
-  className,
-}) => {
+export const ResonanceBanner: React.FC<ResonanceBannerProps> = ({ code, enabled = true, className }) => {
   const { resonance, isLoading } = useMultiTFFactorScore(enabled ? code : null);
   const [expanded, setExpanded] = useState(false);
 
@@ -46,13 +42,7 @@ export const ResonanceBanner: React.FC<ResonanceBannerProps> = ({
   const Icon = isBuy ? TrendingUp : TrendingDown;
 
   return (
-    <div
-      className={cn(
-        'shrink-0 border-b border-border',
-        isBuy ? 'bg-orange-500/10' : 'bg-orange-500/10',
-        className,
-      )}
-    >
+    <div className={cn('shrink-0 border-b border-border', isBuy ? 'bg-orange-500/10' : 'bg-orange-500/10', className)}>
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
@@ -63,24 +53,16 @@ export const ResonanceBanner: React.FC<ResonanceBannerProps> = ({
       >
         <Bell className="h-3.5 w-3.5" />
         <Icon className="h-3.5 w-3.5" />
-        <span className="flex-1">
-          {label}（强信号）
-        </span>
+        <span className="flex-1">{label}（强信号）</span>
         <span className="text-[10px] text-orange-400/70">
           {resonance.strength}/{resonance.details.length} 周期
         </span>
-        {expanded ? (
-          <ChevronUp className="h-3 w-3" />
-        ) : (
-          <ChevronDown className="h-3 w-3" />
-        )}
+        {expanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
       </button>
 
       {expanded && (
         <div className="border-t border-orange-500/20 bg-deep-space-2/60 px-3 py-2">
-          <div className="mb-1 text-[10px] uppercase tracking-wider text-orange-400/70">
-            各周期评分详情
-          </div>
+          <div className="mb-1 text-[10px] uppercase tracking-wider text-orange-400/70">各周期评分详情</div>
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
             {resonance.details.map((d) => (
               <div
