@@ -50,6 +50,8 @@ import type {
   GetKlineApiV1MarketDataKlineGetParams,
   GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams,
   GetSnapshotApiV1MarketDataSnapshotGetParams,
+  GetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetParams,
+  GetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetParams,
   HTTPValidationError,
   KlineSummaryApiV1MarketDataSummaryGetParams,
   KlineWithFactorsApiV1MarketDataKlineWithFactorsGetParams,
@@ -563,6 +565,96 @@ export function useGetSnapshotApiV1MarketDataSnapshotGet<TData = Awaited<ReturnT
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
 
   const queryOptions = getGetSnapshotApiV1MarketDataSnapshotGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 优先 futu-api 快照；OpenD 不可用时取 K 线缓存最近一条 close 兜底
+ * @summary 行情快照（futu 不可用时回退到 K 线缓存最新收盘价）
+ */
+export const getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet = (
+    params: GetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/snapshot-fallback`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+export const getGetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetQueryKey = (params: GetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetParams,) => {
+    return [`/api/v1/market-data/snapshot-fallback`, ...(params ? [params]: [])] as const;
+    }
+
+    
+export const getGetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetQueryOptions = <TData = Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>, TError = HTTPValidationError>(params: GetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>> = ({ signal }) => getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetQueryResult = NonNullable<Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>>
+export type GetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetQueryError = HTTPValidationError
+
+
+export function useGetSnapshotFallbackApiV1MarketDataSnapshotFallbackGet<TData = Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>, TError = HTTPValidationError>(
+ params: GetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>,
+          TError,
+          Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetSnapshotFallbackApiV1MarketDataSnapshotFallbackGet<TData = Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>, TError = HTTPValidationError>(
+ params: GetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>,
+          TError,
+          Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetSnapshotFallbackApiV1MarketDataSnapshotFallbackGet<TData = Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>, TError = HTTPValidationError>(
+ params: GetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 行情快照（futu 不可用时回退到 K 线缓存最新收盘价）
+ */
+
+export function useGetSnapshotFallbackApiV1MarketDataSnapshotFallbackGet<TData = Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>, TError = HTTPValidationError>(
+ params: GetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSnapshotFallbackApiV1MarketDataSnapshotFallbackGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
 
@@ -1931,6 +2023,192 @@ export function useListTradesApiV1PortfolioTradesGet<TData = Awaited<ReturnType<
 
 
 /**
+ * 供 K 线面板叠加真实买卖点
+ * @summary 真实成交 K 线 markers
+ */
+export const getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet = (
+    code: string,
+    params?: GetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/portfolio/trades/kline_markers/${code}`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+export const getGetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetQueryKey = (code: string,
+    params?: GetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetParams,) => {
+    return [`/api/v1/portfolio/trades/kline_markers/${code}`, ...(params ? [params]: [])] as const;
+    }
+
+    
+export const getGetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetQueryOptions = <TData = Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>, TError = HTTPValidationError>(code: string,
+    params?: GetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetQueryKey(code,params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>> = ({ signal }) => getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet(code,params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(code), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetQueryResult = NonNullable<Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>>
+export type GetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetQueryError = HTTPValidationError
+
+
+export function useGetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet<TData = Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>, TError = HTTPValidationError>(
+ code: string,
+    params: undefined |  GetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>,
+          TError,
+          Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet<TData = Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>, TError = HTTPValidationError>(
+ code: string,
+    params?: GetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>,
+          TError,
+          Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet<TData = Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>, TError = HTTPValidationError>(
+ code: string,
+    params?: GetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 真实成交 K 线 markers
+ */
+
+export function useGetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet<TData = Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>, TError = HTTPValidationError>(
+ code: string,
+    params?: GetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetQueryOptions(code,params,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 按股票/业务类型汇总真实成交
+ * @summary 成交记录摘要
+ */
+export const tradesSummaryApiV1PortfolioTradesSummaryGet = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/portfolio/trades/summary`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getTradesSummaryApiV1PortfolioTradesSummaryGetQueryKey = () => {
+    return [`/api/v1/portfolio/trades/summary`] as const;
+    }
+
+    
+export const getTradesSummaryApiV1PortfolioTradesSummaryGetQueryOptions = <TData = Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getTradesSummaryApiV1PortfolioTradesSummaryGetQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>> = ({ signal }) => tradesSummaryApiV1PortfolioTradesSummaryGet(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type TradesSummaryApiV1PortfolioTradesSummaryGetQueryResult = NonNullable<Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>>
+export type TradesSummaryApiV1PortfolioTradesSummaryGetQueryError = unknown
+
+
+export function useTradesSummaryApiV1PortfolioTradesSummaryGet<TData = Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>,
+          TError,
+          Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useTradesSummaryApiV1PortfolioTradesSummaryGet<TData = Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>,
+          TError,
+          Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useTradesSummaryApiV1PortfolioTradesSummaryGet<TData = Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 成交记录摘要
+ */
+
+export function useTradesSummaryApiV1PortfolioTradesSummaryGet<TData = Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tradesSummaryApiV1PortfolioTradesSummaryGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getTradesSummaryApiV1PortfolioTradesSummaryGetQueryOptions(options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
  * @summary 组合状态（DDD）
  */
 export const portfolioStatusApiV1PortfolioStatusGet = (
@@ -2107,6 +2385,159 @@ export function useListPositionsApiV1PortfolioPositionsGet<TData = Awaited<Retur
 
 
 
+/**
+ * 持仓列表 + 实时价（futu 不可用时使用 statement 中的最新价兜底）
+ * @summary 持仓快照（含实时行情 fallback）
+ */
+export const holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/portfolio/holdings/snapshot`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getHoldingsSnapshotApiV1PortfolioHoldingsSnapshotGetQueryKey = () => {
+    return [`/api/v1/portfolio/holdings/snapshot`] as const;
+    }
+
+    
+export const getHoldingsSnapshotApiV1PortfolioHoldingsSnapshotGetQueryOptions = <TData = Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getHoldingsSnapshotApiV1PortfolioHoldingsSnapshotGetQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>> = ({ signal }) => holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type HoldingsSnapshotApiV1PortfolioHoldingsSnapshotGetQueryResult = NonNullable<Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>>
+export type HoldingsSnapshotApiV1PortfolioHoldingsSnapshotGetQueryError = unknown
+
+
+export function useHoldingsSnapshotApiV1PortfolioHoldingsSnapshotGet<TData = Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>,
+          TError,
+          Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useHoldingsSnapshotApiV1PortfolioHoldingsSnapshotGet<TData = Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>,
+          TError,
+          Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useHoldingsSnapshotApiV1PortfolioHoldingsSnapshotGet<TData = Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 持仓快照（含实时行情 fallback）
+ */
+
+export function useHoldingsSnapshotApiV1PortfolioHoldingsSnapshotGet<TData = Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof holdingsSnapshotApiV1PortfolioHoldingsSnapshotGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getHoldingsSnapshotApiV1PortfolioHoldingsSnapshotGetQueryOptions(options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 读取 data/BalanceStatement/ 下的 SecuritiesBalanceStatement.json 与 ProofOfStake.json 写入 portfolio.db
+ * @summary 从对账单同步真实成交与持仓
+ */
+export const syncStatementsApiV1PortfolioStatementsSyncPost = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/portfolio/statements/sync`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getSyncStatementsApiV1PortfolioStatementsSyncPostMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncStatementsApiV1PortfolioStatementsSyncPost>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof syncStatementsApiV1PortfolioStatementsSyncPost>>, TError,void, TContext> => {
+
+const mutationKey = ['syncStatementsApiV1PortfolioStatementsSyncPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof syncStatementsApiV1PortfolioStatementsSyncPost>>, void> = () => {
+          
+
+          return  syncStatementsApiV1PortfolioStatementsSyncPost(requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SyncStatementsApiV1PortfolioStatementsSyncPostMutationResult = NonNullable<Awaited<ReturnType<typeof syncStatementsApiV1PortfolioStatementsSyncPost>>>
+    
+    export type SyncStatementsApiV1PortfolioStatementsSyncPostMutationError = unknown
+
+    /**
+ * @summary 从对账单同步真实成交与持仓
+ */
+export const useSyncStatementsApiV1PortfolioStatementsSyncPost = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncStatementsApiV1PortfolioStatementsSyncPost>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof syncStatementsApiV1PortfolioStatementsSyncPost>>,
+        TError,
+        void,
+        TContext
+      > => {
+
+      const mutationOptions = getSyncStatementsApiV1PortfolioStatementsSyncPostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
 /**
  * @summary 创建告警规则（DDD）
  */

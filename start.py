@@ -4,46 +4,49 @@ Unified startup script for lianghua quant system.
 
 Usage:
     python start.py                # Production mode: FastAPI only (serves static files)
-    python start.py --dev          # Dev mode: FastAPI + Vite dev server (if node_modules exists)
+    python start.py --dev          # Dev mode: FastAPI + Vite dev server
     python start.py --dev --no-vite  # Dev mode but skip Vite
     python start.py --port 8080    # Custom backend port
+    python start.py --setup        # Force re-run dependency setup
 
 Auto-setup: If not running inside a virtual environment, the script will
 automatically create .venv, install dependencies, and add venv packages to sys.path.
 """
 import argparse
+import hashlib
+import json
 import logging
 import os
 import signal
 import subprocess
 import sys
+from datetime import datetime
+from pathlib import Path
+
+# 避免在系统 Python 目录写入 __pycache__（Windows 沙箱 / 无写权限场景）
+# 注意：环境变量在解释器启动后才设置时不会生效，因此同时设置运行时开关 sys.dont_write_bytecode
+os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
+sys.dont_write_bytecode = True
 
 # Project root directory
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 BACKEND_DIR = os.path.join(ROOT_DIR, "backend")
-# V3 SmartWorkspace：前端在项目根 frontend/（V2 残留路径 backend/web/frontend/ 已废除）
-# 视觉栈：Tailwind + shadcn/ui + Lightweight Charts v5 + react-resizable-panels v4
-# 路由：URL 作为 currentDomain 单一数据源（无 Page 协调器）
 FRONTEND_DIR = os.path.join(ROOT_DIR, "frontend")
 VENV_DIR = os.path.join(ROOT_DIR, ".venv")
 REQUIREMENTS = os.path.join(ROOT_DIR, "requirements.txt")
 SETUP_MARKER = os.path.join(VENV_DIR, ".setup-complete")
+SETUP_STATE = os.path.join(VENV_DIR, ".setup-state.json")
 
 # ---------------------------------------------------------------------------
 # Python 环境自检与自动安装
-#
-# 本项目唯一硬性前置: Python >= 3.13
-# 其余所有依赖自动装进 .venv，用户无需手动操作。
-#
-# 漏斗式判断流程:
-#   1. 当前 Python >= 3.13          → 直接继续
-#   2. .venv 已有 Python >= 3.13    → 自动切换
-#   3. 系统上有 Python >= 3.13      → 用它创建 .venv → 切换
-#   4. 系统上没有 Python >= 3.13    → 自动下载安装 → 创建 .venv → 切换
-#   5. 以上全部失败                  → 打印手动安装指引
 # ---------------------------------------------------------------------------
 _MIN_PY = (3, 13)
-_INSTALL_VERSION = "3.13.12"  # 自动安装的版本号
+_INSTALL_VERSION = "3.13.12"
+
+MIRRORS = [
+    ("https://pypi.tuna.tsinghua.edu.cn/simple/", "pypi.tuna.tsinghua.edu.cn"),
+    ("https://pypi.org/simple/", "pypi.org"),
+]
 
 
 def _venv_py_path():
@@ -69,7 +72,7 @@ def _scan_system_python():
     """Scan the system for Python >= _MIN_PY.  Returns (label, path) or None."""
     import shutil
 
-    # ── Windows: py launcher ──
+    # Windows: py launcher
     if sys.platform == "win32":
         for v in ("3.13",):
             try:
@@ -85,7 +88,7 @@ def _scan_system_python():
             except Exception:
                 pass
 
-    # ── PATH search ──
+    # PATH search
     for name in ("python3.13", "python3", "python"):
         path = shutil.which(name)
         if path:
@@ -93,7 +96,7 @@ def _scan_system_python():
             if ver and ver >= _MIN_PY:
                 return (name, path)
 
-    # ── Windows: common install paths ──
+    # Windows: common install paths
     if sys.platform == "win32":
         for ver_dir in ("Python313",):
             for base in (
@@ -108,7 +111,7 @@ def _scan_system_python():
                     if ver and ver >= _MIN_PY:
                         return (py, py)
 
-    # ── macOS: common paths ──
+    # macOS: common paths
     if sys.platform == "darwin":
         for py in (
             "/opt/homebrew/bin/python3.13",
@@ -120,7 +123,7 @@ def _scan_system_python():
                 if ver and ver >= _MIN_PY:
                     return (py, py)
 
-    # ── Linux: common paths ──
+    # Linux: common paths
     if sys.platform.startswith("linux"):
         for py in ("/usr/bin/python3.13", "/usr/local/bin/python3.13"):
             if os.path.isfile(py):
@@ -138,15 +141,14 @@ def _download_and_install_python():
     import urllib.request
 
     ver = _INSTALL_VERSION
-    short = ver.rsplit(".", 1)[0]          # "3.13"
-    short_nodot = short.replace(".", "")    # "313"
+    short = ver.rsplit(".", 1)[0]
+    short_nodot = short.replace(".", "")
 
-    # ── Windows ──
     if sys.platform == "win32":
         url = f"https://www.python.org/ftp/python/{ver}/python-{ver}-amd64.exe"
         dest = os.path.join(tempfile.gettempdir(), f"python-{ver}-amd64.exe")
 
-        print(f"[setup] ⬇ 下载 Python {ver} ...")
+        print(f"[setup] Downloading Python {ver} ...")
         print(f"             {url}")
 
         def _reporthook(count, block_size, total_size):
@@ -154,17 +156,16 @@ def _download_and_install_python():
             pct = min(done * 100 // total_size, 100) if total_size > 0 else 0
             mb_done = done // 1024 // 1024
             mb_total = total_size // 1024 // 1024
-            print(f"\r[setup]   {pct}%  ({mb_done}MB / {mb_total}MB)",
-                  end="", flush=True)
+            print(f"\r[setup]   {pct}%  ({mb_done}MB / {mb_total}MB)", end="", flush=True)
 
         try:
             urllib.request.urlretrieve(url, dest, reporthook=_reporthook)
-            print()  # newline after progress bar
+            print()
         except Exception as e:
-            print(f"\n[setup] ✘ 下载失败: {e}")
+            print(f"\n[setup] Download failed: {e}")
             return None
 
-        print(f"[setup] 🔧 安装 Python {ver} (静默安装，添加到 PATH) ...")
+        print(f"[setup] Installing Python {ver} (silent install, add to PATH) ...")
         try:
             subprocess.check_call([
                 dest, "/quiet",
@@ -174,7 +175,7 @@ def _download_and_install_python():
                 "Include_launcher=1",
             ], timeout=300)
         except Exception as e:
-            print(f"[setup] ✘ 安装失败: {e}")
+            print(f"[setup] Install failed: {e}")
             return None
         finally:
             try:
@@ -182,15 +183,13 @@ def _download_and_install_python():
             except Exception:
                 pass
 
-        # 安装完成后定位可执行文件
         install_path = os.path.expandvars(
             rf"%LOCALAPPDATA%\Programs\Python\{short_nodot}\python.exe"
         )
         if os.path.isfile(install_path):
-            print(f"[setup] ✔ Python {ver} 安装成功")
+            print(f"[setup] Python {ver} installed successfully")
             return (install_path, install_path)
 
-        # 尝试 py launcher
         try:
             r = subprocess.run(
                 ["py", f"-{short}", "-c", "import sys; print(sys.executable)"],
@@ -199,44 +198,42 @@ def _download_and_install_python():
             if r.returncode == 0:
                 exe = r.stdout.strip()
                 if os.path.isfile(exe):
-                    print(f"[setup] ✔ Python {ver} 安装成功")
+                    print(f"[setup] Python {ver} installed successfully")
                     return (f"py -{short}", exe)
         except Exception:
             pass
 
-        print("[setup] ⚠ 安装完成但未找到可执行文件，请重启终端后重试")
+        print("[setup] Install completed but executable not found, please restart terminal and retry")
         return None
 
-    # ── macOS ──
     if sys.platform == "darwin":
         brew = shutil.which("brew")
         if brew:
-            print(f"[setup] 🍺 使用 Homebrew 安装 Python {short} ...")
+            print(f"[setup] Installing Python {short} via Homebrew ...")
             try:
                 subprocess.check_call([brew, "install", f"python@{short}"], timeout=300)
-                for py in ("/opt/homebrew/bin/python3.13",
-                           "/usr/local/bin/python3.13"):
+                for py in ("/opt/homebrew/bin/python3.13", "/usr/local/bin/python3.13"):
                     if os.path.isfile(py):
-                        print(f"[setup] ✔ Python {short} 安装成功")
+                        print(f"[setup] Python {short} installed successfully")
                         return (py, py)
             except Exception as e:
-                print(f"[setup] Homebrew 安装失败: {e}")
+                print(f"[setup] Homebrew install failed: {e}")
 
         url = f"https://www.python.org/ftp/python/{ver}/python-{ver}-macos11.pkg"
         dest = os.path.join(tempfile.gettempdir(), f"python-{ver}-macos11.pkg")
-        print(f"[setup] ⬇ 下载 Python {ver} ...")
+        print(f"[setup] Downloading Python {ver} ...")
         try:
             urllib.request.urlretrieve(url, dest)
-            print(f"[setup] 🔧 安装 Python {ver} ...")
+            print(f"[setup] Installing Python {ver} ...")
             subprocess.check_call(
                 ["sudo", "installer", "-pkg", dest, "-target", "/"], timeout=300
             )
             py = "/usr/local/bin/python3.13"
             if os.path.isfile(py):
-                print(f"[setup] ✔ Python {ver} 安装成功")
+                print(f"[setup] Python {ver} installed successfully")
                 return (py, py)
         except Exception as e:
-            print(f"[setup] ✘ 安装失败: {e}")
+            print(f"[setup] Install failed: {e}")
         finally:
             try:
                 os.remove(dest)
@@ -244,8 +241,7 @@ def _download_and_install_python():
                 pass
         return None
 
-    # ── Linux ──
-    print(f"[setup] 📦 尝试通过包管理器安装 Python {short} ...")
+    print(f"[setup] Trying to install Python {short} via package manager ...")
     for cmd_name, install_cmd in (
         ("apt", ["sudo", "apt", "install", "-y",
                  "python3.13", "python3.13-venv", "python3.13-dev"]),
@@ -258,82 +254,127 @@ def _download_and_install_python():
                 subprocess.check_call(install_cmd, timeout=300)
                 py = "/usr/bin/python3.13"
                 if os.path.isfile(py):
-                    print(f"[setup] ✔ Python {short} 安装成功")
+                    print(f"[setup] Python {short} installed successfully")
                     return (py, py)
             except Exception as e:
-                print(f"[setup] ✘ {cmd_name} 安装失败: {e}")
+                print(f"[setup] {cmd_name} install failed: {e}")
     return None
 
 
 def _ensure_python():
-    """漏斗式判断: 确保 Python >= _MIN_PY 可用，自动安装+创建 .venv。"""
-
-    # ── 1. 当前 Python 够用 ──
+    """Ensure Python >= _MIN_PY is available; auto-install + create .venv if needed."""
     if sys.version_info >= _MIN_PY:
         return
 
     venv_py = _venv_py_path()
 
-    # ── 2. .venv 已有合规 Python → 直接切换 ──
     if os.path.isfile(venv_py):
         ver = _parse_py_version(venv_py)
         if ver and ver >= _MIN_PY:
-            print(f"[auto] 当前 Python {sys.version_info.major}.{sys.version_info.minor} 不满足要求，"
-                  f"切换到 .venv (Python {ver[0]}.{ver[1]}) ...")
+            print(f"[auto] Current Python {sys.version_info.major}.{sys.version_info.minor} is too old, "
+                  f"switching to .venv (Python {ver[0]}.{ver[1]}) ...")
             os.execv(venv_py, [venv_py] + sys.argv)
         else:
-            # .venv 的 Python 也太旧，删掉重建
-            print(f"[setup] .venv 中的 Python {ver[0]}.{ver[1]} 不满足要求，删除重建 ...")
+            print(f"[setup] .venv Python {ver[0]}.{ver[1]} is too old, rebuilding ...")
             import shutil
             shutil.rmtree(VENV_DIR, ignore_errors=True)
 
-    # ── 3. 扫描系统 Python ──
     found = _scan_system_python()
     if found:
         label, py_path = found
-        print(f"[setup] 找到系统 Python ≥ 3.13 ({label})，创建 .venv ...")
+        print(f"[setup] Found system Python >= 3.13 ({label}), creating .venv ...")
         subprocess.check_call([py_path, "-m", "venv", VENV_DIR])
-        print(f"[setup] .venv 创建成功，切换 ...")
+        print("[setup] .venv created, switching ...")
         os.execv(venv_py, [venv_py] + sys.argv)
 
-    # ── 4. 自动下载安装 ──
     print(f"\n{'=' * 60}")
-    print(f"  系统未找到 Python >= {_MIN_PY[0]}.{_MIN_PY[1]}")
-    print(f"  正在自动下载安装 Python {_INSTALL_VERSION} ...")
+    print(f"  System Python >= {_MIN_PY[0]}.{_MIN_PY[1]} not found")
+    print(f"  Automatically downloading and installing Python {_INSTALL_VERSION} ...")
     print(f"{'=' * 60}\n")
 
     result = _download_and_install_python()
     if result:
         label, py_path = result
-        print(f"[setup] 使用 Python {_INSTALL_VERSION} 创建 .venv ...")
+        print(f"[setup] Creating .venv with Python {_INSTALL_VERSION} ...")
         subprocess.check_call([py_path, "-m", "venv", VENV_DIR])
-        print(f"[setup] .venv 创建成功，切换 ...")
+        print("[setup] .venv created, switching ...")
         os.execv(venv_py, [venv_py] + sys.argv)
 
-    # ── 5. 所有尝试失败 ──
     print(
         f"\n{'=' * 60}\n"
-        f"  ✘ 自动安装 Python {_INSTALL_VERSION} 失败\n"
+        f"  Failed to automatically install Python {_INSTALL_VERSION}\n"
         f"{'=' * 60}\n\n"
-        f"  Python >= {_MIN_PY[0]}.{_MIN_PY[1]} 是本项目唯一的硬性前置条件。\n"
-        f"  安装后所有依赖自动装进 .venv，无需手动操作。\n\n"
-        f"  请手动安装:\n"
+        f"  Python >= {_MIN_PY[0]}.{_MIN_PY[1]} is the only hard prerequisite.\n"
+        f"  After installation, all dependencies are auto-installed into .venv.\n\n"
+        f"  Please install manually:\n"
         f"    Windows: https://www.python.org/downloads/\n"
-        f"             安装时勾选 'Add Python to PATH'\n"
+        f"             Check 'Add Python to PATH' during installation\n"
         f"    macOS:   brew install python@3.13\n"
         f"    Linux:   sudo apt install python3.13\n\n"
-        f"  安装后重新运行:\n"
+        f"  Then re-run:\n"
         f"    python start.py --dev\n"
     )
     sys.exit(1)
 
 
-# Run the Python environment check
 _ensure_python()
+
+
+def _ensure_in_venv():
+    """If a valid .venv exists but we are running outside it, switch into it.
+
+    This aligns with industry practice: use the project's isolated virtualenv
+    for subsequent starts, avoiding accidental system-site-package pollution.
+    """
+    venv_py = _venv_py_path()
+    if not os.path.isfile(venv_py):
+        return
+    if os.path.samefile(venv_py, sys.executable):
+        return
+    try:
+        ver = _parse_py_version(venv_py)
+        if ver and ver >= _MIN_PY:
+            print(f"[auto] Switching into project .venv (Python {ver[0]}.{ver[1]}) ...", flush=True)
+            os.execv(venv_py, [venv_py] + sys.argv)
+    except Exception:
+        pass
+
+
+_ensure_in_venv()
 
 # ---------------------------------------------------------------------------
 # Auto-setup: ensure .venv exists and deps are installed
 # ---------------------------------------------------------------------------
+
+
+def _file_hash(path):
+    """Return a short SHA-256 hash of a file (empty string if missing)."""
+    if not os.path.isfile(path):
+        return ""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(8192), b""):
+            h.update(chunk)
+    return h.hexdigest()[:16]
+
+
+def _load_state():
+    """Load the persisted setup state from .venv/.setup-state.json."""
+    if os.path.isfile(SETUP_STATE):
+        try:
+            with open(SETUP_STATE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {}
+
+
+def _save_state(state):
+    """Persist the setup state to .venv/.setup-state.json."""
+    os.makedirs(os.path.dirname(SETUP_STATE), exist_ok=True)
+    with open(SETUP_STATE, "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=2)
+
 
 def _venv_site_packages():
     """Return the site-packages path inside .venv."""
@@ -347,73 +388,177 @@ def _venv_python():
     return _venv_py_path()
 
 
-def _auto_setup():
+def _which_any(names):
+    """Return the first available executable from a list of candidate names."""
+    import shutil
+    for name in names:
+        path = shutil.which(name)
+        if path:
+            return path
+    return None
+
+
+def _install_frontend_deps():
+    """Install frontend dependencies (pnpm preferred, npm fallback).
+
+    Returns True on success, False on failure.  Failure is non-fatal:
+    the backend will still start and a clear warning is printed.
+    """
+    print("[setup] Installing frontend dependencies (this may take a minute) ...", flush=True)
+
+    strategies = []
+
+    # 优先 pnpm；但 Windows 上常有 pnpm 缺失，因此 npm 降级必须可靠
+    pnpm_path = _which_any(["pnpm", "pnpm.cmd"])
+    if pnpm_path:
+        has_lock = os.path.isfile(os.path.join(FRONTEND_DIR, "pnpm-lock.yaml"))
+        if has_lock:
+            strategies.append((
+                [pnpm_path, "install", "--frozen-lockfile", "--prefer-offline"],
+                "pnpm frozen-lockfile",
+            ))
+        strategies.append((
+            [pnpm_path, "install", "--prefer-offline"],
+            "pnpm install",
+        ))
+
+    npm_path = _which_any(["npm", "npm.cmd"])
+    if npm_path:
+        # --legacy-peer-deps 解决 React 18 / Radix / framer-motion 等 peer 冲突
+        # --no-audit/--no-fund 避免首次安装时输出过多、节省时间
+        strategies.append((
+            [npm_path, "install", "--legacy-peer-deps", "--no-progress", "--no-audit", "--no-fund"],
+            "npm install --legacy-peer-deps",
+        ))
+        strategies.append((
+            [npm_path, "install", "--legacy-peer-deps"],
+            "npm install --legacy-peer-deps (with progress)",
+        ))
+        strategies.append((
+            [npm_path, "install", "--force", "--no-audit", "--no-fund"],
+            "npm install --force",
+        ))
+
+    if not strategies:
+        print("[setup] WARN: pnpm/npm not found, skipping frontend dependency install.", flush=True)
+        print("[setup]        Dev mode UI may fail to load. Install Node.js + pnpm/npm first.", flush=True)
+        return False
+
+    for args, label in strategies:
+        print(f"[setup] Trying {label} ...", flush=True)
+        try:
+            subprocess.check_call(args, cwd=FRONTEND_DIR)
+            print(f"[setup] Frontend dependencies installed via {label}.")
+            return True
+        except subprocess.CalledProcessError as e:
+            print(f"[setup] {label} failed (exit {e.returncode}), trying next ...", flush=True)
+        except FileNotFoundError:
+            print(f"[setup] {label} executable not found, trying next ...", flush=True)
+        except Exception as e:
+            print(f"[setup] {label} error: {e}, trying next ...", flush=True)
+
+    print("[setup] WARN: All frontend dependency install attempts failed.", flush=True)
+    print("[setup]        Try manually: cd frontend && npm install --legacy-peer-deps", flush=True)
+    return False
+
+
+def _auto_setup(dev_mode: bool, force_setup: bool):
     """Create .venv and install deps if needed, then add venv site-packages to sys.path.
 
-    Instead of re-launching a new Python process, we inject the venv's
-    site-packages into sys.path so the current process can find all deps.
-    This avoids the overhead of spawning a second Python interpreter.
+    Uses checksums to skip already-completed steps on subsequent runs:
+    - requirements.txt hash -> decide whether to reinstall Python deps
+    - frontend/package.json hash + node_modules existence -> decide whether to reinstall frontend deps
     """
-    # Fast path: setup already completed, just add site-packages and go
-    if os.path.isfile(SETUP_MARKER) and "--setup" not in sys.argv:
+    state = _load_state()
+    py_hash = _file_hash(REQUIREMENTS)
+    pkg_hash = _file_hash(os.path.join(FRONTEND_DIR, "package.json"))
+    node_modules_exists = os.path.isdir(os.path.join(FRONTEND_DIR, "node_modules"))
+
+    venv_py = _venv_python()
+    venv_exists = os.path.isdir(VENV_DIR) and os.path.isfile(venv_py)
+    venv_version_ok = venv_exists and _parse_py_version(venv_py) >= _MIN_PY
+
+    need_setup = False
+    reason = ""
+
+    if force_setup:
+        need_setup = True
+        reason = "--setup requested"
+    elif not venv_version_ok:
+        need_setup = True
+        reason = ".venv missing or Python version outdated"
+    elif state.get("py_deps_hash") != py_hash:
+        need_setup = True
+        reason = "requirements.txt changed"
+    elif dev_mode and (not node_modules_exists or state.get("pkg_hash") != pkg_hash):
+        need_setup = True
+        reason = "frontend dependencies missing or package.json changed"
+
+    if not need_setup:
+        print("[setup] Environment ready (use --setup to force refresh).", flush=True)
         sp = _venv_site_packages()
         if sp not in sys.path:
             sys.path.insert(0, sp)
         return
 
-    need_create = not os.path.isdir(VENV_DIR)
+    print(f"[setup] Setup needed: {reason}", flush=True)
 
-    # Step 1: Create .venv
-    if need_create:
+    # Step 1: Create/recreate venv if needed
+    if not venv_version_ok:
+        if os.path.isdir(VENV_DIR):
+            import shutil
+            print("[setup] Removing outdated .venv ...", flush=True)
+            shutil.rmtree(VENV_DIR, ignore_errors=True)
         print("[setup] Creating virtual environment (.venv) ...", flush=True)
-        # Use sys.executable to ensure the venv matches the current Python.
-        # This means whichever python runs start.py will determine the venv version.
         subprocess.check_call([sys.executable, "-m", "venv", VENV_DIR])
         print("[setup] Virtual environment created.")
-        # 打印 venv 的实际 Python 版本（避免 3.11 vs 3.13 混用坑）
-        venv_ver = subprocess.check_output(
-            [os.path.join(VENV_DIR, "Scripts" if sys.platform == "win32" else "bin", "python"),
-             "--version"],
-            text=True,
-        ).strip()
-        print(f"[setup] .venv Python: {venv_ver} (executable: {sys.executable})")
+        venv_ver = subprocess.check_output([venv_py, "--version"], text=True).strip()
+        print(f"[setup] .venv Python: {venv_ver}")
 
-    venv_py = _venv_python()
-
-    # Step 1.5: Upgrade pip & install wheel (faster dep resolution & package installation)
-    if need_create:
-        print("[setup] Upgrading pip & installing wheel ...", flush=True)
-        MIRRORS = [
-            ("https://pypi.tuna.tsinghua.edu.cn/simple/", "pypi.tuna.tsinghua.edu.cn"),
-            ("https://pypi.org/simple/", "pypi.org"),
-        ]
-        for mirror_url, mirror_host in MIRRORS:
+    # Step 2: Ensure pip is recent enough and wheel is available
+    print("[setup] Ensuring pip & wheel are available ...", flush=True)
+    pip_ok = False
+    for mirror_url, mirror_host in MIRRORS:
+        try:
+            # 先装 wheel（不触及 pip 自身，避免 Windows 上 pip 自升级的路径占用问题）
+            subprocess.check_call([
+                venv_py, "-m", "pip", "install",
+                "-i", mirror_url, "--trusted-host", mirror_host,
+                "--disable-pip-version-check",
+                "wheel",
+            ])
+            # 仅在 pip 明显过旧时尝试升级；升级失败不影响后续
             try:
                 subprocess.check_call([
                     venv_py, "-m", "pip", "install",
                     "-i", mirror_url, "--trusted-host", mirror_host,
-                    "--upgrade", "pip", "wheel",
+                    "--disable-pip-version-check",
+                    "--upgrade", "pip",
                 ])
-                break
-            except subprocess.CalledProcessError:
-                continue
+            except Exception as e:
+                print(f"[setup] pip upgrade skipped: {e}", flush=True)
+            pip_ok = True
+            break
+        except subprocess.CalledProcessError:
+            continue
+        except Exception as e:
+            print(f"[setup] pip/wheel install error on {mirror_host}: {e}", flush=True)
+            continue
+    if not pip_ok:
+        print("[setup] WARN: pip/wheel install failed on all mirrors, continuing anyway ...", flush=True)
 
-    # Step 2: Install Python dependencies (try Chinese mirror first, fallback to pypi.org)
-    MIRRORS = [
-        ("https://pypi.tuna.tsinghua.edu.cn/simple/", "pypi.tuna.tsinghua.edu.cn"),
-        ("https://pypi.org/simple/", "pypi.org"),
-    ]
+    # Step 3: Install Python dependencies
     print("[setup] Installing Python dependencies (this may take a minute on first run) ...", flush=True)
     installed = False
     for mirror_url, mirror_host in MIRRORS:
         try:
-            cmd = [
+            subprocess.check_call([
                 venv_py, "-m", "pip", "install",
-                "-i", mirror_url,
-                "--trusted-host", mirror_host,
+                "-i", mirror_url, "--trusted-host", mirror_host,
+                "--disable-pip-version-check",
+                "--no-warn-script-location",
                 "-r", REQUIREMENTS,
-            ]
-            subprocess.check_call(cmd)
+            ])
             installed = True
             break
         except subprocess.CalledProcessError:
@@ -423,31 +568,29 @@ def _auto_setup():
         sys.exit(1)
     print("[setup] Python dependencies installed.")
 
-    # Step 3: Install frontend dependencies (dev mode only)
-    if "--dev" in sys.argv and "--no-vite" not in sys.argv:
-        if not os.path.isdir(os.path.join(FRONTEND_DIR, "node_modules")):
-            pnpm_cmd = "pnpm.cmd" if sys.platform == "win32" else "pnpm"
-            print("[setup] Installing frontend dependencies (pnpm install, this may take a minute) ...", flush=True)
-            subprocess.check_call([pnpm_cmd, "install"], cwd=FRONTEND_DIR)
-            print("[setup] Frontend dependencies installed.")
+    # Step 4: Install frontend dependencies in dev mode
+    frontend_ok = True
+    if dev_mode:
+        frontend_ok = _install_frontend_deps()
+    else:
+        print("[setup] Production mode: skipping frontend dependency install.", flush=True)
 
-    # Step 4: Add venv site-packages to sys.path and mark setup complete
+    # Step 5: Inject venv site-packages into current process
     sp = _venv_site_packages()
     if sp not in sys.path:
         sys.path.insert(0, sp)
 
-    # Write marker so subsequent runs skip all checks
+    # Step 6: Persist state
+    state.update({
+        "py_deps_hash": py_hash,
+        "pkg_hash": pkg_hash,
+        "frontend_installed": frontend_ok and os.path.isdir(os.path.join(FRONTEND_DIR, "node_modules")),
+        "setup_at": datetime.now().isoformat(),
+    })
+    _save_state(state)
     with open(SETUP_MARKER, "w") as f:
         f.write("ok")
 
-
-# Run auto-setup before anything else
-_auto_setup()
-
-# backend/ 加入 sys.path，使得 config / core / strategies 等包可以被直接 import
-sys.path.insert(0, BACKEND_DIR)
-
-logger = logging.getLogger("start")
 
 # ---------------------------------------------------------------------------
 # Vite helpers
@@ -471,11 +614,10 @@ def _kill_port(port: int):
                         try:
                             os.kill(int(pid), 9)
                             killed.add(pid)
-                            logger.info("Killed stale process (PID %s) on port %d", pid, port)
+                            logging.getLogger("start").info("Killed stale process (PID %s) on port %d", pid, port)
                         except OSError:
                             pass
         else:
-            # Unix: use fuser or lsof
             result = subprocess.run(
                 ["fuser", f"{port}/tcp"], capture_output=True, text=True, timeout=5
             )
@@ -485,11 +627,11 @@ def _kill_port(port: int):
                     if pid.isdigit():
                         try:
                             os.kill(int(pid), 9)
-                            logger.info("Killed stale process (PID %s) on port %d", pid, port)
+                            logging.getLogger("start").info("Killed stale process (PID %s) on port %d", pid, port)
                         except OSError:
                             pass
     except Exception:
-        pass  # non-critical, don't block startup
+        pass
 
 
 def _vite_available():
@@ -499,69 +641,106 @@ def _vite_available():
 
 def _start_vite():
     """Launch the Vite dev server as a subprocess and return the Popen object."""
-    pnpm_cmd = "pnpm.cmd" if sys.platform == "win32" else "pnpm"
+    cmd = _which_any(["pnpm", "pnpm.cmd", "npm", "npm.cmd"])
+    if not cmd:
+        raise RuntimeError("No package manager found to start Vite")
+    is_pnpm = "pnpm" in os.path.basename(cmd).lower()
+    args = [cmd, "run", "dev"]
+    if not is_pnpm:
+        # npm run dev may prompt if no package-lock.json; use --silent to keep output clean
+        args = [cmd, "run", "--silent", "dev"]
     proc = subprocess.Popen(
-        [pnpm_cmd, "run", "dev"],
+        args,
         cwd=FRONTEND_DIR,
-        # Let Vite inherit our stdout so its URL banner is visible.
         stdout=sys.stdout,
         stderr=sys.stderr,
     )
     return proc
 
 
+def _run_orval():
+    """Run orval to generate TypeScript types + React Query hooks."""
+    cmd = _which_any(["pnpm", "pnpm.cmd", "npm", "npm.cmd"])
+    if not cmd:
+        logging.getLogger("start").warning("No package manager found, skipping orval generation")
+        return False
+    is_pnpm = "pnpm" in os.path.basename(cmd).lower()
+    args = [cmd, "run", "orval"]
+    if not is_pnpm:
+        args = [cmd, "run", "--silent", "orval"]
+    try:
+        subprocess.run(args, cwd=FRONTEND_DIR, check=True, capture_output=True)
+        return True
+    except subprocess.CalledProcessError as e:
+        logging.getLogger("start").warning(
+            "orval generation failed (exit %d): %s",
+            e.returncode,
+            e.stderr.decode("utf-8", errors="ignore")[:500] if e.stderr else "",
+        )
+        return False
+    except FileNotFoundError:
+        logging.getLogger("start").warning("Package manager not found, skipping orval generation")
+        return False
+
+
+# ---------------------------------------------------------------------------
+# Production static build check
+# ---------------------------------------------------------------------------
+
+
+def _check_prod_static():
+    """Warn if production static React build is missing."""
+    index = os.path.join(BACKEND_DIR, "presentation", "static", "react", "index.html")
+    if not os.path.isfile(index):
+        print("[warn] Production mode: static React build not found.", flush=True)
+        print("[warn]   Expected: backend/presentation/static/react/index.html", flush=True)
+        print("[warn]   Run `cd frontend && pnpm run build` to generate it.", flush=True)
+        return False
+    return True
+
+
 # ---------------------------------------------------------------------------
 # Analytics toolchain initialization
 # ---------------------------------------------------------------------------
 
+
 def _init_analytics_toolchain():
-    """Initialize DuckDB analytics engine and vectorbt screener.
-
-    These are optional components. If unavailable, the system still starts
-    normally but with degraded analytics performance (falls back to SQLite).
-
-    v2 DDD 路径:
-    - DuckDB analytics:  ``backend.shared.infrastructure.database``
-    - vectorbt screener: ``backend.domains.backtest.research`` (v2 仅提供
-      ``_check_vectorbt()`` 能力检测；``VectorBTScreener`` 类未在 v2 实现，
-      因此本步骤仅做依赖探针，命中后即 SKIP)
-    """
-    # DuckDB 分析引擎（v2 共享基础层）
+    """Initialize DuckDB analytics engine and vectorbt screener (optional)."""
     try:
-        from backend.shared.infrastructure.database import get_analytics_db
+        from shared.infrastructure.database import get_analytics_db
         adb = get_analytics_db()
         health = adb.health_check()
         if health.get("available"):
             rows = health.get("tables_accessible", 0)
-            logger.info(
+            logging.getLogger("start").info(
                 "DuckDB analytics: ready (v%s, %s rows accessible)",
                 health.get("version", "?"), rows,
             )
             print(f"  [OK] DuckDB analytics engine v{health.get('version', '?')} ({rows} rows)")
         else:
-            logger.warning("DuckDB analytics: unavailable (%s)", health.get("error", "unknown"))
+            logging.getLogger("start").warning("DuckDB analytics: unavailable (%s)", health.get("error", "unknown"))
             print("  [SKIP] DuckDB analytics: unavailable, using SQLite fallback")
     except Exception as e:
-        logger.warning("DuckDB analytics init failed: %s", e)
+        logging.getLogger("start").warning("DuckDB analytics init failed: %s", e)
         print(f"  [SKIP] DuckDB analytics: {e}")
 
-    # vectorbt 向量化回测（v2 暂未实现 VectorBTScreener 类，仅做依赖探测）
     try:
-        from backend.domains.backtest.research import _check_vectorbt
+        from domains.backtest.research import _check_vectorbt
         if not _check_vectorbt():
-            logger.info("vectorbt screener: dependency not installed (optional)")
+            logging.getLogger("start").info("vectorbt screener: dependency not installed (optional)")
             print("  [SKIP] vectorbt screener: not installed (optional)")
         else:
-            logger.info("vectorbt screener: dependency present, v2 VectorBTScreener not implemented yet")
-            print("  [SKIP] vectorbt screener: v2 暂未实现，事件驱动回测走 domains/strategy/strategies")
+            logging.getLogger("start").info("vectorbt screener: dependency present, v2 VectorBTScreener not implemented yet")
+            print("  [SKIP] vectorbt screener: v2 not implemented yet")
     except Exception as e:
-        logger.warning("vectorbt screener probe failed: %s", e)
+        logging.getLogger("start").warning("vectorbt screener probe failed: %s", e)
         print(f"  [SKIP] vectorbt screener: {e}")
 
 
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -590,81 +769,66 @@ def main():
     )
     args = parser.parse_args()
 
-    # ---- Logging ---------------------------------------------------------
+    dev_mode = args.dev
+    force_setup = args.setup
+
+    # Auto-setup before anything else
+    _auto_setup(dev_mode=dev_mode, force_setup=force_setup)
+
+    # backend/ 加入 sys.path，使得 config / core / strategies 等包可以被直接 import
+    sys.path.insert(0, BACKEND_DIR)
+
+    # Logging
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
     )
-    # Suppress noisy futu SDK internal logs (connection retries, etc.)
     logging.getLogger("futu").setLevel(logging.CRITICAL)
-    # v1.1: 静默 werkzeug 访问日志（开发期干扰太强，每秒数十条 GET/200）
-    # 生产环境推荐使用 gunicorn/access log；开发环境直接关闭
-    # 用户研究主流做法（Flask/Django/FastAPI 均为 WARNING 及以上）
     logging.getLogger("werkzeug").setLevel(logging.WARNING)
+    logger = logging.getLogger("start")
 
-    # ---- Phase 1: Load config (fast) ------------------------------------
-    print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 1/4: Loading config...")
+    # Phase 1: Load config
+    print(f"[{datetime.now().strftime('%H:%M:%S')}] Phase 1/4: Loading config...")
     from config import WEB_HOST, WEB_PORT
 
     port = args.port if args.port is not None else WEB_PORT
 
-    # ---- Phase 1.5: Export OpenAPI spec (FastAPI + orval workflow) ----
-    # 在 --dev 模式下，自动导出 OpenAPI 规范到 frontend/ 目录，
-    # 并运行 orval 生成 TypeScript 类型 + React Query Hooks。
-    # 这样前端代码可以自动同步后端变更。
-    if args.dev and not args.no_vite and _vite_available():
-        print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 1.5/4: Exporting OpenAPI spec & running orval...")
+    # Phase 1.5: Export OpenAPI spec + orval (dev mode)
+    if dev_mode and not args.no_vite and _vite_available():
+        print(f"[{datetime.now().strftime('%H:%M:%S')}] Phase 1.5/4: Exporting OpenAPI spec & running orval...")
         try:
             from scripts.export_openapi import export as export_openapi
-            export_openapi()  # 默认输出到 frontend/openapi-spec.json
+            export_openapi()
         except Exception as e:
-            logger.warning("OpenAPI export failed: %s (前端类型可能未更新)", e)
+            logger.warning("OpenAPI export failed: %s (frontend types may be stale)", e)
 
-        # 运行 orval（仅在 node_modules 存在时）
-        pnpm_cmd = "pnpm.cmd" if sys.platform == "win32" else "pnpm"
-        try:
-            subprocess.run(
-                [pnpm_cmd, "run", "orval"],
-                cwd=FRONTEND_DIR,
-                check=True,
-                capture_output=True,
-            )
-            logger.info("✓ orval: TypeScript 类型 + React Query Hooks 已生成")
-        except subprocess.CalledProcessError as e:
-            logger.warning(
-                "orval 生成失败 (exit %d): %s (前端类型可能过期)",
-                e.returncode,
-                e.stderr.decode("utf-8", errors="ignore")[:500] if e.stderr else "",
-            )
-        except FileNotFoundError:
-            logger.warning("pnpm 未找到，跳过 orval 生成")
+        if _run_orval():
+            logger.info("orval: TypeScript types + React Query hooks generated")
     else:
-        # 即使非 --dev 模式，也导出 OpenAPI 规范（不运行 orval，节省时间）
         try:
             from scripts.export_openapi import export as export_openapi
             export_openapi()
         except Exception as e:
             logger.debug("OpenAPI export skipped: %s", e)
 
-    # ---- Phase 2: Prepare backend (slow ~1.5s) -------------------------
-    print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 2/4: Preparing FastAPI backend (may take 1-2s)...")
-    _kill_port(port)  # Kill any process using the target port
+    # Phase 2: Prepare backend
+    print(f"[{datetime.now().strftime('%H:%M:%S')}] Phase 2/4: Preparing FastAPI backend (may take 1-2s)...")
+    _kill_port(port)
 
-    # ---- Phase 2.5: Initialize analytics toolchain (non-blocking) ---------
-    # DuckDB 分析引擎 + vectorbt 向量化回测 — 可选组件，不影响核心功能
-    print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 2.5/4: Initializing analytics toolchain...")
+    # Phase 2.5: Initialize analytics toolchain
+    print(f"[{datetime.now().strftime('%H:%M:%S')}] Phase 2.5/4: Initializing analytics toolchain...")
     _init_analytics_toolchain()
 
-    # ---- Phase 3: Load strategy registry (fast if lazy-loaded) ------------
-    print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 3/4: Loading strategy registry...")
-    from backend.domains.strategy.registry import registry
-    
-    # Start strategy discovery in background (non-blocking)
+    # Phase 3: Load strategy registry
+    print(f"[{datetime.now().strftime('%H:%M:%S')}] Phase 3/4: Loading strategy registry...")
+    from domains.strategy.registry import registry
+
     import threading
+
     def _discover_strategies():
         registry.auto_discover()
         logger.info("Strategy registry: %s", registry)
-    
+
     if not hasattr(registry, '_discovered'):
         thread = threading.Thread(target=_discover_strategies, daemon=True)
         thread.start()
@@ -672,11 +836,11 @@ def main():
     else:
         logger.info("Strategy registry already discovered: %s", registry)
 
-    # ---- Phase 4: Start Vite (if needed) ------------------------------
-    print(f"[{__import__('datetime').datetime.now().strftime('%H:%M:%S')}] Phase 4/4: Starting Vite (if needed)...")
-    
+    # Phase 4: Start Vite if needed
+    print(f"[{datetime.now().strftime('%H:%M:%S')}] Phase 4/4: Starting Vite (if needed)...")
+
     start_vite = False
-    if args.dev and not args.no_vite:
+    if dev_mode and not args.no_vite:
         if _vite_available():
             start_vite = True
             logger.info("Vite frontend detected at %s", FRONTEND_DIR)
@@ -687,16 +851,24 @@ def main():
                 FRONTEND_DIR,
             )
 
-    # ---- Start Vite subprocess -------------------------------------------
+    if not dev_mode:
+        _check_prod_static()
+
     vite_proc = None
     if start_vite:
-        _kill_port(VITE_PORT)  # Kill any process using Vite port
+        _kill_port(VITE_PORT)
         logger.info("Starting Vite dev server on port %d ...", VITE_PORT)
-        vite_proc = _start_vite()
+        # 让 Vite 代理到实际后端端口（默认 5023，可通过 --port 覆盖）
+        os.environ["VITE_BACKEND_PORT"] = str(port)
+        try:
+            vite_proc = _start_vite()
+        except Exception as e:
+            logger.warning("Failed to start Vite: %s", e)
+            start_vite = False
 
-    # ---- Graceful shutdown on Ctrl+C / SIGTERM ---------------------------
+    # Graceful shutdown
     def _shutdown(signum, frame):
-        print()  # newline after ^C
+        print()
         logger.info("Shutting down ...")
         if vite_proc and vite_proc.poll() is None:
             logger.info("Stopping Vite dev server (pid=%s) ...", vite_proc.pid)
@@ -709,9 +881,12 @@ def main():
         sys.exit(0)
 
     signal.signal(signal.SIGINT, _shutdown)
-    signal.signal(signal.SIGTERM, _shutdown)
+    try:
+        signal.signal(signal.SIGTERM, _shutdown)
+    except (ValueError, AttributeError):
+        pass
 
-    # ---- Print service URLs ----------------------------------------------
+    # Print service URLs
     print()
     print("=" * 60)
     print(f"  FastAPI backend : http://{WEB_HOST}:{port}")
@@ -722,15 +897,13 @@ def main():
         print(f"  Static React  : http://{WEB_HOST}:{port}/react/")
     print("=" * 60)
     print()
-    print(f"  [READY] FastAPI 已绑定 http://{WEB_HOST}:{port}，按 Ctrl+C 停止")
-    print(f"  [HINT]  健康检查: curl http://{WEB_HOST}:{port}/api/v1/meta/health")
+    print(f"  [READY] FastAPI is bound to http://{WEB_HOST}:{port}, press Ctrl+C to stop")
+    print(f"  [HINT]  Health check: curl http://{WEB_HOST}:{port}/api/v1/meta/health")
     print(f"  [HINT]  Swagger UI: http://{WEB_HOST}:{port}/docs")
-    print(f"  [HINT]  OpenAPI 规范: http://{WEB_HOST}:{port}/openapi.json")
+    print(f"  [HINT]  OpenAPI spec: http://{WEB_HOST}:{port}/openapi.json")
     print()
 
-    # ---- Run uvicorn in the main thread ------------------------------------
-    # FastAPI 包装入口: backend/presentation/main.py（v2 DDD）
-    # 用 uvicorn 启动 FastAPI（替代 Flask dev server，支持 ASGI）
+    # Run uvicorn
     try:
         import uvicorn
         uvicorn.run(
@@ -738,10 +911,9 @@ def main():
             host=WEB_HOST,
             port=port,
             log_level="info",
-            access_log=False,  # 避免重复日志（uvicorn 自带 access log）
+            access_log=False,
         )
     finally:
-        # If uvicorn exits normally (unlikely) make sure Vite is cleaned up too.
         if vite_proc and vite_proc.poll() is None:
             vite_proc.terminate()
             vite_proc.wait(timeout=5)

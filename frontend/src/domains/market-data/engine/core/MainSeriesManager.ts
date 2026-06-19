@@ -6,26 +6,33 @@
  * 职责：
  *   - 通过 ChartTypeAdapter 创建主图 series
  *   - 切换图表类型时复用 chart 实例（只重建 series）
- *   - setData 更新主图数据
+ *   - 同一 adapter 仅数据变化时调用 series.setData，避免不必要的 detach/attach
  *
  * 不含 markers/volume/overlay 逻辑（由各自 Manager 负责）。
  */
-import type { ISeriesApi, SeriesType } from 'lightweight-charts';
+import type { IChartApi, ISeriesApi, SeriesType } from 'lightweight-charts';
 
 import type { ChartTypeAdapter } from '../../adapters/ChartTypeAdapter';
 import type { KLineDataPoint } from '../../types';
 
 export class MainSeriesManager {
+  private chart: IChartApi | null = null;
   private series: ISeriesApi<SeriesType> | null = null;
   private currentAdapter: ChartTypeAdapter | null = null;
 
   attach(
-    chart: Parameters<ChartTypeAdapter['createSeries']>[0],
+    chart: IChartApi,
     adapter: ChartTypeAdapter,
     data: KLineDataPoint[],
   ): ISeriesApi<SeriesType> {
-    // 切换图表类型时先移除旧 series
+    // 同一 adapter 仅数据更新：复用 series，避免重建
+    if (this.currentAdapter?.id === adapter.id && this.series && this.chart === chart) {
+      this.setData(data);
+      return this.series;
+    }
+
     this.detach();
+    this.chart = chart;
     this.currentAdapter = adapter;
     this.series = adapter.createSeries(chart, adapter.transform(data));
     return this.series;
@@ -46,7 +53,14 @@ export class MainSeriesManager {
   }
 
   detach(): void {
-    // LWC v5 series 由 chart.remove() 自动清理，这里只清引用
+    if (this.chart && this.series) {
+      try {
+        this.chart.removeSeries(this.series);
+      } catch {
+        // chart 已销毁时忽略
+      }
+    }
+    this.chart = null;
     this.series = null;
     this.currentAdapter = null;
   }

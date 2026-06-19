@@ -272,6 +272,27 @@ def get_signal_app_service():
     return _app_services["signal"]
 
 
+def get_statement_import_service():
+    """对账单导入应用服务（注入 portfolio 成交/持仓仓储）"""
+    if "statement_import" not in _app_services:
+        from applications.portfolio.statement_import import (
+            StatementImportService,
+            StatementPaths,
+        )
+        from config.paths import DATA_DIR
+        service = StatementImportService(
+            trade_repo=_get_sqlite_repo("portfolio_trade"),
+            position_repo=_get_sqlite_repo("portfolio_position"),
+        )
+        # 预绑定默认对账单路径，router 中可通过 service 自行调用 sync_all
+        service._default_paths = StatementPaths(
+            securities_balance=DATA_DIR / "BalanceStatement" / "03001204327438_SecuritiesBalanceStatement.json",
+            proof_of_stake=DATA_DIR / "BalanceStatement" / "03001204327438_ProofOfStake.json",
+        )
+        _app_services["statement_import"] = service
+    return _app_services["statement_import"]
+
+
 def get_kline_marker_app_service():
     """K 线 markers BFF 聚合应用服务（注入各领域 app service）"""
     if "kline_marker" not in _app_services:

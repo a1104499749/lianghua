@@ -79,6 +79,13 @@ export type GetSnapshotApiV1MarketDataSnapshotGetParams = {
 codes: string;
 };
 
+export type GetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetParams = {
+/**
+ * 股票代码列表，逗号分隔（如 SZ.000725,SH.600000）
+ */
+codes: string;
+};
+
 export type SearchStockApiV1MarketDataSearchGetParams = {
 /**
  * 股票代码或名称片段
@@ -131,7 +138,13 @@ limit?: number;
 
 export type ListTradesApiV1PortfolioTradesGetParams = {
 code?: string;
+start_date?: string;
+end_date?: string;
 limit?: number;
+};
+
+export type GetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetParams = {
+start_date?: string;
 };
 
 export type CreateRuleApiV1AlertRulesPostBody = { [key: string]: unknown };

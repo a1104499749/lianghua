@@ -11,6 +11,7 @@
  *   - useSnapshot（futu-api 实时行情快照，React Query）
  */
 
+import { StockSnapshot } from '@domains/portfolio/components/StockSnapshot';
 import { usePositions } from '@domains/portfolio/hooks/usePortfolio';
 import { usePortfolioGroupStore } from '@domains/portfolio/store/usePortfolioGroupStore';
 import { Button, Input } from '@shared/components/ui';
@@ -28,6 +29,7 @@ interface QuoteSnapshot {
   price: number;
   change: number;
   changePct: number;
+  name?: string;
 }
 
 /** 从 futu-api 快照行提取统一格式 */
@@ -36,7 +38,12 @@ function parseSnapshotRow(row: Record<string, unknown>): QuoteSnapshot {
   const prevClose = Number(row.prev_close ?? lastPrice);
   const change = lastPrice - prevClose;
   const changePct = prevClose > 0 ? (change / prevClose) * 100 : 0;
-  return { price: lastPrice, change, changePct };
+  return {
+    price: lastPrice,
+    change,
+    changePct,
+    name: row.name ? String(row.name) : undefined,
+  };
 }
 
 export interface WatchlistPanelProps {
@@ -58,7 +65,7 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
     }));
     const holdingStocks: WatchlistItem[] = (positions ?? []).map((p) => ({
       code: p.code,
-      name: p.code, // 持仓无 name，用 code 兜底
+      name: p.name || p.code,
       market: 'ashare' as const,
       addedAt: 0,
     }));
@@ -107,10 +114,15 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
   const getQuote = (code: string): QuoteSnapshot =>
     snapshotMap?.[code] ?? { price: 0, change: 0, changePct: 0 };
 
+  const getDisplayName = (item: WatchlistItem): string => {
+    if (item.name && item.name !== item.code) return item.name;
+    return snapshotMap?.[item.code]?.name || item.code;
+  };
+
   const filtered = useMemo(() => {
     const kw = keyword.trim().toLowerCase();
     const list = kw
-      ? items.filter((i) => i.code.toLowerCase().includes(kw) || i.name.toLowerCase().includes(kw))
+      ? items.filter((i) => i.code.toLowerCase().includes(kw) || getDisplayName(i).toLowerCase().includes(kw))
       : items;
     if (sortBy === 'changePct') {
       return [...list].sort((a, b) => getQuote(b.code).changePct - getQuote(a.code).changePct);
@@ -182,6 +194,13 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
         </div>
       </div>
 
+      {/* Snapshot for selected */}
+      {selectedCode && (
+        <div className="shrink-0 border-b border-border px-3 py-2">
+          <StockSnapshot code={selectedCode} />
+        </div>
+      )}
+
       {/* List */}
       <div className="flex-1 overflow-y-auto scrollbar-thin">
         {filtered.length === 0 ? (
@@ -194,6 +213,7 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
               <WatchlistRow
                 key={item.code}
                 item={item}
+                displayName={getDisplayName(item)}
                 quote={getQuote(item.code)}
                 active={selectedCode === item.code}
                 onClick={() => handleSelect(item.code)}
@@ -212,13 +232,14 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
 
 interface WatchlistRowProps {
   item: WatchlistItem;
+  displayName: string;
   quote: QuoteSnapshot;
   active: boolean;
   onClick: () => void;
   onRemove: (e: React.MouseEvent) => void;
 }
 
-function WatchlistRow({ item, quote, active, onClick, onRemove }: WatchlistRowProps) {
+function WatchlistRow({ item, displayName, quote, active, onClick, onRemove }: WatchlistRowProps) {
   const isUp = quote.changePct >= 0;
   const hasData = quote.price > 0;
   return (
@@ -233,7 +254,7 @@ function WatchlistRow({ item, quote, active, onClick, onRemove }: WatchlistRowPr
         )}
       >
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-xs font-medium text-text-primary">{item.name}</span>
+          <span className="truncate text-xs font-medium text-text-primary">{displayName}</span>
           <span className="font-mono text-[10px] text-text-secondary">{item.code}</span>
         </div>
         <div className="flex flex-col items-end gap-0.5">
@@ -256,7 +277,7 @@ function WatchlistRow({ item, quote, active, onClick, onRemove }: WatchlistRowPr
           tabIndex={-1}
           onClick={onRemove}
           className="invisible h-5 w-5 shrink-0 rounded-sm text-text-secondary hover:bg-destructive/20 hover:text-destructive group-hover:visible"
-          aria-label={`删除 ${item.name}`}
+          aria-label={`删除 ${displayName}`}
           title="删除自选"
         >
           <X className="h-3 w-3" />

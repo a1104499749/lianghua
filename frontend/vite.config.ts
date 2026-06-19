@@ -41,11 +41,11 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:5023',
+        target: `http://127.0.0.1:${process.env.VITE_BACKEND_PORT || 5023}`,
         changeOrigin: true,
       },
       '/ws': {
-        target: 'ws://127.0.0.1:5023',
+        target: `ws://127.0.0.1:${process.env.VITE_BACKEND_PORT || 5023}`,
         ws: true,
         changeOrigin: true,
       },

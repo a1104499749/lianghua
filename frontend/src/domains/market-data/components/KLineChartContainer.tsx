@@ -6,7 +6,8 @@
  *   2. Resolve market config by stock code prefix (MarketRegistry)
  *   3. Bridge store-derived data (trade markers, indicator overlays) into Engine props
  *   4. 接入因子评分数据流（v3.0 §7）：useFactorScore → FactorMarkerProvider
- *   5. Map crosshair updates back to UI state if needed
+ *   5. 接入策略信号 overlay：StrategyMarkerProvider
+ *   6. Map crosshair updates back to UI state if needed
  *
  * This is the ONLY component that knows about V2 stores. The Engine below
  * is pure rendering — no business coupling.
@@ -47,12 +48,22 @@ export interface KLineChartContainerProps {
   count?: number;
   /** Crosshair update callback. */
   onCrosshairUpdate?: (u: CrosshairUpdate) => void;
+  /** 是否显示成交量副图（默认 true） */
+  showVolume?: boolean;
+  /** 是否显示网格（默认 true） */
+  showGrid?: boolean;
+  /** 十字光标是否启用 Magnet 模式（默认 true） */
+  crosshairMagnet?: boolean;
   /** Loading placeholder. */
   LoadingComponent?: React.ComponentType;
   /** Error placeholder. */
   ErrorComponent?: React.ComponentType<{ error: Error }>;
   /** 是否启用因子评分 markers（默认 true） */
   enableFactorScore?: boolean;
+  /** 策略信号 MarkerProvider（可选，由 KLineChartArea 创建并注入） */
+  strategyMarkerProvider?: MarkerProvider;
+  /** 策略 MarkerProvider 内部信号版本（变化时触发 MarkerManager 刷新） */
+  strategyMarkerVersion?: number;
 }
 
 export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
@@ -67,7 +78,12 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   adjust = 'NONE',
   count = 240,
   onCrosshairUpdate,
+  showVolume = true,
+  showGrid = true,
+  crosshairMagnet = true,
   enableFactorScore = true,
+  strategyMarkerProvider,
+  strategyMarkerVersion,
 }) => {
   // Resolve market config from stock code prefix (e.g. "SH." → ashare)
   const marketId = useMemo(() => {
@@ -94,9 +110,15 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
 
   // 收集所有 MarkerProviders
   const markerProviders: MarkerProvider[] = useMemo(() => {
-    if (!enableFactorScore) return [];
-    return [factorProviderRef.current];
-  }, [enableFactorScore]);
+    const providers: MarkerProvider[] = [];
+    if (enableFactorScore) {
+      providers.push(factorProviderRef.current);
+    }
+    if (strategyMarkerProvider) {
+      providers.push(strategyMarkerProvider);
+    }
+    return providers;
+  }, [enableFactorScore, strategyMarkerProvider, strategyMarkerVersion]);
 
   if (query.isLoading) {
     return (
@@ -130,8 +152,10 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
       markerProviders={markerProviders}
       overlayLines={overlayLines}
       onCrosshairUpdate={onCrosshairUpdate}
+      showVolume={showVolume}
+      showGrid={showGrid}
+      crosshairMagnet={crosshairMagnet}
     />
   );
 };
 
-export default KLineChartContainer;

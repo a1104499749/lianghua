@@ -7,8 +7,14 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Body, Depends
 
-from presentation.deps import get_portfolio_app_service, get_market_data_repository, to_json_safe
+from presentation.deps import (
+    get_portfolio_app_service,
+    get_market_data_repository,
+    get_statement_import_service,
+    to_json_safe,
+)
 from applications.portfolio.services import PortfolioApplicationService
+from applications.portfolio.statement_import import StatementImportService
 from infrastructure.market_data.futu_repository import FutuMarketDataRepository
 from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
 
@@ -89,11 +95,70 @@ async def list_orders(
 @handle_api_exceptions
 async def list_trades(
     code: str = "",
+    start_date: str = "",
+    end_date: str = "",
     limit: int = 100,
     svc: PortfolioApplicationService = Depends(get_portfolio_app_service),
 ):
-    trades = svc.list_trades(code=code or None, limit=limit)
+    trades = svc.list_trades(
+        code=code or None,
+        start_date=start_date or None,
+        end_date=end_date or None,
+        limit=limit,
+    )
     return api_success({"trades": trades, "count": len(trades)})
+
+
+@router.get("/trades/kline_markers/{code}", summary="真实成交 K 线 markers")
+@handle_api_exceptions
+async def get_trade_kline_markers(
+    code: str,
+    start_date: str = "",
+    svc: PortfolioApplicationService = Depends(get_portfolio_app_service),
+):
+    """供 K 线面板叠加真实买卖点"""
+    markers = svc.get_trade_markers(code=code, start_date=start_date or None)
+    return api_success({"code": code, "markers": markers, "count": len(markers)})
+
+
+@router.get("/trades/summary", summary="成交记录摘要")
+@handle_api_exceptions
+async def trades_summary(
+    svc: PortfolioApplicationService = Depends(get_portfolio_app_service),
+):
+    """按股票/业务类型汇总真实成交"""
+    trades = svc.list_trades(limit=10000)
+    by_stock: dict[str, dict[str, Any]] = {}
+    by_type: dict[str, int] = {}
+    dates = [t.get("settle_date") or t.get("timestamp", "") for t in trades]
+    for t in trades:
+        bt = t.get("business_type", "")
+        by_type[bt] = by_type.get(bt, 0) + 1
+        code = t["code"]
+        name = t.get("name", "")
+        if code not in by_stock:
+            by_stock[code] = {
+                "code": code,
+                "name": name,
+                "count": 0,
+                "buy_amount": 0.0,
+                "sell_amount": 0.0,
+            }
+        by_stock[code]["count"] += 1
+        amount = float(t.get("amount", 0) or 0)
+        if t.get("side") == "buy":
+            by_stock[code]["buy_amount"] += amount
+        else:
+            by_stock[code]["sell_amount"] += amount
+    return api_success({
+        "total_count": len(trades),
+        "by_type": [{"type": k, "count": v} for k, v in by_type.items()],
+        "by_stock": list(by_stock.values()),
+        "date_range": {
+            "start": min(dates) if dates else "",
+            "end": max(dates) if dates else "",
+        },
+    })
 
 
 @router.get("/status", summary="组合状态（DDD）")
@@ -132,3 +197,39 @@ async def list_positions(
 
     positions = svc.list_positions(current_prices=current_prices or None)
     return api_success({"positions": positions, "count": len(positions)})
+
+
+@router.get("/holdings/snapshot", summary="持仓快照（含实时行情 fallback）")
+@handle_api_exceptions
+async def holdings_snapshot(
+    svc: PortfolioApplicationService = Depends(get_portfolio_app_service),
+    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+):
+    """持仓列表 + 实时价（futu 不可用时使用 statement 中的最新价兜底）"""
+    current_prices: dict[str, float] = {}
+    try:
+        if repo.is_futu_available():
+            positions = svc.list_positions()
+            if positions:
+                codes = [p["code"] for p in positions]
+                snapshot_df = repo.get_snapshot(codes)
+                if not snapshot_df.empty:
+                    for _, row in snapshot_df.iterrows():
+                        code = str(row.get("code", ""))
+                        price = float(row.get("last_price", 0))
+                        if code and price > 0:
+                            current_prices[code] = price
+    except Exception:
+        pass
+    positions = svc.list_positions(current_prices=current_prices or None)
+    return api_success({"positions": positions, "count": len(positions)})
+
+
+@router.post("/statements/sync", summary="从对账单同步真实成交与持仓")
+@handle_api_exceptions
+async def sync_statements(
+    svc: StatementImportService = Depends(get_statement_import_service),
+):
+    """读取 data/BalanceStatement/ 下的 SecuritiesBalanceStatement.json 与 ProofOfStake.json 写入 portfolio.db"""
+    result = svc.sync_all(svc._default_paths)
+    return api_success(result)

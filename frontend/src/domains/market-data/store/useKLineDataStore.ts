@@ -13,6 +13,7 @@
 
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
+import type { ChartTypeVariant } from '../types/ChartTypeVariant';
 import type { KLinePeriod } from '../types/KLinePeriod';
 
 /**
@@ -51,6 +52,22 @@ interface KLineDataState {
   count: number;
   setCount: (count: number) => void;
 
+  /** 主图图表类型 */
+  chartType: ChartTypeVariant;
+  setChartType: (chartType: ChartTypeVariant) => void;
+
+  /** 十字光标 Magnet 模式 */
+  crosshairMagnet: boolean;
+  setCrosshairMagnet: (enabled: boolean) => void;
+
+  /** 是否显示网格 */
+  showGrid: boolean;
+  setShowGrid: (enabled: boolean) => void;
+
+  /** 是否显示成交量 */
+  showVolume: boolean;
+  setShowVolume: (enabled: boolean) => void;
+
   /** 副图指标列表 */
   indicators: IndicatorConfig[];
   toggleIndicator: (type: IndicatorType) => void;
@@ -86,6 +103,18 @@ export const useKLineDataStore = create<KLineDataState>()(
 
       count: 240,
       setCount: (count) => set({ count: Math.max(0, Math.min(2000, count)) }),
+
+      chartType: 'candlestick',
+      setChartType: (chartType) => set({ chartType }),
+
+      crosshairMagnet: true,
+      setCrosshairMagnet: (crosshairMagnet) => set({ crosshairMagnet }),
+
+      showGrid: true,
+      setShowGrid: (showGrid) => set({ showGrid }),
+
+      showVolume: true,
+      setShowVolume: (showVolume) => set({ showVolume }),
 
       indicators: DEFAULT_INDICATORS,
       toggleIndicator: (type) =>

@@ -1,92 +1,108 @@
-# lianghua 量化系统 - Windows PowerShell 启动脚本
-# 快速启动项目（如果.venv存在），否则自动搭建环境
-# 使用方法: .\start.ps1 [--dev] [--quick] [--check] [--reset]
+# lianghua Quant System - Windows PowerShell startup script
+# One command for dev / production; auto-handles venv, deps and front/back ends.
+#
+# Usage:
+#   .\start.ps1              # Production: FastAPI + static React build
+#   .\start.ps1 -dev         # Development: FastAPI + Vite HMR
+#   .\start.ps1 -port 8080   # Custom backend port
+#   .\start.ps1 -setup       # Force reinstall dependencies
+#   .\start.ps1 -reset       # Delete .venv and rebuild
+#   .\start.ps1 -dev -noVite  # Dev mode without Vite
 
 param(
     [switch]$dev,
-    [switch]$check,
+    [switch]$setup,
     [switch]$reset,
-    [switch]$quick,
-    [int]$port = 5023
+    [switch]$noVite,
+    [int]$port = 0
 )
 
 $ErrorActionPreference = "Stop"
 
-# 项目根目录
+# Project root
 $ROOT_DIR = $PSScriptRoot
-$VENV_DIR = Join-Path $ROOT_DIR ".venv"
-$VENV_PYTHON = Join-Path $VENV_DIR "Scripts\python.exe"
 
-# 日志函数（带时间戳）
+# Prevent writing __pycache__ into system Python directories (sandbox compatibility)
+$env:PYTHONDONTWRITEBYTECODE = "1"
+
 function Write-Log {
     param([string]$Message, [string]$Level = "INFO")
     $timestamp = Get-Date -Format "HH:mm:ss"
     switch ($Level) {
-        "INFO" { Write-Host "[$timestamp] [INFO] $Message" }
-        "WARN" { Write-Host "[$timestamp] [WARN] $Message" -ForegroundColor Yellow }
+        "INFO"  { Write-Host "[$timestamp] [INFO] $Message" }
+        "WARN"  { Write-Host "[$timestamp] [WARN] $Message" -ForegroundColor Yellow }
         "ERROR" { Write-Host "[$timestamp] [ERROR] $Message" -ForegroundColor Red }
-        "OK" { Write-Host "[$timestamp] [OK] $Message" -ForegroundColor Green }
+        "OK"    { Write-Host "[$timestamp] [OK] $Message" -ForegroundColor Green }
     }
 }
 
-# 主逻辑
-function Start-Project {
-    $argsList = @()
-    if ($dev) { $argsList += "--dev" }
-    if ($check) { $argsList += "--check" }
-    if ($reset) { $argsList += "--reset" }
-    if ($quick) { $argsList += "--quick" }
-    if ($port -ne 5023) { $argsList += "--port"; $argsList += $port }
-    
-    Write-Log "Starting project with arguments: $($argsList -join ' ')" "INFO"
-    
-    if (-not (Test-Path $VENV_PYTHON)) {
-        Write-Log "Python not found in .venv: $VENV_PYTHON" "ERROR"
-        Write-Log "Please ensure .venv is created correctly" "ERROR"
-        exit 1
+# Pick Python interpreter:
+# 1) existing project .venv (preferred, matches industry practice)
+# 2) Windows py launcher for 3.13
+# 3) system python (start.py will check version and create .venv if needed)
+function Get-PythonCommand {
+    $venvPy = Join-Path $ROOT_DIR ".venv\Scripts\python.exe"
+    if (Test-Path $venvPy) {
+        try {
+            $ver = & $venvPy --version 2>$null
+            if ($ver -match "3\.(1[3-9]|[2-9][0-9])") {
+                return @($venvPy)
+            }
+            Write-Log ".venv Python version is too old; will rebuild" "WARN"
+        } catch {}
     }
-    
-    & $VENV_PYTHON (Join-Path $ROOT_DIR "start.py") $argsList
+
+    if (Get-Command py -ErrorAction SilentlyContinue) {
+        try {
+            $ver = & py -3.13 --version 2>$null
+            if ($ver -match "3\.13") {
+                return @("py", "-3.13")
+            }
+        } catch {}
+    }
+
+    if (Get-Command python -ErrorAction SilentlyContinue) {
+        return @("python")
+    }
+
+    Write-Log "Python not found. Please install Python >= 3.13 and add it to PATH." "ERROR"
+    exit 1
 }
 
-# ============================================================================
-# 主流程
-# ============================================================================
+# Build arguments passed through to start.py
+$startArgs = @((Join-Path $ROOT_DIR "start.py"))
+if ($dev) { $startArgs += "--dev" }
+if ($setup) { $startArgs += "--setup" }
+if ($noVite) { $startArgs += "--no-vite" }
+if ($port -ne 0) { $startArgs += @("--port", $port) }
 
-Write-Host "=" * 60
+Write-Host ("=" * 60)
 Write-Host "  lianghua Quant System - Startup Script"
-Write-Host "=" * 60
+Write-Host ("=" * 60)
 Write-Host ""
 
-# 处理reset模式
+# Reset mode: remove .venv then continue; start.py will recreate it
 if ($reset) {
-    Write-Log "Reset mode: Deleting .venv..." "WARN"
-    if (Test-Path $VENV_DIR) {
-        Remove-Item $VENV_DIR -Recurse -Force
+    $venvDir = Join-Path $ROOT_DIR ".venv"
+    if (Test-Path $venvDir) {
+        Write-Log "Reset mode: deleting .venv ..." "WARN"
+        Remove-Item $venvDir -Recurse -Force
         Write-Log ".venv deleted" "OK"
+    } else {
+        Write-Log ".venv not found, nothing to reset" "INFO"
     }
-    Write-Log "Please re-run the script without --reset to rebuild the environment" "INFO"
-    exit 0
 }
 
-# 检查.venv是否存在
-Write-Log "Checking virtual environment..." "INFO"
-if (Test-Path $VENV_PYTHON) {
-    Write-Log "Virtual environment found: $VENV_DIR" "OK"
-    
-    # 快速启动路径
-    if ($quick) {
-        Write-Log "Quick start mode: Skipping detailed checks..." "INFO"
-        Start-Project
-        exit 0
-    }
-    
-    # 正常启动（带检查）
-    Write-Log "Starting project with environment checks..." "INFO"
-    Start-Project
+$pyCmd = @(Get-PythonCommand)
+$pyLabel = $pyCmd -join ' '
+Write-Log "Using Python: $pyLabel" "OK"
+$argString = ($startArgs | Select-Object -Skip 1) -join ' '
+Write-Log "Launching: start.py $argString" "INFO"
+
+# Delegate everything to start.py (env creation, deps, startup).
+# pyCmd may be a single-element array (.venv path), so splat safely.
+if ($pyCmd.Count -eq 1) {
+    & $pyCmd[0] $startArgs
 } else {
-    Write-Log "Virtual environment not found. Please create .venv first:" "ERROR"
-    Write-Log "  Run: python -m venv .venv" "INFO"
-    Write-Log "  Then: .venv\Scripts\python.exe start.py --setup" "INFO"
-    exit 1
+    & $pyCmd[0] $pyCmd[1] $startArgs
 }

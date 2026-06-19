@@ -21,6 +21,8 @@ interface StrategyUiState {
   params: Record<string, number | string | boolean>;
   /** 初始资金 */
   initialCapital: number;
+  /** 当前叠加到 K 线的策略名列表 */
+  overlaidStrategies: string[];
 
   setSelectedStrategy: (strategy: string | null) => void;
   setSelectedCode: (code: string | null) => void;
@@ -28,20 +30,23 @@ interface StrategyUiState {
   setParams: (params: Record<string, number | string | boolean>) => void;
   updateParam: (name: string, value: number | string | boolean) => void;
   setInitialCapital: (capital: number) => void;
+  toggleOverlayStrategy: (name: string) => void;
+  isStrategyOverlaid: (name: string) => boolean;
   reset: () => void;
 }
 
-const DEFAULTS: Omit<StrategyUiState, 'setSelectedStrategy' | 'setSelectedCode' | 'setKlineType' | 'setParams' | 'updateParam' | 'setInitialCapital' | 'reset'> = {
+const DEFAULTS: Omit<StrategyUiState, 'setSelectedStrategy' | 'setSelectedCode' | 'setKlineType' | 'setParams' | 'updateParam' | 'setInitialCapital' | 'toggleOverlayStrategy' | 'isStrategyOverlaid' | 'reset'> = {
   selectedStrategy: null,
   selectedCode: null,
   klineType: 'K_DAY',
   params: {},
   initialCapital: 1_000_000,
+  overlaidStrategies: [],
 };
 
 export const useStrategyStore = create<StrategyUiState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       ...DEFAULTS,
       setSelectedStrategy: (selectedStrategy) => set({ selectedStrategy }),
       setSelectedCode: (selectedCode) => set({ selectedCode }),
@@ -50,11 +55,17 @@ export const useStrategyStore = create<StrategyUiState>()(
       updateParam: (name, value) =>
         set((s) => ({ params: { ...s.params, [name]: value } })),
       setInitialCapital: (initialCapital) => set({ initialCapital }),
+      toggleOverlayStrategy: (name) =>
+        set((s) => {
+          const exists = s.overlaidStrategies.includes(name);
+          const overlaidStrategies = exists
+            ? s.overlaidStrategies.filter((n) => n !== name)
+            : [...s.overlaidStrategies, name];
+          return { overlaidStrategies };
+        }),
+      isStrategyOverlaid: (name) => get().overlaidStrategies.includes(name),
       reset: () => set(DEFAULTS),
     }),
     {
       name: 'strategy-ui.v1',
       storage: createJSONStorage(() => localStorage),
-    },
-  ),
-);

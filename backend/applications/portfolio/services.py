@@ -195,12 +195,16 @@ class PortfolioApplicationService:
     def list_trades(
         self,
         code: Optional[str] = None,
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
         limit: int = 100,
     ) -> List[Dict[str, Any]]:
-        """列出成交记录"""
+        """列出成交记录（支持日期范围过滤）"""
         if self.portfolio_service.trade_repo is None:
             return []
-        trades = self.portfolio_service.trade_repo.list(code=code, limit=limit)
+        trades = self.portfolio_service.trade_repo.list(
+            code=code, start_date=start_date, end_date=end_date, limit=limit
+        )
         return [
             {
                 "trade_id": t.trade_id,
@@ -214,6 +218,37 @@ class PortfolioApplicationService:
                 "stamp_tax": t.stamp_tax,
                 "transfer_fee": t.transfer_fee,
                 "cash_flow": t.cash_flow,
+                "name": t.name,
+                "business_type": t.business_type,
+                "settle_date": t.settle_date,
+                "amount": t.amount,
+                "other_fee": t.other_fee,
+                "source_pdf": t.source_pdf,
             }
             for t in trades
         ]
+
+    def get_trade_markers(self, code: str, start_date: Optional[str] = None) -> List[Dict[str, Any]]:
+        """将真实成交记录转换为 K 线 markers"""
+        trades = self.list_trades(code=code, start_date=start_date, limit=1000)
+        markers: List[Dict[str, Any]] = []
+        for t in trades:
+            settle = t.get("settle_date") or t.get("timestamp") or ""
+            if len(settle) == 8:
+                time_key = f"{settle[:4]}-{settle[4:6]}-{settle[6:8]}"
+            else:
+                time_key = str(settle)[:10]
+            if not time_key:
+                continue
+            side = t.get("side", "")
+            is_buy = side == "buy"
+            markers.append({
+                "time": time_key,
+                "source": "portfolio",
+                "text": f"{'买入' if is_buy else '卖出'} {t.get('name', code)} {t.get('shares', 0)}股 @ {t.get('price', 0)}",
+                "shape": "arrowUp" if is_buy else "arrowDown",
+                "color": "#3b82f6" if is_buy else "#ef4444",
+                "position": "belowBar" if is_buy else "aboveBar",
+                "raw": t,
+            })
+        return markers

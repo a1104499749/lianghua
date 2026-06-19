@@ -48,6 +48,8 @@ class TradeRepository(Protocol):
         self,
         code: Optional[str] = None,
         order_id: Optional[str] = None,
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
         limit: int = 100,
     ) -> List[Trade]: ...
 

@@ -62,11 +62,16 @@ python start.py
 # 开发模式：FastAPI + Vite 热更新（自动检查环境+安装依赖）
 python start.py --dev
 
+# Windows PowerShell（推荐）：自动优先使用项目 .venv
+.\start.ps1 -dev
+
 # 自定义端口
 python start.py --port 8080
+.\start.ps1 -dev -port 8080
 
 # 强制重装依赖（依赖变更后使用）
 python start.py --setup
+.\start.ps1 -setup
 
 # Windows 双击启动
 start.bat
@@ -74,12 +79,14 @@ start.bat
 
 **智能特性**:
 - ✅ 自动检查 Python 版本（必须 >= 3.13，不满足时自动下载安装）
-- ✅ 自动创建虚拟环境（`.venv`）
-- ✅ 自动安装 Python 依赖（优先使用国内镜像源）
-- ✅ 自动检查并安装前端依赖（`pnpm install`）
+- ✅ 自动创建并优先使用虚拟环境（`.venv`），避免污染系统 Python
+- ✅ 自动安装 Python 依赖（优先使用国内镜像源，requirements.txt 变更后自动重装）
+- ✅ 自动检查并安装前端依赖（优先 `pnpm`，无 pnpm 时自动降级到 `npm --legacy-peer-deps --no-audit --no-fund`）
+- ✅ 后续启动（1+n）优先使用已存在的 `.venv`，通过 checksum 跳过已完成的步骤，秒级就绪
+- ✅ 生产模式自动检测静态构建产物，缺失时给出清晰提示
 - ✅ 环境检查失败时给出清晰的排查步骤
 
-`start.py` 自动完成：检测 venv → 创建 `.venv` → 安装 `requirements.txt` → 安装前端依赖（`--dev`）→ 启动 FastAPI + Vite
+`start.py` / `start.ps1` 自动完成：检测 Python → 创建/切换 `.venv` → 安装 `requirements.txt` → 安装前端依赖（`--dev`）→ 启动 FastAPI + Vite
 
 ### 3.3 访问入口
 

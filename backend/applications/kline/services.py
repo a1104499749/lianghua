@@ -251,12 +251,23 @@ class KLineMarkerApplicationService:
     def _fetch_portfolio_markers(
         self, req: KLineMarkerRequest, start_date: Optional[datetime]
     ) -> List[Dict[str, Any]]:
-        """持仓买卖 markers（从 portfolio 订单拉取）
-
-        v2.7: PortfolioService 当前未暴露 list_orders 接口，
-        待 Phase B3 补齐 portfolio 持久化后接入。
-        """
-        return []
+        """真实成交 markers（从 portfolio 成交记录拉取）"""
+        try:
+            if self.portfolio_svc is None:
+                return []
+            start_str = ""
+            if start_date is not None:
+                start_str = start_date.strftime("%Y%m%d")
+            markers = self.portfolio_svc.get_trade_markers(
+                code=req.code, start_date=start_str or None
+            )
+            style = MARKER_STYLE["portfolio"]
+            for m in markers:
+                m["color"] = style["color"]
+            return markers
+        except Exception as e:
+            logger.warning(f"portfolio markers failed: {e}")
+            return []
 
     def _fetch_risk_markers(
         self, req: KLineMarkerRequest, start_date: Optional[datetime]

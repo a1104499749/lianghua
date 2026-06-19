@@ -5,7 +5,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { portfolioApi, type Position, type PortfolioStatus, type Order, type Trade } from '../services/portfolioApi';
+import { portfolioApi, type Position, type PortfolioStatus, type Order, type Trade, type KLineMarker } from '../services/portfolioApi';
 
 /** 持仓列表 Query */
 export function usePositions() {
@@ -49,6 +49,17 @@ export function useTrades(params?: { code?: string; limit?: number }) {
   });
 }
 
+/** 成交 K 线 markers Query */
+export function useTradeMarkers(code: string | null) {
+  return useQuery<KLineMarker[]>({
+    queryKey: ['portfolio', 'trade-markers', code],
+    queryFn: () => portfolioApi.getTradeMarkers(code!),
+    enabled: !!code,
+    staleTime: 30_000,
+    retry: 1,
+  });
+}
+
 /** 提交订单 Mutation */
 export function useSubmitOrder() {
   const qc = useQueryClient();
@@ -78,6 +89,17 @@ export function useCancelOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (order_id: string) => portfolioApi.cancelOrder(order_id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['portfolio'] });
+    },
+  });
+}
+
+/** 从对账单同步真实成交与持仓 Mutation */
+export function useSyncStatements() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => portfolioApi.syncStatements(),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['portfolio'] });
     },

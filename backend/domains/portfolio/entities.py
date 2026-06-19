@@ -168,7 +168,12 @@ class Cash:
 
 @dataclass
 class Trade:
-    """成交记录（v2.7 portfolio 实体）"""
+    """成交记录（v2.7 portfolio 实体）
+
+    支持两类来源：
+    1. 模拟撮合生成的 Trade（order_id 必填）
+    2. 从券商对账单导入的真实成交（order_id 为空，使用对账单字段）
+    """
     trade_id: str
     order_id: str
     code: str
@@ -180,7 +185,13 @@ class Trade:
     stamp_tax: float = 0.0
     transfer_fee: float = 0.0
     cash_flow: float = 0.0           # 正数=入金，负数=出金
+    name: str = ""                   # 证券名称（对账单）
+    business_type: str = ""          # 业务说明，如"证券买入"
+    settle_date: str = ""            # 交收日期 YYYYMMDD
+    amount: float = 0.0              # 成交金额
+    other_fee: float = 0.0           # 其他费用
+    source_pdf: str = ""             # 来源 PDF 文件名
 
     @property
     def total_fee(self) -> float:
-        return self.commission + self.stamp_tax + self.transfer_fee
+        return self.commission + self.stamp_tax + self.transfer_fee + self.other_fee

@@ -49,6 +49,8 @@ export interface CrosshairUpdate {
   low?: number;
   close?: number;
   volume?: number;
+  /** Canvas 坐标（用于 UI 智能避让 / 精确位置计算） */
+  cursorPoint?: { x: number; y: number };
 }
 
 export interface KLineChartEngineProps {
@@ -64,4 +66,9 @@ export interface KLineChartEngineProps {
   overlayLines?: OverlayLine[];
   independentResults?: IndependentResult[];
   onCrosshairUpdate?: (u: CrosshairUpdate) => void;
-}
+  /** 是否显示成交量副图（默认 true） */
+  showVolume?: boolean;
+  /** 是否显示网格（默认 true） */
+  showGrid?: boolean;
+  /** 十字光标是否启用 Magnet 模式（默认 true） */
+  crosshairMagnet?: boolean;

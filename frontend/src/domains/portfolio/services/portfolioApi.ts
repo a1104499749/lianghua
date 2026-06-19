@@ -8,10 +8,12 @@
  */
 
 import { apiClient } from '@shared/services/apiClient';
+import type { KLineMarker } from '@shared/types/kline';
 
 /** 持仓明细 */
 export interface Position {
   code: string;
+  name?: string;
   shares: number;
   available_shares: number;
   entry_price: number;
@@ -55,14 +57,24 @@ export interface Trade {
   trade_id: string;
   order_id: string;
   code: string;
+  name?: string;
   side: string;
+  business_type?: string;
   price: number;
   shares: number;
+  amount?: number;
   timestamp: string;
+  settle_date?: string;
   commission: number;
   stamp_tax: number;
   transfer_fee: number;
   cash_flow: number;
+  source_pdf?: string;
+}
+
+export interface StatementSyncResult {
+  trades: unknown;
+  positions: unknown;
 }
 
 export const portfolioApi = {
@@ -87,6 +99,17 @@ export const portfolioApi = {
   async getTrades(params?: { code?: string; limit?: number }): Promise<Trade[]> {
     const data = await apiClient.get<{ trades: Trade[] }>('/portfolio/trades', { params });
     return data.trades ?? [];
+  },
+
+  /** 从对账单 JSON 同步真实成交与持仓 */
+  async syncStatements(): Promise<StatementSyncResult> {
+    return apiClient.post<StatementSyncResult>('/portfolio/statements/sync');
+  },
+
+  /** 查询某只股票的成交 K 线 markers */
+  async getTradeMarkers(code: string): Promise<KLineMarker[]> {
+    const data = await apiClient.get<{ markers: KLineMarker[] }>(`/portfolio/trades/kline_markers/${code}`);
+    return data.markers ?? [];
   },
 
   /** 提交订单（含风控校验） */

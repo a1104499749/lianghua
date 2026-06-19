@@ -5,17 +5,22 @@
  *
  * 一行排列（h:auto, py:6px）：
  *   - 主指标：MA ▼ / MACD / RSI / KDJ / ATR
+ *   - 图表类型切换器
  *   - 工具：画线 ▼
  *   - 周期：日K ▼
  *   - 其他：⚙️
  */
 
 import { cn } from '@shared/utils/cn';
+import { Settings } from 'lucide-react';
 import type React from 'react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
+import { MarketRegistry } from '../markets/MarketRegistry';
 import { type IndicatorType, useKLineDataStore } from '../store/useKLineDataStore';
 import { KLINE_PERIOD_OPTIONS } from '../types/KLinePeriod';
+import { ChartTypeSelector } from './ChartTypeSelector';
+import { KLineSettingsPanel } from './KLineSettingsPanel';
 
 export interface KLineToolbarProps {
   className?: string;
@@ -37,9 +42,17 @@ export const KLineToolbar: React.FC<KLineToolbarProps> = ({ className }) => {
   const toggleIndicator = useKLineDataStore((s) => s.toggleIndicator);
   const currentPeriod = useKLineDataStore((s) => s.currentPeriod);
   const setCurrentPeriod = useKLineDataStore((s) => s.setCurrentPeriod);
+  const chartType = useKLineDataStore((s) => s.chartType);
+  const setChartType = useKLineDataStore((s) => s.setChartType);
+  const currentSymbol = useKLineDataStore((s) => s.currentSymbol);
   const [showPeriodMenu, setShowPeriodMenu] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const currentPeriodLabel = KLINE_PERIOD_OPTIONS.find((p) => p.value === currentPeriod)?.label ?? '日';
+  const supportsTimeShare = useMemo(
+    () => MarketRegistry.resolve(currentSymbol).supportsTimeShare,
+    [currentSymbol],
+  );
 
   return (
     <div className={cn('flex h-auto flex-wrap items-center gap-1', className)}>
@@ -64,6 +77,13 @@ export const KLineToolbar: React.FC<KLineToolbarProps> = ({ className }) => {
           );
         })}
       </div>
+
+      {/* 图表类型切换 */}
+      <ChartTypeSelector
+        value={chartType}
+        onChange={setChartType}
+        supportsTimeShare={supportsTimeShare}
+      />
 
       {/* 周期选择 */}
       <div className="relative">
@@ -109,13 +129,17 @@ export const KLineToolbar: React.FC<KLineToolbarProps> = ({ className }) => {
       {/* 设置按钮 */}
       <button
         type="button"
-        className="flex h-auto items-center rounded border border-border bg-deep-space/60 px-2 py-0.5 text-[10px] text-text-secondary transition-colors hover:text-text-primary"
+        onClick={() => setSettingsOpen(true)}
+        className="flex h-auto items-center gap-1 rounded border border-border bg-deep-space/60 px-2 py-0.5 text-[10px] text-text-secondary transition-colors hover:text-text-primary"
         title="K 线设置"
       >
-        ⚙
+        <Settings className="h-3 w-3" />
+        <span>设置</span>
       </button>
+
+      <KLineSettingsPanel open={settingsOpen} onOpenChange={setSettingsOpen} />
     </div>
   );
 };
 
-export default KLineToolbar;
+export default KLineToolbar

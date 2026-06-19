@@ -46,6 +46,9 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   markerProviders = [],
   overlayLines = [],
   onCrosshairUpdate,
+  showVolume = true,
+  showGrid = true,
+  crosshairMagnet = true,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -62,7 +65,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   // 已注册的外部 Provider IDs（用于增量更新）
   const registeredProviderIdsRef = useRef<Set<string>>(new Set());
 
-  // 初始化 chart（仅 marketId/height/width 变化时重建）
+  // 初始化 chart（仅 marketId/height/width/crosshairMagnet/onCrosshairUpdate 变化时重建）
   useEffect(() => {
     if (!containerRef.current) return;
     try {
@@ -73,7 +76,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
         bgColor: market.colors.bgColor,
         textColor: market.colors.textMain,
         gridColor: market.colors.gridColor,
-        crosshairMode: CrosshairMode.Magnet, // 修复 U1：默认 Magnet
+        crosshairMode: crosshairMagnet ? CrosshairMode.Magnet : CrosshairMode.Normal,
       });
 
       // 挂载 CrosshairManager
@@ -93,7 +96,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [marketId, height, width, onCrosshairUpdate]);
+  }, [marketId, height, width, onCrosshairUpdate, crosshairMagnet]);
 
   // 数据/图表类型/overlay/markers 变化时更新（不重建 chart）
   useEffect(() => {
@@ -104,6 +107,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
       const adapter = ChartTypeRegistry.get(chartType);
 
       // 主图 series（切换类型时复用 chart 实例，修复 B7/U12：不再 key 强刷）
+      // MainSeriesManager 内部会在 adapter 不变时复用 series 并 setData
       const series = mainSeriesMgrRef.current.attach(chart, adapter, data);
 
       // 修复 B9：按市场配置应用涨跌色（Candlestick 类型才需要）
@@ -122,7 +126,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
       }
 
       // 成交量副图
-      if (adapter.showVolume) {
+      if (adapter.showVolume && showVolume) {
         volumeMgrRef.current.attach(chart, data, {
           volumeUp: market.colors.volumeUp,
           volumeDown: market.colors.volumeDown,
@@ -161,7 +165,27 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [chartType, data, overlayLines, markers, markerProviders, marketId]);
+  }, [chartType, data, overlayLines, markers, markerProviders, marketId, showVolume]);
+
+  // 显示样式变化时通过 applyOptions 增量更新（不重建 chart）
+  useEffect(() => {
+    const chart = chartCoreRef.current.get();
+    if (!chart) return;
+    try {
+      const market = MarketRegistry.getAll().find((m) => m.id === marketId) ?? MarketRegistry.getDefault();
+      chart.applyOptions({
+        crosshair: {
+          mode: crosshairMagnet ? CrosshairMode.Magnet : CrosshairMode.Normal,
+        },
+        grid: {
+          vertLines: { color: market.colors.gridColor, visible: showGrid },
+          horzLines: { color: market.colors.gridColor, visible: showGrid },
+        },
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }, [showGrid, crosshairMagnet, marketId]);
 
   if (error) {
     return (
@@ -173,4 +197,4 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   return <div ref={containerRef} className="h-full w-full" style={{ height }} />;
 };
 
-export default KLineChartEngine;
+export default KLineChartEngine

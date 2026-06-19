@@ -86,6 +86,8 @@ class InMemoryTradeRepository:
         self,
         code: Optional[str] = None,
         order_id: Optional[str] = None,
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
         limit: int = 100,
     ) -> List[Trade]:
         result = self._trades
@@ -93,6 +95,10 @@ class InMemoryTradeRepository:
             result = [t for t in result if t.code == code]
         if order_id is not None:
             result = [t for t in result if t.order_id == order_id]
+        if start_date is not None:
+            result = [t for t in result if (t.timestamp or "") >= start_date]
+        if end_date is not None:
+            result = [t for t in result if (t.timestamp or "") <= end_date]
         return result[-limit:]
 
 
@@ -336,26 +342,56 @@ class SQLiteTradeRepository:
                     commission REAL DEFAULT 0.0,
                     stamp_tax REAL DEFAULT 0.0,
                     transfer_fee REAL DEFAULT 0.0,
-                    cash_flow REAL DEFAULT 0.0
+                    cash_flow REAL DEFAULT 0.0,
+                    name TEXT DEFAULT '',
+                    business_type TEXT DEFAULT '',
+                    settle_date TEXT DEFAULT '',
+                    amount REAL DEFAULT 0.0,
+                    other_fee REAL DEFAULT 0.0,
+                    source_pdf TEXT DEFAULT ''
                 );
                 CREATE INDEX IF NOT EXISTS idx_trades_code ON trades(code);
                 CREATE INDEX IF NOT EXISTS idx_trades_order_id ON trades(order_id);
                 CREATE INDEX IF NOT EXISTS idx_trades_timestamp ON trades(timestamp);
+                CREATE INDEX IF NOT EXISTS idx_trades_settle_date ON trades(settle_date);
             """)
+            # 兼容升级：老表缺少新字段时逐个追加
+            self._upgrade_schema(conn)
             conn.commit()
+
+    @staticmethod
+    def _upgrade_schema(conn: sqlite3.Connection) -> None:
+        existing = {col[1] for col in conn.execute("PRAGMA table_info(trades)").fetchall()}
+        upgrades = [
+            ("name", "TEXT DEFAULT ''"),
+            ("business_type", "TEXT DEFAULT ''"),
+            ("settle_date", "TEXT DEFAULT ''"),
+            ("amount", "REAL DEFAULT 0.0"),
+            ("other_fee", "REAL DEFAULT 0.0"),
+            ("source_pdf", "TEXT DEFAULT ''"),
+        ]
+        for col, dtype in upgrades:
+            if col not in existing:
+                try:
+                    conn.execute(f"ALTER TABLE trades ADD COLUMN {col} {dtype}")
+                except sqlite3.OperationalError:
+                    pass
 
     def save(self, trade: Trade) -> None:
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 "INSERT OR REPLACE INTO trades "
                 "(trade_id, order_id, code, side, price, shares, timestamp, "
-                "commission, stamp_tax, transfer_fee, cash_flow) "
-                "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                "commission, stamp_tax, transfer_fee, cash_flow, name, "
+                "business_type, settle_date, amount, other_fee, source_pdf) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
                     trade.trade_id, trade.order_id, trade.code,
                     trade.side.value, trade.price, trade.shares,
                     trade.timestamp, trade.commission, trade.stamp_tax,
-                    trade.transfer_fee, trade.cash_flow,
+                    trade.transfer_fee, trade.cash_flow, trade.name,
+                    trade.business_type, trade.settle_date, trade.amount,
+                    trade.other_fee, trade.source_pdf,
                 ),
             )
             conn.commit()
@@ -364,6 +400,8 @@ class SQLiteTradeRepository:
         self,
         code: Optional[str] = None,
         order_id: Optional[str] = None,
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
         limit: int = 100,
     ) -> List[Trade]:
         query = "SELECT * FROM trades"
@@ -375,6 +413,12 @@ class SQLiteTradeRepository:
         if order_id is not None:
             conditions.append("order_id=?")
             params.append(order_id)
+        if start_date is not None:
+            conditions.append("timestamp>=?")
+            params.append(start_date)
+        if end_date is not None:
+            conditions.append("timestamp<=?")
+            params.append(end_date)
         if conditions:
             query += " WHERE " + " AND ".join(conditions)
         query += " ORDER BY timestamp DESC LIMIT ?"
@@ -392,12 +436,18 @@ class SQLiteTradeRepository:
             code=r["code"],
             side=OrderSide(r["side"]),
             price=r["price"],
-            shares=r["shares"],
+            shares=int(r["shares"]),
             timestamp=r["timestamp"],
             commission=r["commission"],
             stamp_tax=r["stamp_tax"],
             transfer_fee=r["transfer_fee"],
             cash_flow=r["cash_flow"],
+            name=r["name"] if "name" in r.keys() else "",
+            business_type=r["business_type"] if "business_type" in r.keys() else "",
+            settle_date=r["settle_date"] if "settle_date" in r.keys() else "",
+            amount=r["amount"] if "amount" in r.keys() else 0.0,
+            other_fee=r["other_fee"] if "other_fee" in r.keys() else 0.0,
+            source_pdf=r["source_pdf"] if "source_pdf" in r.keys() else "",
         )
 
 
