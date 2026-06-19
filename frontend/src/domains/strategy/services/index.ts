@@ -8,4 +8,5 @@
 export { strategyApi } from './strategyApi';
 export { signalApi } from './signalApi';
 export { FactorMarkerProvider, factorScoreToMarker } from './FactorMarkerProvider';
-export type { BatchFactorScoreRequest, CorrelationRequest, ScanSignalsRequest } from './signalApi';
+export { StrategyMarkerProvider } from './StrategyMarkerProvider';
+export type { BatchFactorScoreRequest, CorrelationRequest, ScanSignalsRequest
