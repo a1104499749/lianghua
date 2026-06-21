@@ -1,0 +1,46 @@
+﻿[
+  {
+    "category": "A. 渚濊禆娉ㄥ叆鍚堣鎬?,
+    "status": "PASS",
+    "violations": []
+  },
+  {
+    "category": "B. 璺ㄩ鍩熻皟鐢ㄥ悎瑙勬€?,
+    "status": "FAIL",
+    "violations": [
+      "I:\\Project\\lianghua\\backend\\domains\\backtest\\services.py:22: market_data 鈫?backtest services 璺ㄥ煙 import",
+      "I:\\Project\\lianghua\\backend\\domains\\backtest\\services.py:430: strategy 鈫?backtest services 璺ㄥ煙 import",
+      "I:\\Project\\lianghua\\backend\\domains\\portfolio\\services.py:21: market_data 鈫?portfolio services 璺ㄥ煙 import"
+    ]
+  },
+  {
+    "category": "C. 娴嬭瘯瑕嗙洊",
+    "status": "WARN",
+    "note": "鍚彂寮忔鏌ラ渶瑕?git diff锛屾湰鑴氭湰涓?stub锛孋I 璺?pytest --cov 鏇夸唬",
+    "violations": []
+  },
+  {
+    "category": "D. 閿欒鐮佸悓姝?,
+    "status": "PASS",
+    "note": "ApiErrorCode 妫€娴嬪埌 32 涓爜鍊硷紙鍓嶅悗绔竴鑷存€х敱 consistency-check skill 楠岃瘉锛?,
+    "violations": []
+  },
+  {
+    "category": "E. 鍓嶅悗绔被鍨嬪榻?,
+    "status": "PASS",
+    "note": "backend entities=8 | frontend types=7",
+    "violations": []
+  },
+  {
+    "category": "F. 鏂囦欢璐ㄩ噺",
+    "status": "WARN",
+    "note": "瓒呭ぇ鏂囦欢锛?1000 琛岋級: 21锛坴ulture 杞鍛婏紝CI 涓嶈窇锛?,
+    "violations": [
+      "backend\\.venv\\Lib\\site-packages\\pip\\_internal\\cli\\cmdoptions.py: 1110 琛?,
+      "backend\\.venv\\Lib\\site-packages\\pip\\_internal\\index\\package_finder.py: 1059 琛?,
+      "backend\\.venv\\Lib\\site-packages\\pip\\_vendor\\distlib\\compat.py: 1137 琛?,
+      "backend\\.venv\\Lib\\site-packages\\pip\\_vendor\\distlib\\util.py: 1984 琛?,
+      "backend\\.venv\\Lib\\site-packages\\pip\\_vendor\\distro\\distro.py: 1403 琛?
+    ]
+  }
+]

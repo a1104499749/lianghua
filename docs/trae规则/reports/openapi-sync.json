@@ -1,0 +1,30 @@
+﻿{
+  "A": {
+    "pass": false,
+    "detail": "generated/ 缂哄け鎴栫┖"
+  },
+  "B": [],
+  "C": [
+    "useGetKlineApiV1MarketDataKlineGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useGetKlineApiV1MarketDataKlineGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useGetKlineApiV1MarketDataKlineGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useGetKlineApiV1MarketDataKlineGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useGetKlineUnifiedApiV1MarketDataKlineUnifiedGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useGetKlineUnifiedApiV1MarketDataKlineUnifiedGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useGetKlineUnifiedApiV1MarketDataKlineUnifiedGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useGetKlineUnifiedApiV1MarketDataKlineUnifiedGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useSaveKlineApiV1MarketDataKlineSavePost (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useKlineSummaryApiV1MarketDataSummaryGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useKlineSummaryApiV1MarketDataSummaryGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useKlineSummaryApiV1MarketDataSummaryGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useKlineSummaryApiV1MarketDataSummaryGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useKlineWithFactorsApiV1MarketDataKlineWithFactorsGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useKlineWithFactorsApiV1MarketDataKlineWithFactorsGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useKlineWithFactorsApiV1MarketDataKlineWithFactorsGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useKlineWithFactorsApiV1MarketDataKlineWithFactorsGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useFetchKlineApiV1MarketDataKlineFetchPost (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useGetSnapshotApiV1MarketDataSnapshotGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)",
+    "useGetSnapshotApiV1MarketDataSnapshotGet (frontend\\src\\infrastructure\\api\\generated\\lianghuaQuantAPI.ts)"
+  ],
+  "D": []
+}

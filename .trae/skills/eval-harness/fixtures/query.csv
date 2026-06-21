@@ -1,0 +1,6 @@
+id,sample_type,user_query,expected_skill,expected_trigger,expected_outcome,expected_process,max_tokens
+1,explicit,"用 query.py 查 factor 域",query,true,exit=0,read_csv+filter,2000
+2,implicit,"哪些 skill 覆盖 strategy",query,true,exit=0,read_csv+filter,2000
+3,context,"03-api-contract 哪个 skill 兜底",query,true,exit=0,read_csv+filter,2000
+4,negative,"跑一下后端 pytest",query,false,exit=0,(无 query 调用),1500
+5,explicit,"生成映射报告",query,true,exit=0,read_csv+write_md,3000

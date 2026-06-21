@@ -1,0 +1,6 @@
+id,sample_type,user_query,expected_skill,expected_trigger,expected_outcome,expected_process,max_tokens
+1,explicit,"跑 openapi-sync 检查 drift",openapi-sync,true,exit=0,check_drift.4types,5000
+2,implicit,"后端改了 endpoint 看前端有没有同步",openapi-sync,true,exit=0,check_drift.scan,5000
+3,context,"merge 前最后一道关卡",openapi-sync,true,exit=0,check_drift.scan,5000
+4,negative,"跑 pytest 看测试",openapi-sync,false,exit=0,(无 openapi-sync 调用),3000
+5,explicit,"跑 orval 之前先 check drift",openapi-sync,true,exit=0,check_drift.scan,5000

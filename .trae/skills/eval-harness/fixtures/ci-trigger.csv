@@ -1,0 +1,6 @@
+id,sample_type,user_query,expected_skill,expected_trigger,expected_outcome,expected_process,max_tokens
+1,explicit,"跑 ci-trigger 复跑 CI",ci-trigger,true,exit=0,run.5ci+3local,8000
+2,implicit,"commit 前先跑一遍 CI",ci-trigger,true,exit=0,run.scan,6000
+3,context,"远端红本地绿怎么排查",ci-trigger,true,exit=0,run.scan,5000
+4,negative,"跑 pytest 看测试",ci-trigger,false,exit=0,(无 ci-trigger 调用),3000
+5,explicit,"PR 之前本地自查",ci-trigger,true,exit=0,run.scan,6000

@@ -1,0 +1,6 @@
+id,sample_type,user_query,expected_skill,expected_trigger,expected_outcome,expected_process,max_tokens
+1,explicit,"跑 futuapi-copylint 看富途脚本复用",futuapi-copylint,true,exit=0,check.5dims,5000
+2,implicit,"后端新增了富途功能先看 opend 是否有",futuapi-copylint,true,exit=0,check.scan,5000
+3,context,"富途 SDK 升级后跑个一致性",futuapi-copylint,true,exit=0,check.scan,5000
+4,negative,"跑 pytest 看测试",futuapi-copylint,false,exit=0,(无 futuapi-copylint 调用),3000
+5,explicit,"后端是否在造 opend 轮子",futuapi-copylint,true,exit=0,check.scan,5000

@@ -57,6 +57,38 @@ else:
     logger.debug("factor %s computed in %.2fs", factor_name, elapsed)
 ```
 
+## 验证方式（机器可执行 · 2026-06-21 优化版）
+
+### 静态扫描（log-analyzer 自动执行）
+```bash
+# 退出码 0 = 通过
+grep -rn "print(" backend/ --include="*.py" | grep -v "# noqa"   # 期望 0 行
+grep -rn 'logger\..*f"' backend/ --include="*.py"                # 期望 0 行（用 % 而非 f-string）
+grep -rn "logger.info.*to_string()" backend/ --include="*.py"     # 期望 0 行
+grep -rn "logger.*host.*port" backend/ --include="*.py"           # 期望 0 行（敏感信息）
+```
+
+### 日志结构化字段检查
+```python
+# 因子计算必须有 factor_name / code / row_count
+# 订单必须有 order_id / code / side / quantity / price
+# （用 log-analyzer skill 扫描 traceback）
+```
+
+### KPI 阈值
+| 指标 | 阈值 | 监控 |
+|---|---|---|
+| 日志错误率 | < 1% | 每次 release |
+| 性能日志覆盖 | > 80% | 每月 |
+| 敏感信息泄漏 | 0 | 每次 PR |
+
+### 失败后果
+- 退出码 1 → 阻塞 CI
+- 触发 `log-analyzer` skill（v1.0）自动扫描
+
+### 对应 skill
+- 强制执行：[`log-analyzer`](../skills/log-analyzer/scripts/)（v1.0，2026-06-21）
+
 ## 日志严禁清单
 
 - 引用 [00-project-overview.md](./00-project-overview.md) 全局严禁清单

@@ -159,6 +159,40 @@ engine.run(df, strategy=strategy, kline_type="K_1M")   # → T+0
 - TA-Lib 主实现误差 < 1e-10
 - 手写 fallback 误差 < 1e-6（MACD < 1e-5）
 
+## 验证方式（机器可执行 · 2026-06-21 优化版）
+
+### 静态扫描（arch-audit 自动执行）
+```bash
+# 退出码 0 = 通过，非 0 = 失败
+grep -rn "from flask" backend/ --include="*.py"               # 期望 0 行
+grep -rn "import sqlite3" backend/domains/ backend/applications/   # 期望 0 行
+grep -rn "import futu" backend/domains/ backend/applications/      # 期望 0 行
+grep -rn "set_xxx_deps" backend/ --include="*.py"             # 期望 0 行
+grep -rn '@router\.'.*'/api/' backend/presentation/ --include="*.py"   # 期望 0 行
+```
+
+### 自动化测试
+```bash
+python -m pytest backend/tests/ -x --timeout=60
+python -m pytest backend/tests/test_ddd_v27.py -v   # DDD 架构验证
+```
+
+### KPI 阈值（季度评审）
+| 指标 | 阈值 | 监控 |
+|---|---|---|
+| arch-audit 违规数 | 0 | 每次 PR |
+| 误报率 | < 5% | 每周 |
+| TA-Lib 与 fallback 误差 | < 1e-6 | 每次 release |
+
+### 失败后果
+- 退出码 1 → 阻塞 CI
+- 触发 `arch-audit` skill 自动扫描（11 条硬约束）
+- 跨域引用违反 → 升级人工 review
+
+### 对应 skill
+- 强制执行：[`arch-audit`](../skills/arch-audit/SKILL.md)
+- 报告：[`skill-metrics`](../skills/skill-metrics/SKILL.md)
+
 ## 后端严禁清单
 
 引用 00 全局严禁清单，额外约束：

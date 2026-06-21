@@ -1,0 +1,6 @@
+id,sample_type,user_query,expected_skill,expected_trigger,expected_outcome,expected_process,max_tokens
+1,explicit,"跑 factor-validation 看因子校准",factor-validation,true,exit=0,validate.4steps,6000
+2,implicit,"新增了因子算法想验证精度",factor-validation,true,exit=0,validate.talib_check,5000
+3,context,"TA-Lib 升级后跑个校准",factor-validation,true,exit=0,validate.talib_check,5000
+4,negative,"跑 pytest 看测试",factor-validation,false,exit=0,(无 factor-validation 调用),3000
+5,explicit,"检查因子注册完整性",factor-validation,true,exit=0,validate.register_check,5000

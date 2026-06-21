@@ -1,0 +1,11 @@
+id,date,sample_type,user_query,expected_skill,expected_trigger,actual_trigger,exit_code,duration_ms,judge_result,judge_rationale
+1,2026-06-21,explicit,"用 arch-audit 扫一下",arch-audit,true,,,,,
+2,2026-06-21,implicit,"检查 11 条硬约束",arch-audit,true,,,,,
+3,2026-06-21,context,"重构前跑个合规检查",arch-audit,true,,,,,
+4,2026-06-21,negative,"跑 pytest",arch-audit,false,,,,,
+5,2026-06-21,explicit,"用 ci-trigger 跑 CI",ci-trigger,true,,,,,
+6,2026-06-21,implicit,"本地复跑流水线",ci-trigger,true,,,,,
+7,2026-06-21,negative,"git push",ci-trigger,false,,,,,
+8,2026-06-21,explicit,"用 code-review 审查",code-review,true,,,,,
+9,2026-06-21,implicit,"改完想自查",code-review,true,,,,,
+10,2026-06-21,negative,"commit",code-review,false,,,,,

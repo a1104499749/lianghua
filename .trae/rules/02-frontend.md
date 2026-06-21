@@ -172,6 +172,41 @@ domains/risk import 其他领域                    // risk 是被调用方
 | SmartContextPanel | 固定文件名 | `domains/{x}/components/SmartContextPanel.tsx` |
 | Props 接口 | 组件名 + Props | `ChartCardProps` |
 
+## 验证方式（机器可执行 · 2026-06-21 优化版）
+
+### 静态扫描（arch-audit 自动执行）
+```bash
+# 退出码 0 = 通过，非 0 = 失败
+grep -rn "@mui/material" frontend/src/ --include="*.tsx" --include="*.ts"  # 期望 0 行
+grep -rn "react-resizable-panels" frontend/src/ | grep -v "v4"   # 期望 0 行
+grep -rn "lightweight-charts.*v4" frontend/src/                # 期望 0 行
+grep -rn "dangerouslySetInnerHTML" frontend/src/                # 期望 0 行
+grep -rn ":\s*any\b" frontend/src/ --include="*.ts" --include="*.tsx"  # 期望 0 行
+```
+
+### 自动化测试
+```bash
+cd frontend && pnpm exec biome check .        # lint + format
+cd frontend && pnpm exec tsc --noEmit         # type check
+cd frontend && pnpm exec vitest run           # unit test
+cd frontend && pnpm run orval                 # API 契约重新生成
+```
+
+### KPI 阈值
+| 指标 | 阈值 | 监控 |
+|---|---|---|
+| biome error 数 | 0 | 每次 PR |
+| TypeScript 严格模式违规 | 0 | 每次 PR |
+| 单元测试覆盖率 | > 70% | 每周 |
+
+### 失败后果
+- 退出码 1 → 阻塞 CI
+- 触发 `arch-audit` skill（11 条硬约束）
+
+### 对应 skill
+- 强制执行：[`arch-audit`](../skills/arch-audit/SKILL.md)
+- API 同步：[`openapi-sync`](../skills/openapi-sync/SKILL.md)
+
 ## 前端严禁清单
 
 引用 00 全局严禁清单，额外约束：

@@ -1,0 +1,12 @@
+rule_id,enforced_by_skill,auto_fix_supported,escalation_to_human,verifier_script
+00-project-overview,arch-audit,false,true,verify_00_project_overview.py
+01-backend,arch-audit,false,true,verify_01_backend.py
+02-frontend,arch-audit,false,true,verify_02_frontend.py
+03-api-contract,consistency-check,true,false,verify_03_api_contract.py
+04-git-workflow,ci-trigger,true,false,verify_04_git_workflow.py
+05-testing,ci-trigger,false,false,verify_05_testing.py
+06-logging,log-analyzer,true,false,verify_06_logging.py
+07-security,arch-audit,false,true,verify_07_security.py
+08-performance,ci-trigger,false,false,verify_08_performance.py
+09-rule-evolution,arch-audit,false,true,verify_09_rule_evolution.py
+10-diary,conversation-diary,true,false,verify_10_diary.py

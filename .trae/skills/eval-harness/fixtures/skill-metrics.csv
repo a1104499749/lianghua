@@ -1,0 +1,6 @@
+id,sample_type,user_query,expected_skill,expected_trigger,expected_outcome,expected_process,max_tokens
+1,explicit,"跑 skill-metrics 看周度 KPI",skill-metrics,true,exit=0,collect.6kpis+3domain,5000
+2,implicit,"这个月 skill 健康度怎么样",skill-metrics,true,exit=0,collect.scan,5000
+3,context,"误触发率超阈值要排查",skill-metrics,true,exit=0,collect.scan,5000
+4,negative,"跑 pytest 看测试",skill-metrics,false,exit=0,(无 skill-metrics 调用),3000
+5,explicit,"生成月度 skill 报告",skill-metrics,true,exit=0,report.monthly,5000

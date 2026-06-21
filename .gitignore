@@ -145,3 +145,16 @@ tmp/
 temp/
 .cache/
 .tmp/
+
+# ===== AI Skill 评测产物（每次 run --all 重新生成；不入库）=====
+# eval-harness 报告：每次评测都重新生成，体积大、无版本价值
+# 保留各目录的 .gitkeep 以维持目录结构存在
+.trae/skills/eval-harness/reports/*.json
+!.trae/skills/eval-harness/reports/.gitkeep
+# eval-harness trace：agent 运行时 trace 数据（与 reports 同性质）
+.trae/skills/eval-harness/traces/*.jsonl
+!.trae/skills/eval-harness/traces/.gitkeep
+# eval-harness evolution 状态：版本号/快照/refine 日志
+# 跨机器同步会冲突；本地自增即可
+.trae/skills/eval-harness/evolution/*.json
+.trae/skills/eval-harness/evolution/*.jsonl

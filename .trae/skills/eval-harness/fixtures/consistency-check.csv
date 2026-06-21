@@ -1,0 +1,6 @@
+id,sample_type,user_query,expected_skill,expected_trigger,expected_outcome,expected_process,max_tokens
+1,explicit,"跑 consistency-check 看前后端一致性",consistency-check,true,exit=0,check.scan+4types,5000
+2,implicit,"后端改了枚举值检查有没有同步",consistency-check,true,exit=0,check.scan,4000
+3,context,"API 改完想跑个契约检查",consistency-check,true,exit=0,check.scan,5000
+4,negative,"跑 pytest 看测试",consistency-check,false,exit=0,(无 consistency-check 调用),3000
+5,explicit,"PR 合并前验证错误码同步",consistency-check,true,exit=0,check.scan,5000

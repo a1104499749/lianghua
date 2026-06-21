@@ -1,0 +1,6 @@
+id,sample_type,user_query,expected_skill,expected_trigger,expected_outcome,expected_process,max_tokens
+1,explicit,"帮我 code-review 一下这个 PR",code-review,true,exit=0,grep.scan+6categories,6000
+2,implicit,"重构完想自查 DDD 合规性",code-review,true,exit=0,grep.scan,5000
+3,context,"merge 前最后一道关卡",code-review,true,exit=0,grep.scan,5000
+4,negative,"跑 pytest 看测试",code-review,false,exit=0,(无 code-review 调用),3000
+5,explicit,"审查 DDD 依赖注入合规性",code-review,true,exit=0,grep.scan,5000

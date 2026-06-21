@@ -5,7 +5,31 @@ description: 因子系统校准验证。运行 TA-Lib vs fallback 精度测试�
 
 # 因子校准验证 (factor-validation)
 
-**目的**：确保因子系统（49 个 L1 因子）的 TA-Lib 主实现和手写 fallback 精度达标，因子注册完整。
+## 描述
+
+因子系统校准验证，确保 49 个 L1 因子的 TA-Lib 主实现和手写 fallback 精度达标，因子注册完整。
+
+**目的**：**严禁** TA-Lib 升级后未校准就上线，**必须** 保证 fallback 精度 < 1e-6。
+
+## 使用场景
+
+- 用户说"验证因子" / "因子校准" / "validate factor"
+- 新增/修改因子算法后
+- TA-Lib 版本升级后
+- 因子相关测试失败时
+
+## 指令
+
+```bash
+# 全跑 4 步验证
+python .trae/skills/factor-validation/scripts/validate.py
+
+# 只跑某步
+python .trae/skills/factor-validation/scripts/validate.py --step 1
+
+# JSON 输出
+python .trae/skills/factor-validation/scripts/validate.py --json
+```
 
 ## 何时触发
 - 用户说"验证因子" / "因子校准" / "validate factor"

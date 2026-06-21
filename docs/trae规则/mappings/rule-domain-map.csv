@@ -1,0 +1,12 @@
+rule_id,primary_domain,secondary_domains,ddd_layer,globs_pattern,verifies,enforced_by_skill,failure_severity
+00-project-overview,ALL,ALL,meta,*,see-arch-audit,arch-audit,block
+01-backend,backend,domain+infra+application+presentation,infra,backend/**/*.py,grep-futu|grep-flask|grep-set_xxx_deps,arch-audit,block
+02-frontend,frontend,presentation,presentation,"frontend/src/**/*.{ts,tsx}",grep-mui|grep-v2panels|grep-v3panels|grep-fetch,arch-audit,block
+03-api-contract,API,backend+frontend,application,"backend/presentation/**/*.py;frontend/src/**/services/*Api.ts;frontend/src/shared/types/",consistency-check,consistency-check,block
+04-git-workflow,meta,,process,*,commit-msg-regex,ci-trigger,block
+05-testing,tests,,test,"backend/tests/**/*.py;frontend/src/**/*.test.{ts,tsx}",pytest-cov>70,ci-trigger,warn
+06-logging,backend,infra,infra,backend/**/*.py,grep-fstring|grep-print|log-analyzer,log-analyzer,warn
+07-security,ALL,ALL,cross-cut,*,grep-sqlite3-domain|grep-hardcoded-secret,arch-audit,block
+08-performance,backend+frontend,infra+domain,cross-cut,"backend/**/*.py;frontend/src/**/*.{ts,tsx}",grep-talib-direct|grep-df-in-loop,ci-trigger,warn
+09-rule-evolution,meta,,meta,*,rule-evolution-trigger,arch-audit,info
+10-diary,meta,,process,*,diary-template-5-elements,conversation-diary,info

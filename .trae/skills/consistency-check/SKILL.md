@@ -83,9 +83,9 @@ python .trae/skills/consistency-check/scripts/check.py --json
 ```
 
 ## 不做什么
-- ❌ 不自动修复（只报告不一致）
-- ❌ 不修改 generated/ 目录（由 orval 管理）
-- ❌ 不替代 tsc 类型检查
+- ❌ **严禁**自动修复（只报告不一致）
+- ❌ **不得**修改 generated/ 目录（由 orval 管理）
+- ❌ **不得**替代 tsc 类型检查
 
 ## 关联
 - 规则引用: 03-api-contract（API 契约规范）

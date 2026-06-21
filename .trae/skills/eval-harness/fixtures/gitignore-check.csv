@@ -1,0 +1,6 @@
+id,sample_type,user_query,expected_skill,expected_trigger,expected_outcome,expected_process,max_tokens
+1,explicit,"跑 gitignore-check 看完整性",gitignore-check,true,exit=0,check.5types,5000
+2,implicit,"git status 有奇怪文件是不是没忽略",gitignore-check,true,exit=0,check.scan,4000
+3,context,"项目结构变了跑个 gitignore 校验",gitignore-check,true,exit=0,check.scan,5000
+4,negative,"跑 pytest 看测试",gitignore-check,false,exit=0,(无 gitignore-check 调用),3000
+5,explicit,"PR 涉及 gitignore 修改前自查",gitignore-check,true,exit=0,check.scan,5000

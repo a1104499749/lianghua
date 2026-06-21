@@ -5,7 +5,31 @@ description: DDD 架构感知的代码审查清单。检查依赖注入合规性
 
 # 代码审查 (code-review)
 
-**目的**：每次重大改动后，按 DDD 分层 + 项目硬约束进行系统化审查，避免遗漏关键违规。
+## 描述
+
+DDD 架构感知的代码审查清单，覆盖 6 大类合规性检查（依赖注入 / 跨领域调用 / 测试覆盖 / 错误码同步 / 前后端类型对齐 / 文件质量）。
+
+**目的**：每次重大改动后，按 DDD 分层 + 项目硬约束进行系统化审查，**严禁**遗漏关键违规。
+
+## 使用场景
+
+- 用户说"代码审查" / "review" / "帮我看看这个 PR"
+- 完成一次重大重构后
+- PR 合并前的最后一道关卡
+- 配合 ci-trigger 使用（ci-trigger 跑自动化检查，本 skill 做逻辑审查）
+
+## 指令
+
+```bash
+# 全跑 6 大类审查
+python .trae/skills/code-review/scripts/review.py
+
+# 只跑某类（按需）
+python .trae/skills/code-review/scripts/review.py --category A
+
+# JSON 输出（CI 友好）
+python .trae/skills/code-review/scripts/review.py --json
+```
 
 ## 何时触发
 - 用户说"代码审查" / "review" / "帮我看看这个 PR"
@@ -68,11 +92,15 @@ grep -rn "from domains.risk" backend/domains/
 2. 是否有死代码（vulture 扫描）
 3. 是否有 TODO/FIXME 未处理
 
+> **微调记录（2026-06-21）**：vulture 扫描与项目规范"不跑 vulture（CI 也不跑）"存在内部矛盾。
+> 修正方案：F.2 改为软警告（手动 `python -m vulture` 可选），不纳入自动化 review 必跑项。
+> 真正死代码由 ci-trigger 的 lint 步骤覆盖（只在 dev 模式开启）。
+
 检测命令:
 ```bash
 # 单文件行数
 find backend/ frontend/src/ -name "*.py" -o -name "*.ts" -o -name "*.tsx" | xargs wc -l | sort -rn | head -20
-# 死代码
+# 死代码（可选，本地手动跑，CI 不跑）
 python -m vulture backend/ --min-confidence 80
 ```
 

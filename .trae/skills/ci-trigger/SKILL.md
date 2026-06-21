@@ -5,7 +5,33 @@ description: 本地一键复跑 CI 流水线。包含 vitest + tsc --noEmit + vi
 
 # CI 触发（本地复跑）(ci-trigger)
 
-**目的**：在 commit 之前**本地**复跑 CI，省去 push→等待→修复→再 push 的循环。完全镜像 `.gitlab-ci.yml` 5 个 job。
+## 描述
+
+本地一键复跑 CI，**严禁** push 后才发现红。完全镜像 `.gitlab-ci.yml` 5 个 job，**必须** 在 commit 之前先本地通过。
+
+## 使用场景
+
+- 改完代码准备 commit
+- PR 之前自查
+- 排查"远端红本地绿"问题
+- `@scene#18:"Skill 开发"` 主动调用
+
+## 指令
+
+```bash
+# 一键全跑
+python .trae/skills/ci-trigger/scripts/run.py
+
+# JSON 输出（CI 友好）
+python .trae/skills/ci-trigger/scripts/run.py --json
+```
+
+## 何时触发
+
+- 改完代码准备 commit
+- PR 之前自查
+- 排查"远端红本地绿"问题
+- `@scene#18:"Skill 开发"` 主动调用
 
 ## 何时触发
 

@@ -1,0 +1,6 @@
+id,sample_type,user_query,expected_skill,expected_trigger,expected_outcome,expected_process,max_tokens
+1,explicit,"用 arch-audit 扫一下代码",arch-audit,true,exit=0,grep.scan+11checks,6000
+2,implicit,"检查项目 11 条架构约束",arch-audit,true,exit=0,grep.scan,6000
+3,context,"重构完想跑个合规检查",arch-audit,true,exit=0,grep.scan,6000
+4,negative,"跑 pytest 看测试",arch-audit,false,exit=0,(无 arch-audit 调用),3000
+5,explicit,"merge 前要 arch-audit",arch-audit,true,exit=0,grep.scan,6000

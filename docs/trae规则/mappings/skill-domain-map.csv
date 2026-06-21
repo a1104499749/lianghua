@@ -1,0 +1,11 @@
+skill_name,primary_domain,secondary_domains,ddd_layer,trigger_keywords,fixture_count
+arch-audit,ALL,domain+infra+application+presentation,meta,11条约束|架构|合规|refactor前|merge前|改backend前,0
+ci-trigger,ALL,,meta,跑CI|本地复跑|vitest|tsc|vite build|pytest|vulture|提交前,0
+code-review,ALL,,process,代码审查|review|合并前|自查|pr|重要变更,0
+consistency-check,API,domain+presentation,application,前后端一致性|错误码|契约|api改了|新加endpoint,0
+conversation-diary,meta,,process,完成开发任务|写日记|记录|bug修复后|重构后,0
+factor-validation,factor,,domain,因子校准|TA-Lib|fallback|因子健康|加新因子,0
+futuapi-copylint,market_data,,infra,futu|SDK|升级|拷贝可行性|复用opend,0
+gitignore-check,ALL,,meta,.gitignore|新增目录|敏感文件泄漏|build产物|环境文件,0
+openapi-sync,API,frontend+domain,presentation,后端改API|前后端契约|同步|orval,0
+log-analyzer,ALL,,meta-ops,日志分析|错误|Traceback|RuntimeError|崩溃|warning异常,0

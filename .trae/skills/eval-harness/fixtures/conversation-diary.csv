@@ -1,0 +1,5 @@
+id,sample_type,user_query,expected_skill,expected_trigger,expected_outcome,expected_process,max_tokens
+1,explicit,"写对话日记记录这次改动",conversation-diary,true,exit=0,write+commit,3000
+2,implicit,"完成 bug 修复后记录",conversation-diary,true,exit=0,write+commit,3000
+3,context,"重构了 factor 域",conversation-diary,true,exit=0,write+commit,3500
+4,negative,"帮我查个 SQL",conversation-diary,false,exit=0,(无 diary 调用),2000
