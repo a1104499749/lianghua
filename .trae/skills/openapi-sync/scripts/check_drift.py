@@ -37,9 +37,17 @@ def check(root: Path, openapi_path: Path) -> dict:
     gen_files = list(gen_dir.rglob("*.ts")) if gen_dir.exists() else []
 
     # A. schema 一致性
-    schema_file = gen_dir / "schema.ts"
-    a_pass = schema_file.exists() and len(gen_files) > 0
-    a_detail = "schema.ts 存在" if a_pass else "generated/ 缺失或空"
+    # v2.8 修复：兼容多种 orval 输出命名（schema.ts / *.schemas.ts / lianghuaQuantAPI.ts）
+    schema_candidates = [
+        gen_dir / "schema.ts",
+        gen_dir / "schemas.ts",
+    ]
+    has_schema = any(p.exists() for p in schema_candidates)
+    # orval 7.x 默认输出 *.schemas.ts (复数) + *.ts
+    has_schemas_suffix = any(p.name.endswith(".schemas.ts") for p in gen_files)
+    has_main_api = any(p.name in {"lianghuaQuantAPI.ts", "api.ts", "index.ts"} for p in gen_files)
+    a_pass = (has_schema or has_schemas_suffix) and (len(gen_files) > 0) and (has_schemas_suffix or has_main_api)
+    a_detail = "schema + api.ts 存在" if a_pass else "generated/ 缺失或空"
 
     # B. 后端有 endpoint，generated 没生成
     missing_hooks: list[str] = []
@@ -119,32 +127,32 @@ def main() -> int:
         print("━" * 40)
 
         a = result.get("A", {})
-        mark_a = f"{GREEN}✅{RESET}" if a.get("pass") else f"{RED}❌{RESET}"
+        mark_a = f"{GREEN}[OK]{RESET}" if a.get("pass") else f"{RED}[FAIL]{RESET}"
         print(f"{mark_a} A. schema ↔ generated 一致       ({a.get('detail', 'N/A')})")
 
         missing = result.get("B", [])
         if missing:
-            print(f"{RED}❌{RESET} B. 后端 {len(missing)} endpoint 未生成 hooks")
+            print(f"{RED}[FAIL]{RESET} B. 后端 {len(missing)} endpoint 未生成 hooks")
             for h in missing[:10]:
                 print(f"       缺失: {h}")
         else:
-            print(f"{GREEN}✅{RESET} B. 所有 endpoint 都有对应 hook")
+            print(f"{GREEN}[OK]{RESET} B. 所有 endpoint 都有对应 hook")
 
         unused = result.get("C", [])
         if unused:
-            print(f"{YELLOW}🟡{RESET} C. {len(unused)} hooks 未被引用（保留）")
+            print(f"{YELLOW}[WARN]{RESET} C. {len(unused)} hooks 未被引用（保留）")
             for h in unused[:5]:
                 print(f"       - {h}")
         else:
-            print(f"{GREEN}✅{RESET} C. 所有 hook 都被引用")
+            print(f"{GREEN}[OK]{RESET} C. 所有 hook 都被引用")
 
         bad = result.get("D", [])
         if bad:
-            print(f"{RED}❌{RESET} D. 前端调了 {len(bad)} 不存在 endpoint")
+            print(f"{RED}[FAIL]{RESET} D. 前端调了 {len(bad)} 不存在 endpoint")
             for b in bad[:5]:
                 print(f"       - {b}")
         else:
-            print(f"{GREEN}✅{RESET} D. 前端无对不存在 endpoint 的调用")
+            print(f"{GREEN}[OK]{RESET} D. 前端无对不存在 endpoint 的调用")
 
         print("━" * 40)
         block = (not a.get("pass")) or len(missing) > 0 or len(bad) > 0

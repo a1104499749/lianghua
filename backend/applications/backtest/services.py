@@ -1,11 +1,16 @@
 """
-backtest 应用服务（v2.7 DDD applications/backtest/services.py）
+backtest 应用服务（v2.8 DDD applications/backtest/services.py）
+
+v2.8 变更：
+- run_multi_strategy 从 domains/backtest/services.py 编排层下移（消除 strategy.registry 跨域 import 违规）
+- 详见 docs/trae规则/reports/fix-report-2026-06-22.md
 
 v2 plan §3 / ADR-005: 跨领域（backtest + 风险评估）才用 application 编排。
 - 回测主体：domains/backtest/BacktestEngine
 - 基准对比：domains/backtest/BenchmarkComparator
 - PnL 报告：domains/backtest/PnLReportGenerator
 - 风险指标：application 层显式调用 risk 应用服务（不直接耦合 domains.risk）
+- 跨策略对比：v2.8 下沉到 application 层（依赖 strategy.registry 跨域）
 
 v2.7 修复：
 - 不再调用 strategy.backtest()（BaseStrategy 无此方法）
@@ -135,10 +140,83 @@ class BacktestApplicationService:
         initial_capital: float = 1_000_000,
         execution: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """跨策略对比"""
+        """跨策略基准对比（v2.8 DDD: 编排层下移到 application）
+
+        原位于 domains/backtest/services.py:420，依赖 strategy.registry
+        违反 00-project-overview.md 全局硬约束 #4（domain service 不可跨领域直接调用）。
+        v2.8 修复：编排逻辑全部下沉到 application 层。
+
+        Args:
+            df: K 线数据
+            strategy_specs: 策略规格列表 [{"name": "ma_cross", "params": {...}}, ...]
+            code: 股票代码
+            kline_type: K 线周期
+            initial_capital: 初始资金
+            execution: 成交模式
+
+        Returns:
+            {
+                "code": str,
+                "kline_type": str,
+                "results": List[Dict],   # 每个策略的回测结果
+                "comparison": pd.DataFrame,  # 横向对比表
+                "best_strategy": str,    # 按 total_return 选最优
+                "errors": List[Dict],    # 失败原因
+            }
+        """
         if self.engine.initial_capital != initial_capital:
             self.engine.initial_capital = initial_capital
-        return self.engine.run_multi_strategy(
-            df, strategy_specs, code=code,
-            kline_type=kline_type, execution=execution,
-        )
+
+        results: List[Dict[str, Any]] = []
+        errors: List[Dict[str, str]] = []
+
+        for spec in strategy_specs:
+            name = spec.get("name")
+            params = spec.get("params") or {}
+            if not name:
+                errors.append({"name": "<empty>", "error": "策略名不能为空"})
+                continue
+            try:
+                strategy = registry.create(name, params)
+            except Exception as e:
+                errors.append({"name": name, "error": f"创建策略失败: {e}"})
+                continue
+            try:
+                bt = self.engine.run(
+                    df=df, strategy=strategy, code=code,
+                    strategy_name=name, kline_type=kline_type,
+                    execution=execution,
+                )
+                result = {
+                    "strategy": name,
+                    "code": code,
+                    "kline_type": kline_type,
+                    "params": params,
+                    "total_return": bt.total_return,
+                    "max_drawdown": bt.max_drawdown,
+                    "sharpe_ratio": bt.sharpe_ratio,
+                    "win_rate": bt.win_rate,
+                    "total_trades": bt.total_trades,
+                    "win_trades": bt.win_trades,
+                    "final_capital": bt.final_capital,
+                    "execution_mode": bt.metrics.get("execution_mode", ""),
+                }
+                results.append(result)
+            except Exception as e:
+                errors.append({"name": name, "error": f"回测执行失败: {e}"})
+
+        comparison_df = self.engine.compare_strategies(results) if results else pd.DataFrame()
+        best = None
+        if results:
+            best = max(results, key=lambda r: r.get("total_return", float("-inf")))
+            best = best.get("strategy") or best.get("name")
+
+        return {
+            "code": code,
+            "kline_type": kline_type,
+            "results": results,
+            "comparison": comparison_df,
+            "best_strategy": best,
+            "errors": errors,
+        }
+

@@ -69,10 +69,14 @@ def run_skill_script(skill: str, query: str) -> dict[str, Any]:
         }
     main = scripts[0]
     try:
+        # 关键：强制 encoding="utf-8" + errors="replace"，
+        # 避免 PowerShell 默认 GBK 解码 skill 脚本的 UTF-8 输出时报 UnicodeDecodeError
         proc = subprocess.run(
             ["python", str(main), "--query", query],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=10,
         )
         # arg parser 报错 → 视为协议不兼容，dry-run

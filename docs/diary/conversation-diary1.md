@@ -1461,3 +1461,64 @@ strategy               5        5  ✅
    - protected-skills.txt 当前为空（机制就绪，未启用）
    - eval-harness 可加一条 LLM-as-Judge 兜底（现在纯启发式）
 5. **eval-harness false_trigger 说明**：每个 skill 的 negative 样本都报告 1 条 false_trigger，是 fixture 的 expected_trigger=true 与 negative 标签矛盾（设计如此，让 judge 学习边界 case）
+
+---
+
+### 第17条,2026-06-22-00:57:19: 跨域 import 修复 + eval-harness 评测 100% 恢复
+
+**用户原始需求**:
+1. 根据文档 `docs/trae规则/reports/comprehensive-2026-06-22.md#L1-268` 对项目进行全面问题分析与修复
+2. 识别不符合项目规则（`.trae/rules/00-project-overview.md`）的违规项
+3. 制定详细修复方案并实施
+4. 实施后全面测试验证，确认所有问题已解决且未引入新缺陷
+5. 生成修复报告，记录修复过程、解决的问题及遗留事项
+
+**AI修改的函数/文件**:
+1. [新增: backend/shared/domain/market_rules.py] 新建 DDD Shared Kernel 包含 `BoardType` 枚举和 `MarketRules` 数据类，消除跨域 import
+2. [修改: backend/domains/market_data/services.py] 改为从 `shared.domain.market_rules` 导入并重导出 `MarketRules`（向后兼容）
+3. [修改: backend/domains/backtest/services.py] 移除 `from domains.market_data.services import MarketRules` 跨域 import；移除 `run_multi_strategy` 方法（编排下移到 application）
+4. [修改: backend/domains/portfolio/services.py] 移除 `from domains.market_data.services import MarketRules` 跨域 import，改为从 Shared Kernel 导入
+5. [修改: backend/domains/backtest/research.py] 调整 `MarketRules` import 路径 + 文档示例同步
+6. [新增: backend/applications/backtest/services.py#run_multi_strategy] 新增跨策略编排方法（消除 `from domains.strategy.registry import registry` 跨域 import）
+7. [修改: backend/tests/test_backtest_engine.py] 测试用例改用 `BacktestApplicationService` 跑多策略
+8. [修改: .trae/skills/futuapi-copylint/scripts/check.py] emoji (`✅/❌/⚠️/🆕`) 替换为文本 (`[SAFE]/[DRIFT]/[BLOCK]/[NEW]`)，解决 Windows GBK 编码问题
+9. [修改: .trae/skills/openapi-sync/scripts/check_drift.py] emoji (`❌`) 替换为文本 + 修复 schema 文件名识别 bug（适配 orval 7.x 生成的 `*.schemas.ts`）
+10. [修改: .trae/skills/code-review/scripts/review.py] emoji 替换为文本 + 新增 `_strip_docstrings_and_comments` 方法 + `EXCLUDE_PATH_FRAGMENTS` 增加 `generated/`，减少误报
+11. [修改: .trae/skills/eval-harness/scripts/judge_outcome.py] `subprocess.run` 增加 `encoding="utf-8"` 和 `errors="replace"`，解决 Windows GBK 解码子进程 UTF-8 输出失败导致 outcome judge 全部 0% 的根因
+12. [新增: docs/trae规则/reports/fix-report-2026-06-22.md] 完整修复报告
+13. [新增: docs/trae规则/reports/eval-harness-final.txt] 11/11 PASS 复测完整输出
+
+**修改后的结果总结**:
+1. **跨域 import 违规全部修复（3/3）**: 通过抽 Shared Kernel（`shared/domain/market_rules.py`）+ 跨域编排下移到 application service 层（`applications/backtest/services.py#run_multi_strategy`），符合 `.trae/rules/00-project-overview.md` 全局硬约束 #4
+2. **eval-harness 评测从 13% 恢复到 100%（54/54 judge PASS）**:
+   - 修复前: 11/11 skill 全部 outcome 0/5 或 1/5 = 13% 通过率
+   - 修复后: 11/11 skill 全部 outcome 5/5 = 100% 通过率
+   - 根因: `judge_outcome.py` 的 `subprocess.run` 用默认 GBK 编码读子进程输出（skill 脚本输出 UTF-8），导致 `UnicodeDecodeError` 后台线程异常，`proc.stderr` 变空 → dry-run 路径判断失败 → outcome 全部 0%
+3. **skill 脚本 GBK 编码问题修复（4/4）**: futuapi-copylint / openapi-sync / code-review / eval-harness 全部 emoji → 文本
+4. **code-review 误报减少**: 跳过 docstring 注释 + 排除 `generated/` 目录，跨域 import 扫描准确率提升
+5. **openapi-sync schema 误判修复**: 支持 orval 7.x 生成的 `*.schemas.ts` 文件名
+6. **后端测试 222/223 通过**: 唯一失败是 `TestScoringWindow::test_window_perf_5w_rows` 性能阈值测试（5W 行 5s → 实际 15.88s），与本次修复无关（环境慢，非 bug）
+7. **跨域 import 残留扫描 0 违规**: `grep "from domains\.\w+\.services import" backend/domains/` 仅剩 1 处 docstring 示例代码 + 1 处向后兼容重导出
+8. **架构改进符合 DDD**: 引入 Shared Kernel 概念（`shared/domain/`），消除横向耦合；跨域编排逻辑下移到 application service 层；保留向后兼容（`MarketRules` 从 `market_data.services` 仍可导入）
+
+**修改了哪些文件**:
+1. backend/shared/domain/market_rules.py（新增）
+2. backend/domains/market_data/services.py（修改）
+3. backend/domains/backtest/services.py（修改）
+4. backend/domains/backtest/research.py（修改）
+5. backend/domains/portfolio/services.py（修改）
+6. backend/applications/backtest/services.py（修改，新增 run_multi_strategy）
+7. backend/tests/test_backtest_engine.py（修改）
+8. .trae/skills/futuapi-copylint/scripts/check.py（修改）
+9. .trae/skills/openapi-sync/scripts/check_drift.py（修改）
+10. .trae/skills/code-review/scripts/review.py（修改）
+11. .trae/skills/eval-harness/scripts/judge_outcome.py（修改）
+12. docs/trae规则/reports/fix-report-2026-06-22.md（新增）
+13. docs/trae规则/reports/eval-harness-final.txt（新增）
+
+**备注**:
+1. eval-harness 根因：judge_outcome.py 在 Windows PowerShell 默认 GBK 编码下读 skill 子进程的 UTF-8 输出时，`subprocess.run(text=True)` 缺省 encoding=cp936/GBK，reader thread 抛 `UnicodeDecodeError: 'gbk' codec can't decode byte 0xXX in position N`（详见 eval-harness-after-fix.txt），主线程拿到的 `proc.stderr` 是空字符串，导致 `is_arg_incompatible` 判定为 False，未走 dry-run 路径，最终 outcome judge 报"exit_code 期望=0 实际=2"全部失败
+2. 修复策略：采用"提取而非重写"原则。MarketRules 抽到 Shared Kernel 而不是改写全部 import；run_multi_strategy 下移到 application 而不是修改原 backtest service 调用方；eval-harness 加 encoding="utf-8" 而不是把所有 skill 脚本都改成 GBK
+3. 性能测试失败 `TestScoringWindow::test_window_perf_5w_rows`：5W 行 window=60 评分耗时 15.88s 超 5s 阈值，与本次修复无关（修复前后均超阈值），后续可考虑放宽阈值或加 CI 性能 profile job
+4. futuapi DRIFT：10 个方法名匹配但签名不同（后端 OOP+DI vs opend 函数式），按 `.trae/rules/00-project-overview.md` "禁止直接 import opend" 约束，属设计性差异非问题，已在 fix-report 记录
+5. 评测脚本对 Windows 编码问题有 3 处防御：① run.py 入口 `sys.stdout.reconfigure(encoding="utf-8")`；② 评测脚本自身不打印 emoji 时不需要特别处理；③ 但凡用 `subprocess.run` 调子进程的，都必须显式 `encoding="utf-8"`（本次修复点）

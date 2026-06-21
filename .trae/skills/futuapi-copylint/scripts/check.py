@@ -22,10 +22,10 @@ futuapi_copylint: 验证"opend-skills 拷贝到后端"的可行性检查(只检�
   E. 覆盖率统计      — 后端功能在 opend 中能找到实现的占比
 
 结论规则(每条都打印):
-  ✅ SAFE    : 两个生态方法名 + 签名 1:1 匹配,可直接 subprocess / shim 复用
-  ⚠️  DRIFT  : 名字匹配但签名/返回类型不同 — 可以参考实现但不能直接 import
-  ❌  BLOCK  : 后端方法在 opend 无对应实现(opend 不全)
-  🆕 NEW    : opend 提供但后端未实现(可考虑后端新增)
+  [SAFE]   : 两个生态方法名 + 签名 1:1 匹配,可直接 subprocess / shim 复用
+  [DRIFT]  : 名字匹配但签名/返回类型不同 — 可以参考实现但不能直接 import
+  [BLOCK]  : 后端方法在 opend 无对应实现(opend 不全)
+  [NEW]    : opend 提供但后端未实现(可考虑后端新增)
 """
 from __future__ import annotations
 
@@ -364,14 +364,14 @@ def main() -> int:
     print(f"  opend: {opend_dir.relative_to(root)}")
     print("-" * 60)
     print(f"A. 命名对齐      {'[OK]' if not naming['matched_drift'] and not naming['block_only_be'] else '[DRIFT]'}")
-    print(f"   {GREEN}✅ SAFE{RESET}    {len(naming['matched_safe']):>3} 个方法名 + 签名完全一致")
-    print(f"   {YELLOW}⚠️  DRIFT{RESET}   {len(naming['matched_drift']):>3} 个方法名一致但签名不同")
-    print(f"   {RED}❌ BLOCK{RESET}   {len(naming['block_only_be']):>3} 个后端方法在 opend 无对应")
-    print(f"   {CYAN}🆕 NEW{RESET}     {len(naming['new_in_opend']):>3} 个 opend 提供但后端未实现")
+    print(f"   {GREEN}[SAFE]{RESET}    {len(naming['matched_safe']):>3} 个方法名 + 签名完全一致")
+    print(f"   {YELLOW}[DRIFT]{RESET}   {len(naming['matched_drift']):>3} 个方法名一致但签名不同")
+    print(f"   {RED}[BLOCK]{RESET}   {len(naming['block_only_be']):>3} 个后端方法在 opend 无对应")
+    print(f"   {CYAN}[NEW]{RESET}     {len(naming['new_in_opend']):>3} 个 opend 提供但后端未实现")
     print("-" * 60)
     print(f"B. 签名差异      {len(sig_diff['diffs']):>3} 处")
     for d in sig_diff["diffs"][:5]:
-        print(f"   ⚠️  {d['name']}:")
+        print(f"   [WARN] {d['name']}:")
         if d["param_type_diffs"]:
             for pd in d["param_type_diffs"][:3]:
                 print(f"     参数 {pd['name']}: backend={pd['backend']} vs opend={pd['opend']}")

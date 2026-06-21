@@ -20,13 +20,14 @@ vectorbt 向量化回测筛选器 - 研究阶段参数快速扫描
     result = screener.scan_ma_parameters(kline_df, fast_range=range(5,31,5), slow_range=range(20,121,10))
     top10 = result["top_n"]
 
-    # 然后交给 BacktestEngine 精细回测
-    from domains.backtest.services import BacktestEngine
+    # v2.8: 跨策略编排用 application service（消除跨域 import 违规）
+    from applications.backtest.services import BacktestApplicationService
     from domains.strategy.strategies.ma_strategy import MACrossStrategy
-    engine = BacktestEngine()
+    from domains.backtest.services import BacktestEngine
+    app = BacktestApplicationService(engine=BacktestEngine())
     for params in top10:
         strategy = MACrossStrategy(params={"fast": params["fast"], "slow": params["slow"]})
-        bt = engine.run_strategy(df=kline_df, strategy=strategy, code="SH.601138")
+        bt = app.engine.run_strategy(df=kline_df, strategy=strategy, code="SH.601138")
 """
 import logging
 from typing import Dict, List, Optional, Tuple
@@ -36,7 +37,8 @@ import pandas as pd
 
 # v2.7 B-001: 统一从 MarketRules / TransactionCostModel 派生成本参数，
 # 不再使用硬编码常量（原 A_SHARE_COMMISSION / A_SHARE_SLIPPAGE / A_SHARE_STAMP_TAX）
-from domains.market_data.services import MarketRules
+# v2.8: MarketRules 改从 shared kernel 导入（消除跨域 import 违规）
+from shared.domain.market_rules import MarketRules
 from domains.backtest.slippage import SlippageConfig
 
 logger = logging.getLogger(__name__)

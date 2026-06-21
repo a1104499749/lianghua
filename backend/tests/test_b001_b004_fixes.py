@@ -66,7 +66,8 @@ class TestB001HardcodedCostRemoved:
     def test_derived_rates_match_market_rules(self):
         """验证派生费率与 MarketRules 一致"""
         from domains.backtest.research import _VBT_FEES, _VBT_SLIPPAGE
-        from domains.market_data.services import MarketRules
+        # v2.8: MarketRules 统一从 shared kernel 导入
+        from shared.domain.market_rules import MarketRules
         from domains.backtest.slippage import SlippageConfig
 
         expected_fees = (
@@ -84,7 +85,8 @@ class TestB001HardcodedCostRemoved:
     def test_fallback_uses_market_rules_calc(self):
         """验证 fallback 扫描器使用 MarketRules.calc_buy_cost/calc_sell_cost"""
         from domains.backtest.research import VectorBTScreener
-        from domains.market_data.services import MarketRules
+        # v2.8: MarketRules 统一从 shared kernel 导入
+        from shared.domain.market_rules import MarketRules
 
         # 构造简单 K 线数据
         np.random.seed(42)
@@ -425,7 +427,8 @@ class TestIntegrationEndToEnd:
     def test_backtest_with_benchmark_and_costs(self):
         """集成测试：回测 + 基准对比 + MarketRules 成本"""
         from domains.backtest.benchmark import BenchmarkComparator
-        from domains.market_data.services import MarketRules
+        # v2.8: MarketRules 统一从 shared kernel 导入
+        from shared.domain.market_rules import MarketRules
 
         # 构造策略和基准收益序列
         np.random.seed(42)
@@ -455,7 +458,8 @@ class TestIntegrationEndToEnd:
 
     def test_market_rules_cost_consistency(self):
         """集成测试：MarketRules 成本计算一致性"""
-        from domains.market_data.services import MarketRules
+        # v2.8: MarketRules 统一从 shared kernel 导入
+        from shared.domain.market_rules import MarketRules
 
         price = 10.0
         shares = 1000

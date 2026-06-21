@@ -58,19 +58,73 @@ def check_a_dependencies(root: Path) -> dict:
 
 
 def check_b_cross_domain(root: Path) -> dict:
-    """B. 跨领域调用合规性。"""
+    """B. 跨领域调用合规性。
+
+    v2.8 增强：扫描域下所有 .py 文件（不仅 services.py），覆盖 research.py 等
+    可能含跨域 import 的辅助模块。详见 docs/trae规则/reports/fix-report-2026-06-22.md。
+    """
     violations: list[str] = []
     domains_dir = root / "backend" / "domains"
     if not domains_dir.exists():
         return {"category": "B", "status": "SKIP", "reason": "domains 不存在", "violations": []}
 
-    # 检测 domain service 跨领域调用
-    for f in domains_dir.rglob("services.py"):
+    # v2.8: 扫描域下所有 .py 模块（不仅是 services.py）
+    EXCLUDE_PATTERNS = {"__pycache__", ".venv", "node_modules"}
+    cross_domain_pattern = re.compile(r"from\s+domains\.(\w+)")
+
+    def _strip_docstrings_and_comments(lines: list[str]) -> list[tuple[int, str]]:
+        """v2.8: 去除 docstring 和注释行，返回 (行号, 真实代码行) 列表。
+        docstring/注释里的 from domains.X 是示例，不算违规。
+        """
+        result = []
+        in_docstring = False
+        docstring_delim = None
+        for i, line in enumerate(lines, 1):
+            stripped = line.strip()
+            # 进入 docstring
+            if not in_docstring and (stripped.startswith('"""') or stripped.startswith("'''")):
+                delim = stripped[:3]
+                # 单行 docstring
+                if stripped.count(delim) >= 2:
+                    continue  # 单行 docstring 整行跳过
+                in_docstring = True
+                docstring_delim = delim
+                continue
+            # 退出 docstring
+            if in_docstring:
+                if docstring_delim in line:
+                    in_docstring = False
+                    docstring_delim = None
+                continue
+            # 跳过纯注释行
+            if stripped.startswith("#"):
+                continue
+            result.append((i, line))
+        return result
+
+    for f in domains_dir.rglob("*.py"):
+        if any(part in f.parts for part in EXCLUDE_PATTERNS):
+            continue
         own_domain = f.parent.name
-        for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-            m = re.search(r"from domains\.(\w+)", line)
+        # 顶层 __init__.py 用文件名归属
+        if f.name == "__init__.py":
+            # 跳过 __init__.py 的 re-export 场景（如 domains.market_data 重导出 MarketRules）
+            # v2.8: 仍扫，但 violations 中标 [RE-EXPORT] 让 reviewer 判断
+            own_domain = own_domain  # 保持自身域
+        try:
+            content = f.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+
+        # v2.8: 去除 docstring + 注释行，只扫真实代码
+        code_lines = _strip_docstrings_and_comments(content.splitlines())
+        for i, line in code_lines:
+            m = cross_domain_pattern.search(line)
             if m and m.group(1) != own_domain:
-                violations.append(f"{f}:{i}: {m.group(1)} ← {own_domain} services 跨域 import")
+                tag = ""
+                if f.name == "__init__.py" and "import" in line and "MarketRules" in line:
+                    tag = " [RE-EXPORT BACKWARD-COMPAT]"
+                violations.append(f"{f}:{i}: {m.group(1)} → {own_domain} 跨域 import{tag}")
 
     return {
         "category": "B. 跨领域调用合规性",
@@ -129,11 +183,19 @@ def check_f_file_quality(root: Path) -> dict:
     """F. 文件质量（行数 + 死代码软警告）。"""
     issues: list[str] = []
     big_files: list[str] = []
+    # v2.8: 排除 .venv / __pycache__ / node_modules / tests stubs / 自动生成文件
+    EXCLUDE_DIRS = {".venv", "__pycache__", "node_modules", ".git", "dist", "build"}
+    EXCLUDE_PATH_FRAGMENTS = ("/generated/", "\\generated\\", "openapi-spec.json")
     for sub in ["backend", "frontend/src"]:
         d = root / sub
         if not d.exists():
             continue
         for f in d.rglob("*"):
+            if any(part in EXCLUDE_DIRS for part in f.parts):
+                continue
+            f_str = str(f)
+            if any(frag in f_str for frag in EXCLUDE_PATH_FRAGMENTS):
+                continue
             if f.is_file() and f.suffix in {".py", ".ts", ".tsx"}:
                 try:
                     n = sum(1 for _ in f.open(encoding="utf-8", errors="ignore"))
@@ -148,7 +210,7 @@ def check_f_file_quality(root: Path) -> dict:
     return {
         "category": "F. 文件质量",
         "status": "WARN" if big_files else "PASS",
-        "note": f"超大文件（>1000 行）: {len(big_files)}（vulture 软警告，CI 不跑）",
+        "note": f"超大文件（>1000 行）: {len(big_files)}（已排除 .venv/__pycache__/node_modules/orval generated）",
         "violations": issues,
     }
 
@@ -177,8 +239,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(results, ensure_ascii=False, indent=2))
     else:
         for r in results:
-            status_emoji = {"PASS": "✅", "FAIL": "❌", "WARN": "⚠️", "SKIP": "⏭️"}.get(r["status"], "?")
-            print(f"{status_emoji} {r['category']:<30} {r['status']}")
+            status_mark = {"PASS": "[OK]", "FAIL": "[FAIL]", "WARN": "[WARN]", "SKIP": "[SKIP]"}.get(r["status"], "?")
+            print(f"{status_mark} {r['category']:<30} {r['status']}")
             if r.get("note"):
                 print(f"     {r['note']}")
             for v in r.get("violations", [])[:5]:

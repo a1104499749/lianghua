@@ -1,5 +1,8 @@
 """
-portfolio 边界上下文 - 撮合引擎（v2.7 DDD domains/portfolio/services.py）
+portfolio 边界上下文 - 撮合引擎（v2.8 DDD domains/portfolio/services.py）
+
+v2.8: 跨域 MarketRules 导入改为从 shared.domain.market_rules 引入（Shared Kernel）。
+       详见 docs/trae规则/reports/fix-report-2026-06-22.md
 
 核心服务：
 - MatchingEngine: 撮合引擎（限价/市价/T+1）
@@ -18,7 +21,8 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import pandas as pd
 
-from domains.market_data.services import MarketRules
+# v2.8: 跨域 MarketRules 改从 shared kernel 导入（消除 00-project-overview 硬约束 #4 违规）
+from shared.domain.market_rules import MarketRules
 from .entities import (
     Cash, Order, OrderSide, OrderStatus, OrderType,
     Position, Trade,

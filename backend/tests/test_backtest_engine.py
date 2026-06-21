@@ -293,18 +293,21 @@ class TestApplicationService(unittest.TestCase):
 
 
 class TestMultiStrategy(unittest.TestCase):
-    """[5/7] 多策略对比"""
+    """[5/7] 多策略对比（v2.8 DDD：run_multi_strategy 已从 domain 移到 application）"""
 
     def test_run_multi_strategy(self):
         """多策略对比可运行"""
         df = _build_daily_kline(100)
+        # v2.8: run_multi_strategy 编排层下移到 application，测试改用 BacktestApplicationService
+        from applications.backtest.services import BacktestApplicationService
         from domains.backtest.services import BacktestEngine
         engine = BacktestEngine()
+        app = BacktestApplicationService(engine=engine)
         specs = [
             {"name": "ma_cross", "params": {"fast": 5, "slow": 20, "volume_confirm": False}},
             {"name": "ma_cross", "params": {"fast": 10, "slow": 30, "volume_confirm": False}},
         ]
-        result = engine.run_multi_strategy(df, specs, code="SZ.000725", kline_type="K_DAY")
+        result = app.run_multi_strategy(df, specs, code="SZ.000725", kline_type="K_DAY")
         self.assertEqual(result["code"], "SZ.000725")
         self.assertEqual(len(result["results"]), 2)
         self.assertEqual(len(result["errors"]), 0)
@@ -315,22 +318,28 @@ class TestMultiStrategy(unittest.TestCase):
     def test_multi_strategy_with_1min(self):
         """1min 多策略对比"""
         df = _build_1min_kline(500)
+        # v2.8: 用 BacktestApplicationService
+        from applications.backtest.services import BacktestApplicationService
         from domains.backtest.services import BacktestEngine
         engine = BacktestEngine()
+        app = BacktestApplicationService(engine=engine)
         specs = [
             {"name": "ma_cross", "params": {"fast": 5, "slow": 20, "volume_confirm": False}},
         ]
-        result = engine.run_multi_strategy(df, specs, code="SZ.000725", kline_type="K_1M")
+        result = app.run_multi_strategy(df, specs, code="SZ.000725", kline_type="K_1M")
         self.assertEqual(len(result["results"]), 1)
         self.assertEqual(result["results"][0]["execution_mode"], "T+0")
 
     def test_multi_strategy_invalid_name(self):
         """无效策略名进入 errors"""
         df = _build_daily_kline(100)
+        # v2.8: 用 BacktestApplicationService
+        from applications.backtest.services import BacktestApplicationService
         from domains.backtest.services import BacktestEngine
         engine = BacktestEngine()
+        app = BacktestApplicationService(engine=engine)
         specs = [{"name": "nonexistent_strategy", "params": {}}]
-        result = engine.run_multi_strategy(df, specs, code="SZ.000725")
+        result = app.run_multi_strategy(df, specs, code="SZ.000725")
         self.assertEqual(len(result["results"]), 0)
         self.assertEqual(len(result["errors"]), 1)
         self.assertIn("error", result["errors"][0])

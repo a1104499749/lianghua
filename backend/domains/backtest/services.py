@@ -1,5 +1,10 @@
 """
-回测领域服务（v2.7 DDD domains/backtest/services.py）
+回测领域服务（v2.8 DDD domains/backtest/services.py）
+
+v2.8 变更：
+- MarketRules 改从 shared.domain.market_rules 引入（消除跨域 import 违规）
+- run_multi_strategy 编排层下移到 applications/backtest/services.py（消除 strategy.registry 跨域 import 违规）
+详见 docs/trae规则/reports/fix-report-2026-06-22.md
 
 回测引擎门面，封装具体回测逻辑（DDD 纯净版）。
 - BacktestEngine：单标的单策略回测主循环
@@ -10,6 +15,7 @@
         改为通过 generate_signals + engine.run(signal_fn=...) 编排；
         支持日线 T+1 / 1min T+0 两种成交模式；
         BenchmarkComparator 抽取到 benchmark.py（符合 01-backend-python.md §1）
+- v2.8: 跨域依赖全部下沉到 shared kernel / application service
 """
 from __future__ import annotations
 
@@ -19,7 +25,8 @@ from typing import Dict, List, Optional, Any, Sequence, Callable
 import numpy as np
 import pandas as pd
 
-from domains.market_data.services import MarketRules
+# v2.8: MarketRules 改从 shared kernel 导入（消除跨域 import 违规）
+from shared.domain.market_rules import MarketRules
 from .entities import Backtest, EquityCurve, Trade
 from .transaction_cost import TransactionCostModel
 from .benchmark import BenchmarkComparator, BenchmarkResult
@@ -410,80 +417,8 @@ class BacktestEngine:
             kline_type=kline_type, execution=execution,
         )
 
-    def run_multi_strategy(
-        self,
-        df: pd.DataFrame,
-        strategy_specs: Sequence[Dict[str, Any]],
-        code: str = "",
-        kline_type: str = "K_DAY",
-        execution: Optional[str] = None,
-    ) -> Dict[str, Any]:
-        """跨策略基准对比（v2.7 DDD）
-
-        Args:
-            df: K 线数据
-            strategy_specs: 策略规格列表 [{"name": "ma_cross", "params": {...}}, ...]
-            code: 股票代码
-            kline_type: K 线周期
-            execution: 成交模式
-        """
-        from domains.strategy.registry import registry
-
-        results: List[Dict[str, Any]] = []
-        errors: List[Dict[str, str]] = []
-
-        for spec in strategy_specs:
-            name = spec.get("name")
-            params = spec.get("params") or {}
-            if not name:
-                errors.append({"name": "<empty>", "error": "策略名不能为空"})
-                continue
-            try:
-                strategy = registry.create(name, params)
-            except Exception as e:
-                errors.append({"name": name, "error": f"创建策略失败: {e}"})
-                continue
-            try:
-                bt = self.run(
-                    df=df, strategy=strategy, code=code,
-                    strategy_name=name, kline_type=kline_type,
-                    execution=execution,
-                )
-                result = {
-                    "strategy": name,
-                    "code": code,
-                    "kline_type": kline_type,
-                    "params": params,
-                    "total_return": bt.total_return,
-                    "max_drawdown": bt.max_drawdown,
-                    "sharpe_ratio": bt.sharpe_ratio,
-                    "win_rate": bt.win_rate,
-                    "total_trades": bt.total_trades,
-                    "win_trades": bt.win_trades,
-                    "final_capital": bt.final_capital,
-                    "execution_mode": bt.metrics.get("execution_mode", ""),
-                }
-                results.append(result)
-            except Exception as e:
-                errors.append({"name": name, "error": f"回测执行失败: {e}"})
-
-        comparison_df = self.compare_strategies(results) if results else pd.DataFrame()
-        best = None
-        if results:
-            best = max(results, key=lambda r: r.get("total_return", float("-inf")))
-            best = best.get("strategy") or best.get("name")
-
-        return {
-            "code": code,
-            "kline_type": kline_type,
-            "results": results,
-            "comparison": comparison_df,
-            "best_strategy": best,
-            "errors": errors,
-        }
-
     def compare_strategies(self, results: List[dict]) -> pd.DataFrame:
-        """横向对比表"""
+        """横向对比表（纯数据转换，无跨域依赖，留 domain 层）"""
         rows = []
         for r in results:
             rows.append({
