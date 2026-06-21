@@ -38,6 +38,10 @@ async def lifespan(app: FastAPI):
     - broadcast_alert         → 通过 get_alert_app_service() 注入 AlertNotifier
     - broadcast_signal_alert  → 通过 get_signal_notifier() 注入 SignalNotifier
     - broadcast_event_detected → 通过 get_signal_notifier() 注入 SignalNotifier
+
+    v2.0: 启动时统一初始化所有仓储 schema + WAL 模式 + DuckDB ATTACH，
+    避免运行时首次请求触发 PRAGMA 抢文件锁（消除 database is locked）。
+    详见 docs/数据流深度分析与性能优化方案-v2.md §4.4
     """
     # 强制预实例化所有应用服务（确保启动时一切就绪）
     import asyncio
@@ -75,8 +79,46 @@ async def lifespan(app: FastAPI):
         logger.info(f"DDD application services initialized; recovered {len(recovered)} prefetch tasks")
     else:
         logger.info("DDD application services initialized (3 WebSocket channels: alert / signal_alert / event_detected)")
+
+    # ✅ v2.0: 启动时预热所有 SQLite 仓储（建表 + WAL 模式）
+    # + 预初始化 DuckDB ATTACH（避免运行时首次查询 ATTACH 耗时）
+    # 消除"首次请求时 _init_schema 抢文件锁导致 database is locked"
+    try:
+        from config.settings import get_settings
+        from infrastructure.market_data.repositories import (
+            SQLiteMarketDataRepository,
+            SQLitePrefetchTaskRepository,
+        )
+        from infrastructure.factor.result_repository import SQLiteFactorResultRepository
+        from shared.infrastructure.database import get_analytics_db
+
+        settings = get_settings()
+        cache_db = getattr(settings, "CACHE_DB_PATH", "data/quant_cache.db")
+        factor_db = getattr(settings, "FACTOR_DB_PATH", "data/factor_results.db")
+
+        # 触发 _init_schema（WAL + indexes）
+        SQLiteMarketDataRepository(db_path=cache_db)
+        SQLitePrefetchTaskRepository(db_path=cache_db)
+        SQLiteFactorResultRepository(db_path=factor_db)
+
+        # 预初始化 DuckDB（v2.0 接管 load_factor_panel）
+        adb = get_analytics_db(db_path=cache_db)
+        if adb.available:
+            health = adb.health_check()
+            logger.info(f"DuckDB ready: v{health.get('version')}, "
+                        f"{health.get('tables_accessible', 0)} rows accessible")
+    except Exception as e:
+        # 初始化失败不阻塞应用启动（运行时仍可重试）
+        logger.warning(f"v2.0 lifespan pre-init partial failure: {e}")
+
     yield
-    # 关闭时清理（目前单例无需特殊处理）
+    # 关闭时清理
+    try:
+        from shared.infrastructure.database import get_analytics_db
+        adb = get_analytics_db()
+        adb.close()
+    except Exception:
+        pass
 
 
 def create_app() -> FastAPI:

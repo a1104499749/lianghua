@@ -1,8 +1,9 @@
 """
-market_data API 路由（v2.7 DDD presentation/api/v1/market_data.py）
+market_data API 路由（v3.4 DDD presentation/api/v1/market_data.py）
 
 K线 / 实时行情 / 复权 / 多周期 / 搜索 / 快照。调用 applications/market_data/ 应用服务。
 v2.7：接入 futu-api，新增 fetch / snapshot / search 端点。
+v3.4：统一拉线（UnifiedKLineService）覆盖 13 个周期；K线/score 路径完全解耦因子计算。
 """
 from __future__ import annotations
 
@@ -13,9 +14,14 @@ from presentation.deps import (
     get_market_data_repository,
     get_kline_marker_app_service,
     get_tiered_prefetch_service,
+    get_unified_kline_service,
     to_json_safe,
 )
 from applications.market_data.services import MarketDataApplicationService
+from applications.market_data.unified_service import (
+    UnifiedKLineService,
+    UnifiedKLineRequest,
+)
 from applications.market_data.prefetch import (
     TieredPrefetchService,
 )
@@ -26,7 +32,7 @@ from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptio
 router = APIRouter(prefix="/market-data", tags=["market_data"])
 
 
-# ---------- K 线查询 ----------
+# ---------- K 线查询（v3.4 统一拉线）----------
 
 @router.get("/kline", summary="获取 K 线（DDD，缓存优先 + futu-api 回源）")
 @handle_api_exceptions
@@ -36,24 +42,85 @@ async def get_kline(
     start: str = Query("", description="开始日期 YYYY-MM-DD"),
     end: str = Query("", description="结束日期 YYYY-MM-DD"),
     adjust: str = Query("NONE", description="复权类型 NONE/QFQ/HFQ"),
-    count: int = Query(0, description="返回条数（0 = 全部）"),
-    svc: MarketDataApplicationService = Depends(get_market_data_app_service),
+    count: int = Query(0, description="返回最近 N 条（0 = 全部，>0 时 SQL 层 LIMIT 拦截）"),
+    limit: int = Query(1000, ge=0, le=10000, description="v3.4: 兜底截断上限（默认 1000，0=不截断）"),
+    unified_svc: UnifiedKLineService = Depends(get_unified_kline_service),
 ):
-    """获取 K 线：优先读 SQLite 缓存，缓存缺失时自动从 futu-api 拉取并缓存"""
-    if svc.repository is None:
-        return api_error(ApiErrorCode.SERVICE_UNAVAILABLE, "market_data repository not configured")
-    df = svc.repository.get_kline(
+    """获取 K 线：优先读 SQLite 缓存，缓存缺失时自动从 futu-api 拉取并缓存
+
+    v3.4 关键变更：
+    - **统一拉线**（UnifiedKLineService）：覆盖 13 个周期（K_DAY/K_WEEK/.../K_1M...K_120M）
+    - time_key 标准化（ISO8601 + UTC）
+    - 冲突检测（time_key 格式、时序、因子-周期适配）
+    - **K线/score 与因子计算解耦**：此接口不调任何 factor 域代码
+      （因子计算走 POST /api/v1/factor/calc-async）
+    - 兼容 v3.3 `count`/`limit` 参数：count 优先，limit 兜底
+    """
+    repo_count = count if count > 0 else (limit if limit > 0 else 0)
+    req = UnifiedKLineRequest(
         code=code, kline_type=kline_type,
         start=start or None, end=end or None, adjust=adjust,
+        count=repo_count,
     )
-    if count > 0:
-        df = df.tail(count)
-    return api_success({
-        "code": code,
-        "kline_type": kline_type,
-        "rows": to_json_safe(df.to_dict(orient="records")),
-        "count": len(df),
-    })
+    try:
+        resp = unified_svc.fetch(req)
+    except ValueError as e:
+        return api_error(ApiErrorCode.INVALID_PARAMS, str(e))
+
+    payload = resp.to_dict()
+    if resp.conflict and resp.conflict.errors:
+        # time_key 格式错等严重冲突：返回错误 + 详细报告
+        return api_error(
+            ApiErrorCode.DATA_INVALID,
+            f"K线数据冲突: {'; '.join(resp.conflict.errors[:3])}",
+            data=payload,
+        )
+    return api_success(payload)
+
+
+@router.get("/kline/unified", summary="统一拉线（v3.4：13 周期 + 校验 + 冲突检测 + 因子-周期映射）")
+@handle_api_exceptions
+async def get_kline_unified(
+    code: str = Query(..., description="股票代码（如 SZ.000725）"),
+    kline_type: str = Query("K_DAY", description="K线周期 K_DAY/K_WEEK/K_MON/K_QUARTER/K_YEAR/K_1M/K_3M/K_5M/K_10M/K_15M/K_30M/K_60M/K_120M"),
+    count: int = Query(1000, ge=1, le=10000, description="返回最近 N 条"),
+    adjust: str = Query("NONE", description="复权类型 NONE/QFQ/HFQ"),
+    start: str = Query("", description="开始日期 YYYY-MM-DD"),
+    end: str = Query("", description="结束日期 YYYY-MM-DD"),
+    factors: str = Query("", description="逗号分隔的因子名（用于冲突检测，K线本身不计算因子）"),
+    unified_svc: UnifiedKLineService = Depends(get_unified_kline_service),
+):
+    """统一拉线 v3.4：股票切换 + 周期切换的统一入口
+
+    设计目标：
+    - 任意 code × 任意 13 周期 = 同一接口
+    - 返回标准化 time_key（ISO8601 + UTC）
+    - 返回该周期支持的因子列表（supported_factors）
+    - 返回冲突报告（conflict）
+    - 与因子计算解耦：factors 参数只用于冲突检测，不在此计算
+    """
+    requested_factors = (
+        [f.strip() for f in factors.split(",") if f.strip()]
+        if factors else None
+    )
+    req = UnifiedKLineRequest(
+        code=code, kline_type=kline_type, count=count,
+        start=start or None, end=end or None, adjust=adjust,
+        requested_factors=requested_factors,
+    )
+    try:
+        resp = unified_svc.fetch(req)
+    except ValueError as e:
+        return api_error(ApiErrorCode.INVALID_PARAMS, str(e))
+
+    payload = resp.to_dict()
+    if resp.conflict and resp.conflict.errors:
+        return api_error(
+            ApiErrorCode.KLINE_DATA_EMPTY,
+            f"K线数据冲突: {'; '.join(resp.conflict.errors[:3])}",
+            data=payload,
+        )
+    return api_success(payload)
 
 
 @router.post("/kline/save", summary="保存 K 线（DDD）")

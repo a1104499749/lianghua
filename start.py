@@ -767,6 +767,13 @@ def main():
         action="store_true",
         help="Force re-run dependency setup (use after changing requirements.txt).",
     )
+    parser.add_argument(
+        "--reload",
+        action="store_true",
+        help="v3.4 启用 uvicorn 文件变更热重载（仅 --dev 时生效）。"
+             "改后端代码无需 Ctrl+C 重启，文件保存即自动生效。"
+             "注意：reload 时正在跑的后台任务（factor calc / prefetch）会被 kill。",
+    )
     args = parser.parse_args()
 
     dev_mode = args.dev
@@ -906,12 +913,17 @@ def main():
     # Run uvicorn
     try:
         import uvicorn
+        # v3.4: --dev --reload 启用 uvicorn 文件变更热重载
+        # 不引入 watchdog：uvicorn 内置 stat 轮询 watcher（3-5s 延迟，0 依赖）
+        use_reload = dev_mode and getattr(args, "reload", False)
         uvicorn.run(
             "backend.presentation.main:app",
             host=WEB_HOST,
             port=port,
             log_level="info",
             access_log=False,
+            reload=use_reload,
+            reload_dirs=["backend"] if use_reload else None,
         )
     finally:
         if vite_proc and vite_proc.poll() is None:

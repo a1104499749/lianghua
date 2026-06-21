@@ -55,6 +55,7 @@ class FactorScoringService:
         df: pd.DataFrame,
         code: str = "",
         config: Optional[FactorScoreConfig] = None,
+        window: Optional[int] = None,
     ) -> List[FactorScore]:
         """
         计算每根 K 线的因子评分
@@ -63,9 +64,14 @@ class FactorScoringService:
             df: K 线 DataFrame（含 OHLCV）
             code: 股票代码
             config: 评分配置
+            window: 评分窗口（仅算最后 N 根 K 线的分数）。
+                     None 表示全量评分；非 None 时截断到 df.tail(window)，
+                     但 batch_compute 仍需全量 df 以计算需要历史的因子
+                     （EMA60 / momentum_60 / rolling(60) 等）。
+                     实际 score list 长度 = min(window, len(df))。
 
         Returns:
-            List[FactorScore]: 每根 K 线的评分结果
+            List[FactorScore]: 评分结果（窗口模式只返回最后 N 条）
         """
         if config is None:
             config = FactorScoreConfig()
@@ -75,20 +81,40 @@ class FactorScoringService:
         if not factor_names:
             return []
 
-        # 批量计算因子
+        if df.empty:
+            return []
+
+        # v3.2 窗口模式：仅对最后 N 根 K 线算分
+        # 关键洞察：score_history 只需要 last_n 根，但 batch_compute 仍需全量 df
+        # 性能优化：min(全量 batch_compute 5-10s × 5W 行, 实际只需要 last_n 根分数)
+        if window is not None and window > 0 and len(df) > window:
+            # 取末尾 window 行做评分；batch_compute 走全量 df
+            df_score = df.tail(window).reset_index(drop=True)
+            start_offset = len(df) - window
+        else:
+            df_score = df.reset_index(drop=True)
+            start_offset = 0
+
+        # 批量计算因子（必须用全量 df，rolling/EMA 需要历史）
         factor_df = self.calculator.batch_compute(factor_names, df)
+        # 截取评分窗口对应的因子行
+        if start_offset > 0:
+            factor_df = factor_df.iloc[start_offset:].reset_index(drop=True)
 
         # 逐行评分
         scores: List[FactorScore] = []
         for i in range(len(factor_df)):
             row = factor_df.iloc[i]
-            time_key = str(df.iloc[i].get("time_key", ""))
+            time_key = str(df_score.iloc[i].get("time_key", ""))
 
             if config.mode == "ic_weighted" and config.ic_weights:
                 score = self._ic_weighted_score(row, config)
             else:
                 score = self._simple_score(row, config)
 
+            # v3.2 修复：直接把 time_key 赋给 score，调用方无需再赋值
+            # 旧实现：score.time_key 永远是空字符串，依赖 signal/services 二次赋值
+            score.time_key = time_key
             scores.append(score)
 
         return scores

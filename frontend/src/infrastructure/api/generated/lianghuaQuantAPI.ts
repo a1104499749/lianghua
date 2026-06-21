@@ -47,9 +47,11 @@ import type {
   GeneratePositionsApiV1ReportPositionsPostBody,
   GenerateSignalsApiV1StrategySignalsPostBody,
   GenerateTradesApiV1ReportTradesPostBody,
+  GetFactorResultsApiV1FactorResultsGetParams,
   GetFactorScoreApiV1SignalScoreCodeGetParams,
   GetKlineApiV1MarketDataKlineGetParams,
   GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams,
+  GetKlineUnifiedApiV1MarketDataKlineUnifiedGetParams,
   GetSnapshotApiV1MarketDataSnapshotGetParams,
   GetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetParams,
   GetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetParams,
@@ -69,6 +71,7 @@ import type {
   ScanSignalsApiV1SignalScanPostBody,
   SearchStockApiV1MarketDataSearchGetParams,
   SignalHistoryApiV1SignalHistoryGetParams,
+  SubmitFactorCalcApiV1FactorCalcAsyncPostBody,
   SubmitOrderApiV1PortfolioOrdersSubmitPostBody,
   UpdateProfileApiV1RiskProfilePostBody,
   UpdateRuleApiV1SignalRulesRuleIdPutBody
@@ -83,6 +86,14 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
  * 获取 K 线：优先读 SQLite 缓存，缓存缺失时自动从 futu-api 拉取并缓存
+
+v3.4 关键变更：
+- **统一拉线**（UnifiedKLineService）：覆盖 13 个周期（K_DAY/K_WEEK/.../K_1M...K_120M）
+- time_key 标准化（ISO8601 + UTC）
+- 冲突检测（time_key 格式、时序、因子-周期适配）
+- **K线/score 与因子计算解耦**：此接口不调任何 factor 域代码
+  （因子计算走 POST /api/v1/factor/calc-async）
+- 兼容 v3.3 `count`/`limit` 参数：count 优先，limit 兜底
  * @summary 获取 K 线（DDD，缓存优先 + futu-api 回源）
  */
 export const getKlineApiV1MarketDataKlineGet = (
@@ -160,6 +171,103 @@ export function useGetKlineApiV1MarketDataKlineGet<TData = Awaited<ReturnType<ty
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
 
   const queryOptions = getGetKlineApiV1MarketDataKlineGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 统一拉线 v3.4：股票切换 + 周期切换的统一入口
+
+设计目标：
+- 任意 code × 任意 13 周期 = 同一接口
+- 返回标准化 time_key（ISO8601 + UTC）
+- 返回该周期支持的因子列表（supported_factors）
+- 返回冲突报告（conflict）
+- 与因子计算解耦：factors 参数只用于冲突检测，不在此计算
+ * @summary 统一拉线（v3.4：13 周期 + 校验 + 冲突检测 + 因子-周期映射）
+ */
+export const getKlineUnifiedApiV1MarketDataKlineUnifiedGet = (
+    params: GetKlineUnifiedApiV1MarketDataKlineUnifiedGetParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/kline/unified`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+export const getGetKlineUnifiedApiV1MarketDataKlineUnifiedGetQueryKey = (params: GetKlineUnifiedApiV1MarketDataKlineUnifiedGetParams,) => {
+    return [`/api/v1/market-data/kline/unified`, ...(params ? [params]: [])] as const;
+    }
+
+    
+export const getGetKlineUnifiedApiV1MarketDataKlineUnifiedGetQueryOptions = <TData = Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>, TError = HTTPValidationError>(params: GetKlineUnifiedApiV1MarketDataKlineUnifiedGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetKlineUnifiedApiV1MarketDataKlineUnifiedGetQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>> = ({ signal }) => getKlineUnifiedApiV1MarketDataKlineUnifiedGet(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetKlineUnifiedApiV1MarketDataKlineUnifiedGetQueryResult = NonNullable<Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>>
+export type GetKlineUnifiedApiV1MarketDataKlineUnifiedGetQueryError = HTTPValidationError
+
+
+export function useGetKlineUnifiedApiV1MarketDataKlineUnifiedGet<TData = Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>, TError = HTTPValidationError>(
+ params: GetKlineUnifiedApiV1MarketDataKlineUnifiedGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>,
+          TError,
+          Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetKlineUnifiedApiV1MarketDataKlineUnifiedGet<TData = Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>, TError = HTTPValidationError>(
+ params: GetKlineUnifiedApiV1MarketDataKlineUnifiedGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>,
+          TError,
+          Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetKlineUnifiedApiV1MarketDataKlineUnifiedGet<TData = Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>, TError = HTTPValidationError>(
+ params: GetKlineUnifiedApiV1MarketDataKlineUnifiedGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 统一拉线（v3.4：13 周期 + 校验 + 冲突检测 + 因子-周期映射）
+ */
+
+export function useGetKlineUnifiedApiV1MarketDataKlineUnifiedGet<TData = Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>, TError = HTTPValidationError>(
+ params: GetKlineUnifiedApiV1MarketDataKlineUnifiedGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKlineUnifiedApiV1MarketDataKlineUnifiedGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetKlineUnifiedApiV1MarketDataKlineUnifiedGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
 
@@ -1562,6 +1670,352 @@ export const useNameFactorApiV1FactorNamePost = <TError = HTTPValidationError,
       return useMutation(mutationOptions , queryClient);
     }
     
+/**
+ * 触发时机：K线首次展示 / 左侧栏股票 click / 持仓更新。
+
+Body:
+    code: 股票代码
+    kline_type: K线周期（默认 K_DAY）
+    factor_names: 因子名列表（None=全部注册因子）
+    force: True 时强制重算
+
+Returns:
+    task_id 用于查询 /api/v1/factor/progress/{task_id}
+ * @summary 提交异步因子计算任务（解耦 K 线展示）
+ */
+export const submitFactorCalcApiV1FactorCalcAsyncPost = (
+    submitFactorCalcApiV1FactorCalcAsyncPostBody: SubmitFactorCalcApiV1FactorCalcAsyncPostBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/factor/calc-async`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: submitFactorCalcApiV1FactorCalcAsyncPostBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getSubmitFactorCalcApiV1FactorCalcAsyncPostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitFactorCalcApiV1FactorCalcAsyncPost>>, TError,{data: SubmitFactorCalcApiV1FactorCalcAsyncPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitFactorCalcApiV1FactorCalcAsyncPost>>, TError,{data: SubmitFactorCalcApiV1FactorCalcAsyncPostBody}, TContext> => {
+
+const mutationKey = ['submitFactorCalcApiV1FactorCalcAsyncPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitFactorCalcApiV1FactorCalcAsyncPost>>, {data: SubmitFactorCalcApiV1FactorCalcAsyncPostBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitFactorCalcApiV1FactorCalcAsyncPost(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitFactorCalcApiV1FactorCalcAsyncPostMutationResult = NonNullable<Awaited<ReturnType<typeof submitFactorCalcApiV1FactorCalcAsyncPost>>>
+    export type SubmitFactorCalcApiV1FactorCalcAsyncPostMutationBody = SubmitFactorCalcApiV1FactorCalcAsyncPostBody
+    export type SubmitFactorCalcApiV1FactorCalcAsyncPostMutationError = HTTPValidationError
+
+    /**
+ * @summary 提交异步因子计算任务（解耦 K 线展示）
+ */
+export const useSubmitFactorCalcApiV1FactorCalcAsyncPost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitFactorCalcApiV1FactorCalcAsyncPost>>, TError,{data: SubmitFactorCalcApiV1FactorCalcAsyncPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof submitFactorCalcApiV1FactorCalcAsyncPost>>,
+        TError,
+        {data: SubmitFactorCalcApiV1FactorCalcAsyncPostBody},
+        TContext
+      > => {
+
+      const mutationOptions = getSubmitFactorCalcApiV1FactorCalcAsyncPostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * @summary 查询因子计算任务进度
+ */
+export const getFactorProgressApiV1FactorProgressTaskIdGet = (
+    taskId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/factor/progress/${taskId}`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getGetFactorProgressApiV1FactorProgressTaskIdGetQueryKey = (taskId: string,) => {
+    return [`/api/v1/factor/progress/${taskId}`] as const;
+    }
+
+    
+export const getGetFactorProgressApiV1FactorProgressTaskIdGetQueryOptions = <TData = Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>, TError = HTTPValidationError>(taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFactorProgressApiV1FactorProgressTaskIdGetQueryKey(taskId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>> = ({ signal }) => getFactorProgressApiV1FactorProgressTaskIdGet(taskId, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(taskId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetFactorProgressApiV1FactorProgressTaskIdGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>>
+export type GetFactorProgressApiV1FactorProgressTaskIdGetQueryError = HTTPValidationError
+
+
+export function useGetFactorProgressApiV1FactorProgressTaskIdGet<TData = Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>, TError = HTTPValidationError>(
+ taskId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>,
+          TError,
+          Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetFactorProgressApiV1FactorProgressTaskIdGet<TData = Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>, TError = HTTPValidationError>(
+ taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>,
+          TError,
+          Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetFactorProgressApiV1FactorProgressTaskIdGet<TData = Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>, TError = HTTPValidationError>(
+ taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 查询因子计算任务进度
+ */
+
+export function useGetFactorProgressApiV1FactorProgressTaskIdGet<TData = Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>, TError = HTTPValidationError>(
+ taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFactorProgressApiV1FactorProgressTaskIdGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetFactorProgressApiV1FactorProgressTaskIdGetQueryOptions(taskId,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 返回所有正在跑的任务 + 涉及的 (code, kline_type) 列表 + 各任务的进度
+ * @summary 列出当前所有运行中的因子计算任务（供通知栏拉取）
+ */
+export const listActiveFactorTasksApiV1FactorActiveTasksGet = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/factor/active-tasks`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getListActiveFactorTasksApiV1FactorActiveTasksGetQueryKey = () => {
+    return [`/api/v1/factor/active-tasks`] as const;
+    }
+
+    
+export const getListActiveFactorTasksApiV1FactorActiveTasksGetQueryOptions = <TData = Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListActiveFactorTasksApiV1FactorActiveTasksGetQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>> = ({ signal }) => listActiveFactorTasksApiV1FactorActiveTasksGet(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type ListActiveFactorTasksApiV1FactorActiveTasksGetQueryResult = NonNullable<Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>>
+export type ListActiveFactorTasksApiV1FactorActiveTasksGetQueryError = unknown
+
+
+export function useListActiveFactorTasksApiV1FactorActiveTasksGet<TData = Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>,
+          TError,
+          Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListActiveFactorTasksApiV1FactorActiveTasksGet<TData = Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>,
+          TError,
+          Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListActiveFactorTasksApiV1FactorActiveTasksGet<TData = Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 列出当前所有运行中的因子计算任务（供通知栏拉取）
+ */
+
+export function useListActiveFactorTasksApiV1FactorActiveTasksGet<TData = Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listActiveFactorTasksApiV1FactorActiveTasksGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getListActiveFactorTasksApiV1FactorActiveTasksGetQueryOptions(options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 因子结果读取端点（与 signal/score 解耦的核心）：
+- 当 factor='' 时，返回该 (code, kline_type) 已计算过的因子名列表
+- 否则返回该因子的 time_key/value 序列
+
+前端 signal/score 计算可优先读本端点，结果不足时才回退到实时计算。
+ * @summary 读取已计算因子的结果表
+ */
+export const getFactorResultsApiV1FactorResultsGet = (
+    params: GetFactorResultsApiV1FactorResultsGetParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/factor/results`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+export const getGetFactorResultsApiV1FactorResultsGetQueryKey = (params: GetFactorResultsApiV1FactorResultsGetParams,) => {
+    return [`/api/v1/factor/results`, ...(params ? [params]: [])] as const;
+    }
+
+    
+export const getGetFactorResultsApiV1FactorResultsGetQueryOptions = <TData = Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>, TError = HTTPValidationError>(params: GetFactorResultsApiV1FactorResultsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFactorResultsApiV1FactorResultsGetQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>> = ({ signal }) => getFactorResultsApiV1FactorResultsGet(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetFactorResultsApiV1FactorResultsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>>
+export type GetFactorResultsApiV1FactorResultsGetQueryError = HTTPValidationError
+
+
+export function useGetFactorResultsApiV1FactorResultsGet<TData = Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>, TError = HTTPValidationError>(
+ params: GetFactorResultsApiV1FactorResultsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetFactorResultsApiV1FactorResultsGet<TData = Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>, TError = HTTPValidationError>(
+ params: GetFactorResultsApiV1FactorResultsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetFactorResultsApiV1FactorResultsGet<TData = Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>, TError = HTTPValidationError>(
+ params: GetFactorResultsApiV1FactorResultsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 读取已计算因子的结果表
+ */
+
+export function useGetFactorResultsApiV1FactorResultsGet<TData = Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>, TError = HTTPValidationError>(
+ params: GetFactorResultsApiV1FactorResultsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFactorResultsApiV1FactorResultsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetFactorResultsApiV1FactorResultsGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
 /**
  * @summary 列出已注册策略（DDD）
  */
@@ -4378,7 +4832,15 @@ export function useInfoApiV1MetaInfoGet<TData = Awaited<ReturnType<typeof infoAp
 
 
 /**
- * 获取指定股票的因子评分（最新评分 + 最近60根历史）
+ * 获取指定股票的因子评分（最新评分 + 最近 last_n 根历史）
+
+v3.3 关键变更：
+- **彻底解耦**：不再通过 background_tasks 触发后台因子计算。
+  K线/score 路径纯查询，毫秒级响应；因子计算由前端显式调用
+  POST /api/v1/factor/calc-async，前端订阅 factor_calc_progress WebSocket
+  事件做后续处理（评分 markers 刷新、信号扫描等）。
+- **窗口模式**：scoring 仅算最近 last_n 根（不再全量 5W 行 × 20 因子 5-10s）
+- **to_thread 包装**：CPU-bound 计算移到默认 ThreadPoolExecutor，释放 async 事件循环
  * @summary 获取因子评分
  */
 export const getFactorScoreApiV1SignalScoreCodeGet = (

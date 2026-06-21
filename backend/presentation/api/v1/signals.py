@@ -1,9 +1,19 @@
 """
-信号组合 API 路由（v3.0 DDD presentation/api/v1/signals.py）
+信号组合 API 路由（v3.3 DDD presentation/api/v1/signals.py）
 
 因子评分 / 信号扫描 / 信号规则 CRUD / 因子相关性分析。
+
+v3.2：score 接口用 asyncio.to_thread 包装同步计算，释放 async 事件循环。
+v3.3：彻底切断与因子计算的耦合：
+  - 移除 background_tasks.add_task(factor_async.submit)：K线/score 路径不再触发后台因子计算
+  - 因子计算由前端显式调用 POST /api/v1/factor/calc-async 触发
+  - K线加载不再被后台因子计算（5W × 49 因子、SQLite 写锁竞争）阻塞
 """
 from __future__ import annotations
+
+import asyncio
+import logging
+from typing import Optional
 
 from fastapi import APIRouter, Body, Depends, Query
 
@@ -11,6 +21,7 @@ from presentation.deps import get_signal_app_service, to_json_safe
 from applications.signal.services import SignalApplicationService
 from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/signal", tags=["signals"])
 
 
@@ -22,10 +33,29 @@ router = APIRouter(prefix="/signal", tags=["signals"])
 async def get_factor_score(
     code: str,
     period: str = Query(default="K_DAY", description="K线周期"),
+    last_n: int = Query(default=60, ge=1, le=1000, description="最近 N 根 K 线的评分（默认 60）"),
     svc: SignalApplicationService = Depends(get_signal_app_service),
 ):
-    """获取指定股票的因子评分（最新评分 + 最近60根历史）"""
-    result = svc.get_factor_score(code, kline_type=period)
+    """获取指定股票的因子评分（最新评分 + 最近 last_n 根历史）
+
+    v3.3 关键变更：
+    - **彻底解耦**：不再通过 background_tasks 触发后台因子计算。
+      K线/score 路径纯查询，毫秒级响应；因子计算由前端显式调用
+      POST /api/v1/factor/calc-async，前端订阅 factor_calc_progress WebSocket
+      事件做后续处理（评分 markers 刷新、信号扫描等）。
+    - **窗口模式**：scoring 仅算最近 last_n 根（不再全量 5W 行 × 20 因子 5-10s）
+    - **to_thread 包装**：CPU-bound 计算移到默认 ThreadPoolExecutor，释放 async 事件循环
+    """
+    # v3.3: CPU-bound 计算（scoring.batch_compute）通过 to_thread 移到工作线程
+    # 避免阻塞 async 事件循环，让其他请求（如 snapshot / kline）不被卡住
+    try:
+        result = await asyncio.to_thread(
+            svc.get_factor_score, code, period, None, last_n,
+        )
+    except Exception as e:
+        logger.exception("get_factor_score failed: %s", e)
+        return api_error(ApiErrorCode.INTERNAL_ERROR, f"因子评分失败: {e}")
+
     if "error" in result:
         return api_error(ApiErrorCode.DATA_NOT_FOUND, result["error"])
     return api_success(to_json_safe(result))

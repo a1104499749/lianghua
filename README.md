@@ -9,12 +9,14 @@
 ---
 
 
-# 开发模式：FastAPI + Vite 热更新（需 frontend/node_modules）
+# 开发模式：FastAPI + Vite 热更新（需 frontend/node_modules），重启（--reload）
 ```python
 python start.py --dev
 ```
 
-## 1. 项目定位
+```python
+python start.py --dev --reload
+```
 
 | 维度 | 决策 |
 |---|---|

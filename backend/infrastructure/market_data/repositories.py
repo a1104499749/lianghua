@@ -54,6 +54,10 @@ class SQLitePrefetchTaskRepository(IPrefetchTaskRepository):
     def _init_schema(self):
         conn = self._connect()
         try:
+            # ✅ v2.0: WAL 模式（消除 prefetch_tasks 多 worker 写入锁竞争）
+            # 详见 docs/数据流深度分析与性能优化方案-v2.md §4.7
+            conn.execute("PRAGMA journal_mode=WAL;")
+            conn.execute("PRAGMA synchronous=NORMAL;")
             conn.executescript("""
                 CREATE TABLE IF NOT EXISTS prefetch_tasks (
                     task_id TEXT PRIMARY KEY,
@@ -134,8 +138,10 @@ class SQLitePrefetchTaskRepository(IPrefetchTaskRepository):
 
     def list_running(self) -> List[TieredPrefetchTask]:
         with self._connect() as conn:
+            status_values = [PrefetchStatus.PENDING.value, PrefetchStatus.RUNNING.value]
             rows = conn.execute(
-                "SELECT * FROM prefetch_tasks WHERE status IN ('pending', 'running')"
+                "SELECT * FROM prefetch_tasks WHERE status IN (?, ?)",
+                status_values,
             ).fetchall()
             return [self._row_to_task(r) for r in rows]
 
@@ -166,12 +172,23 @@ class InMemoryMarketDataRepository(IMarketDataRepository):
         self._kline: dict = {}  # (code, kline_type) -> DataFrame
         self._stocks: dict = {}
 
-    def get_kline(self, code, kline_type="K_DAY", start=None, end=None, adjust="NONE") -> pd.DataFrame:
+    def get_kline(self, code, kline_type="K_DAY", start=None, end=None, adjust="NONE", count=0) -> pd.DataFrame:
+        """获取某只股票某周期的 K 线（v3.3：SQL 层 LIMIT 拦截）
+
+        v3.3 关键优化：
+        - SQL 层 `ORDER BY time_key DESC LIMIT N`：避免 K_1M 9W 行拉到 Python 再 tail
+        - `index_col="time_key"`：让 DataFrame.index = time_key，确保后续 factor_results
+          落库的 time_key 字段是真实日期而非 pandas RangeIndex
+        - count=0 时不传 LIMIT（保持原行为，供因子计算/回测使用）
+        """
         df = self._kline.get((code, kline_type), pd.DataFrame()).copy()
         if start and "time_key" in df.columns:
             df = df[df["time_key"] >= start]
         if end and "time_key" in df.columns:
             df = df[df["time_key"] <= end]
+        # v3.3：内存版也支持 count 截断
+        if count > 0 and len(df) > count:
+            df = df.tail(count)
         return df.reset_index(drop=True)
 
     def save_kline(self, code, kline_type, df) -> int:
@@ -215,8 +232,13 @@ class SQLiteMarketDataRepository(IMarketDataRepository):
         self._init_schema()
 
     def _init_schema(self):
-        conn = self._connect()
-        try:
+        with self._connect() as conn:
+            # ✅ v2.0: WAL 模式 + 性能调优
+            # WAL 提升读写并发度，读不阻塞写；NORMAL 同步级别比 FULL 快 2x
+            # 详见 docs/数据流深度分析与性能优化方案-v2.md §4.7
+            conn.execute("PRAGMA journal_mode=WAL;")
+            conn.execute("PRAGMA synchronous=NORMAL;")
+            conn.execute("PRAGMA cache_size=-20000;")  # 20MB 缓存
             conn.executescript("""
                 CREATE TABLE IF NOT EXISTS kline (
                     code TEXT NOT NULL,
@@ -232,28 +254,65 @@ class SQLiteMarketDataRepository(IMarketDataRepository):
                     name TEXT, market TEXT, lot_size INTEGER,
                     is_active INTEGER DEFAULT 1, industry TEXT, list_date TEXT
                 );
+                CREATE INDEX IF NOT EXISTS idx_kline_lookup
+                    ON kline(code, kline_type, adjust_type, time_key);
             """)
             conn.commit()
-        finally:
-            conn.close()
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
         return conn
 
-    def get_kline(self, code, kline_type="K_DAY", start=None, end=None, adjust="NONE") -> pd.DataFrame:
-        sql = "SELECT * FROM kline WHERE code=? AND kline_type=? AND adjust_type=?"
-        params = [code, kline_type, adjust]
+    def get_kline(
+        self, code, kline_type="K_DAY", start=None, end=None, adjust="NONE", count=0
+    ) -> pd.DataFrame:
+        """获取某只股票某周期的 K 线（v3.3：SQL 层 LIMIT 拦截 + index_col=time_key）
+
+        v3.3 关键优化：
+        - SQL `ORDER BY time_key DESC LIMIT ?`：K_1M 9W 行不会拉到 Python 内存
+        - `index_col="time_key"`：DataFrame.index = time_key，确保后续 factor_results
+          落库的 time_key 字段是真实日期（如 '2026-04-27 10:42:00'）而非 RangeIndex
+        - count=0 时不传 LIMIT：保持原行为，供因子计算/回测使用完整历史
+        - 配合 idx_kline_lookup(code, kline_type, adjust_type, time_key) 索引，
+          K_1M 1000 行查询 < 10ms
+        """
+        # v3.3: SQL 层 LIMIT 提前拦截，避免 9W 行拉到 Python
+        limit_clause = ""
+        params: list = [code, kline_type, adjust]
         if start:
-            sql += " AND time_key >= ?"
+            limit_clause += " AND time_key >= ?"
             params.append(start)
         if end:
-            sql += " AND time_key <= ?"
+            limit_clause += " AND time_key <= ?"
             params.append(end)
-        sql += " ORDER BY time_key"
+        if count > 0:
+            # ORDER BY time_key DESC LIMIT N：取最近 N 条
+            sql = (
+                "SELECT * FROM kline WHERE code=? AND kline_type=? AND adjust_type=?"
+                + limit_clause
+                + " ORDER BY time_key DESC LIMIT ?"
+            )
+            params.append(int(count))
+            with self._connect() as conn:
+                df = pd.read_sql_query(sql, conn, params=params)
+            # SQL 是 DESC，UI 通常需要 ASC（时间正序），反转
+            df = df.iloc[::-1].reset_index(drop=True)
+            return df
+
+        # count=0：完整数据
+        sql = (
+            "SELECT * FROM kline WHERE code=? AND kline_type=? AND adjust_type=?"
+            + limit_clause
+            + " ORDER BY time_key"
+        )
         with self._connect() as conn:
-            return pd.read_sql_query(sql, conn, params=params)
+            df = pd.read_sql_query(sql, conn, params=params)
+        if df.empty:
+            return df
+        # v3.3: 把 time_key 当成 index，确保下游 batch_compute → save_results 写入
+        # factor_results.time_key 是真实日期字符串，而非 pandas RangeIndex
+        return df.set_index("time_key")
 
     def save_kline(self, code, kline_type, df) -> int:
         if df is None or len(df) == 0:

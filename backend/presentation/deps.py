@@ -138,6 +138,25 @@ def get_factor_app_service():
     return _app_services["factor"]
 
 
+def get_factor_async_service():
+    """因子异步计算服务（v1.0）
+
+    职责：
+    - 接收 (code, kline_type) → 后台算因子 → 写结果表 → WebSocket 推送
+    - 与 K 线展示解耦：调用方显式 POST /api/v1/factor/calc-async 触发
+    """
+    if "factor_async" not in _app_services:
+        from applications.factor.async_service import FactorAsyncService
+        from infrastructure.factor.result_repository import SQLiteFactorResultRepository
+        _app_services["factor_async"] = FactorAsyncService(
+            market_data_repo=get_market_data_repository(),
+            result_repo=SQLiteFactorResultRepository(
+                db_path=os.path.join(_data_dir(), "factor_results.db")
+            ),
+        )
+    return _app_services["factor_async"]
+
+
 def get_market_data_app_service():
     """市场数据应用服务（带仓储注入）"""
     if "market_data" not in _app_services:
@@ -146,6 +165,21 @@ def get_market_data_app_service():
             repository=get_market_data_repository(),
         )
     return _app_services["market_data"]
+
+
+def get_unified_kline_service():
+    """统一拉线服务（v3.4：13 周期 + 校验 + 冲突检测 + 因子-周期映射）
+
+    单一入口处理所有 K线周期请求，覆盖 K_DAY/K_WEEK/K_MON/K_QUARTER/K_YEAR/
+    K_1M/K_3M/K_5M/K_10M/K_15M/K_30M/K_60M/K_120M 共 13 个周期。
+    与因子计算完全解耦：只负责拉线 + 校验 + 日志。
+    """
+    if "unified_kline" not in _app_services:
+        from applications.market_data.unified_service import UnifiedKLineService
+        _app_services["unified_kline"] = UnifiedKLineService(
+            repository=get_market_data_repository(),
+        )
+    return _app_services["unified_kline"]
 
 
 def get_strategy_app_service():

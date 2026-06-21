@@ -1,17 +1,25 @@
 """
-FutuMarketDataRepository — futu-api 仓储实现（v2.7 DDD）
+FutuMarketDataRepository — futu-api 仓储实现（v3.6 DDD 严格重构）
 
 包装 FutuClient，实现 IMarketDataRepository 全部接口。
 - 本地缓存优先（SQLite），缓存缺失时回源 futu-api
-- fetch_kline / fetch_and_cache_kline：主动拉取
+- get_kline：缓存 → 去重 → 额度检查 → 锁 → 回源（高层 API，集成全部守卫）
+- fetch_kline：直接调 futu-api，不写缓存（低层 API，不做任何守卫）
+- fetch_and_cache_kline：调 futu-api + 写 SQLite 缓存（低层 API，不做任何守卫）
 - get_snapshot / search_stock：实时行情
-- is_futu_available：OpenD 可用性检测（不抛异常）
+- is_futu_available：委托 FutuClient.is_opend_available()（公开方法）
 
-v2 §2.2 ADR-006：依赖注入用 Protocol/ABC，本类是 IMarketDataRepository 的实现。
+v3.6 严格 DDD 重构（按用户标准：无妥协/无补丁/无向后兼容/代码优雅）：
+- 删 _is_recently_fetched / _mark_recently_fetched（旧版残留，未实现，调用即 AttributeError）
+- 删 _check_opend（已重命名为 FutuClient.is_opend_available）
+- 删 fetch_and_cache_kline 内的 5 分钟去重（单一职责：去重是 get_kline 的职责）
+  - 旧设计把去重放在 fetch_and_cache_kline 会误伤 prefetch 的年度分段（同样 (code, kline_type) 不同 start/end）
+- get_kline：缓存 → 5 分钟去重 → OpenD 可用性 → 额度守卫 → 进程级 fetch 锁 → 预占 → 回源
 """
 from __future__ import annotations
 
 import logging
+import threading
 from typing import List, Optional
 
 import pandas as pd
@@ -40,12 +48,18 @@ class FutuMarketDataRepository(IMarketDataRepository):
     """
     futu-api 仓储实现。
 
-    策略：
-    - get_kline：优先读 SQLite 缓存；缓存空时自动 fetch_and_cache_kline 回源
-    - fetch_kline：直接调 futu-api，不写缓存
-    - fetch_and_cache_kline：调 futu-api + 写 SQLite 缓存
-    - get_snapshot / search_stock：直接调 futu-api（实时数据不缓存）
-    - is_futu_available：TCP 预检，不抛异常
+    公开 API 分层（v3.6）：
+    - 高层 API（带全部守卫）：get_kline
+        - 集成：SQLite 缓存 → 5 分钟去重 → OpenD 可用性 → 额度守卫 → 进程级 fetch 锁 → 预占 → 回源
+    - 低层 API（不写缓存、不做守卫）：fetch_kline
+    - 低层 API（写缓存、不做守卫）：fetch_and_cache_kline
+    - 实时 API：get_snapshot / search_stock
+    - 状态 API：is_futu_available / list_codes / get_stock
+
+    业务级独立组件（composition 持有，不混入散落字段）：
+    - FutuDedup：5 分钟去重（避免 9 endpoint 重复触发同 (code, kline_type) futu 调用）
+    - FutuQuotaGuard：官方要求（API_LIMITS.md）调 request_history_kline 前必查
+    - 进程级 _fetch_locks：同一 (code, kline_type) 并发只允许一个回源
     """
 
     def __init__(
@@ -63,8 +77,16 @@ class FutuMarketDataRepository(IMarketDataRepository):
         self._futu = futu_client
         self._cache = cache_repo
         self._auto_fetch = auto_fetch_on_cache_miss
+        # 业务级独立组件（composition，不混入散落字段）
+        from .futu_dedup import FutuDedup
+        from .futu_quota import FutuQuotaGuard
+        self._dedup = FutuDedup()
+        self._quota_guard = FutuQuotaGuard(futu_client)
+        # 进程级 fetch 锁（同一 (code, kline_type) 并发只允许一个回源）
+        self._fetch_locks: dict = {}
+        self._fetch_lock_guard = threading.Lock()
 
-    # ---------- K 线基础读写 ----------
+    # ---------- K 线高层 API（集成全部守卫）----------
 
     def get_kline(
         self,
@@ -73,23 +95,67 @@ class FutuMarketDataRepository(IMarketDataRepository):
         start: Optional[str] = None,
         end: Optional[str] = None,
         adjust: str = "NONE",
+        count: int = 0,
     ) -> pd.DataFrame:
-        """优先读缓存，缓存缺失时自动回源 futu-api（若 _auto_fetch=True）"""
-        # 1. 先读缓存
+        """L1 OS page cache → L2 SQLite 缓存 → L3 futu-api 回源
+
+        v3.6 业务流程（单一职责，所有守卫在 get_kline 集中）：
+        1. SQLite 缓存
+        2. 自动回源开关
+        3. OpenD 可用性（5s 缓存）
+        4. 5 分钟去重（避免同 (code, kline_type) 重复 fetch）
+        5. 官方要求：futu 额度检查
+        6. 进程级 fetch 锁：避免并发回源
+        7. 预占额度 + 回源 futu-api
+        8. 成功 → 确认预占 + 打去重标；失败 → 释放预占
+        9. count 截断（v3.3）
+        """
+        # 1. SQLite 缓存
         if self._cache is not None:
             df = self._cache.get_kline(
                 code=code, kline_type=kline_type,
-                start=start, end=end, adjust=adjust,
+                start=start, end=end, adjust=adjust, count=count,
             )
             if not df.empty:
                 return df
 
-        # 2. 缓存缺失，回源 futu-api
+        # 2. 缓存缺失 → 是否自动回源
         if not self._auto_fetch:
             return pd.DataFrame()
 
+        # 3. OpenD 可用性
         if not self.is_futu_available():
             logger.warning(f"futu OpenD 不可用，无法回源拉取 {code} {kline_type}")
+            return pd.DataFrame()
+
+        # 4. 5 分钟去重（同 (code, kline_type) 已 fetch 过 → 仍写缓存但不再调 futu）
+        if self._dedup.is_recent(code, kline_type):
+            logger.debug(f"5 分钟内已 fetch 过 {code} {kline_type}，跳过 futu 走缓存")
+            if self._cache is not None:
+                df = self._cache.get_kline(
+                    code=code, kline_type=kline_type,
+                    start=start, end=end, adjust=adjust, count=count,
+                )
+                if not df.empty:
+                    return df
+            return pd.DataFrame()
+
+        # 5. 官方要求：调用 request_history_kline 前检查额度
+        if not self._quota_guard.has_quota():
+            logger.warning(
+                f"futu K 线额度不足，无法回源 {code} {kline_type}"
+            )
+            return pd.DataFrame()
+
+        # 6. 进程级 fetch 锁：避免并发回源同 (code, kline_type)
+        if not self._acquire_fetch_lock(code, kline_type):
+            logger.info(f"已在回源中，跳过并发请求 {code} {kline_type}")
+            return pd.DataFrame()
+
+        # 7. 预占额度
+        if not self._quota_guard.reserve(code):
+            logger.warning(f"futu 额度预占失败: {code}")
+            self._release_fetch_lock(code, kline_type)
             return pd.DataFrame()
 
         try:
@@ -98,10 +164,40 @@ class FutuMarketDataRepository(IMarketDataRepository):
                 code=code, kline_type=kline_type,
                 start=start, end=end, adjust=autype,
             )
+            if not df.empty:
+                # 成功：确认预占 + 打 5 分钟去重标
+                self._quota_guard.confirm(code)
+                self._dedup.mark(code, kline_type)
+            else:
+                # 失败：释放预占
+                self._quota_guard.release(code)
+            # v3.3: 回源成功后若调用方要 count 截断，在末尾 tail
+            if count > 0 and not df.empty and len(df) > count:
+                df = df.tail(count).reset_index(drop=True)
             return df
         except Exception as e:
             logger.error(f"回源 futu-api 失败 {code} {kline_type}: {e}")
+            self._quota_guard.release(code)
             return pd.DataFrame()
+        finally:
+            self._release_fetch_lock(code, kline_type)
+
+    # ---------- 进程级 fetch 锁 ----------
+
+    def _acquire_fetch_lock(self, code: str, kline_type: str) -> bool:
+        """获取 (code, kline_type) 进程级 fetch 锁（防并发回源）"""
+        key = (code, kline_type)
+        with self._fetch_lock_guard:
+            if key in self._fetch_locks:
+                return False
+            self._fetch_locks[key] = True
+            return True
+
+    def _release_fetch_lock(self, code: str, kline_type: str) -> None:
+        """释放 fetch 锁"""
+        key = (code, kline_type)
+        with self._fetch_lock_guard:
+            self._fetch_locks.pop(key, None)
 
     def save_kline(self, code: str, kline_type: str, df: pd.DataFrame) -> int:
         """写入 SQLite 缓存（若无缓存仓储则返回 0）"""
@@ -150,7 +246,7 @@ class FutuMarketDataRepository(IMarketDataRepository):
             return 0
         return self._cache.save_stock(stock)
 
-    # ---------- futu-api 实时拉取 ----------
+    # ---------- futu-api 低层 API（无守卫）----------
 
     def fetch_kline(
         self,
@@ -161,7 +257,12 @@ class FutuMarketDataRepository(IMarketDataRepository):
         adjust: str = "qfq",
         count: int = 1000,
     ) -> pd.DataFrame:
-        """从 futu-api 拉取 K 线（不写缓存）"""
+        """从 futu-api 拉取 K 线（不写缓存，不做守卫）
+
+        v3.6 单一职责：低层 API，业务层需要"强制回源 + 不写缓存"时使用。
+        - 缓存去重、OpenD 检查、额度守卫由调用方（get_kline）负责
+        - 应用服务（prefetch 年度分段）直接调此方法，绕过 5 分钟去重
+        """
         ok, df = self._futu.get_history_kline(
             code=code, start=start, end=end,
             ktype=kline_type, autype=adjust, max_count=count,
@@ -186,7 +287,13 @@ class FutuMarketDataRepository(IMarketDataRepository):
         adjust: str = "qfq",
         count: int = 1000,
     ) -> pd.DataFrame:
-        """从 futu-api 拉取 K 线并写入缓存"""
+        """从 futu-api 拉取 K 线并写入缓存（不做守卫）
+
+        v3.6 单一职责：低层 API，强制回源 + 写缓存，不做去重/额度/锁。
+        - 业务层（get_kline）调用此方法前已做完所有守卫
+        - 应用服务（prefetch 年度分段）直接调此方法，绕过 5 分钟去重
+          → 不同 start/end 的同 (code, kline_type) 段必须分别回源
+        """
         df = self.fetch_kline(
             code=code, kline_type=kline_type,
             start=start, end=end, adjust=adjust, count=count,
@@ -219,7 +326,42 @@ class FutuMarketDataRepository(IMarketDataRepository):
         if not ok or df.empty:
             return pd.DataFrame()
 
-        # 统一列名
+        # 统一列名：Futu API 原始字段 -> 项目标准字段
+        column_map = {
+            "open_price": "open",
+            "high_price": "high",
+            "low_price": "low",
+            "prev_close_price": "prev_close",
+            "change_val": "change_value",
+            "change_value": "change_value",
+            "price_spread": "change_rate",
+            "lastPrice": "last_price",
+            "openPrice": "open",
+            "highPrice": "high",
+            "lowPrice": "low",
+            "prevClosePrice": "prev_close",
+            "priceSpread": "change_rate",
+            "changeRate": "change_rate",
+        }
+        for raw, standard in column_map.items():
+            if raw in df.columns and standard not in df.columns:
+                df[standard] = df[raw]
+
+        # change_rate 在 Futu API 中可能是小数（0.0523）或百分比（5.23 / 5.23%）
+        # 统一转换为百分比数字，便于前端直接显示
+        if "change_rate" in df.columns:
+            rate_raw = df["change_rate"].astype(str).str.replace("%", "", regex=False)
+            rate = pd.to_numeric(rate_raw, errors="coerce")
+            # 若绝对值 < 1 视为小数，乘以 100
+            df["change_rate"] = rate.where(rate.abs() >= 1, rate * 100)
+
+        # 价格类统一转浮点，空字符串/异常值兜底为 0
+        numeric_cols = ["last_price", "open", "high", "low", "prev_close", "change_value"]
+        for col in numeric_cols:
+            if col in df.columns:
+                df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
+
+        # 统一输出列
         result_cols = [
             "code", "name", "last_price", "update_time", "volume", "turnover",
             "change_rate", "change_value", "open", "high", "low", "prev_close",
@@ -240,8 +382,11 @@ class FutuMarketDataRepository(IMarketDataRepository):
         return df.reset_index(drop=True)
 
     def is_futu_available(self) -> bool:
-        """检测 futu OpenD 是否可用（不抛异常）"""
+        """检测 futu OpenD 是否可用（不抛异常）
+
+        委托 FutuClient.is_opend_available()（公开方法，5s TCP 缓存）。
+        """
         try:
-            return self._futu._check_opend()
+            return self._futu.is_opend_available()
         except Exception:
             return False

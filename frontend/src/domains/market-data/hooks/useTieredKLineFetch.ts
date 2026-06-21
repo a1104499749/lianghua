@@ -57,6 +57,7 @@ export function useTieredKLineFetch(symbol: string | undefined) {
           if (progress.status === 'done') {
             stopPolling();
             activeTaskRef.current = null;
+            // 分钟数据预取完成：后端已经把新数据写入 SQLite，触发 useKLineQuery 重拉
             qc.invalidateQueries({ queryKey: ['kline', taskSymbol] });
             setTimeout(() => removeProgress(PROGRESS_ID), 3000);
             return;
@@ -135,8 +136,16 @@ export function useTieredKLineFetch(symbol: string | undefined) {
         const task = await klineApi.fetchTiered(symbol, 'K_1M', 'QFQ');
         if (cancelledRef.current) return;
 
+        // ✅ v2.0: 把 fetch-tiered 拉到的日线数据直接写入 React Query cache，
+        // 让 useKLineQuery 命中而非重新拉取。详见 docs/数据流深度分析与性能优化方案-v2.md §4.3
+        // 关键：queryKey 必须与 useKLineQuery 完全一致（含 start/end/adjust/count）
+        if (task.daily?.rows) {
+          qc.setQueryData(
+            ['kline', symbol, 'K_DAY', undefined, undefined, 'QFQ', 0],
+            { rows: task.daily.rows, count: task.daily.count },
+          );
+        }
         updateProgress(PROGRESS_ID, `${symbol} 日线已就绪，分钟数据后台加载中…`, 10);
-        qc.invalidateQueries({ queryKey: ['kline', symbol, 'K_DAY'] });
         startPolling(task.task_id, symbol, cancelledRef);
       } catch (e) {
         updateProgress(PROGRESS_ID, `${symbol} K线预取失败`, 0);

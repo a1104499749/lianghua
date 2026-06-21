@@ -53,31 +53,102 @@ class SignalApplicationService:
         code: str,
         kline_type: str = "K_DAY",
         config: Optional[FactorScoreConfig] = None,
+        last_n: int = 60,
     ) -> Dict[str, Any]:
         """
-        获取因子评分（拉 K 线 → 计算因子 → 评分）
+        获取因子评分（v3.3 窗口模式 + SQL 层截断 + 实时计算回退）
+
+        关键优化（v3.3）：
+        - K 线 df 在 SQL 层截断到 tail(last_n + 80)（80 = max_period warmup buffer）
+        - `_get_kline` 传 count=last_n+80 给 repository，SQL 层 LIMIT 拦截
+          （K_1M 9W 行不再拉到 Python，节省 9W 行 SELECT + DataFrame 构造开销）
+        - cached_panel 走 `load_factor_panel(..., limit=last_n)`，SQL DESC+LIMIT 取最近 N
+        - scoring 显式传 `window=last_n` 仅生成 last_n 条分数
+        - v3.3 关键：移除 background_tasks.add_task（解耦），K线/score 走实时计算
+
+        v3.2 缓存策略：
+        - 优先从 factor_results 表读取已算好的因子
+        - 不阻塞：后台异步补算缺失因子（POST /api/v1/factor/calc-async）
 
         Returns:
-            {code, kline_type, latest_score, score_history}
+            {code, kline_type, latest_score, score_history, source: 'cache' | 'fresh' | 'partial', last_n: int}
         """
-        df = self._get_kline(code, kline_type)
+        if last_n <= 0:
+            raise ValueError("last_n must be positive")
+
+        # v3.3: 因子最大回看周期 = 60（ema60 / momentum_60 / rsi_14 等）
+        # 留 80 行 buffer 覆盖所有 warmup 场景，避免截断导致 NaN
+        FACTOR_WARMUP_BUFFER = 80
+        compute_window = last_n + FACTOR_WARMUP_BUFFER
+
+        # v3.3: _get_kline 传 count=compute_window，SQL 层 LIMIT 提前拦截
+        # 避免 K_1M 9W 行 K线被拉满 Python 内存（9W 行 DataFrame 构造 1-2s）
+        df = self._get_kline(code, kline_type, count=compute_window)
         if df is None or df.empty:
             return {"code": code, "error": f"无K线数据: {code}"}
 
-        scores = self.scoring.calculate_score(df, code, config)
+        # v3.3: 进一步 Python 层截断（兜底；SQL 层已截断过一次）
+        df_window = df.tail(compute_window).reset_index(drop=True)
+
+        # 1. 尝试从结果表读取（毫秒级，optional）
+        # v3.3 关键：factor_results.db 5.2GB 场景下，即使有 (code, kline_type, factor_name) 索引，
+        # 仍可能在 WAL checkpoint / page cache miss 时抖动到 1-10s。
+        # 140 行 × 20 因子实时计算 = 50-100ms，比读 5.2GB 表稳态还快，
+        # 因此把"读 factor_results"作为可选快路径，结果集 < 5 因子时直接走实时计算。
+        cached_panel: Optional[pd.DataFrame] = None
+        cached_factors: List[str] = []
+        if hasattr(self, "result_repo") and self.result_repo is not None:
+            try:
+                cached_factors = self.result_repo.list_computed_factors(code, kline_type)
+                # v3.3: 因子数 < 5（结果表数据稀薄）直接走实时计算，避免低质量 cached_panel
+                if len(cached_factors) >= 5:
+                    cached_panel = self.result_repo.load_factor_panel(
+                        code=code, kline_type=kline_type,
+                        factor_names=cached_factors, limit=last_n,
+                    )
+            except Exception as e:
+                logger.debug("read factor_results failed, fallback to fresh: %s", e)
+                cached_factors = []
+                cached_panel = None
+
+        # 2. 走结果表 vs 实时计算
+        source = "fresh"
+        if cached_panel is not None and not cached_panel.empty and len(cached_factors) >= 5:
+            # 用结果表组装临时 K线 + 因子 DataFrame
+            try:
+                # 把缓存的因子值合并到 df 上（按 time_key 对齐）
+                df_indexed = df_window.set_index("time_key") if "time_key" in df_window.columns else df_window
+                merged = df_indexed.join(cached_panel, how="left")
+                # v3.3: 显式传 window=last_n 限制只算 last_n 根分数
+                scores = self.scoring.calculate_score(merged, code, config, window=last_n)
+                source = "cache"
+            except Exception as e:
+                logger.warning("cached factor panel 走分失败，回退实时: %s", e)
+                scores = self.scoring.calculate_score(df_window, code, config, window=last_n)
+                source = "partial" if cached_panel is not None else "fresh"
+        else:
+            # 3. 回退实时计算（首次 / 缓存不足 / 5.2GB 垃圾数据时）
+            scores = self.scoring.calculate_score(df_window, code, config, window=last_n)
+            source = "partial" if cached_panel is not None else "fresh"
+
         if not scores:
             return {"code": code, "error": "评分计算失败"}
 
-        # 补充 time_key 和 code
+        # 补充 time_key 和 code（scores 已被 scoring window 截断到 last_n 条）
         for i, s in enumerate(scores):
             s.code = code
-            if i < len(df):
-                s.time_key = str(df.iloc[i].get("time_key", ""))
+            if i < len(df_window):
+                s.time_key = str(df_window.iloc[i].get("time_key", ""))
 
+        # v3.3: scoring 已经按 window 截断到 last_n 条，无需再次 [-60:]
+        score_history_window = scores
         latest = scores[-1]
         return {
             "code": code,
             "kline_type": kline_type,
+            "source": source,
+            "last_n": last_n,  # v3.3: 客户端可知实际窗口大小
+            "cached_factors": cached_factors,
             "latest_score": {
                 "time_key": latest.time_key,
                 "score": latest.score,
@@ -92,7 +163,7 @@ class SignalApplicationService:
                     "score": s.score,
                     "direction": s.direction,
                 }
-                for s in scores[-60:]  # 最近 60 根
+                for s in score_history_window
             ],
         }
 
@@ -271,12 +342,22 @@ class SignalApplicationService:
 
     # ────────── 内部方法 ──────────
 
-    def _get_kline(self, code: str, kline_type: str) -> Optional[pd.DataFrame]:
-        """获取 K 线数据"""
+    def _get_kline(self, code: str, kline_type: str, count: int = 0) -> Optional[pd.DataFrame]:
+        """获取 K 线数据（v3.3：支持 SQL 层 LIMIT 拦截）
+
+        Args:
+            code: 股票代码
+            kline_type: K线周期
+            count: 返回最近 N 条（0 = 不限）。
+                    v3.3 新增，传 > 0 时让 SQL 层 LIMIT 拦截，
+                    避免 K_1M 9W 行拉到 Python。
+        """
         if self.market_data_repo is None:
             return None
         try:
-            df = self.market_data_repo.get_kline(code=code, kline_type=kline_type)
+            df = self.market_data_repo.get_kline(
+                code=code, kline_type=kline_type, count=count,
+            )
             return df if not df.empty else None
         except Exception as e:
             logger.warning("获取K线失败 %s: %s", code, e)

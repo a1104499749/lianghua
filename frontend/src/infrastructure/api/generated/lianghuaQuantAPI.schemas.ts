@@ -43,9 +43,48 @@ end?: string;
  */
 adjust?: string;
 /**
- * 返回条数（0 = 全部）
+ * 返回最近 N 条（0 = 全部，>0 时 SQL 层 LIMIT 拦截）
  */
 count?: number;
+/**
+ * v3.4: 兜底截断上限（默认 1000，0=不截断）
+ * @minimum 0
+ * @maximum 10000
+ */
+limit?: number;
+};
+
+export type GetKlineUnifiedApiV1MarketDataKlineUnifiedGetParams = {
+/**
+ * 股票代码（如 SZ.000725）
+ */
+code: string;
+/**
+ * K线周期 K_DAY/K_WEEK/K_MON/K_QUARTER/K_YEAR/K_1M/K_3M/K_5M/K_10M/K_15M/K_30M/K_60M/K_120M
+ */
+kline_type?: string;
+/**
+ * 返回最近 N 条
+ * @minimum 1
+ * @maximum 10000
+ */
+count?: number;
+/**
+ * 复权类型 NONE/QFQ/HFQ
+ */
+adjust?: string;
+/**
+ * 开始日期 YYYY-MM-DD
+ */
+start?: string;
+/**
+ * 结束日期 YYYY-MM-DD
+ */
+end?: string;
+/**
+ * 逗号分隔的因子名（用于冲突检测，K线本身不计算因子）
+ */
+factors?: string;
 };
 
 export type SaveKlineApiV1MarketDataKlineSavePostBody = { [key: string]: unknown };
@@ -125,6 +164,35 @@ export type BestFactorsApiV1FactorBestPostBody = { [key: string]: unknown };
 
 export type NameFactorApiV1FactorNamePostBody = { [key: string]: unknown };
 
+export type SubmitFactorCalcApiV1FactorCalcAsyncPostBody = { [key: string]: unknown };
+
+export type GetFactorResultsApiV1FactorResultsGetParams = {
+/**
+ * 股票代码
+ */
+code: string;
+/**
+ * K线周期
+ */
+kline_type?: string;
+/**
+ * 因子名（空=已计算的因子名列表）
+ */
+factor?: string;
+/**
+ * 起始 time_key
+ */
+start?: string;
+/**
+ * 结束 time_key
+ */
+end?: string;
+/**
+ * 最多返回条数（0=全部）
+ */
+limit?: number;
+};
+
 export type GenerateSignalsApiV1StrategySignalsPostBody = { [key: string]: unknown };
 
 export type BacktestApiV1StrategyBacktestPostBody = { [key: string]: unknown };
@@ -203,6 +271,12 @@ export type GetFactorScoreApiV1SignalScoreCodeGetParams = {
  * K线周期
  */
 period?: string;
+/**
+ * 最近 N 根 K 线的评分（默认 60）
+ * @minimum 1
+ * @maximum 1000
+ */
+last_n?: number;
 };
 
 export type BatchFactorScoreApiV1SignalScoreBatchPostBody = { [key: string]: unknown };

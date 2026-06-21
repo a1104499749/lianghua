@@ -64,6 +64,8 @@ export interface KLineChartContainerProps {
   strategyMarkerProvider?: MarkerProvider;
   /** 策略 MarkerProvider 内部信号版本（变化时触发 MarkerManager 刷新） */
   strategyMarkerVersion?: number;
+  /** K 线数据加载完成回调（供父组件复用数据，避免重复请求） */
+  onDataLoaded?: (rows: KLineDataPoint[]) => void;
 }
 
 export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
@@ -84,6 +86,7 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   enableFactorScore = true,
   strategyMarkerProvider,
   strategyMarkerVersion,
+  onDataLoaded,
 }) => {
   // Resolve market config from stock code prefix (e.g. "SH." → ashare)
   const marketId = useMemo(() => {
@@ -120,6 +123,14 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
     return providers;
   }, [enableFactorScore, strategyMarkerProvider, strategyMarkerVersion]);
 
+  const data: KLineDataPoint[] = query.data?.rows ?? [];
+
+  useEffect(() => {
+    if (data.length > 0) {
+      onDataLoaded?.(data);
+    }
+  }, [data, onDataLoaded]);
+
   if (query.isLoading) {
     return (
       <div className="flex h-full w-full flex-col gap-2 p-3" style={{ height }}>
@@ -139,8 +150,6 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
       </div>
     );
   }
-
-  const data: KLineDataPoint[] = query.data?.rows ?? [];
 
   return (
     <KLineChartEngine

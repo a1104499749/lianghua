@@ -2,10 +2,15 @@
  * WatchlistPanel — 自选股列表 (左栏)
  *
  * 依据 docs/ui/10_UI线框设计_SmartWorkspace_v3.md §4.2
- *   - 自选股列表 + 实时价格（futu-api 快照）
- *   - 点击切换当前股票 → 同步 currentSymbol 到 useGlobalStore + useKLineDataStore
- *   - 涨跌幅排序
- *   - 股票搜索并添加到当前组合
+ *
+ * 单行展示：
+ *   - 名称(粗) / 代码(细)
+ *   - 当前价(粗) / 涨跌幅(色块化)
+ *   - 激活行: 今日 K_1M 分时 sparkline（按需懒加载，不引入新接口）
+ *   - 涨跌额 (change)
+ *
+ * 点击切换当前股票 → 同步 currentSymbol 到 useGlobalStore + useKLineDataStore
+ * 涨跌幅排序、股票搜索并添加到当前组合
  *
  * 数据源：
  *   - useWatchlistStore（自选股列表，持久化到 localStorage）
@@ -32,8 +37,8 @@ import { useMemo, useRef, useState } from 'react';
 import { useWatchlistStore, type WatchlistItem } from '../store/useWatchlistStore';
 import { getSnapshotApiV1MarketDataSnapshotGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
 import { searchStockApiV1MarketDataSearchGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
+import { TimeShareSparkline } from './TimeShareSparkline';
 
-/** 行情快照（来自 futu-api get_market_snapshot） */
 interface QuoteSnapshot {
   price: number;
   change: number;
@@ -41,12 +46,26 @@ interface QuoteSnapshot {
   name?: string;
 }
 
-/** 从 futu-api 快照行提取统一格式 */
 function parseSnapshotRow(row: Record<string, unknown>): QuoteSnapshot {
-  const lastPrice = Number(row.last_price ?? 0);
-  const prevClose = Number(row.prev_close ?? lastPrice);
-  const change = lastPrice - prevClose;
-  const changePct = prevClose > 0 ? (change / prevClose) * 100 : 0;
+  const lastPrice = Number(row.last_price ?? row.lastPrice ?? 0);
+  const prevClose = Number(
+    row.prev_close ?? row.prev_close_price ?? row.prevClosePrice ?? lastPrice,
+  );
+
+  // 优先使用后端已计算好的涨跌额/涨跌幅（兼容多种原始字段名）
+  let change = Number(row.change_value ?? row.change_val ?? row.changeVal ?? 0);
+  let changePct = Number(
+    row.change_rate ?? row.price_spread ?? row.priceSpread ?? row.changeRate ?? 0,
+  );
+
+  // 后端未提供时，基于 last/prev 自行计算
+  if (change === 0 && lastPrice > 0 && prevClose > 0 && prevClose !== lastPrice) {
+    change = lastPrice - prevClose;
+  }
+  if (changePct === 0 && prevClose > 0 && change !== 0) {
+    changePct = (change / prevClose) * 100;
+  }
+
   return {
     price: lastPrice,
     change,
@@ -55,7 +74,6 @@ function parseSnapshotRow(row: Record<string, unknown>): QuoteSnapshot {
   };
 }
 
-/** 搜索结果的统一格式 */
 interface SearchResult {
   code: string;
   name: string;
@@ -71,7 +89,6 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
   const activeGroup = usePortfolioGroupStore((s) => s.getActiveGroup());
   const { data: positions } = usePositions();
 
-  // 合并组合股票 + 持仓股票（持仓股优先显示）
   const items: WatchlistItem[] = useMemo(() => {
     const groupStocks: WatchlistItem[] = (activeGroup?.stocks ?? []).map((s) => ({
       code: s.code,
@@ -122,9 +139,11 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
       return map;
     },
     enabled: codes.length > 0,
-    staleTime: 10_000, // 10 秒刷新
-    gcTime: 60_000,
+    staleTime: 60_000,
+    gcTime: 120_000,
     retry: 1,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
   });
 
   // 股票搜索（futu-api）
@@ -175,14 +194,14 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, keyword, sortBy, snapshotMap]);
 
-  /** 点击股票：同步三个 store，触发 K 线刷新 */
+  /** 点击股票：同步三个 store，触发 K 线刷新 + 因子异步计算 */
   const handleSelect = (code: string) => {
     selectCode(code);
     setCurrentGlobalSymbol(code);
     setCurrentKLineSymbol(code);
   };
 
-  /** 删除股票：从当前激活组合移除 */
+  /** 从当前激活组合移除 */
   const handleRemove = (code: string) => {
     const groupId = activeGroup?.id;
     if (groupId) {
@@ -264,7 +283,6 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
             </button>
           )}
 
-          {/* Search dropdown */}
           {searchOpen && keyword.trim().length > 0 && (
             <div className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-md border border-border bg-deep-space-2/95 py-1 shadow-lg backdrop-blur">
               {searchLoading ? (
@@ -345,6 +363,7 @@ interface WatchlistRowProps {
 function WatchlistRow({ item, displayName, quote, active, onClick, onRemove }: WatchlistRowProps) {
   const isUp = quote.changePct >= 0;
   const hasData = quote.price > 0;
+
   return (
     <li className="list-none">
       <button
@@ -356,16 +375,26 @@ function WatchlistRow({ item, displayName, quote, active, onClick, onRemove }: W
           active ? 'bg-quantum-blue/15 glow-blue' : 'hover:bg-white/5',
         )}
       >
+        {/* 左侧：名称 + 代码 */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-xs font-medium text-text-primary">{displayName}</span>
+          <span className="truncate text-xs font-semibold text-text-primary">{displayName}</span>
           <span className="font-mono text-[10px] text-text-secondary">{item.code}</span>
         </div>
-        <div className="flex flex-col items-end gap-0.5">
+
+        {/* 中部：激活行展示今日分时 sparkline */}
+        {active && hasData && (
+          <div className="shrink-0">
+            <TimeShareSparkline code={item.code} isUp={isUp} />
+          </div>
+        )}
+
+        {/* 右侧：当前价 + 涨跌幅 */}
+        <div className="flex shrink-0 flex-col items-end gap-0.5">
           {hasData ? (
             <>
               <span
                 className={cn(
-                  'font-mono text-sm tabular-nums',
+                  'font-mono text-[13px] font-semibold leading-none tabular-nums',
                   isUp ? 'color-up' : 'color-down',
                 )}
               >
@@ -373,10 +402,13 @@ function WatchlistRow({ item, displayName, quote, active, onClick, onRemove }: W
               </span>
               <span
                 className={cn(
-                  'font-mono text-[10px] tabular-nums',
+                  'flex items-center gap-1 font-mono text-[10px] tabular-nums leading-none',
                   isUp ? 'color-up' : 'color-down',
                 )}
               >
+                {isUp ? '+' : ''}
+                {quote.change.toFixed(2)}
+                <span className="opacity-70">·</span>
                 {isUp ? '+' : ''}
                 {quote.changePct.toFixed(2)}%
               </span>
@@ -385,6 +417,7 @@ function WatchlistRow({ item, displayName, quote, active, onClick, onRemove }: W
             <span className="font-mono text-[10px] text-text-tertiary">--</span>
           )}
         </div>
+
         <span
           role="button"
           tabIndex={-1}

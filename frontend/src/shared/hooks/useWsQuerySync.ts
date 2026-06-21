@@ -90,10 +90,11 @@ function routeWsMessageToQuery(msg: WsMessage): void {
       break;
     }
 
-    // 系统消息 / pong / progress：不触发缓存刷新
+    // 系统消息 / pong / progress / 因子计算进度：不触发缓存刷新
     case 'system':
     case 'pong':
     case 'progress':
+    case 'factor_calc_progress':
       break;
 
     default: {
@@ -112,6 +113,9 @@ function routeWsMessageToQuery(msg: WsMessage): void {
  */
 export function useWsQuerySync(): void {
   useEffect(() => {
+    // 确保全局 WS 连接已建立（幂等：若已连接则直接返回）
+    wsService.connect();
+
     const unsubscribe = wsService.onMessage((msg) => {
       try {
         routeWsMessageToQuery(msg);

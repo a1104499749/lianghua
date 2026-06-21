@@ -23,6 +23,7 @@ export type WsMessageType =
   | 'anomaly_detected'
   | 'anomaly'
   | 'progress'
+  | 'factor_calc_progress'
   | 'system'
   | 'pong';
 
@@ -31,6 +32,8 @@ export interface WsMessage {
   data: unknown;
   timestamp: string;
 }
+
+import { useAppStore } from '@shared/store/useAppStore';
 
 export type WsMessageHandler = (message: WsMessage) => void;
 
@@ -207,6 +210,12 @@ class WsService {
   private setStatus(s: WsStatus): void {
     if (this.status === s) return;
     this.status = s;
+    // 同步到全局 AppStore，供 StatusBar / Header 统一显示
+    try {
+      useAppStore.getState().setWsStatus(s);
+    } catch {
+      // store 尚未初始化时忽略
+    }
     for (const handler of this.statusListeners) {
       try {
         handler(s);

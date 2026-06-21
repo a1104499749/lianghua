@@ -10,11 +10,23 @@ import type { WsStatus } from '@shared/types/common';
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 
+export interface SystemProgressDetail {
+  code: string;
+  kline_type: string;
+  factors_total: number;
+  factors_done: string[];
+  factors_pending: string[];
+  current_factor?: string;
+  task_id?: string;
+  rows_computed?: number;
+}
+
 export interface SystemProgressItem {
   id: string;
   message: string;
   percent: number;
   visible: boolean;
+  detail?: SystemProgressDetail;
 }
 
 export interface UserNotification {
@@ -42,7 +54,7 @@ interface AppState {
 
   /** 底部系统进度（K线加载、因子计算等） */
   systemProgress: Record<string, SystemProgressItem>;
-  updateSystemProgress: (id: string, message: string, percent: number) => void;
+  updateSystemProgress: (id: string, message: string, percent: number, detail?: SystemProgressDetail) => void;
   removeSystemProgress: (id: string) => void;
   hideSystemProgress: (id: string) => void;
 
@@ -69,7 +81,7 @@ export const useAppStore = create<AppState>()(
       setWsStatus: (wsStatus) => set({ wsStatus }),
 
       systemProgress: {},
-      updateSystemProgress: (id, message, percent) =>
+      updateSystemProgress: (id, message, percent, detail) =>
         set((s) => ({
           systemProgress: {
             ...s.systemProgress,
@@ -78,6 +90,7 @@ export const useAppStore = create<AppState>()(
               message,
               percent: Math.max(0, Math.min(100, percent)),
               visible: true,
+              detail,
             },
           },
         })),

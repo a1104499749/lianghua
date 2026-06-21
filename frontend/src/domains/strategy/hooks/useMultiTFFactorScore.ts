@@ -25,6 +25,8 @@ import { useEffect } from 'react';
 import { signalApi } from '../services/signalApi';
 import type { FactorScoreResponse } from '../types';
 
+export type { FactorScoreResponse };
+
 /** 进度条 ID（底部全局通知） */
 const PROGRESS_ID = 'factor-resonance';
 

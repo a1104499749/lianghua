@@ -28,22 +28,23 @@ async function dispatch<T>(
   method: string,
   headers: Record<string, string>,
   body: unknown,
+  params: Record<string, unknown> | undefined,
   signal: AbortSignal | undefined,
 ): Promise<T> {
   const m = method.toUpperCase();
   switch (m) {
     case 'GET':
-      return (await apiClient.get(url, { headers, signal })) as T;
+      return (await apiClient.get(url, { params, headers, signal })) as T;
     case 'POST':
-      return (await apiClient.post(url, body, { headers, signal })) as T;
+      return (await apiClient.post(url, body, { params, headers, signal })) as T;
     case 'PUT':
-      return (await apiClient.put(url, body, { headers, signal })) as T;
+      return (await apiClient.put(url, body, { params, headers, signal })) as T;
     case 'DELETE':
-      return (await apiClient.delete(url, { headers, signal, data: body } as never)) as T;
+      return (await apiClient.delete(url, { params, headers, signal, data: body } as never)) as T;
     case 'PATCH':
-      return (await apiClient.patch(url, body, { headers, signal })) as T;
+      return (await apiClient.patch(url, body, { params, headers, signal })) as T;
     default:
-      return (await apiClient.get(url, { headers, signal })) as T;
+      return (await apiClient.get(url, { params, headers, signal })) as T;
   }
 }
 
@@ -72,17 +73,19 @@ export const customInstance = async <T>(
       (options?.method || 'GET').toString().toUpperCase(),
       headers,
       options?.body,
+      undefined, // orval 8 路径下 params 通常由 url 承载，暂无需要
       options?.signal || undefined,
     );
   }
 
-  // orval 7 调用形式：customInstance({url, method, headers, data, signal})
+  // orval 7 调用形式：customInstance({url, method, headers, data, params, signal})
   const input = urlOrInput;
   return dispatch<T>(
     input.url,
     (input.method || 'GET').toString().toUpperCase(),
     input.headers || {},
     input.data,
+    input.params,
     input.signal,
   );
 };

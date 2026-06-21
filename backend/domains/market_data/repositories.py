@@ -57,8 +57,21 @@ class IMarketDataRepository(ABC):
         start: Optional[str] = None,
         end: Optional[str] = None,
         adjust: str = "NONE",
+        count: int = 0,
     ) -> pd.DataFrame:
-        """获取 K 线数据（优先本地缓存，缓存缺失时由实现决定是否回源）"""
+        """获取 K 线数据（优先本地缓存，缓存缺失时由实现决定是否回源）
+
+        Args:
+            code: 股票代码（如 SZ.000725）
+            kline_type: K线周期
+            start: 开始日期 YYYY-MM-DD
+            end: 结束日期 YYYY-MM-DD
+            adjust: 复权类型 NONE/QFQ/HFQ
+            count: 返回最近 N 条（0 = 不限）。
+                   SQL 层 LIMIT 拦截：避免 5W/9W 行 K_1M 拉满内存 + 9W 行 JSON 序列化。
+                   默认 0：完整数据，供因子计算/回测使用。
+                   K线 API 默认 1000：UI 展示。
+        """
         ...
 
     @abstractmethod

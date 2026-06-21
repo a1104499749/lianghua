@@ -23,33 +23,56 @@ logger = logging.getLogger(__name__)
 
 
 class FutuClient:
-    """富途 OpenAPI 客户端"""
+    """富途 OpenAPI 客户端（v3.6 严格 DDD 重构）
+
+    职责：纯 SDK 薄壳 — 连接管理 + 数据转换。
+
+    v3.6 重构（按用户标准：无妥协/无补丁/无向后兼容/代码优雅）：
+    - 公开方法：is_opend_available()（TCP 探测 + 5s 缓存）
+    - 内部组件（composition 持有，不再散落字段）：
+      - FutuRateLimiter（30s/60次令牌桶）
+      - OpendState（5s TCP 可用性缓存）
+    - 公开方法：get_history_kl_quota 返回 DataFrame（按 opend-skills 官方格式）
+    - 公开方法：get_history_kline 自动分页
+    - 公开方法：get_cur_kline 实时 K 线
+    - 公开方法：get_market_snapshot 实时快照
+    - 公开方法：search_stock 搜索股票
+    """
 
     def __init__(self, host: str = "127.0.0.1", port: int = 11111):
         self.host = host
         self.port = port
         self._quote_ctx = None
-        self._last_request_time = 0
-        self._min_interval = 0.1  # 最小请求间隔(秒)
-        self._opend_available = None  # None=未检测, True=可用, False=不可用
+        # 内部组件（composition 持有，不再散落字段）
+        from .futu_opend_state import OpendState
+        from .futu_rate_limiter import FutuRateLimiter
+        self._opend_state = OpendState()
+        self._rate_limiter = FutuRateLimiter()
 
-    def _check_opend(self) -> bool:
-        """快速检测 OpenD 是否可用（TCP 连接测试，1s 超时）"""
-        import socket
-        try:
-            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            sock.settimeout(1)
-            result = sock.connect_ex((self.host, self.port))
-            sock.close()
-            return result == 0
-        except Exception:
-            return False
+    def _acquire_rate_limit(self) -> None:
+        """futu 限流（30s/60次令牌桶，超限 sleep 等最老请求出窗）
+
+        仅供内部 SDK 调用使用，业务层无需感知。
+        """
+        self._rate_limiter.acquire()
+
+    def is_opend_available(self) -> bool:
+        """OpenD 是否可用（TCP 探测 + 5s 缓存）
+
+        公开方法：仓储层通过此方法判断是否能回源 futu-api。
+        实现：委托给 OpendState 组件（5s TTL）。
+        """
+        from .futu_opend_state import check_opend_tcp
+        if self._opend_state.is_fresh():
+            return self._opend_state.is_available_now()
+        available = check_opend_tcp(self.host, self.port)
+        self._opend_state.update(available)
+        return available
 
     def _get_ctx(self):
         """获取行情上下文（懒加载，OpenD 不可用时快速失败）"""
         if self._quote_ctx is None:
-            # Quick TCP check before attempting Futu connection
-            if not self._check_opend():
+            if not self.is_opend_available():
                 raise ConnectionError(
                     f"富途 OpenD 未运行或无法连接 ({self.host}:{self.port})，"
                     f"请先启动 OpenD 后再使用行情相关功能"
@@ -58,14 +81,6 @@ class FutuClient:
             self._quote_ctx = OpenQuoteContext(host=self.host, port=self.port)
             logger.info(f"Connected to Futu OpenD at {self.host}:{self.port}")
         return self._quote_ctx
-
-    def _rate_limit(self):
-        """请求限流"""
-        now = time.time()
-        elapsed = now - self._last_request_time
-        if elapsed < self._min_interval:
-            time.sleep(self._min_interval - elapsed)
-        self._last_request_time = time.time()
 
     def normalize_code(self, code: str) -> str:
         """
@@ -129,7 +144,7 @@ class FutuClient:
         # 标准化股票代码格式
         code = self.normalize_code(code)
         
-        self._rate_limit()
+        self._acquire_rate_limit()
         ctx = self._get_ctx()
 
         from futu import KLType, AuType, RET_OK
@@ -216,56 +231,41 @@ class FutuClient:
         today = datetime.now().strftime('%Y-%m-%d')
         return self.get_history_kline(code, start=today, end=today, ktype=ktype, autype=autype, max_count=1)
 
-    def get_history_kl_quota(self, get_detail: bool = False) -> Tuple[bool, dict]:
-        """
-        获取历史K线额度信息
-        
+    def get_history_kl_quota(self, get_detail: bool = False) -> Tuple[bool, pd.DataFrame]:
+        """获取历史 K 线额度（官方 API）
+
+        官方调用：ctx.get_history_kl_quota(get_detail=get_detail) → DataFrame
+        字段（opend-skills/scripts/quote/get_history_kl_quota.py）：
+        - used_quota: 已使用额度
+        - remain_quota: 剩余额度
+        - detail_list (--detail): 请求过的股票代码列表
+
+        v3.5 修复：原版返回 dict 字段为 quota_used/quota_total（不符合官方），
+        改为返回 DataFrame 直接透传 SDK 结果，调用方按列名取数。
+
         Args:
-            get_detail: 是否返回详细列表（包含已使用的股票代码）
-        
+            get_detail: 是否返回详细股票列表
         Returns:
-            (成功标志, 字典含 quota_used/quota_total/detail_list)
+            (成功标志, DataFrame 含 used_quota/remain_quota/detail_list 列)
         """
-        self._rate_limit()
+        self._acquire_rate_limit()
         ctx = self._get_ctx()
         from futu import RET_OK
-        
+
         ret, data = ctx.get_history_kl_quota(get_detail=get_detail)
         if ret == RET_OK and data is not None:
-            try:
-                if isinstance(data, tuple) and len(data) >= 2:
-                    # tuple format: (quota_used, quota_total, detail_list)
-                    result = {
-                        'quota_used': int(data[0]),
-                        'quota_total': int(data[1]),
-                    }
-                    if get_detail and len(data) >= 3:
-                        result['detail_list'] = data[2]
-                elif isinstance(data, pd.DataFrame) and not data.empty:
-                    result = {
-                        'quota_used': int(data['quota_used'].iloc[0]) if 'quota_used' in data.columns else 0,
-                        'quota_total': int(data['quota_total'].iloc[0]) if 'quota_total' in data.columns else 0,
-                    }
-                    if get_detail and 'detail_list' in data.columns:
-                        result['detail_list'] = data['detail_list'].tolist()
-                elif isinstance(data, dict):
-                    result = {
-                        'quota_used': int(data.get('quota_used', 0)),
-                        'quota_total': int(data.get('quota_total', 0)),
-                    }
-                    if get_detail and 'detail_list' in data:
-                        result['detail_list'] = data['detail_list']
-                else:
-                    logger.warning(f"Unexpected quota data type: {type(data)}, value: {data}")
-                    return False, {}
-                logger.info(f"History KL quota: {result['quota_used']}/{result['quota_total']}")
-                return True, result
-            except Exception as e:
-                logger.warning(f"Failed to parse quota data: {e}, data={data}")
-                return False, {}
-        else:
-            logger.warning(f"Failed to get history kl quota or no data: {data}")
-            return False, {}
+            if isinstance(data, pd.DataFrame):
+                logger.info(
+                    f"History KL quota: "
+                    f"used={int(data['used_quota'].iloc[0]) if 'used_quota' in data.columns and len(data) > 0 else 0}"
+                    f" remain={int(data['remain_quota'].iloc[0]) if 'remain_quota' in data.columns and len(data) > 0 else 0}"
+                )
+                return True, data
+            # 兜底：futu SDK 旧版可能返回 dict
+            logger.warning(f"Unexpected quota data type: {type(data)}, value: {data}")
+            return False, pd.DataFrame()
+        logger.warning(f"Failed to get history kl quota: {data}")
+        return False, pd.DataFrame()
 
     def get_cur_kline(
         self,
@@ -286,7 +286,7 @@ class FutuClient:
         # 标准化股票代码格式
         code = self.normalize_code(code)
         
-        self._rate_limit()
+        self._acquire_rate_limit()
         ctx = self._get_ctx()
 
         from futu import KLType, AuType, RET_OK
@@ -331,7 +331,7 @@ class FutuClient:
         # 标准化股票代码格式
         code = self.normalize_code(code)
         
-        self._rate_limit()
+        self._acquire_rate_limit()
         ctx = self._get_ctx()
 
         from futu import PeriodType, RET_OK
@@ -358,7 +358,7 @@ class FutuClient:
         # 标准化股票代码格式
         code = self.normalize_code(code)
         
-        self._rate_limit()
+        self._acquire_rate_limit()
         ctx = self._get_ctx()
         from futu import RET_OK
 
@@ -371,7 +371,7 @@ class FutuClient:
 
     def get_owner_plate(self, code_list: list) -> Tuple[bool, pd.DataFrame]:
         """获取股票所属板块"""
-        self._rate_limit()
+        self._acquire_rate_limit()
         ctx = self._get_ctx()
         from futu import RET_OK
 
@@ -384,7 +384,7 @@ class FutuClient:
 
     def get_plate_stock(self, plate_code: str) -> Tuple[bool, pd.DataFrame]:
         """获取板块内股票列表"""
-        self._rate_limit()
+        self._acquire_rate_limit()
         ctx = self._get_ctx()
         from futu import RET_OK, SortField
 
@@ -408,7 +408,7 @@ class FutuClient:
         # 标准化股票代码格式
         normalized_codes = [self.normalize_code(code) for code in code_list]
         
-        self._rate_limit()
+        self._acquire_rate_limit()
         ctx = self._get_ctx()
         from futu import RET_OK
 
@@ -446,7 +446,7 @@ class FutuClient:
 
             # 逐个查询，避免一个无效代码导致整个请求失败
             for code in possible_codes:
-                self._rate_limit()
+                self._acquire_rate_limit()
                 ctx = self._get_ctx()
                 ret, snapshot = ctx.get_market_snapshot([code])
                 if ret != RET_OK:
@@ -537,7 +537,7 @@ class FutuClient:
         if code_list:
             code_list = [self.normalize_code(code) for code in code_list]
         
-        self._rate_limit()
+        self._acquire_rate_limit()
         ctx = self._get_ctx()
         from futu import RET_OK, Market, SecurityType
 
@@ -573,7 +573,7 @@ class FutuClient:
         code = self.normalize_code(code)
         
         try:
-            self._rate_limit()
+            self._acquire_rate_limit()
             ctx = self._get_ctx()
             from futu import RET_OK
 
@@ -608,7 +608,7 @@ class FutuClient:
         code = self.normalize_code(code)
         
         try:
-            self._rate_limit()
+            self._acquire_rate_limit()
             ctx = self._get_ctx()
             from futu import RET_OK
 

@@ -308,13 +308,16 @@ def boll_position(df: pd.DataFrame) -> pd.Series:
             timeperiod=20, nbdevup=2, nbdevdn=2, matype=0,
         )
         width = upper - lower
-        return _to_series((close.values - lower) / width, close.index)
+        # width 为 0 时（价格走平/无波动）返回 NaN，避免除零警告
+        safe_width = np.where(width == 0, np.nan, width)
+        return _to_series((close.values - lower) / safe_width, close.index)
     # SMA fallback
     ma20 = close.rolling(20).mean()
     std20 = close.rolling(20).std(ddof=0)  # 与 TA-Lib 一致
     upper = ma20 + 2 * std20
     lower = ma20 - 2 * std20
-    return (close - lower) / (upper - lower)
+    width = (upper - lower).replace(0, np.nan)
+    return (close - lower) / width
 
 
 @_register("atr_14", FactorCategory.TECHNICAL, "14日ATR占比")

@@ -13,7 +13,7 @@ import type React from 'react';
 import { useMemo, useState } from 'react';
 
 import type { CrosshairUpdate } from '../engine/types';
-import { useKLineQuery } from '../hooks/useKLineQuery';
+import type { KLineDataPoint } from '../types';
 import { useTieredKLineFetch } from '../hooks/useTieredKLineFetch';
 import { useKLineDataStore } from '../store/useKLineDataStore';
 import { getOneYearRange } from '../utils/dateRange';
@@ -55,31 +55,6 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
   // 日线默认展示最近一年
   const dateRange = useMemo(() => (period === 'K_DAY' ? getOneYearRange() : null), [period]);
 
-  const query = useKLineQuery({
-    code: effectiveSymbol,
-    kline_type: period,
-    adjust: adjustment,
-    count: period === 'K_DAY' ? 0 : count,
-    start: dateRange?.start,
-    end: dateRange?.end,
-  });
-
-  const snapshot: OHLCVSnapshot | null = useMemo(() => {
-    const rows = query.data?.rows ?? [];
-    if (rows.length === 0) return null;
-    const last = rows[rows.length - 1];
-    const prevClose = rows.length >= 2 ? rows[rows.length - 2].close : last.open;
-    return {
-      time: last.time_key,
-      open: last.open,
-      high: last.high,
-      low: last.low,
-      close: last.close,
-      volume: last.volume,
-      prevClose,
-    };
-  }, [query.data?.rows]);
-
   const { markers, countsBySource } = useKLineMarkers(effectiveSymbol);
 
   const tradeMarkers = useMemo(() => {
@@ -95,8 +70,27 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
     }));
   }, [markers]);
 
+  const [klineRows, setKlineRows] = useState<KLineDataPoint[]>([]);
+  const [crosshairData, setCrosshairData] = useState<CrosshairUpdate | null>(null);
+
+  const snapshot: OHLCVSnapshot | null = useMemo(() => {
+    const rows = klineRows;
+    if (rows.length === 0) return null;
+    const last = rows[rows.length - 1];
+    const prevClose = rows.length >= 2 ? rows[rows.length - 2].close : last.open;
+    return {
+      time: last.time_key,
+      open: last.open,
+      high: last.high,
+      low: last.low,
+      close: last.close,
+      volume: last.volume,
+      prevClose,
+    };
+  }, [klineRows]);
+
   const overlayLines = useMemo(() => {
-    const rows = query.data?.rows ?? [];
+    const rows = klineRows;
     const maIndicator = indicators.find((i) => i.enabled && i.type === 'MA');
     if (!maIndicator || rows.length === 0) return [];
 
@@ -118,9 +112,7 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
         data,
       };
     });
-  }, [indicators, query.data?.rows]);
-
-  const [crosshairData, setCrosshairData] = useState<CrosshairUpdate | null>(null);
+  }, [indicators, klineRows]);
 
   return (
     <div
@@ -149,13 +141,16 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
           period={period}
           chartType={chartType}
           adjust={adjustment}
-          count={count}
+          count={period === 'K_DAY' ? 0 : count}
+          start={dateRange?.start}
+          end={dateRange?.end}
           tradeMarkers={tradeMarkers}
           overlayLines={overlayLines}
           strategyMarkerProvider={strategyMarkerProvider}
           strategyMarkerVersion={strategyMarkerVersion}
           height={undefined}
           onCrosshairUpdate={setCrosshairData}
+          onDataLoaded={setKlineRows}
           showVolume={showVolume}
           showGrid={showGrid}
           crosshairMagnet={crosshairMagnet}

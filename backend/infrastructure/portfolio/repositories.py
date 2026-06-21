@@ -19,6 +19,21 @@ from domains.portfolio.entities import (
 )
 
 
+def _coerce_order_side(raw) -> OrderSide:
+    """兼容历史数据中的 'BUY'/'SELL'/'buy'/'sell' 大小写差异
+
+    历史 PDF 导入的成交/订单记录可能存大写值，而 OrderSide 枚举只识别小写。
+    此处统一归一化为小写后再转换，转换失败时回退 BUY 并记 warning。
+    """
+    try:
+        return OrderSide(str(raw).strip().lower())
+    except ValueError:
+        # 旧数据/异常值兜底，避免 '_row_to_*' 抛 ValueError 阻塞整个查询
+        import logging
+        logging.getLogger(__name__).warning("无法识别的 OrderSide=%r, 兜底为 BUY", raw)
+        return OrderSide.BUY
+
+
 class InMemoryOrderRepository:
     """内存订单仓储（测试用）"""
 
@@ -211,12 +226,12 @@ class SQLiteOrderRepository:
         return Order(
             order_id=r["order_id"],
             code=r["code"],
-            side=OrderSide(r["side"]),
-            order_type=OrderType(r["order_type"]),
+            side=_coerce_order_side(r["side"]),
+            order_type=OrderType(str(r["order_type"]).lower()),
             shares=r["shares"],
             price=r["price"],
             time_key=r["time_key"],
-            status=OrderStatus(r["status"]),
+            status=OrderStatus(str(r["status"]).lower()),
             filled_shares=r["filled_shares"],
             avg_filled_price=r["avg_filled_price"],
             commission=r["commission"],
@@ -434,7 +449,7 @@ class SQLiteTradeRepository:
             trade_id=r["trade_id"],
             order_id=r["order_id"],
             code=r["code"],
-            side=OrderSide(r["side"]),
+            side=_coerce_order_side(r["side"]),
             price=r["price"],
             shares=int(r["shares"]),
             timestamp=r["timestamp"],
