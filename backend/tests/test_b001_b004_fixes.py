@@ -475,15 +475,23 @@ class TestIntegrationEndToEnd:
         assert sell_cost["net_revenue"] < sell_cost["turnover"]  # 扣除费用
 
     def test_websocket_channels_integration(self):
-        """集成测试：三个 WebSocket 通道端到端"""
-        from domains.alert.notifier import AlertNotifier, SignalNotifier
-        from presentation.ws import (
-            broadcast_alert,
-            broadcast_signal_alert,
-            broadcast_event_detected,
+        """集成测试：三个 WebSocket 通道端到端
+
+        RFC-0001: 不再 import presentation.ws（已删除），
+        改用 applications.realtime.broadcasters 中的实现 + infrastructure.realtime.ws_hub。
+        """
+        from applications.realtime.broadcasters import (
+            AlertBroadcasterImpl,
+            EventDetectedBroadcasterImpl,
+            SignalAlertBroadcasterImpl,
         )
+        from domains.alert.notifier import AlertNotifier, SignalNotifier
 
         # 验证三个广播函数存在且可调用
+        broadcast_alert = AlertBroadcasterImpl()
+        broadcast_signal_alert = SignalAlertBroadcasterImpl()
+        broadcast_event_detected = EventDetectedBroadcasterImpl()
+
         assert callable(broadcast_alert)
         assert callable(broadcast_signal_alert)
         assert callable(broadcast_event_detected)

@@ -69,21 +69,33 @@ class FutuQuotaGuard:
         self._max_reserved = max_reserved
 
     def refresh(self) -> None:
-        """主动拉取最新额度（每 60s 一次）"""
+        """主动拉取最新额度（每 60s 一次）
+
+        v3.7 修复（RFC-0002）：原 v3.6 把 FutuClient.get_history_kl_quota 的返回值
+        当 DataFrame 用，但实际是 (ok, (used, remain, detail))。修正后：
+        1. 解包 (ok, quota_tuple)
+        2. quota_tuple 是 (used: int, remain: int, detail: list)
+        3. 不再依赖 DataFrame API（.empty / .iloc）
+        """
         with self._lock:
             if self._state.is_fresh():
                 return
         # 锁外调 SDK（避免长时间持锁）
         try:
-            df = self._client.get_history_kl_quota()
-            if df is None or df.empty:
-                logger.warning("futu get_history_kl_quota 返回空，无法更新额度")
+            ok, quota_tuple = self._client.get_history_kl_quota()
+            if not ok or quota_tuple is None:
+                logger.warning("futu get_history_kl_quota 调用失败")
                 return
+            # v3.7: 统一为 tuple 形式 (used, remain, detail)
+            if not isinstance(quota_tuple, tuple) or len(quota_tuple) != 3:
+                logger.warning(
+                    f"futu get_history_kl_quota 返回值不是 (used, remain, detail) tuple: {quota_tuple!r}"
+                )
+                return
+            used, remain, _detail = quota_tuple
             with self._lock:
-                # futu 返回 DataFrame 字段：used_quota / remain_quota（按 opend-skills 官方格式）
-                row = df.iloc[0]
-                self._state.remain = int(row.get("remain_quota", 0) or 0)
-                self._state.used = int(row.get("used_quota", 0) or 0)
+                self._state.remain = int(remain)
+                self._state.used = int(used)
                 self._state.checked_at = time.monotonic()
                 logger.debug(
                     f"futu K 线额度刷新: remain={self._state.remain} "

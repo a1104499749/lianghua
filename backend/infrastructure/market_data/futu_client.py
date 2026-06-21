@@ -32,7 +32,7 @@ class FutuClient:
     - 内部组件（composition 持有，不再散落字段）：
       - FutuRateLimiter（30s/60次令牌桶）
       - OpendState（5s TCP 可用性缓存）
-    - 公开方法：get_history_kl_quota 返回 DataFrame（按 opend-skills 官方格式）
+    - 公开方法：get_history_kl_quota 返回 (bool, (used, remain, detail)) tuple（v3.7）
     - 公开方法：get_history_kline 自动分页
     - 公开方法：get_cur_kline 实时 K 线
     - 公开方法：get_market_snapshot 实时快照
@@ -231,41 +231,61 @@ class FutuClient:
         today = datetime.now().strftime('%Y-%m-%d')
         return self.get_history_kline(code, start=today, end=today, ktype=ktype, autype=autype, max_count=1)
 
-    def get_history_kl_quota(self, get_detail: bool = False) -> Tuple[bool, pd.DataFrame]:
+    def get_history_kl_quota(
+        self, get_detail: bool = False
+    ) -> Tuple[bool, Tuple[int, int, list]]:
         """获取历史 K 线额度（官方 API）
 
-        官方调用：ctx.get_history_kl_quota(get_detail=get_detail) → DataFrame
-        字段（opend-skills/scripts/quote/get_history_kl_quota.py）：
-        - used_quota: 已使用额度
-        - remain_quota: 剩余额度
-        - detail_list (--detail): 请求过的股票代码列表
+        Returns:
+            (成功标志, (used_quota, remain_quota, detail_list))
+            - 当 get_detail=False 时，detail_list 为 []
+            - 当 get_detail=True 时，detail_list 含已请求的股票代码列表
 
-        v3.5 修复：原版返回 dict 字段为 quota_used/quota_total（不符合官方），
-        改为返回 DataFrame 直接透传 SDK 结果，调用方按列名取数。
+        v3.7 修复（RFC-0002）：原 v3.6 只处理 DataFrame，但 SDK 在 get_detail=False
+        时返回 tuple (used, remain, [])。原版"兜底"把 tuple 当 DataFrame 用，
+        触发 AttributeError，导致上游 futu_quota 误判"额度不足"。
+
+        修复后：统一返回 Tuple[bool, Tuple[int, int, list]]，与 futu_quota 期望对齐。
 
         Args:
-            get_detail: 是否返回详细股票列表
-        Returns:
-            (成功标志, DataFrame 含 used_quota/remain_quota/detail_list 列)
+            get_detail: 是否返回详细股票列表（一般不需，我们用 FutuDedup 自己维护）
         """
         self._acquire_rate_limit()
         ctx = self._get_ctx()
         from futu import RET_OK
 
         ret, data = ctx.get_history_kl_quota(get_detail=get_detail)
-        if ret == RET_OK and data is not None:
-            if isinstance(data, pd.DataFrame):
-                logger.info(
-                    f"History KL quota: "
-                    f"used={int(data['used_quota'].iloc[0]) if 'used_quota' in data.columns and len(data) > 0 else 0}"
-                    f" remain={int(data['remain_quota'].iloc[0]) if 'remain_quota' in data.columns and len(data) > 0 else 0}"
-                )
-                return True, data
-            # 兜底：futu SDK 旧版可能返回 dict
-            logger.warning(f"Unexpected quota data type: {type(data)}, value: {data}")
-            return False, pd.DataFrame()
-        logger.warning(f"Failed to get history kl quota: {data}")
-        return False, pd.DataFrame()
+        if ret != RET_OK or data is None:
+            logger.warning(f"Failed to get history kl quota: ret={ret} data={data!r}")
+            return False, (0, 0, [])
+
+        # 情况 1: DataFrame（get_detail=True 或新 SDK）
+        if isinstance(data, pd.DataFrame):
+            if len(data) > 0 and "remain_quota" in data.columns:
+                used = int(data["used_quota"].iloc[0]) if "used_quota" in data.columns else 0
+                remain = int(data["remain_quota"].iloc[0])
+                detail_raw = data["detail_list"].iloc[0] if "detail_list" in data.columns else None
+                detail = list(detail_raw) if detail_raw else []
+            else:
+                used, remain, detail = 0, 0, []
+            logger.info(f"History KL quota (DataFrame): used={used} remain={remain}")
+            return True, (used, remain, detail)
+
+        # 情况 2: tuple（get_detail=False 时的常见返回）
+        # 实际形态：(used: int, remain: int, detail_list: list)
+        if isinstance(data, tuple) and len(data) == 3:
+            used_raw, remain_raw, detail_raw = data
+            used = int(used_raw) if used_raw is not None else 0
+            remain = int(remain_raw) if remain_raw is not None else 0
+            detail = list(detail_raw) if detail_raw else []
+            logger.info(f"History KL quota (tuple): used={used} remain={remain}")
+            return True, (used, remain, detail)
+
+        # 情况 3: 未知类型（不抛异常，返回空 tuple 让上游处理）
+        logger.warning(
+            f"Unexpected quota data type: {type(data).__name__}, value: {data!r}"
+        )
+        return False, (0, 0, [])
 
     def get_cur_kline(
         self,

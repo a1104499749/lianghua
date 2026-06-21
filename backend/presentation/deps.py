@@ -144,15 +144,20 @@ def get_factor_async_service():
     职责：
     - 接收 (code, kline_type) → 后台算因子 → 写结果表 → WebSocket 推送
     - 与 K 线展示解耦：调用方显式 POST /api/v1/factor/calc-async 触发
+
+    RFC-0001: 注入 ProgressBroadcaster（apps.realtime.broadcasters.ProgressBroadcasterImpl），
+    不再让 application 层直接 import presentation 层。
     """
     if "factor_async" not in _app_services:
         from applications.factor.async_service import FactorAsyncService
+        from applications.realtime.broadcasters import ProgressBroadcasterImpl
         from infrastructure.factor.result_repository import SQLiteFactorResultRepository
         _app_services["factor_async"] = FactorAsyncService(
             market_data_repo=get_market_data_repository(),
             result_repo=SQLiteFactorResultRepository(
                 db_path=os.path.join(_data_dir(), "factor_results.db")
             ),
+            progress_broadcaster=ProgressBroadcasterImpl(),
         )
     return _app_services["factor_async"]
 
@@ -224,10 +229,10 @@ def get_alert_app_service():
     """告警应用服务（注入 SQLiteAlertRepository + WebSocket 广播器）"""
     if "alert" not in _app_services:
         from applications.alert.services import AlertApplicationService
+        from applications.realtime.broadcasters import AlertBroadcasterImpl
         from domains.alert.notifier import AlertNotifier
-        from presentation.ws import broadcast_alert
-        # 注入 WebSocket 广播器（presentation 层可引用 presentation.ws）
-        notifier = AlertNotifier(broadcaster=broadcast_alert)
+        # RFC-0001: 注入 AlertBroadcasterImpl（apps 层实现），不直接 import presentation.ws
+        notifier = AlertNotifier(broadcaster=AlertBroadcasterImpl())
         _app_services["alert"] = AlertApplicationService(
             repository=_get_sqlite_repo("alert"),
             notifier=notifier,
@@ -242,13 +247,18 @@ def get_signal_notifier():
     - broadcast_alert         → 通过 get_alert_app_service() 注入
     - broadcast_signal_alert  → 通过本函数注入
     - broadcast_event_detected → 通过本函数注入
+
+    RFC-0001: 改用 apps.realtime.broadcasters 中的实现，不再 import presentation.ws
     """
     if "signal_notifier" not in _app_services:
+        from applications.realtime.broadcasters import (
+            EventDetectedBroadcasterImpl,
+            SignalAlertBroadcasterImpl,
+        )
         from domains.alert.notifier import SignalNotifier
-        from presentation.ws import broadcast_signal_alert, broadcast_event_detected
         _app_services["signal_notifier"] = SignalNotifier(
-            signal_broadcaster=broadcast_signal_alert,
-            event_broadcaster=broadcast_event_detected,
+            signal_broadcaster=SignalAlertBroadcasterImpl(),
+            event_broadcaster=EventDetectedBroadcasterImpl(),
         )
     return _app_services["signal_notifier"]
 

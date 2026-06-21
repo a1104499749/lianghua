@@ -27,9 +27,14 @@ import pandas as pd
 
 from domains.factor.services import FACTOR_REGISTRY, FactorCalculator
 from infrastructure.factor.result_repository import SQLiteFactorResultRepository
-from presentation import ws as ws_broadcast
+from infrastructure.realtime.protocols import ProgressBroadcaster
 
 logger = logging.getLogger(__name__)
+
+
+def _noop_progress_broadcaster(data: dict) -> None:
+    """默认空广播（未注入 broadcaster 时使用）"""
+    pass
 
 
 class FactorTaskStatus(str, Enum):
@@ -88,6 +93,7 @@ class FactorAsyncService:
         result_repo: Optional[SQLiteFactorResultRepository] = None,
         calculator: Optional[FactorCalculator] = None,
         max_workers: int = 1,
+        progress_broadcaster: Optional[ProgressBroadcaster] = None,
     ):
         """
         Args:
@@ -96,18 +102,29 @@ class FactorAsyncService:
             calculator: 因子计算器
             max_workers: 后台计算 worker 数量。
 
+            progress_broadcaster: 因子计算进度广播器（RFC-0001 注入）。
+                实现由 ``applications.realtime.broadcasters.ProgressBroadcasterImpl`` 提供，
+                在 ``presentation.deps.get_factor_async_service`` 中实例化注入。
+                未注入时使用 ``_noop_progress_broadcaster``（无副作用）。
+
         v3.0: 固定为 1。
         - SQLite WAL 模式下只允许 1 个写者，多 worker 并发 save_results
           必然触发锁竞争（Python GIL 下 TA-Lib 计算本身也无法并行）
         - 单写者配合仓储层的 _write_lock + 单持久连接，
           从根本上消除 "database is locked"
         - K 线拉取仍是异步，但同 (code, kline_type) 任务会被幂等合并
+
+        RFC-0001: 不再直接 import presentation 层。
         """
         self._market = market_data_repo
         self._results = result_repo or SQLiteFactorResultRepository()
         self._calc = calculator or FactorCalculator()
         self._executor = ThreadPoolExecutor(
             max_workers=max_workers, thread_name_prefix="factor-calc"
+        )
+        # 进度广播器（RFC-0001 注入）
+        self._progress_broadcaster: ProgressBroadcaster = (
+            progress_broadcaster or _noop_progress_broadcaster
         )
 
         # 任务表（task_id -> FactorCalcTask）
@@ -309,7 +326,7 @@ class FactorAsyncService:
     def _broadcast_progress(self, task: FactorCalcTask) -> None:
         """通过 WebSocket 推送进度（前端通知栏订阅）"""
         try:
-            ws_broadcast.broadcast({
+            self._progress_broadcaster({
                 "type": "factor_calc_progress",
                 "task_id": task.task_id,
                 "code": task.code,

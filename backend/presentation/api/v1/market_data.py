@@ -330,6 +330,38 @@ async def futu_status(
     })
 
 
+@router.get("/futu/quota", summary="futu 历史 K 线额度（v3.7 RFC-0002）")
+@handle_api_exceptions
+async def futu_quota(
+    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+):
+    """查询 futu 历史 K 线额度
+
+    RFC-0002: 此端点用于调试 + 监控 — 让前端能可视化额度，避免"误判不足"。
+
+    Returns:
+        {
+            "remain": 89,      # 剩余额度
+            "used": 11,         # 已使用
+            "checked_at": 1234.5,  # 内部单调时钟
+            "is_fresh": true    # 60s 内是否新鲜
+        }
+    """
+    state = repo._quota_guard.state
+    is_fresh = repo._quota_guard._state.is_fresh()
+    if not is_fresh:
+        # RFC-0002: 监控端点主动触发一次 refresh（不阻塞 60s 缓存）
+        repo._quota_guard.refresh()
+        state = repo._quota_guard.state
+        is_fresh = repo._quota_guard._state.is_fresh()
+    return api_success({
+        "remain": state.remain,
+        "used": state.used,
+        "checked_at": state.checked_at,
+        "is_fresh": is_fresh,
+    })
+
+
 # ---------- K 线 markers BFF 聚合（v2.7 新增）----------
 
 @router.get("/kline/{code}/markers", summary="K 线 markers BFF 聚合查询")

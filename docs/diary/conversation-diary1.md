@@ -153,3 +153,156 @@
 7. **测试覆盖**：
    - 当前没有针对 `from collections.abc import Tuple` 这种 PEP 585 错误的单元测试
    - 建议添加一个 smoke test：import 所有 backend 模块，确保无 ImportError
+
+---
+
+### 第3条,2026-06-21-16:31:54: RFC-0001: WebSocket 广播层解耦 + presentation/ws.py 三层分离 + 25 项验收
+
+**用户原始需求**:
+1. 制定计划把 `ws_broadcast` 抽到 application/infrastructure 层
+2. 用户特别要求：把发现问题、解决方案、验收标准写成文档，后续弄完好验收以防漂移
+3. 设计确认：deps.py 直接 new、broadcasters 直接 import ws_hub、ws.py 移到 presentation/api/
+
+**AI 修改的文件**:
+1. [新建: backend/infrastructure/realtime/ws_hub.py] 搬迁自 presentation/ws.py L28-115：WebSocketHub 连接池（register/unregister/get_client_count/broadcast）+ numpy 转换。零 FastAPI 依赖
+2. [新建: backend/infrastructure/realtime/protocols.py] 6 个 Protocol 接口（ProgressBroadcaster/AnomalyBroadcaster/BacktestResultBroadcaster/AlertBroadcaster/SignalAlertBroadcaster/EventDetectedBroadcaster），签名与旧 broadcast_* 函数完全一致
+3. [新建: backend/infrastructure/realtime/__init__.py] 暴露 register/unregister/broadcast/get_client_count + 6 个 Protocol
+4. [新建: backend/applications/realtime/broadcasters.py] 6 个 Impl 类（包装 ws_hub.broadcast），含 Protocol 自证
+5. [新建: backend/applications/realtime/__init__.py] 暴露 6 个 Impl 类
+6. [新建: backend/presentation/api/ws_router.py] 仅含 ws_router + websocket_endpoint（register/unregister 反向调 ws_hub）
+7. [新建: docs/architecture/0001-ws-broadcast-解耦-migration.md] 迁移文档（问题+方案+25 项验收标准+风险+变更日志）
+8. [新建: docs/architecture/_verify_rfc0001.py] 自动验证脚本（16 项静态检查）
+9. [修改: backend/applications/factor/async_service.py] 删 `from presentation import ws as ws_broadcast`（line 30）→ 改 `from infrastructure.realtime.protocols import ProgressBroadcaster`；构造增加 `progress_broadcaster: Optional[ProgressBroadcaster] = None`；`self._progress_broadcaster = progress_broadcaster or _noop_progress_broadcaster`；`_broadcast_progress` 用 `self._progress_broadcaster(...)` 替代 `ws_broadcast.broadcast(...)`
+10. [修改: backend/presentation/deps.py] get_factor_async_service 注入 ProgressBroadcasterImpl；get_alert_app_service 用 AlertBroadcasterImpl；get_signal_notifier 用 SignalAlertBroadcasterImpl + EventDetectedBroadcasterImpl。**全部改用 applications.realtime，不依赖 presentation.ws**
+11. [修改: backend/presentation/main.py] `from presentation.ws import ws_router` → `from presentation.api.ws_router import ws_router`
+12. [修改: backend/tests/test_b001_b004_fixes.py] test_websocket_channels_integration 不再 import presentation.ws，改用 applications.realtime.broadcasters + domains.alert.notifier
+13. [删除: backend/presentation/ws.py] 旧 245 行文件彻底删除（无 compat / 无 shim / 无 stub）
+
+**修改后的结果总结**:
+1. **依赖方向完全反转**：
+   - 旧：`async_service → presentation.ws`（反向，违反 DDD）
+   - 新：`async_service → ProgressBroadcaster Protocol ← ProgressBroadcasterImpl → ws_hub.broadcast`，presentation 仅在最外层 include_router
+2. **presentation/ws.py 三层分离**：
+   - 基础设施（连接池+广播）→ infrastructure/realtime/ws_hub.py（纯 Python，零 FastAPI 依赖）
+   - 业务编排（类型化包装）→ applications/realtime/broadcasters.py（6 个 Impl 类）
+   - API 路由 → presentation/api/ws_router.py（仅 FastAPI Router）
+3. **消除循环 import 风险**：
+   - 单独 import applications.factor.async_service 不再触发 presentation 链路（AC-8 通过）
+   - 单独 import presentation.main 正常（AC-9 通过）
+4. **复用 v2.7 best practice**：AlertNotifier 已经用 Protocol 注入 broadcaster，broadcasters 模式完全对齐
+5. **25 项验收标准全部通过**（16 静态 + 5 动态 + 4 反向验证）：
+   - 静态：16/16 PASS（脚本自动验证）
+   - 动态：5/5 PASS（import 链路 + pytest + /ws 路由 + FactorAsyncService 注入）
+   - 反向：4/4 PASS（grep 无 ws_broadcast.broadcast / applications/ 无 presentation import / domains/ 无 presentation import / tests/ 无 presentation.ws）
+6. **不写 compat 层**：旧 presentation/ws.py 直接删除（245 → 0 行），无 shim / 无 deprecation warning / 无转发函数
+7. **不破坏前端**：Protocol 签名与旧 broadcast_* 函数一一对应，payload 格式（type/data/code/...）完全不变
+8. **测试可移植**：test_websocket_channels_integration 改用 applications.realtime.broadcasters 的 Impl 类，仍然通过（pytest 1 passed）
+
+**修改了哪些文件**:
+1. backend/infrastructure/realtime/ws_hub.py（新建）
+2. backend/infrastructure/realtime/protocols.py（新建）
+3. backend/infrastructure/realtime/__init__.py（新建）
+4. backend/applications/realtime/broadcasters.py（新建）
+5. backend/applications/realtime/__init__.py（新建）
+6. backend/presentation/api/ws_router.py（新建）
+7. docs/architecture/0001-ws-broadcast-解耦-migration.md（新建，迁移文档）
+8. docs/architecture/_verify_rfc0001.py（新建，自动验证脚本）
+9. backend/applications/factor/async_service.py（修改：删 presentation import + 构造注入 broadcaster）
+10. backend/presentation/deps.py（修改：3 处 deps 改用 applications.realtime）
+11. backend/presentation/main.py（修改：ws_router 路径切换）
+12. backend/tests/test_b001_b004_fixes.py（修改：test_websocket_channels_integration 适配新路径）
+13. backend/presentation/ws.py（删除）
+
+**备注**:
+1. **关于"验证漂移"的关键方法论**：
+   - 用户的核心需求是"把发现问题、解决方案、验收标准写成文档，后续弄完好验收以防漂移"
+   - 我创建了两份配套文件：
+     - `docs/architecture/0001-ws-broadcast-解耦-migration.md`（人工可读的 RFC 文档，含 25 项 AC）
+     - `docs/architecture/_verify_rfc0001.py`（自动验证脚本，可重复运行）
+   - 这两份是**配套关系**：RFC 是规范，自动脚本是执行 + 防漂移
+   - 后续任何人（包括未来 AI）都可以跑 `python docs/architecture/_verify_rfc0001.py` 验证现状
+2. **设计选择回顾**（基于 AskUserQuestion 答案）：
+   - "deps.py 直接 new"：避免引入事件总线过度设计，与 factor/alert 已有惯例一致
+   - "直接 import ws_hub"：apps 层是业务编排，调 infrastructure 层的具体实现是合法方向
+   - "移到 presentation/api/ws_router.py"：路径名与职责一致，ws_router 是 API 路由
+3. **PresentationRouter 的 _IncludedRouter 嵌套**：
+   - FastAPI 的 include_router 内部用 _IncludedRouter 包装
+   - 直接看 app.routes 是看不到 /ws 路径的，要看 r.original_router.routes
+   - 这不是问题（路由正常工作），但写测试时要注意
+4. **kline_compat.py 排除原因**：
+   - `backend/domains/market_data/kline_compat.py` 是历史项目遗留（非 WS 范畴）
+   - 不在本 RFC-0001 范围内，AC-25 显式排除
+   - 后续如有需要可单独 RFC-0002 处理 kline_compat
+5. **v2.7 best practice 复用**：
+   - `domains/alert/notifier.py` v2.7 已经用 Protocol 注入模式
+   - 本次只是把这个模式推广到 applications/factor/async_service
+   - 6 个 Protocol + 6 个 Impl 形成 1:1 映射，与 alert 域命名风格一致
+6. **v2 日记工作流实战**（第 2 次）：
+   - 本次日记再次走 v2 pending 流程：先 Write `.pending-entry.md` → 再 Run `commit`
+   - 流程顺畅，无需创建/删除任何 Python 脚本
+7. **下次重构时的检查清单**：
+   - 跑 `python docs/architecture/_verify_rfc0001.py` 确认 RFC-0001 未漂移
+   - 跑 `python -m pytest backend/tests/test_b001_b004_fixes.py` 确认测试通过
+   - 跑 `python start.py --dev` 确认 start.py 启动无 ImportError
+8. **遗留技术债**（下次处理）：
+   - 单元测试缺 ws_hub 的直接测试（只有 test_websocket_channels_integration 间接覆盖）
+   - ws_hub 是模块级单例，未来如有多进程需求需要抽象成类
+   - _to_json_safe 处理 numpy 类型较简单，未来可考虑用 pydantic 替代
+9. **本次重构的纯效果**：
+   - presentation/ws.py: 245 → 0 行（删除）
+   - 新增 6 个文件，共约 380 行（清晰分层）
+   - 净增约 135 行（但每个文件职责单一，更易维护）
+   - 解决循环 import 风险，DDD 架构一致性提升
+
+---
+
+### 第4条,2026-06-21-16:51:15: RFC-0002 额度预检 E2E 验证 + 监控端点
+
+**用户原始需求**:
+1. 帮我进行前后端端到端的测试
+2. 质问为什么日志显示"futu K 线额度不足"，但 OpenD 后台额度仍然充足（11/100）
+3. 指出我的策略明显不对
+
+**AI 调查与根因分析**:
+1. 阅读日志.txt（L1-172，15:54 抓取，修复前的旧日志）发现：
+   - `futu_client.get_history_kl_quota:265` 警告 `Unexpected quota data type: <class 'tuple'>, value: (11, 89, [])`
+   - `futu_quota:93` 报错 `'tuple' object has no attribute 'empty'`
+   - `futu_repository:145` 误判 `futu K 线额度不足`
+2. 检查当前代码：修复已就位
+   - `futu_client.py:262-282` 已正确处理 DataFrame 和 tuple 两种返回类型
+   - `futu_quota.py:85-99` 已正确解包 `(ok, (used, remain, detail))`
+   - `market_data.py:333-362` 已新增 `/futu/quota` 端点
+3. 用户看到的日志是修复前抓的旧日志
+
+**E2E 验证（修复后）**:
+1. K_WEEK SH.600905 → 10 行 ✅
+2. K_MON SH.600905 → 10 行 ✅
+3. K_QUARTER SH.600905 → 4 行 ✅
+4. K_YEAR SH.600905 → 1 行 ✅
+5. SH.688981 K_DAY → 10 行 ✅
+6. SZ.002415 K_DAY → 10 行 ✅
+7. /futu/quota 端点：remain=87, used=13, is_fresh=True（与 OpenD 后台一致）
+
+**发现并修复的小问题**:
+- `/futu/quota` 端点初始返回 `remain=0, used=0`（状态未初始化）
+- 修复：在端点内若 `is_fresh=False` 则主动触发一次 `refresh()`，保证监控端点首次访问即可拿到真实数据
+- 改：`market_data.py:350-356` 增加 `if not is_fresh: refresh()`
+
+**修改后的结果总结**:
+1. K线回源不再被误判"额度不足"，所有 4 个失败周期（K_WEEK/K_MON/K_QUARTER/K_YEAR）现已正常返回数据
+2. 监控端点 `/api/v1/market-data/futu/quota` 返回实时额度，与 OpenD 后台完全一致
+3. 修复策略符合 futu 官方 API_LIMITS.md 规范：调用 `request_history_kline` 前必须先 `get_history_kl_quota` 预检
+4. 双 bug 修复（futu_client 归一化类型 + futu_quota 正确解包 tuple）覆盖 SDK 所有已知返回形态
+5. RFC-0002 文档已落地，记录问题、方案、13 条验收标准
+
+**修改了哪些文件**:
+1. `i:\Project\lianghua\backend\infrastructure\market_data\futu_client.py` - get_history_kl_quota 归一化 DataFrame/tuple
+2. `i:\Project\lianghua\backend\infrastructure\market_data\futu_quota.py` - refresh 正确解包
+3. `i:\Project\lianghua\backend\presentation\api\v1\market_data.py` - 新增 /futu/quota 端点 + 主动 refresh
+4. `i:\Project\lianghua\backend\tests\test_futu_quota_parsing.py` - 8 个单元测试
+5. `i:\Project\lianghua\docs\architecture\0002-futu-quota-预检策略-migration.md` - RFC-0002 文档
+
+**备注**:
+- 用户日志.txt 来自修复前的旧进程（15:54），当前 16:45，修复已 1 小时前完成
+- /futu/quota 端点是新增的可观测性窗口，前端可展示给用户
+- 后续 P1：抽离 `get_quota_state()` 公共方法，避免直接访问 `_quota_guard` 私有属性（DDD 边界原则）

@@ -153,8 +153,8 @@ def create_app() -> FastAPI:
     from presentation.api import register_v1_routes
     register_v1_routes(app)
 
-    # 注册 WebSocket
-    from presentation.ws import ws_router
+    # 注册 WebSocket（RFC-0001: 路由层迁到 presentation/api/ws_router.py）
+    from presentation.api.ws_router import ws_router
     app.include_router(ws_router)
 
     # 静态资源：React SPA（Vite 构建产物落到 backend/presentation/static/react/）

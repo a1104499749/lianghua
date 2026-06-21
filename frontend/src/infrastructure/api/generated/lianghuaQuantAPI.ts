@@ -956,6 +956,105 @@ export function useFutuStatusApiV1MarketDataFutuStatusGet<TData = Awaited<Return
 
 
 /**
+ * 查询 futu 历史 K 线额度
+
+RFC-0002: 此端点用于调试 + 监控 — 让前端能可视化额度，避免"误判不足"。
+
+Returns:
+    {
+        "remain": 89,      # 剩余额度
+        "used": 11,         # 已使用
+        "checked_at": 1234.5,  # 内部单调时钟
+        "is_fresh": true    # 60s 内是否新鲜
+    }
+ * @summary futu 历史 K 线额度（v3.7 RFC-0002）
+ */
+export const futuQuotaApiV1MarketDataFutuQuotaGet = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/futu/quota`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getFutuQuotaApiV1MarketDataFutuQuotaGetQueryKey = () => {
+    return [`/api/v1/market-data/futu/quota`] as const;
+    }
+
+    
+export const getFutuQuotaApiV1MarketDataFutuQuotaGetQueryOptions = <TData = Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFutuQuotaApiV1MarketDataFutuQuotaGetQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>> = ({ signal }) => futuQuotaApiV1MarketDataFutuQuotaGet(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type FutuQuotaApiV1MarketDataFutuQuotaGetQueryResult = NonNullable<Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>>
+export type FutuQuotaApiV1MarketDataFutuQuotaGetQueryError = unknown
+
+
+export function useFutuQuotaApiV1MarketDataFutuQuotaGet<TData = Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>,
+          TError,
+          Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useFutuQuotaApiV1MarketDataFutuQuotaGet<TData = Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>,
+          TError,
+          Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useFutuQuotaApiV1MarketDataFutuQuotaGet<TData = Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary futu 历史 K 线额度（v3.7 RFC-0002）
+ */
+
+export function useFutuQuotaApiV1MarketDataFutuQuotaGet<TData = Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof futuQuotaApiV1MarketDataFutuQuotaGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getFutuQuotaApiV1MarketDataFutuQuotaGetQueryOptions(options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
  * BFF 聚合 6 个领域的 K 线 markers
 
 依据 docs/ui/10_渲染架构设计_SmartWorkspace_v3.md §6.2 + §8.1
