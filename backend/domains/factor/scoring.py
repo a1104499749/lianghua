@@ -97,6 +97,7 @@ class FactorScoringService:
 
         # 批量计算因子（必须用全量 df，rolling/EMA 需要历史）
         factor_df = self.calculator.batch_compute(factor_names, df)
+
         # 截取评分窗口对应的因子行
         if start_offset > 0:
             factor_df = factor_df.iloc[start_offset:].reset_index(drop=True)

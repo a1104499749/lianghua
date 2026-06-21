@@ -71,6 +71,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   showVolume = true,
   showGrid = true,
   crosshairMagnet = true,
+  onChartReady,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -111,6 +112,9 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
           getSeriesName: (s) => overlayMgrRef.current.getSeriesName(s),
         });
       }
+
+      // 通知父组件：chart 实例已就绪（仅触发一次）
+      onChartReady?.(chart);
 
       // 左滑锁定：持续订阅可见范围变化，防止用户拖拽导致右侧空白
       const handleVisibleRangeChange = () => {

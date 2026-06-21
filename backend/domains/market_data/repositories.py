@@ -80,6 +80,31 @@ class IMarketDataRepository(ABC):
         ...
 
     @abstractmethod
+    def peek_kline_any_adjust(self, code: str, kline_type: str) -> bool:
+        """快查：任意复权类型下 K 线缓存是否已存在（v3.8 — 任务依赖图）
+
+        v3.8 重构：从 peek_kline(code, kline_type, adjust) 改为不带 adjust 参数。
+        原设计有 adjust 命名空间不一致问题：仓储 fetch_and_cache_kline 默认
+        adjust="qfq"（写入 adjust_type="QFQ"），而 add_waiter 默认 adjust="NONE"，
+        导致快路径 peek_kline(adjust="NONE") 在缓存 adjust_type="QFQ" 时永远
+        找不到数据，错误走慢路径并超时失败（RFC-0005 实战中暴露）。
+
+        v3.8 修正：任务依赖图关心"任何 adjust 是否就绪"——具体 adjust 由调用方
+        后续 get_kline 决定，本方法只回答"缓存里有没有这一 (code, kline_type) 数据"。
+
+        单一职责：仅查询缓存是否命中，不触发任何 futu-api 调用、不写缓存。
+        用于：(code, kline_type) 任务依赖图的快路径检查。
+
+        Args:
+            code: 股票代码
+            kline_type: K线周期
+
+        Returns:
+            True = 缓存命中（>=1 行），False = 缓存缺失或查询异常
+        """
+        ...
+
+    @abstractmethod
     def list_codes(self) -> List[str]:
         """列出所有股票代码"""
         ...

@@ -29,10 +29,14 @@ import { ToastContainer, TooltipProvider } from '@shared/components/ui';
 // 没有这一行，Tailwind @tailwind 指令不被 Vite 处理，页面会渲染成"无样式裸 HTML"。
 // 依据：docs/ui/06_UI设计方案_Quant_Terminal_Pro.md §3 + docs/ui/07_渲染架构设计_Quant_Terminal_Pro.md §1.2
 import '@shared/styles/theme.css';
+import { installClickLogger } from '@shared/utils/clickLogger';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+
+// 启动全局 button/link 点击日志（开发模式）
+installClickLogger();
 
 const rootEl = document.getElementById('root');
 if (rootEl) {

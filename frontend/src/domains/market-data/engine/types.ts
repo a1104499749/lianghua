@@ -87,4 +87,10 @@ export interface KLineChartEngineProps {
   showGrid?: boolean;
   /** 十字光标是否启用 Magnet 模式（默认 true） */
   crosshairMagnet?: boolean;
+  /**
+   * Chart 实例就绪回调（用于外部接入视口扩容等高级功能）
+   * - 每次 chart 重建时会触发（包括高度/宽度/crosshairMagnet 等变化时）
+   * - 注意：实现方应使用 ref 缓存 chart 实例，避免误判多次创建
+   */
+  onChartReady?: (chart: import('lightweight-charts').IChartApi) => void;
 }

@@ -1,10 +1,13 @@
 """
-K 线分层异步预取服务（v3.1）
+K 线分层异步预取服务（v3.7 — 任务依赖图 RFC-0005）
 
 策略：
 1. 优先拉取日线级别及以上数据，确保 K 线面板能立即渲染基础图表。
 2. 随后按年度分段拉取分钟级数据，逐段写入缓存，避免一次性数万条阻塞。
 3. 进度持久化到本地 SQLite 任务表，应用重启或网络中断后可恢复。
+4. v3.7 新增：任务依赖图注册表 — 下游 consumer（因子/回测）注册 waiter 等待
+   (code, kline_type) K 线就绪，仓储 fetch_and_cache_kline 完成后通过回调通知
+   本服务，再由本服务唤醒所有 waiter。
 
 所有耗时操作均通过 FastAPI BackgroundTasks 在后台执行，HTTP 端点立即返回
 任务 ID 与已就绪的日线数据。
@@ -12,9 +15,10 @@ K 线分层异步预取服务（v3.1）
 from __future__ import annotations
 
 import logging
+import threading
 import uuid
 from datetime import datetime
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Set, Tuple
 
 import pandas as pd
 
@@ -23,12 +27,21 @@ from domains.market_data.repositories import IPrefetchTaskRepository
 
 logger = logging.getLogger(__name__)
 
+# 任务依赖图：waiter key = (code, kline_type)
+WaitKey = Tuple[str, str]
+# 默认 waiter 超时（秒）— 10s 覆盖 99% 场景
+DEFAULT_WAITER_TIMEOUT = 10.0
+
 
 class TieredPrefetchService:
-    """分层异步预取服务。
+    """分层异步预取服务 + 任务依赖图注册表（v3.7）
 
-    内存中维护任务状态；同时通过 IPrefetchTaskRepository 持久化到 SQLite，
-    支持应用重启后恢复未完成的分钟数据拉取。
+    内存中维护：
+    - 任务状态：Dict[task_id, TieredPrefetchTask]（同时通过 IPrefetchTaskRepository
+      持久化到 SQLite，支持应用重启后恢复未完成的分钟数据拉取）
+    - 任务依赖图：Dict[WaitKey, List[threading.Event]]
+      - producer: FutuMarketDataRepository.fetch_and_cache_kline 完成 → on_kline_ready 回调
+      - consumer: FactorAsyncService / BacktestEngine 注册 waiter（add_waiter）阻塞等待
     """
 
     # 分钟级周期 -> 单段时长（按自然年）
@@ -42,12 +55,157 @@ class TieredPrefetchService:
         self._repo = repository
         self._task_repo = task_repository
         self._tasks: Dict[str, TieredPrefetchTask] = {}
+        # v3.7：任务依赖图注册表（RFC-0005）
+        self._waiters: Dict[WaitKey, List[threading.Event]] = {}
+        self._waiters_lock = threading.Lock()
+        # v3.7：诊断用 — 当前所有 key 上的 waiter 总数
+        # 通过 get_waiter_stats() 暴露给运维/监控
+        self._waiter_count: int = 0
 
     def set_repository(self, repository: object) -> None:
+        """注入 K 线仓储（用于 peek_kline_any_adjust 委托）
+
+        Args:
+            repository: 实现了 IMarketDataRepository 的实例。
+                接受 object 类型（duck typing），不引入对 infrastructure 的硬依赖。
+        """
         self._repo = repository
 
     def set_task_repository(self, task_repository: IPrefetchTaskRepository) -> None:
+        """注入任务持久化仓储（用于 recover_running_tasks）
+
+        Args:
+            task_repository: 实现了 IPrefetchTaskRepository 的实例。
+        """
         self._task_repo = task_repository
+
+    # ---------- 任务依赖图（v3.7 — RFC-0005）----------
+
+    def add_waiter(
+        self,
+        code: str,
+        kline_type: str,
+        timeout: float = DEFAULT_WAITER_TIMEOUT,
+    ) -> bool:
+        """注册 waiter：等待 (code, kline_type) K 线缓存就绪（v3.8 — RFC-0005）
+
+        v3.8 重构：删除 adjust 参数。原 v3.7 设计带 adjust="NONE" 是导致 K 线任务
+        超时失败的根因（RFC-0005 实战暴露）— 仓储 fetch_and_cache_kline 默认
+        adjust="qfq"（写入 adjust_type="QFQ"），而本方法默认 adjust="NONE"，导致
+        快路径 peek_kline(adjust="NONE") 在缓存 adjust_type="QFQ" 时永远查不到数据，
+        错误走慢路径并超时失败。
+
+        v3.8 修正：任务依赖图只关心"任何 adjust 是否就绪"。具体 adjust 由调用方
+        后续 get_kline 决定。
+
+        工作流程：
+        1. 快路径：peek_kline_any_adjust 查询缓存是否已有数据 → 立即返回 True
+        2. 慢路径：注册 threading.Event → event.wait(timeout)
+        3. 唤醒路径：futu_repository.fetch_and_cache_kline → on_kline_ready
+           → notify_kline_ready → event.set() → 所有 waiter 继续
+        4. 超时路径：返回 False，调用方决定如何处理（通常 fail-fast）
+
+        线程安全：注册与唤醒都在 _waiters_lock 保护下；wait 在锁外避免死锁。
+
+        Args:
+            code: 股票代码
+            kline_type: K线周期
+            timeout: 最长等待时间（秒）
+
+        Returns:
+            True = K 线已就绪，False = 超时
+        """
+        key = (code, kline_type)
+        # 快路径：缓存已命中（任意 adjust_type）
+        if self._is_kline_ready(code, kline_type):
+            return True
+        # 慢路径：注册 Event 并等待
+        event = threading.Event()
+        with self._waiters_lock:
+            self._waiters.setdefault(key, []).append(event)
+            self._waiter_count += 1
+        logger.debug(
+            f"[prefetch.waiter] {code} {kline_type} 注册 waiter "
+            f"(当前 key={len(self._waiters.get(key, []))}, total={self._waiter_count})"
+        )
+        # 在锁外 wait（避免 notify 持锁时被阻塞）
+        if not event.wait(timeout=timeout):
+            # 超时：从注册表清理
+            with self._waiters_lock:
+                events = self._waiters.get(key)
+                if events and event in events:
+                    events.remove(event)
+                    if not events:
+                        self._waiters.pop(key, None)
+                self._waiter_count = max(0, self._waiter_count - 1)
+            logger.warning(
+                f"[prefetch.waiter] {code} {kline_type} waiter 超时 ({timeout}s)"
+            )
+            return False
+        # 唤醒后再次确认（防御性，避免 race）
+        return self._is_kline_ready(code, kline_type)
+
+    def notify_kline_ready(self, code: str, kline_type: str) -> int:
+        """唤醒所有等待 (code, kline_type) 的 waiter（v3.7 — RFC-0005）
+
+        由 futu_repository.fetch_and_cache_kline 写入缓存后通过
+        on_kline_ready 回调调用。本方法：
+        1. 从 _waiters 弹出该 key 的所有 Event
+        2. 依次 set() 唤醒所有 waiter
+        3. 返回被唤醒的 waiter 数量（供诊断/日志）
+
+        设计原则：
+        - 一次性 pop（不重复触发）
+        - 唤醒在锁外（避免 waiter 持锁回调时死锁）
+        - 失败容忍：waiter 数量为 0 时是正常情况（已被 notify 唤醒过）
+
+        Args:
+            code: 股票代码
+            kline_type: K线周期
+
+        Returns:
+            被唤醒的 waiter 数量
+        """
+        key = (code, kline_type)
+        with self._waiters_lock:
+            events = self._waiters.pop(key, None)
+            if events:
+                self._waiter_count = max(0, self._waiter_count - len(events))
+        if not events:
+            return 0
+        for ev in events:
+            ev.set()
+        logger.info(
+            f"[prefetch.waiter] {code} {kline_type} K线就绪，唤醒 {len(events)} waiter"
+        )
+        return len(events)
+
+    def get_waiter_stats(self) -> Dict[str, int]:
+        """诊断用：返回 waiter 注册表统计信息（v3.7）"""
+        with self._waiters_lock:
+            return {
+                "key_count": len(self._waiters),
+                "total_waiters": self._waiter_count,
+            }
+
+    def _is_kline_ready(self, code: str, kline_type: str) -> bool:
+        """内部：K 线缓存是否已就绪（v3.8 — 任意 adjust_type）
+
+        v3.8 修正：删除 adjust 参数。任务依赖图只关心"是否就绪"，与 adjust 无关。
+        委托仓储 peek_kline_any_adjust（v3.8 协议扩展）。
+        """
+        if self._repo is None:
+            return False
+        peek = getattr(self._repo, "peek_kline_any_adjust", None)
+        if not callable(peek):
+            return False
+        try:
+            return bool(peek(code, kline_type))
+        except Exception as e:
+            logger.debug(f"[prefetch] peek_kline_any_adjust {code} {kline_type} 异常: {e}")
+            return False
+
+    # ---------- 任务持久化 ----------
 
     def _persist(self, task: TieredPrefetchTask) -> None:
         """持久化任务状态，失败时只记录日志不抛异常。"""

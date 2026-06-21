@@ -1,21 +1,22 @@
 """
-因子异步计算应用服务（v1.0 applications/factor/async_service.py）
+因子异步计算应用服务（v1.1 — RFC-0005 任务依赖图集成）
 
 职责：
 1. 接收 "计算某 (code, kline_type) 的因子" 请求
 2. 在后台线程池中执行：拉 K 线 → 批量算因子 → 写 factor_results 表
 3. 通过 WebSocket 推送 factor_calc_progress 事件给前端通知栏
+4. v1.1 任务依赖图：拉 K 线时若缓存为空，注册 waiter 等待 K 线就绪（事件驱动）
 
 设计原则（解耦）：
 - K线 API 调用不触发因子计算，调用方显式调用本服务
 - 重复请求幂等：同 (code, kline_type) 已完成的因子跳过
 - 失败容错：单个因子失败不影响其他因子
+- v1.1：拉 K 线不轮询 — 通过 TieredPrefetchService.add_waiter 阻塞等待
 """
 from __future__ import annotations
 
 import logging
 import threading
-import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -30,11 +31,6 @@ from infrastructure.factor.result_repository import SQLiteFactorResultRepository
 from infrastructure.realtime.protocols import ProgressBroadcaster
 
 logger = logging.getLogger(__name__)
-
-
-def _noop_progress_broadcaster(data: dict) -> None:
-    """默认空广播（未注入 broadcaster 时使用）"""
-    pass
 
 
 class FactorTaskStatus(str, Enum):
@@ -84,48 +80,68 @@ class FactorCalcTask:
         }
 
 
+# v1.1：任务依赖图 waiter 超时（秒）
+# 覆盖 99% 场景（futu 拉 K 线通常 < 5s）；超时后仍无数据则视为上游未启动 prefetch
+DEFAULT_FACTOR_WAITER_TIMEOUT = 10.0
+
+
 class FactorAsyncService:
     """因子异步计算应用服务（编排层）"""
 
     def __init__(
         self,
-        market_data_repo: Any = None,
-        result_repo: Optional[SQLiteFactorResultRepository] = None,
-        calculator: Optional[FactorCalculator] = None,
-        max_workers: int = 1,
-        progress_broadcaster: Optional[ProgressBroadcaster] = None,
+        market_data_repo: Optional[Any],
+        result_repo: Optional[SQLiteFactorResultRepository],
+        calculator: Optional[FactorCalculator],
+        progress_broadcaster: Optional[ProgressBroadcaster],
+        prefetch_service: Optional[Any],
+        waiter_timeout: float = DEFAULT_FACTOR_WAITER_TIMEOUT,
     ):
-        """
+        """因子异步计算应用服务（编排层）
+
         Args:
             market_data_repo: 实现了 IMarketDataRepository 的实例（K 线数据源）
             result_repo: 因子结果仓储
             calculator: 因子计算器
-            max_workers: 后台计算 worker 数量。
-
             progress_broadcaster: 因子计算进度广播器（RFC-0001 注入）。
                 实现由 ``applications.realtime.broadcasters.ProgressBroadcasterImpl`` 提供，
                 在 ``presentation.deps.get_factor_async_service`` 中实例化注入。
-                未注入时使用 ``_noop_progress_broadcaster``（无副作用）。
+                **必填**：本服务不提供默认实现，缺失则 ValueError 启动失败。
+            prefetch_service: 任务依赖图服务（RFC-0005 — 注入用于 add_waiter）。
+                通常为 TieredPrefetchService；**必填**，缺失会导致拉 K 线时
+                无法等待并发回源，触发"K 线数据为空"错误（fail-fast）。
+            waiter_timeout: waiter 超时（秒），默认 10s。
 
-        v3.0: 固定为 1。
-        - SQLite WAL 模式下只允许 1 个写者，多 worker 并发 save_results
-          必然触发锁竞争（Python GIL 下 TA-Lib 计算本身也无法并行）
-        - 单写者配合仓储层的 _write_lock + 单持久连接，
-          从根本上消除 "database is locked"
-        - K 线拉取仍是异步，但同 (code, kline_type) 任务会被幂等合并
+        v3.0 起 max_workers 固定为 1（SQLite WAL 模式单写者）。
 
-        RFC-0001: 不再直接 import presentation 层。
+        v3.1 严格化：所有依赖 None 校验（fail-fast），不允许 silent degradation。
         """
+        # v3.1 严格化：必填依赖运行时校验（fail-fast）
+        # 设计取舍：type 用 Optional 以便测试可显式传 None 触发校验
+        # 业务路径（DI 装配）必须注入真实实例
+        if market_data_repo is None:
+            raise ValueError("market_data_repo 必填（v3.1 严格化）")
+        if result_repo is None:
+            raise ValueError("result_repo 必填（v3.1 严格化）")
+        if calculator is None:
+            raise ValueError("calculator 必填（v3.1 严格化）")
+        if progress_broadcaster is None:
+            raise ValueError("progress_broadcaster 必填（v3.1 严格化）")
+        if prefetch_service is None:
+            raise ValueError("prefetch_service 必填（v3.1 严格化 — 任务依赖图）")
+
         self._market = market_data_repo
-        self._results = result_repo or SQLiteFactorResultRepository()
-        self._calc = calculator or FactorCalculator()
+        self._results = result_repo
+        self._calc = calculator
         self._executor = ThreadPoolExecutor(
-            max_workers=max_workers, thread_name_prefix="factor-calc"
+            max_workers=1, thread_name_prefix="factor-calc"
         )
         # 进度广播器（RFC-0001 注入）
-        self._progress_broadcaster: ProgressBroadcaster = (
-            progress_broadcaster or _noop_progress_broadcaster
-        )
+        self._progress_broadcaster: ProgressBroadcaster = progress_broadcaster
+
+        # v1.1：任务依赖图（RFC-0005）— 期望为 TieredPrefetchService 或 duck-typed 对象
+        self._prefetch = prefetch_service
+        self._waiter_timeout = waiter_timeout
 
         # 任务表（task_id -> FactorCalcTask）
         self._tasks: Dict[str, FactorCalcTask] = {}
@@ -235,10 +251,14 @@ class FactorAsyncService:
             self._update_task(task)
             self._broadcast_progress(task)
 
-            # 1. 拉 K 线
+            # 1. 拉 K 线（任务依赖图 RFC-0005 — 事件驱动等待并发回源）
+            # 解决"切股票后因子计算竞态"：useTieredKLineFetch 触发的 K 线回源
+            # 与因子计算任务并发进行时，进程级 fetch 锁会让 factor task 拿到空 df。
+            # 通过 TieredPrefetchService.add_waiter 阻塞等待 futu_repository 写
+            # 入缓存后通过 on_kline_ready 回调唤醒，避免轮询重试。
             if self._market is None:
                 raise RuntimeError("market_data_repo 未配置")
-            df = self._market.get_kline(code=task.code, kline_type=task.kline_type)
+            df = self._fetch_kline_via_waiter(task.code, task.kline_type)
             if df is None or df.empty:
                 raise RuntimeError(f"{task.code} {task.kline_type} 无 K 线数据")
 
@@ -297,13 +317,12 @@ class FactorAsyncService:
                 self._broadcast_progress(task)
 
             # 4. 完成
-            if task.factors_failed:
-                task.status = FactorTaskStatus.DONE
-                task.message = f"完成，{len(task.factors_failed)} 个因子失败"
-            else:
-                task.status = FactorTaskStatus.DONE
-                task.message = "全部完成"
+            task.status = FactorTaskStatus.DONE
             task.progress = 1.0
+            failed_count = len(task.factors_failed)
+            task.message = (
+                f"完成，{failed_count} 个因子失败" if failed_count else "全部完成"
+            )
             self._update_task(task)
             self._broadcast_progress(task)
 
@@ -319,6 +338,50 @@ class FactorAsyncService:
                 self._running_keys.pop((task.code, task.kline_type), None)
 
     # ---------- 内部工具 ----------
+
+    def _fetch_kline_via_waiter(
+        self,
+        code: str,
+        kline_type: str,
+    ) -> pd.DataFrame:
+        """拉 K 线（任务依赖图 RFC-0005 — 事件驱动等待，v3.8 adjust 解耦）
+
+        v3.8 重构：add_waiter 不再传 adjust。任务依赖图只关心"是否就绪"，
+        与 adjust 无关——具体 adjust 由 get_kline 的默认行为决定。
+
+        流程：
+        1. 直接调 get_kline（缓存命中则立即返回；缓存缺失会尝试回源）
+        2. 若返回空 → 注册 waiter 等待并发 fetch 完成（事件驱动）
+        3. 唤醒后再次 get_kline
+
+        前置条件：构造函数已强制注入 prefetch_service（缺失则 ValueError）。
+
+        优势 vs. 旧轮询：
+        - 0 延迟：futu 写入后立即唤醒（< 10ms），不再 3×2s 轮询
+        - 共享：N 个 factor task 等待同一 kline task → 一次性唤醒
+        - 0 依赖：仅用 stdlib threading.Event
+        """
+        assert self._market is not None  # noqa: S101
+        df = self._market.get_kline(code=code, kline_type=kline_type)
+        if df is not None and not df.empty:
+            return df
+
+        # 注册 waiter 等待并发回源
+        logger.info(
+            "factor calc %s %s: 等待 K 线就绪（任务依赖图 RFC-0005）",
+            code, kline_type,
+        )
+        ready = self._prefetch.add_waiter(
+            code, kline_type, timeout=self._waiter_timeout,
+        )
+        if not ready:
+            logger.warning(
+                "factor calc %s %s: waiter 超时 (%.1fs)，上游未触发 prefetch",
+                code, kline_type, self._waiter_timeout,
+            )
+            return df
+        # 唤醒后重查
+        return self._market.get_kline(code=code, kline_type=kline_type)
 
     def _update_task(self, task: FactorCalcTask) -> None:
         task.updated_at = datetime.now(timezone.utc).isoformat()

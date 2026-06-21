@@ -6,12 +6,14 @@
 
 import type { MarkerProvider } from '@domains/market-data/engine/core';
 import { MarkerLegend } from '@shared/components/kline';
+import { submitFactorCalc } from '@shared/hooks/useFactorCalcWs';
 import { useKLineMarkers } from '@shared/hooks/useKLineMarkers';
-import { cn } from '@shared/utils/cn';
+import { clickLog, cn } from '@shared/utils';
 import { BarChart3 } from 'lucide-react';
 import type React from 'react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
+import { getLoadConfig } from '../config/loadStrategy';
 import type { CrosshairUpdate } from '../engine/types';
 import type { KLineDataPoint } from '../types';
 import { useTieredKLineFetch } from '../hooks/useTieredKLineFetch';
@@ -40,7 +42,7 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
   const storeSymbol = useKLineDataStore((s) => s.currentSymbol);
   const period = useKLineDataStore((s) => s.currentPeriod);
   const adjustment = useKLineDataStore((s) => s.adjustment);
-  const count = useKLineDataStore((s) => s.count);
+  // const count = useKLineDataStore((s) => s.count);  // v3.6 弃用：count 由 loadStrategy.initialCount 决定
   const indicators = useKLineDataStore((s) => s.indicators);
   const chartType = useKLineDataStore((s) => s.chartType);
   const crosshairMagnet = useKLineDataStore((s) => s.crosshairMagnet);
@@ -49,10 +51,28 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
 
   const effectiveSymbol = symbol ?? storeSymbol;
 
+  // 分级加载策略（RFC-0003）：根据 period 动态设置 count
+  // - 周/月/季/年：count=0（一次性全量）
+  // - 日线：count=1000（≈ 4 年日线）
+  // - 分钟线：count=240（≈ 1 天 K_1M）
+  const loadConfig = getLoadConfig(period);
+  const initialCount = loadConfig.mode === 'full' ? 0 : loadConfig.initialCount;
+
   // 分层异步预取：日线立即加载，分钟数据后台分段拉取
   useTieredKLineFetch(effectiveSymbol);
 
-  // 日线默认展示最近一年
+  // RFC-0004 P0 修复：切股票/切周期时触发因子计算（修复 v3.6 触发链断裂）
+  useEffect(() => {
+    if (!effectiveSymbol) return;
+    clickLog('kline-context-change', {
+      symbol: effectiveSymbol,
+      period,
+      adjust: adjustment,
+    });
+    void submitFactorCalc(effectiveSymbol, period, undefined, false);
+  }, [effectiveSymbol, period, adjustment]);
+
+  // 日线默认展示最近一年（仅在日线模式使用 dateRange 过滤）
   const dateRange = useMemo(() => (period === 'K_DAY' ? getOneYearRange() : null), [period]);
 
   const { markers, countsBySource } = useKLineMarkers(effectiveSymbol);
@@ -120,6 +140,10 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
         'flex h-full w-full min-w-0 flex-col overflow-hidden rounded-md border border-border bg-deep-space-2/40',
         className,
       )}
+      data-feature="kline-chart-area"
+      data-domain="market-data"
+      data-symbol={effectiveSymbol ?? ''}
+      data-period={period}
     >
       <header className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-1.5">
         <div className="flex items-center gap-1.5">
@@ -141,9 +165,13 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
           period={period}
           chartType={chartType}
           adjust={adjustment}
-          count={period === 'K_DAY' ? 0 : count}
-          start={dateRange?.start}
-          end={dateRange?.end}
+          // RFC-0003：分级加载策略
+          // - full 模式（周/月/季/年）：count=0 不截断
+          // - viewport 模式（日线/分钟线）：用 initialCount + 视口驱动扩容
+          count={initialCount}
+          start={period === 'K_DAY' ? dateRange?.start : undefined}
+          end={period === 'K_DAY' ? dateRange?.end : undefined}
+          loadConfig={loadConfig}
           tradeMarkers={tradeMarkers}
           overlayLines={overlayLines}
           strategyMarkerProvider={strategyMarkerProvider}
@@ -154,7 +182,7 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
           showVolume={showVolume}
           showGrid={showGrid}
           crosshairMagnet={crosshairMagnet}
-          enableFactorScore={false}
+          enableFactorScore={true}
         />
       </div>
 

@@ -139,7 +139,7 @@ def get_factor_app_service():
 
 
 def get_factor_async_service():
-    """因子异步计算服务（v1.0）
+    """因子异步计算服务（v1.1 — RFC-0005 任务依赖图）
 
     职责：
     - 接收 (code, kline_type) → 后台算因子 → 写结果表 → WebSocket 推送
@@ -147,17 +147,24 @@ def get_factor_async_service():
 
     RFC-0001: 注入 ProgressBroadcaster（apps.realtime.broadcasters.ProgressBroadcasterImpl），
     不再让 application 层直接 import presentation 层。
+
+    RFC-0005: 注入 TieredPrefetchService 作为任务依赖图服务，
+    拉 K 线时空缓存时通过 prefetch.add_waiter 阻塞等待 futu 写入后唤醒。
     """
     if "factor_async" not in _app_services:
         from applications.factor.async_service import FactorAsyncService
         from applications.realtime.broadcasters import ProgressBroadcasterImpl
+        from domains.factor.services import FactorCalculator
         from infrastructure.factor.result_repository import SQLiteFactorResultRepository
         _app_services["factor_async"] = FactorAsyncService(
             market_data_repo=get_market_data_repository(),
             result_repo=SQLiteFactorResultRepository(
                 db_path=os.path.join(_data_dir(), "factor_results.db")
             ),
+            calculator=FactorCalculator(),  # v3.1 严格化：必填
             progress_broadcaster=ProgressBroadcasterImpl(),
+            # v1.1：注入任务依赖图服务（RFC-0005）
+            prefetch_service=get_tiered_prefetch_service(),
         )
     return _app_services["factor_async"]
 
@@ -366,12 +373,25 @@ def get_prefetch_task_repository() -> SQLitePrefetchTaskRepository:
 
 
 def get_tiered_prefetch_service():
-    """K 线分层异步预取服务（单例，注入任务持久化仓储并自动恢复）"""
+    """K 线分层异步预取服务（v3.7 — 任务依赖图 RFC-0005）
+
+    单例 + DI 装配：
+    1. 注入 IMarketDataRepository（fetch 真实数据）
+    2. 注入 IPrefetchTaskRepository（任务状态持久化）
+    3. 恢复未完成任务（recover_running_tasks）
+    4. 关键：futu_repo.set_on_kline_ready(svc.notify_kline_ready) 装配任务依赖图回调
+       - futu_repository 在 fetch_and_cache_kline 写入缓存后触发此回调
+       - 回调唤醒所有等待该 (code, kline_type) 的 waiter（factor_task 等）
+    """
     if "tiered_prefetch" not in _app_services:
         from applications.market_data.prefetch import TieredPrefetchService
         svc = TieredPrefetchService()
-        svc.set_repository(get_market_data_repository())
+        repo = get_market_data_repository()
+        svc.set_repository(repo)
         svc.set_task_repository(get_prefetch_task_repository())
+        # v3.7：装配任务依赖图回调（避免 futu_repo 直接 import 应用服务）
+        # 仓储不感知 prefetch_service 的存在，仅暴露 callback 钩子
+        repo.set_on_kline_ready(svc.notify_kline_ready)
         svc.recover_running_tasks()
         _app_services["tiered_prefetch"] = svc
     return _app_services["tiered_prefetch"]

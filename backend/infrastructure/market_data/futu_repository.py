@@ -1,11 +1,11 @@
 """
-FutuMarketDataRepository — futu-api 仓储实现（v3.6 DDD 严格重构）
+FutuMarketDataRepository — futu-api 仓储实现（v3.7 DDD 严格重构）
 
 包装 FutuClient，实现 IMarketDataRepository 全部接口。
 - 本地缓存优先（SQLite），缓存缺失时回源 futu-api
 - get_kline：缓存 → 去重 → 额度检查 → 锁 → 回源（高层 API，集成全部守卫）
 - fetch_kline：直接调 futu-api，不写缓存（低层 API，不做任何守卫）
-- fetch_and_cache_kline：调 futu-api + 写 SQLite 缓存（低层 API，不做任何守卫）
+- fetch_and_cache_kline：调 futu-api + 写 SQLite 缓存 + 触发 on_kline_ready 回调
 - get_snapshot / search_stock：实时行情
 - is_futu_available：委托 FutuClient.is_opend_available()（公开方法）
 
@@ -15,12 +15,16 @@ v3.6 严格 DDD 重构（按用户标准：无妥协/无补丁/无向后兼容/�
 - 删 fetch_and_cache_kline 内的 5 分钟去重（单一职责：去重是 get_kline 的职责）
   - 旧设计把去重放在 fetch_and_cache_kline 会误伤 prefetch 的年度分段（同样 (code, kline_type) 不同 start/end）
 - get_kline：缓存 → 5 分钟去重 → OpenD 可用性 → 额度守卫 → 进程级 fetch 锁 → 预占 → 回源
+
+v3.7 扩展：fetch_and_cache_kline 完成后触发 on_kline_ready 回调
+- 任务依赖图（RFC-0005）：让下游消费者（factor_task 等）能在 K 线写入缓存后立即被唤醒
+- 回调通过 set_on_kline_ready 注入，仓储不直接依赖应用服务（避免循环 import）
 """
 from __future__ import annotations
 
 import logging
 import threading
-from typing import List, Optional
+from typing import Callable, List, Optional
 
 import pandas as pd
 
@@ -40,8 +44,18 @@ _ADJUST_MAP = {
     "none": "none",
 }
 
+# futu autype → API 层复权（反向映射，用于写缓存时标记 adjust_type）
+_REVERSE_ADJUST_MAP = {
+    "none": "NONE",
+    "qfq": "QFQ",
+    "hfq": "HFQ",
+}
+
 # futu K 线返回字段 → 统一字段
 _KLINE_COLUMNS = ["time_key", "open", "high", "low", "close", "volume", "turnover"]
+
+# v3.7：K 线就绪回调签名（DI 装配时由 TieredPrefetchService 注入）
+KLineReadyCallback = Callable[[str, str], None]
 
 
 class FutuMarketDataRepository(IMarketDataRepository):
@@ -60,6 +74,7 @@ class FutuMarketDataRepository(IMarketDataRepository):
     - FutuDedup：5 分钟去重（避免 9 endpoint 重复触发同 (code, kline_type) futu 调用）
     - FutuQuotaGuard：官方要求（API_LIMITS.md）调 request_history_kline 前必查
     - 进程级 _fetch_locks：同一 (code, kline_type) 并发只允许一个回源
+    - on_kline_ready：任务依赖图回调（v3.7 — DI 装配时由 TieredPrefetchService 注入）
     """
 
     def __init__(
@@ -85,6 +100,35 @@ class FutuMarketDataRepository(IMarketDataRepository):
         # 进程级 fetch 锁（同一 (code, kline_type) 并发只允许一个回源）
         self._fetch_locks: dict = {}
         self._fetch_lock_guard = threading.Lock()
+        # v3.7：K 线就绪回调（任务依赖图 RFC-0005 — DI 装配时注入）
+        self._on_kline_ready: Optional[KLineReadyCallback] = None
+
+    def set_on_kline_ready(self, callback: Optional[KLineReadyCallback]) -> None:
+        """注入 K 线就绪回调（v3.7 — 任务依赖图 RFC-0005）
+
+        应用场景：因子计算 / 回测 等下游消费者在 TieredPrefetchService 上注册
+        waiter，等待 (code, kline_type) K 线数据写入缓存后被唤醒。
+
+        - 调用时机：仓储 fetch_and_cache_kline 成功写入缓存后立即触发
+        - 注入时机：DI 装配时由 TieredPrefetchService 注入（避免循环依赖）
+        - 重复注入：覆盖（最新一次注入生效）
+        - 设为 None：取消订阅
+
+        Args:
+            callback: 签名 (code: str, kline_type: str) -> None
+        """
+        self._on_kline_ready = callback
+
+    def peek_kline_any_adjust(self, code: str, kline_type: str) -> bool:
+        """K 线缓存快查（v3.8 — 任务依赖图）
+
+        v3.8 修正：删除 adjust 参数。任务依赖图只关心"是否就绪"。
+        单一职责：仅查询缓存是否命中（任意 adjust_type），不触发 futu-api、不写缓存。
+        委托给 SQLite 缓存仓储（生产）或内存仓储（测试）。
+        """
+        if self._cache is None:
+            return False
+        return self._cache.peek_kline_any_adjust(code, kline_type)
 
     # ---------- K 线高层 API（集成全部守卫）----------
 
@@ -293,6 +337,11 @@ class FutuMarketDataRepository(IMarketDataRepository):
         - 业务层（get_kline）调用此方法前已做完所有守卫
         - 应用服务（prefetch 年度分段）直接调此方法，绕过 5 分钟去重
           → 不同 start/end 的同 (code, kline_type) 段必须分别回源
+
+        v3.7 扩展：写入缓存后立即触发 on_kline_ready 回调（任务依赖图 RFC-0005）
+        - 唤醒所有等待该 (code, kline_type) K 线的下游 consumer
+        - 失败/空数据时不触发回调
+        - 回调异常被 try/except 隔离（仓储层不因 consumer 失败而抛错）
         """
         df = self.fetch_kline(
             code=code, kline_type=kline_type,
@@ -303,15 +352,20 @@ class FutuMarketDataRepository(IMarketDataRepository):
 
         # 写入缓存（adjust 类型映射回 API 层的 NONE/QFQ/HFQ）
         if self._cache is not None:
-            api_adjust = "NONE"
-            if adjust == "qfq":
-                api_adjust = "QFQ"
-            elif adjust == "hfq":
-                api_adjust = "HFQ"
+            api_adjust = _REVERSE_ADJUST_MAP.get(adjust, "NONE")
             df_with_adjust = df.copy()
             df_with_adjust["adjust_type"] = api_adjust
             self._cache.save_kline(code, kline_type, df_with_adjust)
             logger.info(f"已缓存 {code} {kline_type} {len(df)} 条")
+
+            # v3.7：触发 on_kline_ready 回调（任务依赖图 — 唤醒所有 waiter）
+            if self._on_kline_ready is not None:
+                try:
+                    self._on_kline_ready(code, kline_type)
+                except Exception as cb_err:
+                    logger.warning(
+                        f"on_kline_ready 回调异常 {code} {kline_type}: {cb_err}"
+                    )
 
         return df
 

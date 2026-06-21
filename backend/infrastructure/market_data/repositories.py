@@ -195,6 +195,14 @@ class InMemoryMarketDataRepository(IMarketDataRepository):
         self._kline[(code, kline_type)] = df.copy()
         return len(df)
 
+    def peek_kline_any_adjust(self, code: str, kline_type: str) -> bool:
+        """内存版快查：判断 DataFrame 是否有行（v3.8 — 任务依赖图）
+
+        v3.8 修正：删除 adjust 参数。任务依赖图只关心"是否就绪"，与 adjust 无关。
+        """
+        df = self._kline.get((code, kline_type))
+        return df is not None and not df.empty
+
     def list_codes(self) -> List[str]:
         return list({k[0] for k in self._kline.keys()})
 
@@ -332,6 +340,31 @@ class SQLiteMarketDataRepository(IMarketDataRepository):
             )
             conn.commit()
         return len(rows)
+
+    def peek_kline_any_adjust(self, code: str, kline_type: str) -> bool:
+        """SQLite 快查：任意 adjust_type 下是否存在任意一条匹配行（v3.8 — 任务依赖图）
+
+        v3.8 关键修正：
+        - SQL 不再带 adjust_type 条件 → 任意复权类型的缓存命中即返回 True
+        - 原设计 adjust_type=? 在缓存 adjust 不一致时永远查不到（RFC-0005 实战暴露）
+        - O(1) 索引查询：idx_kline_lookup(code, kline_type, adjust_type, time_key)
+          最左前缀 code + kline_type 即可命中索引
+
+        单一职责：仅检查"是否有该 (code, kline_type) 的缓存行"，不读数据。
+        """
+        try:
+            with self._connect() as conn:
+                row = conn.execute(
+                    "SELECT 1 FROM kline WHERE code=? AND kline_type=? LIMIT 1",
+                    (code, kline_type),
+                ).fetchone()
+                return row is not None
+        except Exception as e:
+            logger.warning(
+                f"[SQLiteMarketDataRepository] peek_kline_any_adjust "
+                f"{code} {kline_type} 失败: {e}"
+            )
+            return False
 
     def list_codes(self) -> List[str]:
         with self._connect() as conn:

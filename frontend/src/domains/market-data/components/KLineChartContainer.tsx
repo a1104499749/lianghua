@@ -7,7 +7,8 @@
  *   3. Bridge store-derived data (trade markers, indicator overlays) into Engine props
  *   4. 接入因子评分数据流（v3.0 §7）：useFactorScore → FactorMarkerProvider
  *   5. 接入策略信号 overlay：StrategyMarkerProvider
- *   6. Map crosshair updates back to UI state if needed
+ *   6. 视口驱动扩容（RFC-0003 viewport 模式）：useViewportExpansion
+ *   7. Map crosshair updates back to UI state if needed
  *
  * This is the ONLY component that knows about V2 stores. The Engine below
  * is pure rendering — no business coupling.
@@ -17,15 +18,23 @@ import { Skeleton } from '@shared/components/ui';
 import { useFactorScore } from '@domains/strategy';
 import { FactorMarkerProvider } from '@domains/strategy';
 import { AlertCircle } from 'lucide-react';
+import type { IChartApi } from 'lightweight-charts';
 import type React from 'react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { KLineChartEngine } from '../engine/KLineChartEngine';
 import type { CrosshairUpdate, OverlayLine, TradeMarker } from '../engine/types';
 import type { MarkerProvider } from '../engine/core';
 import { useKLineQuery } from '../hooks/useKLineQuery';
+import {
+  extractBoundaryTimes,
+  mergeKLineData,
+  useViewportExpansion,
+} from '../hooks/useViewportExpansion';
 import { MarketRegistry } from '../markets/MarketRegistry';
+import { klineApi } from '../services/klineApi';
 import type { ChartTypeVariant, KLineDataPoint } from '../types';
 import type { KLinePeriod } from '../types/KLinePeriod';
+import type { LoadConfig } from '../config/loadStrategy';
 
 export interface KLineChartContainerProps {
   /** Stock code, e.g. "SH.600000" or "HK.00700" */
@@ -66,6 +75,12 @@ export interface KLineChartContainerProps {
   strategyMarkerVersion?: number;
   /** K 线数据加载完成回调（供父组件复用数据，避免重复请求） */
   onDataLoaded?: (rows: KLineDataPoint[]) => void;
+  /**
+   * 分级加载配置（RFC-0003）。
+   * - full 模式：不做视口扩容，一次性全量
+   * - viewport 模式：监听 chart 视口，触边时按 expandSize 自动加载更早/更新的数据
+   */
+  loadConfig?: LoadConfig;
 }
 
 export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
@@ -87,6 +102,7 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   strategyMarkerProvider,
   strategyMarkerVersion,
   onDataLoaded,
+  loadConfig,
 }) => {
   // Resolve market config from stock code prefix (e.g. "SH." → ashare)
   const marketId = useMemo(() => {
@@ -123,15 +139,103 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
     return providers;
   }, [enableFactorScore, strategyMarkerProvider, strategyMarkerVersion]);
 
-  const data: KLineDataPoint[] = query.data?.rows ?? [];
+  // ===== RFC-0003 viewport 模式：合并初始 + 扩容数据 =====
+  const [mergedData, setMergedData] = useState<KLineDataPoint[]>([]);
+  const chartRef = useRef<IChartApi | null>(null);
+  // 记录初始拉取快照（避免后续被 useKLineQuery 的 keepPreviousData 覆盖）
+  const initialDataRef = useRef<KLineDataPoint[] | null>(null);
 
+  // 切换股票/周期时重置合并状态
   useEffect(() => {
-    if (data.length > 0) {
-      onDataLoaded?.(data);
-    }
-  }, [data, onDataLoaded]);
+    setMergedData([]);
+    initialDataRef.current = null;
+  }, [code, period, adjust, start, end]);
 
-  if (query.isLoading) {
+  // 初始拉取完成后，**首次**写入 mergedData
+  useEffect(() => {
+    const rows = query.data?.rows;
+    if (rows && rows.length > 0 && initialDataRef.current === null) {
+      initialDataRef.current = rows;
+      setMergedData(rows);
+    }
+  }, [query.data?.rows]);
+
+  // 视口扩容回调：向左加载更早数据
+  const handleLoadEarlier = useCallback(
+    async (anchorTime: string | number) => {
+      try {
+        const resp = await klineApi.getKLine({
+          code,
+          kline_type: period,
+          adjust,
+          end: String(anchorTime),
+          count: loadConfig?.expandSize ?? 500,
+        });
+        const rows = resp.rows;
+        if (rows.length === 0) return null;
+        setMergedData((prev) => mergeKLineData(prev, rows, 'prepend'));
+        return rows;
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.warn('[KLineChartContainer] loadEarlier failed:', e);
+        return null;
+      }
+    },
+    [code, period, adjust, loadConfig?.expandSize],
+  );
+
+  // 视口扩容回调：向右加载更新数据
+  const handleLoadLater = useCallback(
+    async (anchorTime: string | number) => {
+      try {
+        const resp = await klineApi.getKLine({
+          code,
+          kline_type: period,
+          adjust,
+          start: String(anchorTime),
+          count: loadConfig?.expandSize ?? 500,
+        });
+        const rows = resp.rows;
+        if (rows.length === 0) return null;
+        setMergedData((prev) => mergeKLineData(prev, rows, 'append'));
+        return rows;
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.warn('[KLineChartContainer] loadLater failed:', e);
+        return null;
+      }
+    },
+    [code, period, adjust, loadConfig?.expandSize],
+  );
+
+  // 启用视口扩容（仅 viewport 模式）
+  const expansionEnabled = loadConfig?.mode === 'viewport';
+  useViewportExpansion({
+    chart: chartRef.current,
+    data: mergedData,
+    mode: loadConfig?.mode ?? 'full',
+    expandThreshold: loadConfig?.expandThreshold ?? 100,
+    expandSize: loadConfig?.expandSize ?? 500,
+    onLoadEarlier: expansionEnabled ? handleLoadEarlier : undefined,
+    onLoadLater: expansionEnabled ? handleLoadLater : undefined,
+  });
+
+  // chart 实例就绪回调
+  const handleChartReady = useCallback((chart: IChartApi) => {
+    chartRef.current = chart;
+  }, []);
+
+  // 数据加载完成通知父组件
+  useEffect(() => {
+    if (mergedData.length > 0) {
+      onDataLoaded?.(mergedData);
+    }
+  }, [mergedData, onDataLoaded]);
+
+  // 计算最终的 data：合并数据优先，否则用 query.data
+  const data: KLineDataPoint[] = mergedData.length > 0 ? mergedData : (query.data?.rows ?? []);
+
+  if (query.isLoading && mergedData.length === 0) {
     return (
       <div className="flex h-full w-full flex-col gap-2 p-3" style={{ height }}>
         <Skeleton className="h-4 w-40" />
@@ -161,6 +265,7 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
       markerProviders={markerProviders}
       overlayLines={overlayLines}
       onCrosshairUpdate={onCrosshairUpdate}
+      onChartReady={handleChartReady}
       showVolume={showVolume}
       showGrid={showGrid}
       crosshairMagnet={crosshairMagnet}
@@ -169,3 +274,4 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
 };
 
 export default KLineChartContainer;
+// EOF
