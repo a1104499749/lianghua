@@ -56,6 +56,8 @@ async def lifespan(app: FastAPI):
         get_risk_app_service,
         get_signal_notifier,
         get_tiered_prefetch_service,
+        get_realtime_subscriber,
+        get_subscription_reload_service,
     )
     get_market_data_app_service()
     get_factor_app_service()
@@ -68,6 +70,21 @@ async def lifespan(app: FastAPI):
     # v2.7 B-003: 显式初始化 SignalNotifier，确保 broadcast_signal_alert /
     # broadcast_event_detected 两个 WebSocket 通道在启动时注入
     get_signal_notifier()
+
+    # P0-2: 启动时自动同步对账单，确保持仓表非空（避免订阅额度 0、HoldingsPanel 空白）
+    try:
+        from presentation.deps import get_statement_import_service
+        import_svc = get_statement_import_service()
+        sync_result = import_svc.sync_all()
+        logger.info(
+            "Auto-synced portfolio statements: trades=%d positions=%d",
+            sync_result.get("trades", {}).get("imported", 0),
+            sync_result.get("positions", {}).get("imported", 0),
+        )
+    except FileNotFoundError as e:
+        logger.warning("对账单文件缺失，跳过自动同步: %s", e)
+    except Exception as e:
+        logger.warning("自动同步对账单失败（不阻塞启动）: %s", e)
     # v3.1: 恢复未完成的 K 线分层预取任务并在后台线程重启分钟数据拉取
     prefetch_svc = get_tiered_prefetch_service()
     recovered = prefetch_svc.recover_running_tasks()
@@ -79,6 +96,55 @@ async def lifespan(app: FastAPI):
         logger.info(f"DDD application services initialized; recovered {len(recovered)} prefetch tasks")
     else:
         logger.info("DDD application services initialized (3 WebSocket channels: alert / signal_alert / event_detected)")
+
+    # v2.2: 启动富途实时订阅(方式 C + HandlerRegistry 热更)
+    realtime_subscriber = get_realtime_subscriber()
+    if realtime_subscriber is not None:
+        asyncio.create_task(realtime_subscriber.start())
+        logger.info("Realtime subscriber initialized (way C + HandlerRegistry)")
+
+        # P2-5: 轮询 OpenD 连接就绪后自动订阅持仓股（替代硬编码 sleep）
+        async def _auto_subscribe_portfolio():
+            """轮询 subscriber 连接状态，就绪后自动订阅持仓股的 QUOTE + ORDER_BOOK"""
+            # 最多等待 10 秒（100 次 × 0.1s），避免 OpenD 未启动时无限阻塞
+            for _ in range(100):
+                if realtime_subscriber.is_connected():
+                    break
+                await asyncio.sleep(0.1)
+            else:
+                logger.warning("OpenD 连接超时（10s），跳过自动订阅持仓股")
+                return
+
+            try:
+                from presentation.deps import get_realtime_subscription_service
+                svc = get_realtime_subscription_service()
+                if svc is not None:
+                    result = svc.auto_subscribe_portfolio_stocks()
+                    if result.get("subscribed"):
+                        logger.info("Auto-subscribed %d portfolio stocks: %s",
+                                    len(result["subscribed"]), result["subscribed"])
+                    elif result.get("error"):
+                        logger.warning("Auto-subscribe skipped: %s", result["error"])
+            except Exception as e:
+                logger.warning("Auto-subscribe portfolio stocks failed: %s", e)
+
+        asyncio.create_task(_auto_subscribe_portfolio())
+
+        # v2.2: SIGHUP 信号触发 handler 热更（Unix 系统）
+        if sys.platform != "win32":
+            import signal
+
+            def _sighup_handler(signum, frame):
+                reload_svc = get_subscription_reload_service()
+                if reload_svc:
+                    record = reload_svc.reload_handlers()
+                    if record.success:
+                        logger.info("SIGHUP reload: version=%d", record.version)
+                    else:
+                        logger.error("SIGHUP reload failed: %s", record.error)
+
+            signal.signal(signal.SIGHUP, _sighup_handler)
+            logger.info("SIGHUP handler installed for handler hot-reload")
 
     # ✅ v2.0: 启动时预热所有 SQLite 仓储（建表 + WAL 模式）
     # + 预初始化 DuckDB ATTACH（避免运行时首次查询 ATTACH 耗时）
@@ -113,6 +179,11 @@ async def lifespan(app: FastAPI):
 
     yield
     # 关闭时清理
+    if realtime_subscriber is not None:
+        try:
+            await realtime_subscriber.stop()
+        except Exception:
+            pass
     try:
         from shared.infrastructure.database import get_analytics_db
         adb = get_analytics_db()

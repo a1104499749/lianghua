@@ -5,7 +5,7 @@ description: 扫描项目代码与文档，验证 11 条架构硬约束（无 Fl
 
 # 架构合规审计 (arch-audit)
 
-**目的**：每次大改动后自动验证 11 条硬约束。**早发现、早修复**，避免架构退化。
+**目的**：每次大改动后自动验证 12 条硬约束。**早发现、早修复**，避免架构退化。
 
 ## 何时触发
 
@@ -29,6 +29,7 @@ description: 扫描项目代码与文档，验证 11 条架构硬约束（无 Fl
 | 9 | **CI 锁 Python 3.13** | 4 处一致：`.gitlab-ci.yml` / `scripts/ci/smoke_start.py` / `scripts/ci/check_python_version.py` / `docs/ci/ARCHITECTURE.md` |
 | 10 | **TS strict 全开** | `frontend/tsconfig.json` 必须有 `"strict": true`，且 0 个 `// @ts-ignore`（除 generated/） |
 | 11 | **requirements.txt 零新增** | 与 v1 baseline diff，WARN 但 BLOCK 新增核心运行时（TA-Lib/futu/duckdb 已知 OK） |
+| 12 | **领域接口用 Protocol（非 ABC）+ 无 I 前缀** | `grep -rn "from abc import" backend/domains/ --include="*.py"` 排除 `base.py` 必须为 0；`grep -rn "class I[A-Z]" backend/domains/` 必须为 0 |
 
 ## 执行方式
 

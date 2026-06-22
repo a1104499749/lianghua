@@ -15,7 +15,8 @@ from __future__ import annotations
 import logging
 import numpy as np
 import pandas as pd
-from typing import Dict, List, Callable
+from dataclasses import dataclass, field
+from typing import Dict, List, Callable, Optional
 
 from .entities import FactorCategory
 
@@ -36,49 +37,78 @@ def _to_series(arr: np.ndarray, index: pd.Index) -> pd.Series:
     return pd.Series(arr, index=index, dtype="float64")
 
 
-# ────────── 因子实现注册表 ──────────
+# ────────── 因子注册表（实例化，替代全局状态） ──────────
 
 
-FACTOR_REGISTRY: Dict[str, Callable[[pd.DataFrame], pd.Series]] = {}
-FACTOR_CATEGORIES: Dict[str, FactorCategory] = {}
+@dataclass
+class FactorRegistry:
+    """因子注册表（实例化，消除全局可变状态）
 
-
-def _register(name: str, category: FactorCategory, description: str = ""):  # noqa: B008
-    """装饰器：注册因子函数并记录分类
-
-    Args:
-        name: 因子注册名
-        category: 因子分类
-        description: 因子描述
+    v2.8 重构：将模块级 FACTOR_REGISTRY / FACTOR_CATEGORIES 全局字典
+    封装为实例化注册表，支持依赖注入和测试隔离。
     """
-    _ = description  # 保留参数供未来扩展
-    def decorator(fn: Callable[[pd.DataFrame], pd.Series]):
-        FACTOR_REGISTRY[name] = fn
-        FACTOR_CATEGORIES[name] = category
-        return fn
-    return decorator
+    _registry: Dict[str, Callable[[pd.DataFrame], pd.Series]] = field(default_factory=dict)
+    _categories: Dict[str, FactorCategory] = field(default_factory=dict)
+
+    def register(
+        self,
+        name: str,
+        category: FactorCategory,
+        fn: Callable[[pd.DataFrame], pd.Series],
+    ) -> None:
+        """注册因子函数并记录分类"""
+        self._registry[name] = fn
+        self._categories[name] = category
+
+    def get(self, name: str) -> Optional[Callable[[pd.DataFrame], pd.Series]]:
+        """获取因子函数"""
+        return self._registry.get(name)
+
+    def get_category(self, name: str) -> Optional[FactorCategory]:
+        """获取因子分类"""
+        return self._categories.get(name)
+
+    def list_factors(self) -> List[str]:
+        """列出所有因子名称（排序）"""
+        return sorted(self._registry.keys())
+
+    def factor_count(self) -> int:
+        """获取因子数量"""
+        return len(self._registry)
+
+    def has(self, name: str) -> bool:
+        """判断因子是否已注册"""
+        return name in self._registry
+
+    def __contains__(self, name: str) -> bool:
+        """支持 `name in registry` 语法"""
+        return name in self._registry
+
+    def __len__(self) -> int:
+        """支持 len(registry) 语法"""
+        return len(self._registry)
+
+    def keys(self):
+        """支持 registry.keys() 语法（兼容旧代码）"""
+        return self._registry.keys()
 
 
 # ────────── 动量类因子 ──────────
 
 
-@_register("momentum_5", FactorCategory.MOMENTUM, "5日动量")
 def momentum_5(df: pd.DataFrame) -> pd.Series:
     # pct_change 更直观，TA-Lib 的 MOM 是绝对差值、ROCR 是比值，语义不一致，保留手写
     return df["close"].pct_change(5)
 
 
-@_register("momentum_10", FactorCategory.MOMENTUM, "10日动量")
 def momentum_10(df: pd.DataFrame) -> pd.Series:
     return df["close"].pct_change(10)
 
 
-@_register("momentum_20", FactorCategory.MOMENTUM, "20日动量")
 def momentum_20(df: pd.DataFrame) -> pd.Series:
     return df["close"].pct_change(20)
 
 
-@_register("momentum_60", FactorCategory.MOMENTUM, "60日动量")
 def momentum_60(df: pd.DataFrame) -> pd.Series:
     return df["close"].pct_change(60)
 
@@ -86,17 +116,14 @@ def momentum_60(df: pd.DataFrame) -> pd.Series:
 # ────────── 均值回归类 ──────────
 
 
-@_register("reversion_5", FactorCategory.MEAN_REVERSION, "5日反转")
 def reversion_5(df: pd.DataFrame) -> pd.Series:
     return -df["close"].pct_change(5)
 
 
-@_register("reversion_10", FactorCategory.MEAN_REVERSION, "10日反转")
 def reversion_10(df: pd.DataFrame) -> pd.Series:
     return -df["close"].pct_change(10)
 
 
-@_register("reversion_20", FactorCategory.MEAN_REVERSION, "20日反转")
 def reversion_20(df: pd.DataFrame) -> pd.Series:
     return -df["close"].pct_change(20)
 
@@ -120,21 +147,18 @@ def _volatility_pandas(df: pd.DataFrame, period: int) -> pd.Series:
     return df["close"].pct_change().rolling(period).std(ddof=0)
 
 
-@_register("volatility_5", FactorCategory.VOLATILITY, "5日波动率")
 def volatility_5(df: pd.DataFrame) -> pd.Series:
     if _HAS_TALIB:
         return _volatility_talib(df, 5)
     return _volatility_pandas(df, 5)
 
 
-@_register("volatility_20", FactorCategory.VOLATILITY, "20日波动率")
 def volatility_20(df: pd.DataFrame) -> pd.Series:
     if _HAS_TALIB:
         return _volatility_talib(df, 20)
     return _volatility_pandas(df, 20)
 
 
-@_register("volatility_60", FactorCategory.VOLATILITY, "60日波动率")
 def volatility_60(df: pd.DataFrame) -> pd.Series:
     if _HAS_TALIB:
         return _volatility_talib(df, 60)
@@ -144,18 +168,15 @@ def volatility_60(df: pd.DataFrame) -> pd.Series:
 # ────────── 成交量类 ──────────
 
 
-@_register("volume_ratio_5", FactorCategory.VOLUME, "5日均量比")
 def volume_ratio_5(df: pd.DataFrame) -> pd.Series:
     # 无直接 TA-Lib 映射（TA-Lib 无 volume rolling mean ratio），保留手写
     return df["volume"] / df["volume"].rolling(5).mean()
 
 
-@_register("volume_ratio_20", FactorCategory.VOLUME, "20日均量比")
 def volume_ratio_20(df: pd.DataFrame) -> pd.Series:
     return df["volume"] / df["volume"].rolling(20).mean()
 
 
-@_register("volume_change", FactorCategory.VOLUME, "成交量变化率")
 def volume_change(df: pd.DataFrame) -> pd.Series:
     return df["volume"].pct_change(5)
 
@@ -185,7 +206,6 @@ def _ema_talib_compatible(series: pd.Series, period: int) -> pd.Series:
     return pd.Series(out, index=series.index, dtype="float64")
 
 
-@_register("ma_cross_5_20", FactorCategory.TREND, "5/20日均线差")
 def ma_cross_5_20(df: pd.DataFrame) -> pd.Series:
     close = df["close"]
     if _HAS_TALIB:
@@ -197,7 +217,6 @@ def ma_cross_5_20(df: pd.DataFrame) -> pd.Series:
     return (ma5 - ma20) / close
 
 
-@_register("ma_cross_10_30", FactorCategory.TREND, "10/30日均线差")
 def ma_cross_10_30(df: pd.DataFrame) -> pd.Series:
     close = df["close"]
     if _HAS_TALIB:
@@ -209,7 +228,6 @@ def ma_cross_10_30(df: pd.DataFrame) -> pd.Series:
     return (ma10 - ma30) / close
 
 
-@_register("ma_cross_5_60", FactorCategory.TREND, "5/60日均线差")
 def ma_cross_5_60(df: pd.DataFrame) -> pd.Series:
     close = df["close"]
     if _HAS_TALIB:
@@ -221,14 +239,12 @@ def ma_cross_5_60(df: pd.DataFrame) -> pd.Series:
     return (ma5 - ma60) / close
 
 
-@_register("trend_strength", FactorCategory.TREND, "趋势强度(20日)")
 def trend_strength(df: pd.DataFrame) -> pd.Series:
     close = df["close"]
     ma = _sma_talib(close, 20) if _HAS_TALIB else close.rolling(20).mean()
     return (close - ma) / ma
 
 
-@_register("price_ma_ratio", FactorCategory.TREND, "现价/MA20 比")
 def price_ma_ratio(df: pd.DataFrame) -> pd.Series:
     close = df["close"]
     ma20 = _sma_talib(close, 20) if _HAS_TALIB else close.rolling(20).mean()
@@ -238,13 +254,11 @@ def price_ma_ratio(df: pd.DataFrame) -> pd.Series:
 # ────────── 隔夜跳空 ──────────
 
 
-@_register("overnight_gap", FactorCategory.OVERNIGHT, "隔夜跳空")
 def overnight_gap(df: pd.DataFrame) -> pd.Series:
     # 无 TA-Lib 映射，保留手写
     return (df["open"] - df["close"].shift(1)) / df["close"].shift(1)
 
 
-@_register("intraday_return", FactorCategory.OVERNIGHT, "日内收益率")
 def intraday_return(df: pd.DataFrame) -> pd.Series:
     return (df["close"] - df["open"]) / df["open"]
 
@@ -252,7 +266,6 @@ def intraday_return(df: pd.DataFrame) -> pd.Series:
 # ────────── 技术指标类（TA-Lib 主实现） ──────────
 
 
-@_register("rsi_14", FactorCategory.TECHNICAL, "14日RSI")
 def rsi_14(df: pd.DataFrame) -> pd.Series:
     """TA-Lib RSI（Wilder 平滑），fallback 用 Wilder 手写"""
     close = df["close"]
@@ -275,7 +288,6 @@ def rsi_14(df: pd.DataFrame) -> pd.Series:
     return 100 - 100 / (1 + rs)
 
 
-@_register("macd_signal", FactorCategory.TECHNICAL, "MACD信号")
 def macd_signal(df: pd.DataFrame) -> pd.Series:
     """TA-Lib MACD histogram / close（归一化）"""
     close = df["close"]
@@ -298,7 +310,6 @@ def macd_signal(df: pd.DataFrame) -> pd.Series:
     return (macd - signal) / close
 
 
-@_register("boll_position", FactorCategory.TECHNICAL, "布林带位置")
 def boll_position(df: pd.DataFrame) -> pd.Series:
     """TA-Lib BBANDS 位置：(close - lower) / (upper - lower)"""
     close = df["close"]
@@ -320,7 +331,6 @@ def boll_position(df: pd.DataFrame) -> pd.Series:
     return (close - lower) / width
 
 
-@_register("atr_14", FactorCategory.TECHNICAL, "14日ATR占比")
 def atr_14(df: pd.DataFrame) -> pd.Series:
     """TA-Lib ATR（Wilder 平滑）/ close"""
     high = df["high"].values.astype("float64")
@@ -349,7 +359,6 @@ def atr_14(df: pd.DataFrame) -> pd.Series:
     return atr / close
 
 
-@_register("k_value", FactorCategory.TECHNICAL, "KDJ-K值")
 def k_value(df: pd.DataFrame) -> pd.Series:
     """TA-Lib STOCH slowk（fastk=9, slowk=3, SMA 平滑）"""
     high = df["high"].values.astype("float64")
@@ -370,7 +379,6 @@ def k_value(df: pd.DataFrame) -> pd.Series:
     return rsv.rolling(3).mean()
 
 
-@_register("d_value", FactorCategory.TECHNICAL, "KDJ-D值")
 def d_value(df: pd.DataFrame) -> pd.Series:
     """TA-Lib STOCH slowd（fastk=9, slowd=3, SMA 平滑）"""
     high = df["high"].values.astype("float64")
@@ -391,26 +399,22 @@ def d_value(df: pd.DataFrame) -> pd.Series:
 # ────────── 价格位置类 ──────────
 
 
-@_register("hl_ratio", FactorCategory.VOLATILITY, "振幅")
 def hl_ratio(df: pd.DataFrame) -> pd.Series:
     # 无 TA-Lib 映射，保留手写
     return (df["high"] - df["low"]) / df["close"]
 
 
-@_register("close_position", FactorCategory.TECHNICAL, "收盘价位置")
 def close_position(df: pd.DataFrame) -> pd.Series:
     # 无 TA-Lib 映射，保留手写
     return (df["close"] - df["low"]) / (df["high"] - df["low"]).replace(0, np.nan)
 
 
-@_register("amount_ratio_5", FactorCategory.VOLUME, "5日均成交额比")
 def amount_ratio_5(df: pd.DataFrame) -> pd.Series:
     # 无 TA-Lib 映射，保留手写
     amt = df["close"] * df["volume"]
     return amt / amt.rolling(5).mean()
 
 
-@_register("turnover_stability", FactorCategory.VOLUME, "换手率稳定性")
 def turnover_stability(df: pd.DataFrame) -> pd.Series:
     # 无 TA-Lib 映射，保留手写
     vol = df["volume"].rolling(20).std()
@@ -430,27 +434,22 @@ def _ema_series(close: pd.Series, span: int) -> pd.Series:
     return _ema_talib_compatible(close, span)
 
 
-@_register("ema5", FactorCategory.EMA, "5日EMA")
 def ema5(df: pd.DataFrame) -> pd.Series:
     return _ema_series(df["close"], 5)
 
 
-@_register("ema12", FactorCategory.EMA, "12日EMA")
 def ema12(df: pd.DataFrame) -> pd.Series:
     return _ema_series(df["close"], 12)
 
 
-@_register("ema20", FactorCategory.EMA, "20日EMA")
 def ema20(df: pd.DataFrame) -> pd.Series:
     return _ema_series(df["close"], 20)
 
 
-@_register("ema26", FactorCategory.EMA, "26日EMA")
 def ema26(df: pd.DataFrame) -> pd.Series:
     return _ema_series(df["close"], 26)
 
 
-@_register("ema60", FactorCategory.EMA, "60日EMA")
 def ema60(df: pd.DataFrame) -> pd.Series:
     return _ema_series(df["close"], 60)
 
@@ -458,7 +457,6 @@ def ema60(df: pd.DataFrame) -> pd.Series:
 # ────────── 技术指标扩展（新增 #35-#36） ──────────
 
 
-@_register("macd_hist", FactorCategory.TECHNICAL, "MACD柱状值(DIF-DEA)*2")
 def macd_hist(df: pd.DataFrame) -> pd.Series:
     """MACD 柱状值 = (DIF - DEA) * 2，TA-Lib 优先"""
     close = df["close"]
@@ -479,7 +477,6 @@ def macd_hist(df: pd.DataFrame) -> pd.Series:
     return (dif - dea) * 2
 
 
-@_register("kdj_j", FactorCategory.TECHNICAL, "KDJ-J值=3K-2D")
 def kdj_j(df: pd.DataFrame) -> pd.Series:
     """J = 3*K - 2*D"""
     k = k_value(df)
@@ -508,25 +505,21 @@ def _boll_bands(df: pd.DataFrame, period: int = 20, mult: float = 2.0):
     return ma + mult * std, ma, ma - mult * std
 
 
-@_register("boll_up", FactorCategory.BOLL, "布林带上轨")
 def boll_up(df: pd.DataFrame) -> pd.Series:
     upper, _, _ = _boll_bands(df)
     return upper
 
 
-@_register("boll_mid", FactorCategory.BOLL, "布林带中轨")
 def boll_mid(df: pd.DataFrame) -> pd.Series:
     _, mid, _ = _boll_bands(df)
     return mid
 
 
-@_register("boll_low", FactorCategory.BOLL, "布林带下轨")
 def boll_low(df: pd.DataFrame) -> pd.Series:
     _, _, lower = _boll_bands(df)
     return lower
 
 
-@_register("boll_width", FactorCategory.BOLL, "布林带宽度(UP-LOW)/MID*100")
 def boll_width(df: pd.DataFrame) -> pd.Series:
     upper, mid, lower = _boll_bands(df)
     return (upper - lower) / mid.replace(0, np.nan) * 100
@@ -656,7 +649,6 @@ def _get_kdj_k(df: pd.DataFrame) -> np.ndarray:
     return k_value(df).values.astype("float64")
 
 
-@_register("macd_top_div", FactorCategory.DIVERGENCE, "MACD顶背离")
 def macd_top_div(df: pd.DataFrame) -> pd.Series:
     """MACD 顶背离：价格新高但 DIF 未新高，趋势衰竭信号"""
     close = df["close"].values.astype("float64")
@@ -665,7 +657,6 @@ def macd_top_div(df: pd.DataFrame) -> pd.Series:
     return pd.Series(result, index=df.index, dtype="float64")
 
 
-@_register("macd_bottom_div", FactorCategory.DIVERGENCE, "MACD底背离")
 def macd_bottom_div(df: pd.DataFrame) -> pd.Series:
     """MACD 底背离：价格新低但 DIF 未新低，反转信号"""
     close = df["close"].values.astype("float64")
@@ -674,7 +665,6 @@ def macd_bottom_div(df: pd.DataFrame) -> pd.Series:
     return pd.Series(result, index=df.index, dtype="float64")
 
 
-@_register("rsi_top_div", FactorCategory.DIVERGENCE, "RSI顶背离")
 def rsi_top_div(df: pd.DataFrame) -> pd.Series:
     """RSI 顶背离：价格新高但 RSI 未新高"""
     close = df["close"].values.astype("float64")
@@ -683,7 +673,6 @@ def rsi_top_div(df: pd.DataFrame) -> pd.Series:
     return pd.Series(result, index=df.index, dtype="float64")
 
 
-@_register("rsi_bottom_div", FactorCategory.DIVERGENCE, "RSI底背离")
 def rsi_bottom_div(df: pd.DataFrame) -> pd.Series:
     """RSI 底背离：价格新低但 RSI 未新低"""
     close = df["close"].values.astype("float64")
@@ -692,7 +681,6 @@ def rsi_bottom_div(df: pd.DataFrame) -> pd.Series:
     return pd.Series(result, index=df.index, dtype="float64")
 
 
-@_register("kdj_top_div", FactorCategory.DIVERGENCE, "KDJ顶背离")
 def kdj_top_div(df: pd.DataFrame) -> pd.Series:
     """KDJ 顶背离：价格新高但 K 值未新高"""
     close = df["close"].values.astype("float64")
@@ -701,7 +689,6 @@ def kdj_top_div(df: pd.DataFrame) -> pd.Series:
     return pd.Series(result, index=df.index, dtype="float64")
 
 
-@_register("kdj_bottom_div", FactorCategory.DIVERGENCE, "KDJ底背离")
 def kdj_bottom_div(df: pd.DataFrame) -> pd.Series:
     """KDJ 底背离：价格新低但 K 值未新低"""
     close = df["close"].values.astype("float64")
@@ -713,7 +700,6 @@ def kdj_bottom_div(df: pd.DataFrame) -> pd.Series:
 # ────────── 简化中枢因子（新增 #47-#48） ──────────
 
 
-@_register("box_strength", FactorCategory.ZHONGSHU, "震荡区间强度")
 def box_strength(df: pd.DataFrame) -> pd.Series:
     """
     震荡区间强度（简化中枢）
@@ -779,7 +765,6 @@ def box_strength(df: pd.DataFrame) -> pd.Series:
     return pd.Series(result, index=df.index, dtype="float64")
 
 
-@_register("box_breakout", FactorCategory.ZHONGSHU, "突破方向")
 def box_breakout(df: pd.DataFrame) -> pd.Series:
     """
     突破方向：1=向上突破, -1=向下突破, 0=区间内
@@ -850,24 +835,113 @@ def box_breakout(df: pd.DataFrame) -> pd.Series:
 
 
 class FactorCalculator:
-    """因子计算服务门面（DDD 纯净实现）"""
+    """因子计算服务门面（DDD 纯净实现）
 
-    # 因子注册时记录的元数据（name -> category）
-    _CATEGORY_MAP: Dict[str, FactorCategory] = {}
+    v2.8 重构：消除全局可变状态，使用实例化 FactorRegistry。
+    - 支持依赖注入：可通过 registry 参数传入自定义注册表
+    - 支持测试隔离：每个测试用例可创建独立的 FactorCalculator 实例
+    - 消除并发安全风险：不再共享全局字典
+    """
 
-    def __init__(self):
-        self._registry = FACTOR_REGISTRY
-        # 首次初始化时从注册表重建分类映射
-        if not FactorCalculator._CATEGORY_MAP:
-            FactorCalculator._CATEGORY_MAP = dict(FACTOR_CATEGORIES)
+    def __init__(self, registry: Optional[FactorRegistry] = None):
+        """
+        Args:
+            registry: 因子注册表实例，如果为 None 则创建默认注册表（注册所有内置因子）
+        """
+        self._registry = registry if registry is not None else self._create_default_registry()
+
+    def _create_default_registry(self) -> FactorRegistry:
+        """创建默认注册表（注册所有内置因子）"""
+        registry = FactorRegistry()
+        self._register_builtin_factors(registry)
+        return registry
+
+    def _register_builtin_factors(self, registry: FactorRegistry) -> None:
+        """注册所有内置因子到指定注册表
+
+        v2.8 重构：从 @_register 装饰器改为显式注册，
+        消除模块加载时的副作用。
+        """
+        # ── 动量类因子 ──
+        registry.register("momentum_5", FactorCategory.MOMENTUM, momentum_5)
+        registry.register("momentum_10", FactorCategory.MOMENTUM, momentum_10)
+        registry.register("momentum_20", FactorCategory.MOMENTUM, momentum_20)
+        registry.register("momentum_60", FactorCategory.MOMENTUM, momentum_60)
+
+        # ── 均值回归类因子 ──
+        registry.register("reversion_5", FactorCategory.MEAN_REVERSION, reversion_5)
+        registry.register("reversion_10", FactorCategory.MEAN_REVERSION, reversion_10)
+        registry.register("reversion_20", FactorCategory.MEAN_REVERSION, reversion_20)
+
+        # ── 波动率类因子 ──
+        registry.register("volatility_5", FactorCategory.VOLATILITY, volatility_5)
+        registry.register("volatility_20", FactorCategory.VOLATILITY, volatility_20)
+        registry.register("volatility_60", FactorCategory.VOLATILITY, volatility_60)
+
+        # ── 成交量类因子 ──
+        registry.register("volume_ratio_5", FactorCategory.VOLUME, volume_ratio_5)
+        registry.register("volume_ratio_20", FactorCategory.VOLUME, volume_ratio_20)
+        registry.register("volume_change", FactorCategory.VOLUME, volume_change)
+        registry.register("amount_ratio_5", FactorCategory.VOLUME, amount_ratio_5)
+        registry.register("turnover_stability", FactorCategory.VOLUME, turnover_stability)
+
+        # ── 趋势类因子 ──
+        registry.register("ma_cross_5_20", FactorCategory.TREND, ma_cross_5_20)
+        registry.register("ma_cross_10_30", FactorCategory.TREND, ma_cross_10_30)
+        registry.register("ma_cross_5_60", FactorCategory.TREND, ma_cross_5_60)
+        registry.register("trend_strength", FactorCategory.TREND, trend_strength)
+        registry.register("price_ma_ratio", FactorCategory.TREND, price_ma_ratio)
+
+        # ── 隔夜跳空类因子 ──
+        registry.register("overnight_gap", FactorCategory.OVERNIGHT, overnight_gap)
+        registry.register("intraday_return", FactorCategory.OVERNIGHT, intraday_return)
+
+        # ── 技术指标类因子 ──
+        registry.register("rsi_14", FactorCategory.TECHNICAL, rsi_14)
+        registry.register("macd_signal", FactorCategory.TECHNICAL, macd_signal)
+        registry.register("boll_position", FactorCategory.TECHNICAL, boll_position)
+        registry.register("atr_14", FactorCategory.TECHNICAL, atr_14)
+        registry.register("k_value", FactorCategory.TECHNICAL, k_value)
+        registry.register("d_value", FactorCategory.TECHNICAL, d_value)
+        registry.register("close_position", FactorCategory.TECHNICAL, close_position)
+        registry.register("macd_hist", FactorCategory.TECHNICAL, macd_hist)
+        registry.register("kdj_j", FactorCategory.TECHNICAL, kdj_j)
+
+        # ── EMA 均线类因子 ──
+        registry.register("ema5", FactorCategory.EMA, ema5)
+        registry.register("ema12", FactorCategory.EMA, ema12)
+        registry.register("ema20", FactorCategory.EMA, ema20)
+        registry.register("ema26", FactorCategory.EMA, ema26)
+        registry.register("ema60", FactorCategory.EMA, ema60)
+
+        # ── 布林带类因子 ──
+        registry.register("boll_up", FactorCategory.BOLL, boll_up)
+        registry.register("boll_mid", FactorCategory.BOLL, boll_mid)
+        registry.register("boll_low", FactorCategory.BOLL, boll_low)
+        registry.register("boll_width", FactorCategory.BOLL, boll_width)
+
+        # ── 背离类因子 ──
+        registry.register("macd_top_div", FactorCategory.DIVERGENCE, macd_top_div)
+        registry.register("macd_bottom_div", FactorCategory.DIVERGENCE, macd_bottom_div)
+        registry.register("rsi_top_div", FactorCategory.DIVERGENCE, rsi_top_div)
+        registry.register("rsi_bottom_div", FactorCategory.DIVERGENCE, rsi_bottom_div)
+        registry.register("kdj_top_div", FactorCategory.DIVERGENCE, kdj_top_div)
+        registry.register("kdj_bottom_div", FactorCategory.DIVERGENCE, kdj_bottom_div)
+
+        # ── 中枢类因子 ──
+        registry.register("box_strength", FactorCategory.ZHONGSHU, box_strength)
+        registry.register("box_breakout", FactorCategory.ZHONGSHU, box_breakout)
+
+        # ── 振幅类因子 ──
+        registry.register("hl_ratio", FactorCategory.VOLATILITY, hl_ratio)
 
     def list_factors(self) -> List[str]:
         """列出所有已注册因子"""
-        return sorted(self._registry.keys())
+        return self._registry.list_factors()
 
     def get_category(self, factor_name: str) -> str:
         """获取因子分类名称"""
-        cat = self._CATEGORY_MAP.get(factor_name)
+        cat = self._registry.get_category(factor_name)
         return cat.value if cat else ""
 
     def compute(self, factor_name: str, df: pd.DataFrame) -> pd.Series:
@@ -894,4 +968,4 @@ class FactorCalculator:
 
     @property
     def factor_count(self) -> int:
-        return len(self._registry)
+        return self._registry.factor_count()

@@ -361,9 +361,9 @@ class TestB004FactorDeadImports:
         assert hasattr(factor, "FactorValue")
         assert hasattr(factor, "FactorCategory")
         assert hasattr(factor, "FactorCalculator")
-        assert hasattr(factor, "FACTOR_REGISTRY")
+        assert hasattr(factor, "FactorRegistry")
         assert hasattr(factor, "FactorEvaluator")
-        assert hasattr(factor, "IFactorRepository")
+        assert hasattr(factor, "FactorRepository")
 
     def test_factor_init_no_silent_import_errors(self):
         """验证 __init__.py 不存在静默捕获的 ImportError"""

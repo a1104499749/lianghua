@@ -1,7 +1,7 @@
 """
 FutuMarketDataRepository — futu-api 仓储实现（v3.7 DDD 严格重构）
 
-包装 FutuClient，实现 IMarketDataRepository 全部接口。
+包装 FutuClient，实现 MarketDataRepository 协议（全部接口）。
 - 本地缓存优先（SQLite），缓存缺失时回源 futu-api
 - get_kline：缓存 → 去重 → 额度检查 → 锁 → 回源（高层 API，集成全部守卫）
 - fetch_kline：直接调 futu-api，不写缓存（低层 API，不做任何守卫）
@@ -19,6 +19,8 @@ v3.6 严格 DDD 重构（按用户标准：无妥协/无补丁/无向后兼容/�
 v3.7 扩展：fetch_and_cache_kline 完成后触发 on_kline_ready 回调
 - 任务依赖图（RFC-0005）：让下游消费者（factor_task 等）能在 K 线写入缓存后立即被唤醒
 - 回调通过 set_on_kline_ready 注入，仓储不直接依赖应用服务（避免循环 import）
+
+v2.9（2026-06-22）：ABC → Protocol 迁移，移除显式继承（Protocol 结构子类型）。
 """
 from __future__ import annotations
 
@@ -28,7 +30,6 @@ from typing import Callable, List, Optional
 
 import pandas as pd
 
-from domains.market_data.repositories import IMarketDataRepository
 from infrastructure.market_data.futu_client import FutuClient
 from infrastructure.market_data.repositories import SQLiteMarketDataRepository
 
@@ -58,9 +59,11 @@ _KLINE_COLUMNS = ["time_key", "open", "high", "low", "close", "volume", "turnove
 KLineReadyCallback = Callable[[str, str], None]
 
 
-class FutuMarketDataRepository(IMarketDataRepository):
+class FutuMarketDataRepository:
     """
     futu-api 仓储实现。
+
+    实现 domains.market_data.repositories.MarketDataRepository 协议。
 
     公开 API 分层（v3.6）：
     - 高层 API（带全部守卫）：get_kline
@@ -444,3 +447,23 @@ class FutuMarketDataRepository(IMarketDataRepository):
             return self._futu.is_opend_available()
         except Exception:
             return False
+
+    def get_quota_info(self) -> dict:
+        """查询 futu 历史 K 线额度信息（公开方法，供表现层调用）
+
+        Returns:
+            {"remain": int, "used": int, "checked_at": float, "is_fresh": bool}
+        """
+        state = self._quota_guard.state
+        is_fresh = self._quota_guard.is_fresh()
+        if not is_fresh:
+            # 监控端点主动触发一次 refresh（不阻塞 60s 缓存）
+            self._quota_guard.refresh()
+            state = self._quota_guard.state
+            is_fresh = self._quota_guard.is_fresh()
+        return {
+            "remain": state.remain,
+            "used": state.used,
+            "checked_at": state.checked_at,
+            "is_fresh": is_fresh,
+        }

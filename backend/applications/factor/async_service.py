@@ -26,9 +26,9 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
-from domains.factor.services import FACTOR_REGISTRY, FactorCalculator
+from domains.factor.services import FactorCalculator
 from infrastructure.factor.result_repository import SQLiteFactorResultRepository
-from infrastructure.realtime.protocols import ProgressBroadcaster
+from shared.domain.broadcasting import ProgressBroadcaster
 
 logger = logging.getLogger(__name__)
 
@@ -100,7 +100,7 @@ class FactorAsyncService:
         """因子异步计算应用服务（编排层）
 
         Args:
-            market_data_repo: 实现了 IMarketDataRepository 的实例（K 线数据源）
+            market_data_repo: 实现了 MarketDataRepository 协议的实例（K 线数据源）
             result_repo: 因子结果仓储
             calculator: 因子计算器
             progress_broadcaster: 因子计算进度广播器（RFC-0001 注入）。
@@ -172,10 +172,11 @@ class FactorAsyncService:
             FactorCalcTask（task_id 用于查询进度）
         """
         if factor_names is None:
-            factor_names = list(FACTOR_REGISTRY.keys())
+            factor_names = self._calc.list_factors()
         else:
             # 过滤未知因子
-            factor_names = [n for n in factor_names if n in FACTOR_REGISTRY]
+            all_factors = set(self._calc.list_factors())
+            factor_names = [n for n in factor_names if n in all_factors]
             if not factor_names:
                 raise ValueError("factor_names 全部未知，请检查注册表")
 

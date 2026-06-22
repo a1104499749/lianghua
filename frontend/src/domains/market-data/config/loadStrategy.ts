@@ -12,7 +12,7 @@
  * v1.0：仅配置表，扩容逻辑在 useViewportExpansion 实现。
  */
 
-import type { KLinePeriod } from '../types';
+import type { KLinePeriod } from '../types/KLinePeriod';
 
 export type LoadMode = 'full' | 'viewport';
 

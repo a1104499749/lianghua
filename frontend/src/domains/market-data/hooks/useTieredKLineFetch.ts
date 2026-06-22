@@ -57,8 +57,9 @@ export function useTieredKLineFetch(symbol: string | undefined) {
           if (progress.status === 'done') {
             stopPolling();
             activeTaskRef.current = null;
-            // 分钟数据预取完成：后端已经把新数据写入 SQLite，触发 useKLineQuery 重拉
-            qc.invalidateQueries({ queryKey: ['kline', taskSymbol] });
+            // 修复瓶颈 3：分钟数据预取完成时只刷新分钟线 cache，不 invalidate 日线
+            // 日线数据未变化，无需重拉；后端已把分钟数据写入 SQLite，useKLineQuery 会自动命中
+            qc.invalidateQueries({ queryKey: ['kline', taskSymbol, 'K_1M'] });
             setTimeout(() => removeProgress(PROGRESS_ID), 3000);
             return;
           }
@@ -109,6 +110,14 @@ export function useTieredKLineFetch(symbol: string | undefined) {
 
     const start = async () => {
       try {
+        // 修复瓶颈 4：先检查 RQ cache 是否已有该股票的有效数据
+        // 如果日线 cache 还在 staleTime 内，跳过 tiered fetch 流程，避免不必要的请求
+        const existingKDay = qc.getQueryData<{ rows: unknown[] }>(['kline', symbol, 'K_DAY']);
+        if (existingKDay && existingKDay.rows && existingKDay.rows.length > 0) {
+          // cache 命中，无需走 tiered fetch
+          return;
+        }
+
         updateProgress(PROGRESS_ID, `${symbol} 检查数据加载状态…`, 0);
 
         // 1. 先查询该股票是否有未完成的任务（应用重启/页面刷新后恢复）
@@ -125,9 +134,10 @@ export function useTieredKLineFetch(symbol: string | undefined) {
         }
 
         if (latestDone) {
+          // 修复瓶颈 3：已有 done 任务时不主动 invalidate，避免触发多周期重拉
+          // 日线数据由 useKLineQuery 自行从后端 SQLite 拉取（缓存命中时 < 100ms）
           updateProgress(PROGRESS_ID, `${symbol} 分钟数据已加载`, 100);
           setTimeout(() => removeProgress(PROGRESS_ID), 2000);
-          qc.invalidateQueries({ queryKey: ['kline', symbol] });
           return;
         }
 
@@ -136,15 +146,11 @@ export function useTieredKLineFetch(symbol: string | undefined) {
         const task = await klineApi.fetchTiered(symbol, 'K_1M', 'QFQ');
         if (cancelledRef.current) return;
 
-        // ✅ v2.0: 把 fetch-tiered 拉到的日线数据直接写入 React Query cache，
-        // 让 useKLineQuery 命中而非重新拉取。详见 docs/数据流深度分析与性能优化方案-v2.md §4.3
-        // 关键：queryKey 必须与 useKLineQuery 完全一致（含 start/end/adjust/count）
-        if (task.daily?.rows) {
-          qc.setQueryData(
-            ['kline', symbol, 'K_DAY', undefined, undefined, 'QFQ', 0],
-            { rows: task.daily.rows, count: task.daily.count },
-          );
-        }
+        // 修复瓶颈 1：移除 setQueryData — queryKey 与 useKLineQuery 实际 key 不匹配，
+        // 且 start/end/adjust/count 是动态的，硬编码 key 永远不会命中。
+        // 日线数据由 useKLineQuery 直接从后端 SQLite 拉取（缓存命中时 4-88ms）。
+        // fetchTiered 的职责是触发后端预取分钟数据，而非向前端注入日线 cache。
+
         updateProgress(PROGRESS_ID, `${symbol} 日线已就绪，分钟数据后台加载中…`, 10);
         startPolling(task.task_id, symbol, cancelledRef);
       } catch (e) {

@@ -15,6 +15,7 @@ from .risks import router as risks_router
 from .reports import router as reports_router
 from .meta import router as meta_router
 from .signals import router as signals_router
+from .admin import router as admin_router
 
 
 def register_v1_routes(app):
@@ -31,6 +32,7 @@ def register_v1_routes(app):
     api_v1.include_router(reports_router)
     api_v1.include_router(meta_router)
     api_v1.include_router(signals_router)
+    api_v1.include_router(admin_router)
 
     app.include_router(api_v1)
     return api_v1

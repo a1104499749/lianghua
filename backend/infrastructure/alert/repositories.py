@@ -1,5 +1,7 @@
 """
 告警 SQLite 仓储实现（v2.5 DDD infrastructure/alert/repositories.py）
+
+v2.9（2026-06-22）：ABC → Protocol 迁移，移除显式继承（Protocol 结构子类型）。
 """
 from __future__ import annotations
 
@@ -9,11 +11,13 @@ from pathlib import Path
 from typing import List, Optional
 
 from domains.alert.entities import AlertRule, AlertEvent, AlertSeverity
-from domains.alert.repositories import IAlertRepository
 
 
-class InMemoryAlertRepository(IAlertRepository):
-    """内存告警仓储（DDD 纯净）"""
+class InMemoryAlertRepository:
+    """内存告警仓储（DDD 纯净）
+
+    实现 domains.alert.repositories.AlertRepository 协议。
+    """
 
     def __init__(self):
         self._rules: List[AlertRule] = []
@@ -45,8 +49,11 @@ class InMemoryAlertRepository(IAlertRepository):
         return [e for e in self._events if e.code == code][-limit:]
 
 
-class SQLiteAlertRepository(IAlertRepository):
-    """SQLite 告警仓储（DDD 纯净）"""
+class SQLiteAlertRepository:
+    """SQLite 告警仓储（DDD 纯净）
+
+    实现 domains.alert.repositories.AlertRepository 协议。
+    """
 
     def __init__(self, db_path: str = "data/alerts.db"):
         self.db_path = db_path

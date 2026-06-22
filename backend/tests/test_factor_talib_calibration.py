@@ -32,7 +32,7 @@ except ImportError:
 
 from domains.factor.services import (
     FactorCalculator,
-    FACTOR_REGISTRY,
+    FactorRegistry,
     _HAS_TALIB,
 )
 
@@ -64,8 +64,9 @@ class TestFactorRegistry(unittest.TestCase):
 
     def test_factor_count_is_30(self):
         """L1 因子总数必须为 49（v3.0: 原30 + 新增19）"""
-        self.assertEqual(len(FACTOR_REGISTRY), 49,
-                         f"expected 49 factors, got {len(FACTOR_REGISTRY)}")
+        calc = FactorCalculator()
+        self.assertEqual(calc.factor_count, 49,
+                         f"expected 49 factors, got {calc.factor_count}")
 
     def test_all_factors_compute_without_error(self):
         """29 个因子全部可计算（不抛异常）"""

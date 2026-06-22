@@ -1,25 +1,24 @@
-"""因子仓储接口（v2.5 DDD domains/factor/repositories.py）"""
+"""因子仓储接口（v2.5 DDD domains/factor/repositories.py）
+
+v2.9（2026-06-22）：ABC → Protocol 迁移（P1-7），去掉 I 前缀。
+"""
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
-from typing import List, Optional
+from typing import List, Protocol
 import pandas as pd
 
 
-class IFactorRepository(ABC):
+class FactorRepository(Protocol):
     """因子仓储接口"""
 
-    @abstractmethod
     def list_factors(self) -> List[str]:
         """列出所有已注册因子"""
         ...
 
-    @abstractmethod
     def compute(self, factor_name: str, df: pd.DataFrame, **kwargs) -> pd.Series:
         """计算因子"""
         ...
 
-    @abstractmethod
     def batch_compute(
         self,
         factor_names: List[str],

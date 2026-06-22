@@ -7,51 +7,27 @@ v2 plan §2.3: alert 边界上下文的通知发送器。
 v2.7 B-003 修复: 新增 SignalNotifier / EventNotifier，
 确保 broadcast_alert / broadcast_signal_alert / broadcast_event_detected
 三个 WebSocket 通道均通过依赖注入生效。
+
+v2.9（2026-06-22）：P1-6 修复 — 广播器 Protocol 移至 shared.domain.broadcasting，
+本文件不再重复定义 AlertBroadcaster / SignalBroadcaster / EventBroadcaster，
+改为从 shared 层导入（使用更描述性的名字 SignalAlertBroadcaster / EventDetectedBroadcaster）。
 """
 import logging
 from datetime import datetime
-from typing import Any, Callable, Dict, Optional, Protocol
+from typing import Any, Optional
+
+from shared.domain.broadcasting import (
+    AlertBroadcaster,
+    EventDetectedBroadcaster,
+    SignalAlertBroadcaster,
+)
 
 logger = logging.getLogger(__name__)
 
 
-class AlertBroadcaster(Protocol):
-    """预警广播协议（由 presentation/infrastructure 层实现并注入）"""
-
-    def __call__(self, code: str, rule_name: str, rule_id: str,
-                 trigger_data: dict, trigger_time: str) -> None: ...
-
-
-class SignalBroadcaster(Protocol):
-    """因子信号广播协议（由 presentation 层实现并注入）"""
-
-    def __call__(
-        self,
-        code: str,
-        name: str,
-        kline_type: str,
-        feature_id: str,
-        sub_type: str,
-        direction: int,
-        params: dict,
-        time_key: str,
-        price: float,
-        factor_value: dict,
-        evaluations: dict,
-    ) -> None: ...
-
-
-class EventBroadcaster(Protocol):
-    """事件检测广播协议（由 presentation 层实现并注入）"""
-
-    def __call__(
-        self,
-        code: str,
-        name: str,
-        kline_type: str,
-        event_row: dict,
-        evaluations: Optional[dict] = None,
-    ) -> None: ...
+# 兼容别名：保留旧名字供外部引用（domains/alert/__init__.py 仍导出 SignalBroadcaster / EventBroadcaster）
+SignalBroadcaster = SignalAlertBroadcaster
+EventBroadcaster = EventDetectedBroadcaster
 
 
 # 默认空广播（未注入时使用）

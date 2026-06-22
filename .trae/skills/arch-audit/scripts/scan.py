@@ -13,6 +13,11 @@ import re
 import sys
 from pathlib import Path
 
+# Windows 下强制 stdout/stderr 使用 UTF-8，避免中文乱码
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+
 GREEN = "\033[32m"
 RED = "\033[31m"
 YELLOW = "\033[33m"
@@ -240,6 +245,31 @@ def check(root: Path) -> list[dict]:
         "pass": True,  # WARN only
         "detail": f"requirements.txt {'存在' if req.exists() else '缺失'}（如改动需 ADR 记录）",
         "fix": "WARN: 任何新增依赖需更新 docs/后端DDD重构迁移计划-v2.md §0",
+    })
+
+    # 12. 领域接口必须用 Protocol（非 ABC）且不含 I 前缀
+    abc_hits: list[str] = []
+    i_prefix_hits: list[str] = []
+    domains_dir = backend_dir / "domains"
+    if domains_dir.exists():
+        for p in domains_dir.rglob("*.py"):
+            if p.name == "base.py":
+                continue
+            try:
+                txt = p.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            if re.search(r"from\s+abc\s+import|import\s+abc", txt):
+                abc_hits.append(str(p.relative_to(root)))
+            if re.search(r"class\s+I[A-Z]", txt):
+                i_prefix_hits.append(str(p.relative_to(root)))
+    results.append({
+        "id": 12,
+        "name": "领域接口用 Protocol（非 ABC）+ 无 I 前缀",
+        "pass": len(abc_hits) == 0 and len(i_prefix_hits) == 0,
+        "detail": f"ABC: {len(abc_hits)}, I-前缀: {len(i_prefix_hits)}",
+        "fix": "ABC→Protocol, 去 I 前缀（参考 docs/重构方案/ABC-to-Protocol迁移方案.md）"
+                  if abc_hits or i_prefix_hits else "",
     })
 
     return results

@@ -171,4 +171,38 @@ export const klineApi = {
       { params },
     );
   },
+
+  /**
+   * POST /api/v1/market-data/realtime/subscribe
+   *
+   * 告诉后端订阅某只股票的实时行情(v2.1 方式 C)
+   */
+  async realtimeSubscribe(code: string, subtypes?: string[]): Promise<{ code: string; subtypes: string[] }> {
+    return apiClient.post('/api/v1/market-data/realtime/subscribe', { code, subtypes });
+  },
+
+  /**
+   * POST /api/v1/market-data/realtime/unsubscribe
+   */
+  async realtimeUnsubscribe(code: string, subtypes?: string[]): Promise<{ code: string }> {
+    return apiClient.post('/api/v1/market-data/realtime/unsubscribe', { code, subtypes });
+  },
+
+  /**
+   * GET /api/v1/market-data/realtime/subscription
+   *
+   * 查询实时订阅状态：额度、已订阅列表、本地状态。
+   */
+  async getRealtimeSubscriptionStatus(): Promise<{
+    connected?: boolean;
+    total_used?: number;
+    remain?: number;
+    own_used?: number;
+    subscriptions?: Record<string, string[]>;
+    subscribed_codes?: string[];
+    pending_unsubscribe?: { code: string; subtype: string }[];
+    opend_query_error?: string;
+  }> {
+    return apiClient.get('/api/v1/market-data/realtime/subscription');
+  },
 };

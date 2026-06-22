@@ -20,7 +20,7 @@
  *   - 两通道合并到 MarkerManager 统一管理
  */
 
-import type { IChartApi, LogicalRange } from 'lightweight-charts';
+import type { IChartApi, ISeriesApi, LogicalRange, SeriesType } from 'lightweight-charts';
 import { CrosshairMode } from 'lightweight-charts';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
@@ -72,6 +72,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   showGrid = true,
   crosshairMagnet = true,
   onChartReady,
+  realtimeBar,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -91,6 +92,8 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   const prevDataLengthRef = useRef<number>(0);
   // 当前数据条数（用于可见范围锁定订阅回调读取）
   const dataLengthRef = useRef<number>(0);
+  // 当前挂载 markers 的 series 引用（Effect #2/#3 共享，用于判断是否需要 re-attach）
+  const seriesRef = useRef<ISeriesApi<SeriesType> | null>(null);
 
   // 初始化 chart（仅 marketId/height/width/crosshairMagnet/onCrosshairUpdate 变化时重建）
   useEffect(() => {
@@ -141,7 +144,8 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
     }
   }, [marketId, height, width, onCrosshairUpdate, crosshairMagnet]);
 
-  // 数据/图表类型/overlay/markers 变化时更新（不重建 chart）
+  // Effect #2：Series 生命周期（chartType/marketId/showVolume 变化时）
+  //   仅在此 effect 中 attach series + markers 插件，确保 markers 插件实例唯一
   useEffect(() => {
     const chart = chartCoreRef.current.get();
     if (!chart) return;
@@ -150,12 +154,18 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
       const market = MarketRegistry.getAll().find((m) => m.id === marketId) ?? MarketRegistry.getDefault();
       const adapter = ChartTypeRegistry.get(chartType);
 
-      // 主图 series（切换类型时复用 chart 实例，修复 B7/U12：不再 key 强刷）
-      // MainSeriesManager 内部会在 adapter 不变时复用 series 并 setData
+      // 主图 series（adapter 不变时复用 series，仅数据更新）
       const series = mainSeriesMgrRef.current.attach(chart, adapter, data);
 
-      // 修复 B9：按市场配置应用涨跌色（Candlestick 类型才需要）
-      // A股红涨绿跌，HK/US 绿涨红跌
+      // 仅当 series 引用变化时才 re-attach markers 插件（防止多个插件实例叠加）
+      if (seriesRef.current !== series) {
+        markerMgrRef.current.attach(series);
+        seriesRef.current = series;
+        // series 变化时清除注册跟踪，强制全量重新注册
+        registeredProviderIdsRef.current.clear();
+      }
+
+      // 修复 B9：按市场配置应用涨跌色
       if (chartType === 'candlestick' || chartType === 'heikin_ashi' || chartType === 'hollow_candle') {
         (
           series as unknown as {
@@ -181,44 +191,87 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
         volumeMgrRef.current.detach();
       }
 
-      // 叠加线（增量更新，不重建 chart）
+      // 叠加线
       overlayMgrRef.current.attach(chart);
       overlayMgrRef.current.setLines(overlayLines);
 
-      // Markers（v3.0 §3.4.2：MarkerManager + MarkerProvider 统一管理）
-      markerMgrRef.current.attach(series);
-
-      // 1. 注册/更新内置 TradeMarkerProvider（V2 风格 tradeMarkers）
+      // 注册/更新所有 MarkerProviders（series 变化时已 clear，需全量重新注册）
       tradeProviderRef.current.setMarkers(markers);
       if (!registeredProviderIdsRef.current.has(tradeProviderRef.current.id)) {
         markerMgrRef.current.register(tradeProviderRef.current);
         registeredProviderIdsRef.current.add(tradeProviderRef.current.id);
-      } else {
-        markerMgrRef.current.updateProvider(tradeProviderRef.current.id);
       }
 
-      // 2. 注册/更新外部 MarkerProviders（factor/strategy/...）
       for (const provider of markerProviders) {
         if (!registeredProviderIdsRef.current.has(provider.id)) {
           markerMgrRef.current.register(provider);
           registeredProviderIdsRef.current.add(provider.id);
-        } else {
-          markerMgrRef.current.updateProvider(provider.id);
         }
       }
 
-      // 仅在数据条数变化时 fitContent，降低大数据量下的布局开销
       if (data.length !== prevDataLengthRef.current) {
         prevDataLengthRef.current = data.length;
         chart.timeScale().fitContent();
       }
 
-      // 左滑锁定：禁止向右滚动超过最新一根 K 线（主流交易软件行为）
       clampVisibleRange(chart, data.length);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [chartType, data, overlayLines, markers, markerProviders, marketId, showVolume]);
+  }, [chartType, marketId, showVolume]);
+
+  // Effect #3：数据更新（data/overlayLines/markers/markerProviders 变化时）
+  //   仅更新数据，不重建 series 或 markers 插件实例
+  useEffect(() => {
+    const chart = chartCoreRef.current.get();
+    if (!chart) return;
+    dataLengthRef.current = data.length;
+    try {
+      const market = MarketRegistry.getAll().find((m) => m.id === marketId) ?? MarketRegistry.getDefault();
+      const adapter = ChartTypeRegistry.get(chartType);
+
+      // 更新主图数据（series 复用时走 setData 快速路径）
+      mainSeriesMgrRef.current.setData(data);
+
+      // 更新成交量副图数据（VolumeManager 内部复用 series）
+      if (adapter.showVolume && showVolume) {
+        volumeMgrRef.current.attach(chart, data, {
+          volumeUp: market.colors.volumeUp,
+          volumeDown: market.colors.volumeDown,
+        });
+      }
+
+      // 更新叠加线
+      overlayMgrRef.current.setLines(overlayLines);
+
+      // 更新 marker 数据并触发刷新
+      tradeProviderRef.current.setMarkers(markers);
+      markerMgrRef.current.updateProvider(tradeProviderRef.current.id);
+      for (const provider of markerProviders) {
+        markerMgrRef.current.updateProvider(provider.id);
+      }
+
+      if (data.length !== prevDataLengthRef.current) {
+        prevDataLengthRef.current = data.length;
+        chart.timeScale().fitContent();
+      }
+
+      clampVisibleRange(chart, data.length);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }, [data, overlayLines, markers, markerProviders, chartType]);
+
+  // 实时更新最后一根 K 线（v2.1 方式 C：不重建 chart，直接 series.update）
+  useEffect(() => {
+    const chart = chartCoreRef.current.get();
+    if (!chart || !realtimeBar) return;
+    try {
+      mainSeriesMgrRef.current.updateRealtimeBar(realtimeBar);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }, [realtimeBar]);
 
   // 显示样式变化时通过 applyOptions 增量更新（不重建 chart）
   useEffect(() => {

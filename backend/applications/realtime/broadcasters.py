@@ -22,12 +22,13 @@ from __future__ import annotations
 from typing import Any, Dict, Optional
 
 from infrastructure.realtime import ws_hub
-from infrastructure.realtime.protocols import (
+from shared.domain.broadcasting import (
     AlertBroadcaster,
     AnomalyBroadcaster,
     BacktestResultBroadcaster,
     EventDetectedBroadcaster,
     ProgressBroadcaster,
+    RealtimeQuoteBroadcaster,
     SignalAlertBroadcaster,
 )
 
@@ -176,6 +177,61 @@ class EventDetectedBroadcasterImpl:
         )
 
 
+# ========== 实时行情 ==========
+
+class RealtimeQuoteBroadcasterImpl:
+    """实时行情广播器实现(v2.1 方式 C)
+
+    v2.2.1 扩展：随 QUOTE 推送一起广播日内 OHLC，让前端直接用 series.update
+    刷新最后一根 K 线，无需再从其他接口拉取日内 high/low。
+
+    v2.8 审计修复 P2-1：新增 broadcast_order_book 方法，激活 sink.py 中的盘口广播。
+    """
+
+    def __call__(
+        self,
+        code: str,
+        price: float,
+        volume: int,
+        turnover: float,
+        timestamp_ms: int,
+        open_price: float = 0.0,
+        high_price: float = 0.0,
+        low_price: float = 0.0,
+        prev_close: float = 0.0,
+    ) -> None:
+        ws_hub.broadcast({
+            "type": "realtime_quote",
+            "data": {
+                "code": code,
+                "price": price,
+                "volume": volume,
+                "turnover": turnover,
+                "timestamp_ms": timestamp_ms,
+                "open_price": open_price,
+                "high_price": high_price,
+                "low_price": low_price,
+                "prev_close": prev_close,
+            },
+        })
+
+    def broadcast_order_book(self, order_book: Any) -> None:
+        """广播五档盘口数据
+
+        Args:
+            order_book: RealtimeOrderBook 实体，需有 code/timestamp_ms/bid/ask 属性
+        """
+        ws_hub.broadcast({
+            "type": "realtime_orderbook",
+            "data": {
+                "code": order_book.code,
+                "timestamp_ms": order_book.timestamp_ms,
+                "bid": order_book.bid,
+                "ask": order_book.ask,
+            },
+        })
+
+
 # ========== Protocol 静态检查自证（运行时 assertion） ==========
 
 def _verify_protocols() -> None:
@@ -186,3 +242,4 @@ def _verify_protocols() -> None:
     assert isinstance(AlertBroadcasterImpl(), AlertBroadcaster)
     assert isinstance(SignalAlertBroadcasterImpl(), SignalAlertBroadcaster)
     assert isinstance(EventDetectedBroadcasterImpl(), EventDetectedBroadcaster)
+    assert isinstance(RealtimeQuoteBroadcasterImpl(), RealtimeQuoteBroadcaster)

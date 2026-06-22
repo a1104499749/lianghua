@@ -7,6 +7,8 @@ v3.4：统一拉线（UnifiedKLineService）覆盖 13 个周期；K线/score 路
 """
 from __future__ import annotations
 
+import logging
+
 from fastapi import APIRouter, BackgroundTasks, Body, Depends, Query
 
 from presentation.deps import (
@@ -15,8 +17,11 @@ from presentation.deps import (
     get_kline_marker_app_service,
     get_tiered_prefetch_service,
     get_unified_kline_service,
+    get_realtime_subscription_service,
     to_json_safe,
 )
+
+logger = logging.getLogger(__name__)
 from applications.market_data.services import MarketDataApplicationService
 from applications.market_data.unified_service import (
     UnifiedKLineService,
@@ -347,19 +352,124 @@ async def futu_quota(
             "is_fresh": true    # 60s 内是否新鲜
         }
     """
-    state = repo._quota_guard.state
-    is_fresh = repo._quota_guard._state.is_fresh()
-    if not is_fresh:
-        # RFC-0002: 监控端点主动触发一次 refresh（不阻塞 60s 缓存）
-        repo._quota_guard.refresh()
-        state = repo._quota_guard.state
-        is_fresh = repo._quota_guard._state.is_fresh()
-    return api_success({
-        "remain": state.remain,
-        "used": state.used,
-        "checked_at": state.checked_at,
-        "is_fresh": is_fresh,
-    })
+    return api_success(repo.get_quota_info())
+
+
+# ---------- 实时订阅(v2.1 方式 C) ----------
+
+@router.post("/realtime/subscribe", summary="订阅实时行情")
+@handle_api_exceptions
+async def realtime_subscribe(
+    payload: dict = Body(default_factory=dict),
+    svc = Depends(get_realtime_subscription_service),
+):
+    """前端调用,订阅某只股票的实时行情"""
+    code = payload.get("code", "")
+    subtypes = payload.get("subtypes") or None
+    if not code:
+        return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code")
+    if svc is None:
+        return api_error(ApiErrorCode.SERVICE_UNAVAILABLE, "实时订阅未启用")
+    result = svc.subscribe(code, subtypes)
+    return api_success({"code": code, "subtypes": subtypes or ["QUOTE"], "opend_result": result})
+
+
+@router.post("/realtime/unsubscribe", summary="取消实时行情订阅")
+@handle_api_exceptions
+async def realtime_unsubscribe(
+    payload: dict = Body(default_factory=dict),
+    svc = Depends(get_realtime_subscription_service),
+):
+    code = payload.get("code", "")
+    subtypes = payload.get("subtypes") or None
+    if not code:
+        return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code")
+    if svc is None:
+        return api_error(ApiErrorCode.SERVICE_UNAVAILABLE, "实时订阅未启用")
+    result = svc.unsubscribe(code, subtypes)
+    return api_success({"code": code, "opend_result": result})
+
+
+@router.get("/realtime/subscription", summary="查询实时订阅状态（额度 + 列表）")
+@handle_api_exceptions
+async def realtime_subscription_status(
+    svc = Depends(get_realtime_subscription_service),
+):
+    """查询富途实时订阅状态
+
+    返回：
+    - connected: 是否已连接 OpenD
+    - total_used: 已用订阅额度（所有连接）
+    - remain: 剩余额度
+    - own_used: 当前连接已用额度
+    - subscriptions: {subtype: [code, ...]}
+    """
+    if svc is None:
+        return api_error(ApiErrorCode.SERVICE_UNAVAILABLE, "实时订阅未启用")
+    try:
+        status = svc.query_subscription()
+    except Exception as e:
+        logger.warning("Failed to query OpenD subscription: %s", e)
+        # OpenD 不可用时回退到本地状态
+        status = svc.get_local_subscription_status()
+        status["opend_query_error"] = str(e)
+    return api_success(status)
+
+
+@router.get("/realtime/ticks", summary="查询最近实时 tick")
+@handle_api_exceptions
+async def realtime_ticks(
+    code: str = Query(...),
+    limit: int = Query(100, ge=1, le=1000),
+    svc = Depends(get_realtime_subscription_service),
+):
+    if svc is None:
+        return api_error(ApiErrorCode.SERVICE_UNAVAILABLE, "实时订阅未启用")
+    rows = svc.get_recent_ticks(code, limit)
+    return api_success({"code": code, "rows": rows, "count": len(rows)})
+
+
+@router.get("/realtime/kline/{code}/{ktype}", summary="查询实时合成 K 线")
+@handle_api_exceptions
+async def realtime_kline(
+    code: str,
+    ktype: str,
+    svc = Depends(get_realtime_subscription_service),
+):
+    """查询由实时 tick 聚合合成的最新一根 K 线（支持 K_1M / K_DAY）"""
+    if svc is None:
+        return api_error(ApiErrorCode.SERVICE_UNAVAILABLE, "实时订阅未启用")
+    data = svc.get_realtime_kline(code, ktype)
+    if data is None:
+        return api_error(ApiErrorCode.BUSINESS_ERROR, f"暂无 {code} 的 {ktype} 实时 K 线")
+    return api_success(data)
+
+
+@router.get("/realtime/orderbook/{code}", summary="查询最新五档盘口")
+@handle_api_exceptions
+async def realtime_orderbook(
+    code: str,
+    svc = Depends(get_realtime_subscription_service),
+):
+    """查询由 ORDER_BOOK 推送合成的最新五档盘口数据"""
+    if svc is None:
+        return api_error(ApiErrorCode.SERVICE_UNAVAILABLE, "实时订阅未启用")
+    data = svc.get_latest_order_book(code)
+    if data is None:
+        return api_error(ApiErrorCode.BUSINESS_ERROR, f"暂无 {code} 的五档盘口数据")
+    return api_success(data)
+
+
+@router.post("/realtime/auto-subscribe-portfolio", summary="自动订阅持仓股的 QUOTE + ORDER_BOOK")
+@handle_api_exceptions
+async def realtime_auto_subscribe_portfolio(
+    svc = Depends(get_realtime_subscription_service),
+):
+    """从 portfolio 仓储读取当前持仓，为每只持仓股订阅 3 秒快照和五档盘口"""
+    if svc is None:
+        return api_error(ApiErrorCode.SERVICE_UNAVAILABLE, "实时订阅未启用")
+    result = svc.auto_subscribe_portfolio_stocks()
+    return api_success(result)
 
 
 # ---------- K 线 markers BFF 聚合（v2.7 新增）----------

@@ -61,10 +61,26 @@ export interface RawMarker {
 export class MarkerManager {
   private providers = new Map<string, MarkerProvider>();
   private markersPrimitive: ISeriesMarkersPluginApi<Time> | null = null;
+  /** 当前 attach 到的 series 引用，用于幂等判断 */
+  private attachedSeries: ISeriesApi<SeriesType> | null = null;
 
+  /**
+   * 挂载 markers 插件到 series。
+   * 幂等：同一 series 重复调用不会创建多个插件实例。
+   */
   attach(series: ISeriesApi<SeriesType>): void {
-    // LWC v5 新 API（修复 B6）
+    // 已 attach 到同一个 series，跳过（幂等）
+    if (this.attachedSeries === series && this.markersPrimitive) return;
+
+    // series 变化或首次 attach：先销毁旧实例
+    if (this.markersPrimitive) {
+      this.markersPrimitive.detach();
+      this.markersPrimitive = null;
+    }
+
+    // LWC v5 新 API（修复 B6 + 修复叠加 Bug）
     this.markersPrimitive = createSeriesMarkers(series, []);
+    this.attachedSeries = series;
   }
 
   register(provider: MarkerProvider): void {
@@ -110,8 +126,10 @@ export class MarkerManager {
   }
 
   detach(): void {
-    this.markersPrimitive?.setMarkers([]);
+    // LWC v5 插件正确销毁：调插件自身的 detach()
+    this.markersPrimitive?.detach();
     this.markersPrimitive = null;
+    this.attachedSeries = null;
     this.providers.clear();
   }
 }

@@ -6,6 +6,7 @@ FastAPI 依赖注入工厂（v2.7 DDD presentation/deps.py）
 """
 from __future__ import annotations
 
+import logging
 import os
 import sys
 from functools import lru_cache
@@ -325,23 +326,22 @@ def get_signal_app_service():
 
 
 def get_statement_import_service():
-    """对账单导入应用服务（注入 portfolio 成交/持仓仓储）"""
+    """对账单导入应用服务（注入 portfolio 成交/持仓仓储 + 默认对账单路径）"""
     if "statement_import" not in _app_services:
         from applications.portfolio.statement_import import (
             StatementImportService,
             StatementPaths,
         )
         from config.paths import DATA_DIR
-        service = StatementImportService(
-            trade_repo=_get_sqlite_repo("portfolio_trade"),
-            position_repo=_get_sqlite_repo("portfolio_position"),
-        )
-        # 预绑定默认对账单路径，router 中可通过 service 自行调用 sync_all
-        service._default_paths = StatementPaths(
+        default_paths = StatementPaths(
             securities_balance=DATA_DIR / "BalanceStatement" / "03001204327438_SecuritiesBalanceStatement.json",
             proof_of_stake=DATA_DIR / "BalanceStatement" / "03001204327438_ProofOfStake.json",
         )
-        _app_services["statement_import"] = service
+        _app_services["statement_import"] = StatementImportService(
+            trade_repo=_get_sqlite_repo("portfolio_trade"),
+            position_repo=_get_sqlite_repo("portfolio_position"),
+            default_paths=default_paths,
+        )
     return _app_services["statement_import"]
 
 
@@ -376,8 +376,8 @@ def get_tiered_prefetch_service():
     """K 线分层异步预取服务（v3.7 — 任务依赖图 RFC-0005）
 
     单例 + DI 装配：
-    1. 注入 IMarketDataRepository（fetch 真实数据）
-    2. 注入 IPrefetchTaskRepository（任务状态持久化）
+    1. 注入 MarketDataRepository 协议实例（fetch 真实数据）
+    2. 注入 PrefetchTaskRepository 协议实例（任务状态持久化）
     3. 恢复未完成任务（recover_running_tasks）
     4. 关键：futu_repo.set_on_kline_ready(svc.notify_kline_ready) 装配任务依赖图回调
        - futu_repository 在 fetch_and_cache_kline 写入缓存后触发此回调
@@ -395,6 +395,109 @@ def get_tiered_prefetch_service():
         svc.recover_running_tasks()
         _app_services["tiered_prefetch"] = svc
     return _app_services["tiered_prefetch"]
+
+
+# ---------- 实时订阅(v2.1 方式 C) ----------
+
+_realtime_subscriber_singleton: Optional[Any] = None
+_realtime_subscription_service_singleton: Optional[Any] = None
+
+
+def get_realtime_subscriber() -> Optional[Any]:
+    """实时订阅器单例(仅 REALTIME_ENABLED=True 时构造, v2.2 带 HandlerRegistry)"""
+    global _realtime_subscriber_singleton
+    if _realtime_subscriber_singleton is not None:
+        return _realtime_subscriber_singleton
+    try:
+        from config.settings import get_settings
+        settings = get_settings()
+        if not settings.REALTIME_ENABLED:
+            return None
+        from infrastructure.market_data.realtime_repositories import SQLiteRealtimeMarketDataRepository
+        from infrastructure.market_data.realtime.subscriber import RealtimeSubscriber
+        from infrastructure.market_data.realtime.handler_registry import HandlerRegistry
+        from infrastructure.market_data.realtime.sink import RealtimeSink
+        from applications.realtime.broadcasters import RealtimeQuoteBroadcasterImpl
+
+        db_path = getattr(settings, "CACHE_DB_PATH", "data/quant_cache.db")
+        repo = SQLiteRealtimeMarketDataRepository(db_path=db_path)
+        broadcaster = RealtimeQuoteBroadcasterImpl()
+
+        # v2.2: sink 与 registry 在 subscriber 外部构造，支持 handler 热更
+        sink = RealtimeSink(
+            repo=repo,
+            batch_size=getattr(settings, "REALTIME_DB_BATCH_SIZE", 200),
+            broadcaster=broadcaster,
+            broadcast_enabled=getattr(settings, "REALTIME_WS_BROADCAST", True),
+        )
+        registry = HandlerRegistry(sink=sink)
+        registry.register_defaults(getattr(settings, "REALTIME_SUBTYPES", ["QUOTE", "ORDER_BOOK"]))
+
+        _realtime_subscriber_singleton = RealtimeSubscriber(
+            repo=repo,
+            handler_registry=registry,
+            host=getattr(settings, "FUTU_HOST", "127.0.0.1"),
+            port=getattr(settings, "FUTU_PORT", 11111),
+            batch_size=getattr(settings, "REALTIME_DB_BATCH_SIZE", 200),
+            broadcast_enabled=getattr(settings, "REALTIME_WS_BROADCAST", True),
+            broadcaster=broadcaster,
+            default_subtypes=getattr(settings, "REALTIME_SUBTYPES", ["QUOTE", "ORDER_BOOK"]),
+            initial_codes=getattr(settings, "REALTIME_CODES", []),
+        )
+        return _realtime_subscriber_singleton
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.warning("Failed to build realtime subscriber: %s", e)
+        return None
+
+
+def get_realtime_subscription_service() -> Optional[Any]:
+    """实时订阅应用服务单例
+
+    P1-4 修复：复用 subscriber 内部的 repo，避免重复创建 SQLiteRealtimeMarketDataRepository。
+    P1-1/P1-2 修复：注入 position_reader（持仓仓储），供 auto_subscribe_portfolio_stocks 使用。
+    """
+    global _realtime_subscription_service_singleton
+    if _realtime_subscription_service_singleton is not None:
+        return _realtime_subscription_service_singleton
+    subscriber = get_realtime_subscriber()
+    if subscriber is None:
+        return None
+    from applications.market_data.realtime_subscription import RealtimeSubscriptionService
+    # 复用 subscriber 持有的 repo（与 sink/aggregator 共用同一实例）
+    repo = subscriber.repo
+    _realtime_subscription_service_singleton = RealtimeSubscriptionService(
+        subscriber=subscriber,
+        repo=repo,
+        position_reader=_get_sqlite_repo("portfolio_position"),
+    )
+    return _realtime_subscription_service_singleton
+
+
+# ---------- 热更服务(v2.2) ----------
+
+_subscription_reload_service_singleton: Optional[Any] = None
+
+
+def get_subscription_reload_service() -> Optional[Any]:
+    """订阅热更应用服务单例"""
+    global _subscription_reload_service_singleton
+    if _subscription_reload_service_singleton is not None:
+        return _subscription_reload_service_singleton
+
+    subscriber = get_realtime_subscriber()
+    if subscriber is None:
+        return None
+
+    from applications.market_data.subscription_reload import SubscriptionReloadService
+    from applications.realtime.broadcasters import RealtimeQuoteBroadcasterImpl
+
+    _subscription_reload_service_singleton = SubscriptionReloadService(
+        handler_registry=subscriber.registry,
+        subscriber=subscriber,
+        broadcaster=RealtimeQuoteBroadcasterImpl(),
+    )
+    return _subscription_reload_service_singleton
 
 
 # ---------- 工具：JSON 转换 ----------
@@ -456,14 +559,34 @@ def health_snapshot() -> dict:
 
 
 def reset_singletons() -> None:
-    """重置所有单例（用于测试）"""
+    """重置所有单例（用于测试）
+
+    P1-5 修复：补全 3 个实时订阅相关单例，避免测试间状态泄漏。
+    """
     global _repo_singleton, _futu_client_singleton
+    global _realtime_subscriber_singleton, _realtime_subscription_service_singleton
+    global _subscription_reload_service_singleton, _prefetch_task_repo_singleton
+    # 关闭 futu 客户端
     if _futu_client_singleton is not None:
         try:
             _futu_client_singleton.close()
         except Exception:
             pass
+    # 停止实时订阅器
+    if _realtime_subscriber_singleton is not None:
+        try:
+            # subscriber.stop() 是 async，测试场景中同步忽略即可；
+            # 其内部线程为 daemon，会随进程退出
+            client = getattr(_realtime_subscriber_singleton, "_client", None)
+            if client is not None:
+                client.close()
+        except Exception:
+            pass
     _futu_client_singleton = None
     _repo_singleton = None
+    _realtime_subscriber_singleton = None
+    _realtime_subscription_service_singleton = None
+    _subscription_reload_service_singleton = None
+    _prefetch_task_repo_singleton = None
     _sqlite_repos.clear()
     _app_services.clear()

@@ -34,6 +34,8 @@ backend/
 
 ## 依赖注入：Depends + Protocol
 
+> **命名约定**：Protocol 定义不使用 `I` 前缀，例：`MarketDataRepository(Protocol)` 而非 `IMarketDataRepository`。
+
 ```python
 # 1. domains/{x}/repositories.py — 领域层定义 Protocol
 from typing import Protocol

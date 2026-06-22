@@ -63,6 +63,8 @@ export function useKLineMarkers(symbol: string, options: UseKLineMarkersOptions 
     staleTime: 0,
     refetchInterval: refetch ? refetchInterval : false,
     enabled: sources.length > 0 && !!symbol,
+    // 修复交易记录叠加错误：切换股票时立即清除旧 markers，避免显示前一只股票的交易记录
+    placeholderData: [],
   });
 
   const markers = query.data ?? [];

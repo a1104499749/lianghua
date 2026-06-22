@@ -189,9 +189,11 @@ class StatementImportService:
         self,
         trade_repo: TradeRepository,
         position_repo: PositionRepository,
+        default_paths: Optional[StatementPaths] = None,
     ):
         self.trade_repo = trade_repo
         self.position_repo = position_repo
+        self.default_paths = default_paths
         self._trade_parser = SecuritiesBalanceStatementParser()
         self._position_parser = ProofOfStakeParser()
 
@@ -227,10 +229,20 @@ class StatementImportService:
             "codes": [p.code for p in positions],
         }
 
-    def sync_all(self, paths: StatementPaths) -> Dict[str, Any]:
-        """一次性导入交易 + 持仓"""
-        trade_result = self.import_trades(paths.securities_balance)
-        position_result = self.import_positions(paths.proof_of_stake)
+    def sync_all(self, paths: Optional[StatementPaths] = None) -> Dict[str, Any]:
+        """一次性导入交易 + 持仓
+
+        Args:
+            paths: 对账单路径集合。若为 None，则使用构造时注入的 default_paths。
+                   两者均为空时抛 ValueError。
+        """
+        effective_paths = paths or self.default_paths
+        if effective_paths is None:
+            raise ValueError(
+                "StatementPaths 未提供：请传入 paths 参数或在构造时注入 default_paths"
+            )
+        trade_result = self.import_trades(effective_paths.securities_balance)
+        position_result = self.import_positions(effective_paths.proof_of_stake)
         return {
             "trades": trade_result,
             "positions": position_result,

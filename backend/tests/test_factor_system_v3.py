@@ -52,9 +52,9 @@ class TestFactorLibraryExpansion(unittest.TestCase):
     """测试因子库从 29 扩展到 48"""
 
     def setUp(self):
-        from domains.factor.services import FactorCalculator, FACTOR_REGISTRY
+        from domains.factor.services import FactorCalculator
         self.calculator = FactorCalculator()
-        self.registry = FACTOR_REGISTRY
+        self.registry = self.calculator._registry
         self.df = _build_synthetic_kline(300)
 
     def test_total_factor_count(self):

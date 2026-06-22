@@ -167,3 +167,8 @@ class FutuQuotaGuard:
                 used=self._state.used,
                 checked_at=self._state.checked_at,
             )
+
+    def is_fresh(self) -> bool:
+        """额度状态是否新鲜（60s 内）"""
+        with self._lock:
+            return self._state.is_fresh()

@@ -83,6 +83,7 @@ alwaysApply: true
 - ❌ 新增 requirements.txt 之外的依赖
 - ❌ TA-Lib 已有的指标手写实现
 - ❌ 调用 `strategy.backtest()`（回测由 BacktestEngine 编排）
+- ❌ 领域接口使用 ABC + `I` 前缀（必须 `Protocol`，无 `I` 前缀）
 
 **前端**
 - ❌ 在 `frontend/src/features/` 写业务

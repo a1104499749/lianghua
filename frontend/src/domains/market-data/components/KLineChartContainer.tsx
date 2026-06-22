@@ -25,11 +25,12 @@ import { KLineChartEngine } from '../engine/KLineChartEngine';
 import type { CrosshairUpdate, OverlayLine, TradeMarker } from '../engine/types';
 import type { MarkerProvider } from '../engine/core';
 import { useKLineQuery } from '../hooks/useKLineQuery';
+import { useRealtimeQuote } from '../hooks/useRealtimeQuote';
 import {
-  extractBoundaryTimes,
   mergeKLineData,
   useViewportExpansion,
 } from '../hooks/useViewportExpansion';
+import { mergeRealtimeTick } from '../utils/mergeRealtimeTick';
 import { MarketRegistry } from '../markets/MarketRegistry';
 import { klineApi } from '../services/klineApi';
 import type { ChartTypeVariant, KLineDataPoint } from '../types';
@@ -235,6 +236,32 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   // 计算最终的 data：合并数据优先，否则用 query.data
   const data: KLineDataPoint[] = mergedData.length > 0 ? mergedData : (query.data?.rows ?? []);
 
+  // 实时行情订阅(v2.1 方式 C)：当前图表 code 通知后端订阅/取消订阅
+  const quotes = useRealtimeQuote([code]);
+  useEffect(() => {
+    let cancelled = false;
+    klineApi.realtimeSubscribe(code, ['QUOTE']).catch((e) => {
+      if (!cancelled) {
+        // eslint-disable-next-line no-console
+        console.warn('[KLineChartContainer] realtime subscribe failed:', e);
+      }
+    });
+    return () => {
+      cancelled = true;
+      klineApi.realtimeUnsubscribe(code, ['QUOTE']).catch(() => {
+        // 取消订阅失败可忽略
+      });
+    };
+  }, [code]);
+
+  // 将最新 tick 合并到最后一根 K 线，驱动 Engine 实时刷新
+  const realtimeBar = useMemo(() => {
+    const tick = quotes[code];
+    const lastBar = data[data.length - 1];
+    if (!tick || !lastBar) return undefined;
+    return mergeRealtimeTick(lastBar, tick);
+  }, [quotes, data, code]);
+
   if (query.isLoading && mergedData.length === 0) {
     return (
       <div className="flex h-full w-full flex-col gap-2 p-3" style={{ height }}>
@@ -269,6 +296,7 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
       showVolume={showVolume}
       showGrid={showGrid}
       crosshairMagnet={crosshairMagnet}
+      realtimeBar={realtimeBar}
     />
   );
 };

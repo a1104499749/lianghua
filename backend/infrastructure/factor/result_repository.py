@@ -19,6 +19,8 @@
 - 读连接独立于写连接，允许 WAL 并发读
 - 写入路径：applications/factor/async_service.py::FactorAsyncService
 - 读取路径：applications/signal/services.py::SignalApplicationService::get_factor_score
+
+v2.9（2026-06-22）：ABC → Protocol 迁移，移除显式继承（Protocol 结构子类型）。
 """
 from __future__ import annotations
 
@@ -31,8 +33,7 @@ from typing import Dict, List, Optional
 
 import pandas as pd
 
-from domains.factor.repositories import IFactorRepository
-from domains.factor.services import FACTOR_REGISTRY
+from domains.factor.services import FactorCalculator
 
 logger = logging.getLogger(__name__)
 
@@ -57,8 +58,11 @@ def _open_conn(db_path: str) -> sqlite3.Connection:
     return conn
 
 
-class SQLiteFactorResultRepository(IFactorRepository):
-    """SQLite 因子结果仓储（v3.0 - 单写者 + 持久连接）"""
+class SQLiteFactorResultRepository:
+    """SQLite 因子结果仓储（v3.0 - 单写者 + 持久连接）
+
+    实现 domains.factor.repositories.FactorRepository 协议。
+    """
 
     def __init__(self, db_path: str = "data/factor_results.db"):
         self.db_path = db_path
@@ -132,10 +136,10 @@ class SQLiteFactorResultRepository(IFactorRepository):
         finally:
             conn.close()
 
-    # ---------- IFactorRepository 兼容接口 ----------
+    # ---------- FactorRepository 协议接口 ----------
 
     def list_factors(self) -> List[str]:
-        return list(FACTOR_REGISTRY.keys())
+        return FactorCalculator().list_factors()
 
     def compute(self, factor_name: str, df: pd.DataFrame, **kwargs) -> pd.Series:
         from domains.factor.services import FactorCalculator

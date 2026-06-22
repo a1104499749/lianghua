@@ -3,53 +3,88 @@
 
 接口定义放在领域层，具体实现在 infrastructure/market_data/repositories.py。
 v2.7 扩展：支持 futu-api 实时拉取、搜索、快照、复权、多周期。
+
+v2.9（2026-06-22）：ABC → Protocol 迁移（P1-7），去掉 I 前缀，
+与 portfolio/risk/report/backtest 领域对齐。
 """
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
-from typing import List, Optional
+from typing import Any, List, Optional, Protocol
 
 import pandas as pd
 
 
-from domains.market_data.entities import TieredPrefetchTask
+from domains.market_data.entities import TieredPrefetchTask, RealtimeTick, RealtimeKline, RealtimeOrderBook
 
 
-class IPrefetchTaskRepository(ABC):
+class PrefetchTaskRepository(Protocol):
     """K 线分层预取任务仓储接口
 
     用于持久化预取任务状态，支持应用重启后恢复未完成的分钟数据拉取。
     """
 
-    @abstractmethod
     def save(self, task: TieredPrefetchTask) -> None:
         """保存或更新任务状态"""
         ...
 
-    @abstractmethod
     def get(self, task_id: str) -> Optional[TieredPrefetchTask]:
         """根据任务 ID 查询任务"""
         ...
 
-    @abstractmethod
     def list_by_code(
         self, code: str, status: Optional[str] = None
     ) -> List[TieredPrefetchTask]:
         """列出某只股票的任务，可按状态过滤"""
         ...
 
-    @abstractmethod
     def list_running(self) -> List[TieredPrefetchTask]:
         """列出所有未完成（pending/running）的任务，用于重启后恢复"""
         ...
 
 
-class IMarketDataRepository(ABC):
+class RealtimeMarketDataRepository(Protocol):
+    """实时市场数据仓储接口(v2.1 方式 C)"""
+
+    def save_tick(self, tick: RealtimeTick) -> None: ...
+    def save_kline(self, kline: RealtimeKline) -> None: ...
+    def save_order_book(self, ob: RealtimeOrderBook) -> None: ...
+    def get_recent_ticks(self, code: str, limit: int = 100) -> List[RealtimeTick]: ...
+    def get_latest_kline(self, code: str, ktype: str) -> Optional[RealtimeKline]: ...
+    def get_latest_order_book(self, code: str) -> Optional[RealtimeOrderBook]: ...
+
+    def save_ticks_batch(self, ticks: List[RealtimeTick]) -> None:
+        """批量写入 tick（实现应使用单事务批量 INSERT，避免每条独立 commit）
+
+        P2-3 修复：SQLite 实现使用单事务批量 INSERT。
+        """
+        ...
+
+    def save_order_books_batch(self, order_books: List[RealtimeOrderBook]) -> None:
+        """批量写入五档盘口（实现应使用单事务批量 INSERT）"""
+        ...
+
+
+class HandlerRegistry(Protocol):
+    """处理器注册表协议(v2.2 热更核心)
+
+    职责：管理 (SubType → Handler) 的映射关系，支持运行时替换。
+    不关心 handler 的具体实现和创建方式——那是 infrastructure 的事。
+    """
+
+    def get_handler(self, subtype: str) -> Any: ...
+    def get_all_handlers(self) -> dict[str, Any]: ...
+    def reload_all(self) -> int: ...
+    def reload(self, subtype: str) -> int: ...
+
+    @property
+    def version(self) -> int: ...
+
+
+class MarketDataRepository(Protocol):
     """市场数据仓储接口"""
 
     # ---------- K 线基础读写 ----------
 
-    @abstractmethod
     def get_kline(
         self,
         code: str,
@@ -74,12 +109,10 @@ class IMarketDataRepository(ABC):
         """
         ...
 
-    @abstractmethod
     def save_kline(self, code: str, kline_type: str, df: pd.DataFrame) -> int:
         """保存 K 线数据，返回写入行数"""
         ...
 
-    @abstractmethod
     def peek_kline_any_adjust(self, code: str, kline_type: str) -> bool:
         """快查：任意复权类型下 K 线缓存是否已存在（v3.8 — 任务依赖图）
 
@@ -104,24 +137,20 @@ class IMarketDataRepository(ABC):
         """
         ...
 
-    @abstractmethod
     def list_codes(self) -> List[str]:
         """列出所有股票代码"""
         ...
 
-    @abstractmethod
     def get_stock(self, code: str) -> Optional[dict]:
         """获取股票基本信息"""
         ...
 
-    @abstractmethod
     def save_stock(self, stock: dict) -> int:
         """保存股票基本信息"""
         ...
 
     # ---------- futu-api 实时拉取（v2.7 新增）----------
 
-    @abstractmethod
     def fetch_kline(
         self,
         code: str,
@@ -147,7 +176,6 @@ class IMarketDataRepository(ABC):
         """
         ...
 
-    @abstractmethod
     def fetch_and_cache_kline(
         self,
         code: str,
@@ -160,7 +188,6 @@ class IMarketDataRepository(ABC):
         """从 futu-api 拉取 K 线并写入本地缓存（fetch + save_kline 组合）"""
         ...
 
-    @abstractmethod
     def get_snapshot(self, codes: List[str]) -> pd.DataFrame:
         """
         获取实时行情快照（futu-api get_market_snapshot）。
@@ -174,7 +201,6 @@ class IMarketDataRepository(ABC):
         """
         ...
 
-    @abstractmethod
     def search_stock(self, keyword: str) -> pd.DataFrame:
         """
         搜索股票（futu-api，通过快照验证）。
@@ -187,7 +213,6 @@ class IMarketDataRepository(ABC):
         """
         ...
 
-    @abstractmethod
     def is_futu_available(self) -> bool:
         """检测 futu OpenD 是否可用（不抛异常）"""
         ...

@@ -365,13 +365,16 @@ class SQLiteTradeRepository:
                     other_fee REAL DEFAULT 0.0,
                     source_pdf TEXT DEFAULT ''
                 );
+            """)
+            # 兼容升级：老表缺少新字段时逐个追加
+            self._upgrade_schema(conn)
+            # 字段补齐后再创建索引，避免老表缺少 settle_date 时报错
+            conn.executescript("""
                 CREATE INDEX IF NOT EXISTS idx_trades_code ON trades(code);
                 CREATE INDEX IF NOT EXISTS idx_trades_order_id ON trades(order_id);
                 CREATE INDEX IF NOT EXISTS idx_trades_timestamp ON trades(timestamp);
                 CREATE INDEX IF NOT EXISTS idx_trades_settle_date ON trades(settle_date);
             """)
-            # 兼容升级：老表缺少新字段时逐个追加
-            self._upgrade_schema(conn)
             conn.commit()
 
     @staticmethod

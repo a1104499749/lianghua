@@ -88,14 +88,14 @@ def _make_factor_service(
 
 
 class InMemoryKLineRepo:
-    """模拟 IMarketDataRepository：支持 get_kline / fetch_and_cache_kline / peek_kline_any_adjust"""
+    """模拟 MarketDataRepository 协议：支持 get_kline / fetch_and_cache_kline / peek_kline_any_adjust"""
 
     def __init__(self):
         self._cache: dict = {}  # (code, kline_type) -> pd.DataFrame
         self._fetch_calls: list = []
         self._on_kline_ready: Optional[callable] = None
 
-    # IMarketDataRepository protocol methods
+    # MarketDataRepository protocol methods
     def get_kline(self, code, kline_type="K_DAY", **kwargs) -> pd.DataFrame:
         return self._cache.get((code, kline_type), pd.DataFrame()).copy()
 

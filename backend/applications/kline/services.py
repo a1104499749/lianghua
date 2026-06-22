@@ -144,6 +144,9 @@ class KLineMarkerApplicationService:
             df = self.market_data_svc.repository.get_kline(code=req.code, kline_type=req.kline_type)
             if len(df) < 30:
                 return []
+            # 修复：get_kline(count=0) 会把 time_key 设为索引，这里确保它是列
+            if "time_key" not in df.columns:
+                df = df.reset_index(drop=False)
 
             from domains.factor.services import FactorCalculator
             calc = FactorCalculator()
@@ -212,6 +215,9 @@ class KLineMarkerApplicationService:
             df = self.market_data_svc.repository.get_kline(code=req.code, kline_type=req.kline_type)
             if len(df) < 30:
                 return []
+            # 修复：get_kline(count=0) 会把 time_key 设为索引，这里确保它是列
+            if "time_key" not in df.columns:
+                df = df.reset_index(drop=False)
 
             # 用 MA 交叉策略生成信号（示例）
             if self.strategy_svc is None:

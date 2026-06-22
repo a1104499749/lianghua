@@ -216,5 +216,5 @@ async def sync_statements(
     svc: StatementImportService = Depends(get_statement_import_service),
 ):
     """读取 data/BalanceStatement/ 下的 SecuritiesBalanceStatement.json 与 ProofOfStake.json 写入 portfolio.db"""
-    result = svc.sync_all(svc._default_paths)
+    result = svc.sync_all()
     return api_success(result)

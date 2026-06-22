@@ -23,7 +23,7 @@ from typing import Dict, List, Optional, Set, Tuple
 import pandas as pd
 
 from domains.market_data.entities import PrefetchStatus, TieredPrefetchTask
-from domains.market_data.repositories import IPrefetchTaskRepository
+from domains.market_data.repositories import PrefetchTaskRepository
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +37,7 @@ class TieredPrefetchService:
     """分层异步预取服务 + 任务依赖图注册表（v3.7）
 
     内存中维护：
-    - 任务状态：Dict[task_id, TieredPrefetchTask]（同时通过 IPrefetchTaskRepository
+    - 任务状态：Dict[task_id, TieredPrefetchTask]（同时通过 PrefetchTaskRepository
       持久化到 SQLite，支持应用重启后恢复未完成的分钟数据拉取）
     - 任务依赖图：Dict[WaitKey, List[threading.Event]]
       - producer: FutuMarketDataRepository.fetch_and_cache_kline 完成 → on_kline_ready 回调
@@ -50,7 +50,7 @@ class TieredPrefetchService:
     def __init__(
         self,
         repository: Optional[object] = None,
-        task_repository: Optional[IPrefetchTaskRepository] = None,
+        task_repository: Optional[PrefetchTaskRepository] = None,
     ):
         self._repo = repository
         self._task_repo = task_repository
@@ -66,16 +66,16 @@ class TieredPrefetchService:
         """注入 K 线仓储（用于 peek_kline_any_adjust 委托）
 
         Args:
-            repository: 实现了 IMarketDataRepository 的实例。
+            repository: 实现了 MarketDataRepository 协议的实例。
                 接受 object 类型（duck typing），不引入对 infrastructure 的硬依赖。
         """
         self._repo = repository
 
-    def set_task_repository(self, task_repository: IPrefetchTaskRepository) -> None:
+    def set_task_repository(self, task_repository: PrefetchTaskRepository) -> None:
         """注入任务持久化仓储（用于 recover_running_tasks）
 
         Args:
-            task_repository: 实现了 IPrefetchTaskRepository 的实例。
+            task_repository: 实现了 PrefetchTaskRepository 协议的实例。
         """
         self._task_repo = task_repository
 

@@ -52,6 +52,14 @@ export class MainSeriesManager {
     this.series.setData(transformed);
   }
 
+  updateRealtimeBar(bar: KLineDataPoint): void {
+    if (!this.series || !this.currentAdapter) return;
+    const transformed = this.currentAdapter.transform([bar])[0] as Parameters<
+      typeof this.series.update
+    >[0];
+    this.series.update(transformed);
+  }
+
   detach(): void {
     if (this.chart && this.series) {
       try {

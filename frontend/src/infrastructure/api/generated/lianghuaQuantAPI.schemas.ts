@@ -132,6 +132,19 @@ export type SearchStockApiV1MarketDataSearchGetParams = {
 keyword: string;
 };
 
+export type RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody = { [key: string]: unknown };
+
+export type RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody = { [key: string]: unknown };
+
+export type RealtimeTicksApiV1MarketDataRealtimeTicksGetParams = {
+code: string;
+/**
+ * @minimum 1
+ * @maximum 1000
+ */
+limit?: number;
+};
+
 export type GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams = {
 /**
  * 来源列表，逗号分隔（factor,strategy,portfolio,risk,backtest,monitor）

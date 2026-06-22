@@ -22,6 +22,13 @@ class AdjustType(str, Enum):
     HFQ = "HFQ"
 
 
+class TickDirection(str, Enum):
+    """逐笔方向"""
+    BUY = "buy"
+    SELL = "sell"
+    NEUTRAL = "neutral"
+
+
 class Market(str, Enum):
     """交易所市场(沪/深/港/美)"""
     SH = "SH"
@@ -133,4 +140,90 @@ class TieredPrefetchTask:
             "error": self.error,
             "created_at": self.created_at,
             "updated_at": self.updated_at,
+        }
+
+
+@dataclass
+class RealtimeTick:
+    """单条实时推送报价/逐笔(DDD 实体)
+
+    v2.2.1 扩展：QUOTE 推送包含日内 high/low/open/prev_close，
+    用于前端直接更新最后一根 K 线的完整 OHLC，避免累计 volume 重复累加。
+    """
+    code: str
+    timestamp_ms: int
+    last_price: float
+    volume: int
+    turnover: float
+    direction: str
+    raw: dict
+    open_price: float = 0.0
+    high_price: float = 0.0
+    low_price: float = 0.0
+    prev_close: float = 0.0
+    subtype: str = "QUOTE"  # QUOTE / TICKER / ORDER_BOOK 等
+
+    def to_dict(self) -> dict:
+        return {
+            "code": self.code,
+            "timestamp_ms": self.timestamp_ms,
+            "last_price": self.last_price,
+            "volume": self.volume,
+            "turnover": self.turnover,
+            "direction": self.direction,
+            "open_price": self.open_price,
+            "high_price": self.high_price,
+            "low_price": self.low_price,
+            "prev_close": self.prev_close,
+            "subtype": self.subtype,
+        }
+
+
+@dataclass
+class RealtimeKline:
+    """实时合成的单根 K 线(DDD 实体)"""
+    code: str
+    ktype: str
+    time_key: str
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: int
+    turnover: float = 0.0
+
+    def to_dict(self) -> dict:
+        return {
+            "code": self.code,
+            "ktype": self.ktype,
+            "time_key": self.time_key,
+            "open": self.open,
+            "high": self.high,
+            "low": self.low,
+            "close": self.close,
+            "volume": self.volume,
+            "turnover": self.turnover,
+        }
+
+
+@dataclass
+class RealtimeOrderBook:
+    """实时五档盘口(DDD 实体)
+
+    富途 ORDER_BOOK 推送数据，包含买卖五档价格和数量。
+    """
+    code: str
+    timestamp_ms: int
+    # 买盘五档: [(price, volume), ...]
+    bid: list[dict] = field(default_factory=list)
+    # 卖盘五档: [(price, volume), ...]
+    ask: list[dict] = field(default_factory=list)
+    raw: dict = field(default_factory=dict)
+
+    def to_dict(self) -> dict:
+        return {
+            "code": self.code,
+            "timestamp_ms": self.timestamp_ms,
+            "bid": self.bid,
+            "ask": self.ask,
         }

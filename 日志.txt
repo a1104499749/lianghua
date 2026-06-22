@@ -1,262 +1,1050 @@
-127.0.0.1:5023/api/v1/market-data/snapshot:1  Failed to load resource: the server responded with a status of 422 (Unprocessable Content)
-127.0.0.1:5023/api/v1/market-data/snapshot:1  Failed to load resource: the server responded with a status of 422 (Unprocessable Content)
-127.0.0.1:5023/api/v1/market-data/snapshot:1  Failed to load resource: the server responded with a status of 422 (Unprocessable Content)
-apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/snapshot 422 (Unprocessable Content)
-dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
-dispatchRequest @ dispatchRequest.js:48
-Promise.then
-_request @ Axios.js:198
-request @ Axios.js:41
-(匿名) @ Axios.js:246
-wrap @ bind.js:12
-get @ apiClient.ts:106
-dispatch @ customInstance.ts:36
-(匿名) @ customInstance.ts:81
-(匿名) @ lianghuaQuantAPI.ts:501
-(匿名) @ WatchlistPanel.tsx:113
-(匿名) @ query.ts:488
-(匿名) @ retryer.ts:156
-(匿名) @ retryer.ts:222
-fetch @ query.ts:566
-(匿名) @ queryObserver.ts:342
-onSubscribe @ queryObserver.ts:100
-subscribe @ subscribable.ts:11
-(匿名) @ useBaseQuery.ts:111
-subscribeToStore @ react-dom.development.js:16139
-commitHookEffectListMount @ react-dom.development.js:23189
-commitPassiveMountOnFiber @ react-dom.development.js:24965
-commitPassiveMountEffects_complete @ react-dom.development.js:24930
-commitPassiveMountEffects_begin @ react-dom.development.js:24917
-commitPassiveMountEffects @ react-dom.development.js:24905
-flushPassiveEffectsImpl @ react-dom.development.js:27078
-flushPassiveEffects @ react-dom.development.js:27023
-commitRootImpl @ react-dom.development.js:26974
-commitRoot @ react-dom.development.js:26721
-performSyncWorkOnRoot @ react-dom.development.js:26156
-flushSyncCallbacks @ react-dom.development.js:12042
-(匿名) @ react-dom.development.js:25690
+client:789 [vite] connecting...
+client:912 [vite] connected.
+react-dom.development.js:29895 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+clickLogger.ts:172 [clickLogger] 已启用 — 所有 button/link 点击都会打印到 console
+clickLogger.ts:124 [17:19:06.855] [CLICK] kline-context-change symbol=SZ.300750 period=K_DAY adjust=QFQ status=ok
+clickLogger.ts:124 [17:19:06.861] [CLICK] kline-context-change symbol=SZ.300750 period=K_DAY adjust=QFQ status=ok
+useWsQuerySync.ts:103 [useWsQuerySync] unknown WS message type: realtime_quote
+routeWsMessageToQuery @ useWsQuerySync.ts:103
+useViewportExpansion.ts:125 [useViewportExpansion] loaded 242 earlier rows (expandSize=500, threshold=100)
+clickLogger.ts:164 [17:19:10.129] [CLICK] flex text=自选 tag=button
+clickLogger.ts:164 [17:19:11.905] [CLICK] group text=电池ETFSZ.1597551.17+0.04·+0.10% tag=button
+clickLogger.ts:124 [17:19:11.927] [CLICK] kline-context-change symbol=SZ.159755 period=K_DAY adjust=QFQ status=ok
+clickLogger.ts:164 [17:19:12.401] [CLICK] group text=东方财富SZ.30005920.97+2.37·+1.00% tag=button
+clickLogger.ts:124 [17:19:12.418] [CLICK] kline-context-change symbol=SZ.300059 period=K_DAY adjust=QFQ status=ok
+clickLogger.ts:164 [17:19:12.842] [CLICK] group text=先导智能SZ.30045047.35+0.62·+1.00% tag=button
+clickLogger.ts:124 [17:19:12.860] [CLICK] kline-context-change symbol=SZ.300450 period=K_DAY adjust=QFQ status=ok
+clickLogger.ts:164 [17:19:17.305] [CLICK] group text=江苏雷利SZ.30066028.93+-1.56·+1.00 tag=button
+clickLogger.ts:124 [17:19:17.321] [CLICK] kline-context-change symbol=SZ.300660 period=K_DAY adjust=QFQ status=ok
+clickLogger.ts:164 [17:19:18.257] [CLICK] group text=比亚迪SZ.00259487.59+-0.54·+1.00% tag=button
+clickLogger.ts:124 [17:19:18.274] [CLICK] kline-context-change symbol=SZ.002594 period=K_DAY adjust=QFQ status=ok
+clickLogger.ts:164 [17:19:18.601] [CLICK] group text=三花智控SZ.00205045.23+-0.51·+1.00 tag=button
+clickLogger.ts:124 [17:19:18.617] [CLICK] kline-context-change symbol=SZ.002050 period=K_DAY adjust=QFQ status=ok
+clickLogger.ts:164 [17:19:18.898] [CLICK] group text=工业富联SH.60113878.88+0.80·+1.00% tag=button
+clickLogger.ts:124 [17:19:18.914] [CLICK] kline-context-change symbol=SH.601138 period=K_DAY adjust=QFQ status=ok
+clickLogger.ts:164 [17:19:19.353] [CLICK] group text=三峡能源SH.6009054.04+-0.03·+1.00% tag=button
+clickLogger.ts:124 [17:19:19.369] [CLICK] kline-context-change symbol=SH.600905 period=K_DAY adjust=QFQ status=ok
+clickLogger.ts:164 [17:19:19.889] [CLICK] group text=宁德时代SZ.300750408.98+17.43·+1.0 tag=button
+clickLogger.ts:124 [17:19:19.905] [CLICK] kline-context-change symbol=SZ.300750 period=K_DAY adjust=QFQ status=ok
+clickLogger.ts:164 [17:19:20.337] [CLICK] group text=京东方ＡSZ.0007256.93+0.38·+1.00% tag=button
+clickLogger.ts:124 [17:19:20.352] [CLICK] kline-context-change symbol=SZ.000725 period=K_DAY adjust=QFQ status=ok
+useViewportExpansion.ts:125 [useViewportExpansion] loaded 2 earlier rows (expandSize=500, threshold=100)
+useViewportExpansion.ts:125 [useViewportExpansion] loaded 243 earlier rows (expandSize=500, threshold=100)
+useViewportExpansion.ts:166 [useViewportExpansion] loaded 2 later rows (expandSize=500, threshold=100)
+useViewportExpansion.ts:166 [useViewportExpansion] loaded 1 later rows (expandSize=500, threshold=100)
+useViewportExpansion.ts:166 [useViewportExpansion] loaded 1 later rows (expandSize=500, threshold=100)
+useViewportExpansion.ts:166 [useViewportExpansion] loaded 1 later rows (expandSize=500, threshold=100)
+useViewportExpansion.ts:166 [useViewportExpansion] loaded 1 later rows (expandSize=500, threshold=100)
+useViewportExpansion.ts:166 [useViewportExpansion] loaded 1 later rows (expandSize=500, threshold=100)
+clickLogger.ts:164 [17:19:54.713] [CLICK] group text=组合 tag=a
+clickLogger.ts:164 [17:20:00.369] [CLICK] flex text=交易记录 tag=button
+clickLogger.ts:164 [17:20:09.112] [CLICK] flex text=快照 tag=button
+clickLogger.ts:164 [17:20:12.656] [CLICK] flex text=交易记录 tag=button
+clickLogger.ts:164 [17:20:13.288] [CLICK] flex text=总览 tag=button
+clickLogger.ts:164 [17:20:22.201] [CLICK] group text=宁德时代SZ.300750408.98+17.43·+1.0 tag=button
+clickLogger.ts:124 [17:20:22.217] [CLICK] kline-context-change symbol=SZ.300750 period=K_DAY adjust=QFQ status=ok
+useViewportExpansion.ts:166 [useViewportExpansion] loaded 1 later rows (expandSize=500, threshold=100)
+useWsQuerySync.ts:103 [useWsQuerySync] unknown WS message type: realtime_quote
+routeWsMessageToQuery @ useWsQuerySync.ts:103
+clickLogger.ts:164 [17:20:23.250] [CLICK] group text=三峡能源SH.6009054.04+-0.03·+1.00% tag=button
+clickLogger.ts:124 [17:20:23.262] [CLICK] kline-context-change symbol=SH.600905 period=K_DAY adjust=QFQ status=ok
+useWsQuerySync.ts:103 [useWsQuerySync] unknown WS message type: realtime_quote
+routeWsMessageToQuery @ useWsQuerySync.ts:103
+clickLogger.ts:164 [17:20:23.760] [CLICK] group text=三花智控SZ.00205045.23+-0.51·+1.00 tag=button
+clickLogger.ts:124 [17:20:23.770] [CLICK] kline-context-change symbol=SZ.002050 period=K_DAY adjust=QFQ status=ok
+useWsQuerySync.ts:103 [useWsQuerySync] unknown WS message type: realtime_quote
+routeWsMessageToQuery @ useWsQuerySync.ts:103
+clickLogger.ts:164 [17:20:24.785] [CLICK] group text=工业富联SH.60113878.88+0.80·+1.00% tag=button
+clickLogger.ts:124 [17:20:24.799] [CLICK] kline-context-change symbol=SH.601138 period=K_DAY adjust=QFQ status=ok
+useWsQuerySync.ts:103 [useWsQuerySync] unknown WS message type: realtime_quote
+routeWsMessageToQuery @ useWsQuerySync.ts:103
+clickLogger.ts:164 [17:20:26.370] [CLICK] group text=三花智控SZ.00205045.23+-0.51·+1.00 tag=button
+clickLogger.ts:124 [17:20:26.381] [CLICK] kline-context-change symbol=SZ.002050 period=K_DAY adjust=QFQ status=ok
+clickLogger.ts:164 [17:20:28.457] [CLICK] group text=比亚迪SZ.00259487.59+-0.54·+1.00% tag=button
+clickLogger.ts:124 [17:20:28.467] [CLICK] kline-context-change symbol=SZ.002594 period=K_DAY adjust=QFQ status=ok
+clickLogger.ts:164 [17:20:29.192] [CLICK] group text=电池ETFSZ.1597551.17+0.04·+0.10% tag=button
+clickLogger.ts:124 [17:20:29.207] [CLICK] kline-context-change symbol=SZ.159755 period=K_DAY adjust=QFQ status=ok
+useWsQuerySync.ts:103 [useWsQuerySync] unknown WS message type: realtime_quote
+routeWsMessageToQuery @ useWsQuerySync.ts:103
+clickLogger.ts:164 [17:20:29.848] [CLICK] group text=东方财富SZ.30005920.97+2.37·+1.00% tag=button
+clickLogger.ts:124 [17:20:29.860] [CLICK] kline-context-change symbol=SZ.300059 period=K_DAY adjust=QFQ status=ok
+clickLogger.ts:164 [17:20:30.312] [CLICK] group text=先导智能SZ.30045047.35+0.62·+1.00% tag=button
+clickLogger.ts:124 [17:20:30.327] [CLICK] kline-context-change symbol=SZ.300450 period=K_DAY adjust=QFQ status=ok
+useWsQuerySync.ts:103 [useWsQuerySync] unknown WS message type: realtime_quote
+routeWsMessageToQuery @ useWsQuerySync.ts:103
+clickLogger.ts:164 [17:20:31.048] [CLICK] group text=江苏雷利SZ.30066028.93+-1.56·+1.00 tag=button
+clickLogger.ts:124 [17:20:31.060] [CLICK] kline-context-change symbol=SZ.300660 period=K_DAY adjust=QFQ status=ok
+useWsQuerySync.ts:103 [useWsQuerySync] unknown WS message type: realtime_quote
+routeWsMessageToQuery @ useWsQuerySync.ts:103
+clickLogger.ts:164 [17:20:32.016] [CLICK] group text=先导智能SZ.30045047.35+0.62·+1.00% tag=button
+clickLogger.ts:124 [17:20:32.030] [CLICK] kline-context-change symbol=SZ.300450 period=K_DAY adjust=QFQ status=ok
+useWsQuerySync.ts:103 [useWsQuerySync] unknown WS message type: realtime_quote
+routeWsMessageToQuery @ useWsQuerySync.ts:103
+useWsQuerySync.ts:103 [useWsQuerySync] unknown WS message type: realtime_quote
+routeWsMessageToQuery @ useWsQuerySync.ts:103
+
 
 
 终端日志：
-  ➜  Local:   http://localhost:3000/react/
-  ➜  Network: use --host to expose
-  ➜  press h + enter to show help
-22:38:03 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline/fetch-tasks/SZ.300750 13099.32ms (req_id=5a2443e6-d9ec-4694-a408-ecc328742102)
-22:38:03 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300750 13169.80ms (req_id=f794efc9-30d5-4864-9f84-3d1de287eb62)
-22:38:03 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300750 13171.20ms (req_id=925aaa30-525e-4ae1-b36b-af03c743fc5f)
-22:38:03 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300750 13171.82ms (req_id=e59dc23e-4879-4b77-a8fb-647c4278ba75)
-22:38:03 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300750 13172.81ms (req_id=c1950e8e-5ee7-4b2b-b501-497f180726f7)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:38:15 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 12095.78ms (req_id=0b856bbc-f118-44a1-8499-95a5be90d04f)
-22:38:16 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.000725 12539.51ms (req_id=3e56e29a-d3c1-4af0-9ab1-6fc4d49cc430)
-22:38:16 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.000725 12554.89ms (req_id=1e0014b3-d1d6-40eb-9472-e54674ae7ef4)
-22:38:16 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.000725 12555.36ms (req_id=36fe20a2-d60d-4694-8f82-9645b84837b2)
-22:38:16 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.000725 12550.11ms (req_id=c4c5d95b-ceab-4dde-a513-a77629cbb162)
-22:38:16 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 2764.75ms (req_id=1086c30f-2d78-4133-82a9-bbc5f88ba59e)
-22:38:16 | WARNING  | applications.kline.services:_fetch_portfolio_markers:269 - portfolio markers failed: 'SELL' is not a valid OrderSide
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:38:26 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline/fetch-tasks/SZ.000725 9989.17ms (req_id=8e739986-34ad-4346-b343-4a31e6d8c594)
-22:38:26 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline/SZ.000725/markers 9989.55ms (req_id=7bceae31-c616-4faf-8f47-636919321b6b)
-22:38:26 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 9989.72ms (req_id=fbf00bb9-bf25-4224-a280-9ab3ce2de08e)
-22:38:26 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 9975.90ms (req_id=733cd2ec-9243-4463-ae6c-2dddca153578)
-22:38:29 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 2792.71ms (req_id=3669d9f8-cda7-4465-8b81-5536ef557fc0)
-22:38:29 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline/fetch-tasks/SH.600905 2792.35ms (req_id=27215096-adbb-4855-8579-7c52145f12a8)
-22:38:29 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 2793.06ms (req_id=5f1004fe-650b-4c6f-92a6-168399e493b6)
-22:38:29 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 2807.87ms (req_id=dc5c71b4-452e-4645-8471-258487ea83c5)
-22:38:29 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 2807.34ms (req_id=61044bc1-90e0-4952-913b-80d720dc7c5b)
-22:38:29 | WARNING  | applications.kline.services:_fetch_portfolio_markers:269 - portfolio markers failed: 'BUY' is not a valid OrderSide
-2026-06-19 22:38:29,688 | 400 | 28564 | [open_context_base.py:410] _init_connect_sync: New connect ready: conn=7473746032722340012(1) context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x0000022DA799CC20>
-22:38:29 | INFO     | infrastructure.market_data.futu_client:_get_ctx:59 - Connected to Futu OpenD at 127.0.0.1:11111
-22:38:29 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:191 - No data returned for SZ.300750 K_1M
-22:38:29 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:191 - No data returned for SZ.300750 K_1M
-22:38:29 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:191 - No data returned for SZ.300750 K_1M
-22:38:30 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SZ.300750 (5 pages)
-22:38:30 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SZ.300750 K_1M 5000 条
-22:38:30 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SZ.300750 (5 pages)
-22:38:31 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SZ.300750 K_1M 5000 条
-22:38:31 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SZ.300750 (5 pages)
-22:38:31 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SZ.300750 K_1M 5000 条
-22:38:32 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SZ.300750 (5 pages)
-22:38:32 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SZ.300750 K_1M 5000 条
-22:38:33 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SZ.300750 (5 pages)
-22:38:33 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SZ.300750 K_1M 5000 条
-22:38:33 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SZ.300750 (5 pages)
-22:38:34 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SZ.300750 K_1M 5000 条
-22:38:34 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SZ.300750 (5 pages)
-22:38:34 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SZ.300750 K_1M 5000 条
-22:38:35 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SZ.300750 (5 pages)
-22:38:35 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SZ.300750 K_1M 5000 条
-22:38:35 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SZ.300750 (5 pages)
-22:38:36 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SZ.300750 K_1M 5000 条
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:40:11 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 9971.33ms (req_id=b73743bf-6b4d-47bd-bc6c-a9d0003e0736)
-22:40:14 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 2754.98ms (req_id=5b569e47-a570-43d9-a0c3-4522a3198f76)
-22:40:14 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 2755.62ms (req_id=17d8ff9e-b234-4ef4-9d0b-6e3c53ce3a9b)
-22:40:14 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 2758.80ms (req_id=60315bcb-e74b-4bd1-a9ae-dac46a484a5c)
-22:40:14 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline/fetch-tasks/SH.600905 2759.29ms (req_id=2fa31a0d-e996-4491-8fce-ad39c750e8f5)
-22:40:14 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 2758.59ms (req_id=8284d221-b3b7-4039-8ab3-68c93102ea59)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: invalid value encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:40:25 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SH.600905 (5 pages)
-22:40:25 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SH.600905 K_1M 5000 条
-22:40:25 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.601138 10858.96ms (req_id=dc7a2092-d6d6-4a21-84bc-5275b936de5f)
-22:40:25 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 10860.01ms (req_id=1309ae9d-9473-44b1-8776-fdd071e62997)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:40:28 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SH.601138 (5 pages)
-22:40:29 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SH.601138 K_1M 5000 条
-22:40:29 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.601138 3561.49ms (req_id=13b65463-f17e-48fb-aeb5-dec9245c5007)
-22:40:29 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.601138 3562.21ms (req_id=dcd171c0-d3ff-494c-ac8e-b6ebda2a8b17)
-22:40:29 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.601138 3562.71ms (req_id=7f129b0a-1d51-4001-a7ca-f516ec8696a2)
-22:40:29 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 3563.79ms (req_id=8433b8a2-0c15-4508-a834-c7371df287dd)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:40:42 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.002050 12785.63ms (req_id=17d00721-2e07-4f4c-9339-1710ea09a373)
-22:40:42 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.002050 12786.84ms (req_id=66c31bc7-16a3-4487-b290-2516f8e13e03)
-22:40:42 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.002050 12787.36ms (req_id=4f71ce15-562d-490c-b733-c6964ddaf0b3)
-22:40:42 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.002050 12788.97ms (req_id=6db8cf30-cc8e-4a9c-b4f2-e8e048addd15)
-22:40:42 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SZ.002050 (5 pages)
-22:40:42 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SZ.002050 K_1M 5000 条
-22:40:55 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 13185.28ms (req_id=51d2abb5-9897-42e5-8841-53385dde8a4d)
-22:40:55 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline/fetch-tasks/SZ.002050 13186.02ms (req_id=92f3d16e-8b73-4a0b-b220-3ddd86da8168)
-22:40:56 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SZ.159755 (5 pages)
-22:40:56 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SZ.159755 K_1M 5000 条
-22:40:56 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 14406.52ms (req_id=bc3d74f5-18bb-472c-b1db-f94cf9153f76)
-22:40:56 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.159755 14407.44ms (req_id=758c556d-b76e-44da-bb8a-997697bfc9d8)
-22:40:56 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.159755 14413.11ms (req_id=b37e1777-27bd-49e6-b27f-334ffec10f3e)
-22:41:06 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.159755 24147.44ms (req_id=3ee4915d-7c34-40de-9f6c-234a081c8471)
-22:41:08 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.159755 25840.52ms (req_id=b95b0554-3004-471d-aed3-08edefeb4345)
-22:41:09 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 26272.28ms (req_id=2e98c4da-cfcd-45ab-ac6e-6893bac831ba)
-22:41:09 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline/fetch-tasks/SZ.159755 26336.39ms (req_id=c4283695-1ddb-4a6f-be51-d11bf920edf2)
-22:41:09 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SZ.300059 (5 pages)
-22:41:09 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SZ.300059 K_1M 5000 条
-22:41:09 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 27131.09ms (req_id=e3b31753-b6b5-4baf-9698-a5b6d8835d27)
-22:41:09 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300059 17063.12ms (req_id=231ea122-832e-4b87-8987-bf8e88d57041)
-22:41:09 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300059 14741.70ms (req_id=7e119fd5-2f09-4eb5-b818-5e119cd17038)
-22:41:19 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300059 23876.08ms (req_id=4dec6fc1-47cd-4e2e-9773-bc24407527c2)
-22:41:21 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300059 25931.50ms (req_id=6ecd12c3-a2b2-4ad3-88cc-10cbbd89477e)
-22:41:21 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 25538.38ms (req_id=c5bc87a5-2a86-4ec2-a34d-491e727a0409)
-22:41:22 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline/fetch-tasks/SZ.300059 25623.50ms (req_id=79d53323-abeb-4b19-8bc9-1e4db0f48349)
-22:41:22 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SZ.300660 (5 pages)
-22:41:22 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SZ.300660 K_1M 5000 条
-22:41:22 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 26343.21ms (req_id=3a3c0067-ff87-47cd-a383-e5dedb26eb2c)
-22:41:22 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300660 16610.80ms (req_id=ca193dec-453d-4ae1-9a3e-df189a7dc324)
-22:41:22 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300660 14160.10ms (req_id=58a30a57-3a96-4691-868b-657f76f17a2c)
-22:41:22 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300660 13729.74ms (req_id=4ecd8921-2aa5-4200-8d51-eb8231d1c6b8)
-22:41:22 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300660 13665.75ms (req_id=0c8d8188-e9a0-4d0b-8998-e838987c99ff)
-22:41:22 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 12865.27ms (req_id=e4ae1577-b82b-4237-936b-e30701ccbcfd)
-22:41:22 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline/fetch-tasks/SZ.300660 12862.79ms (req_id=4dcf016f-3188-4815-8ae4-57b6eeec8f46)
-22:41:22 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 12855.45ms (req_id=bed87ac3-b4a1-403e-8a3d-2e2d04e1743b)
-22:41:22 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/portfolio/positions 3314.18ms (req_id=2ef57528-b9fa-4619-aabb-985fd5a6c6fc)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:41:32 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/snapshot 9599.90ms (req_id=6561bf98-b74d-4f2b-b07b-4de7de01365e)
-22:41:35 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 12268.33ms (req_id=1226997f-f277-4d8d-a471-6d1066f60843)
-22:41:35 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 12861.17ms (req_id=f625595a-f128-4886-baf0-0af463d0d616)
-22:41:35 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 3325.86ms (req_id=ac712e87-7fcc-440d-906b-0bf6c43239d8)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: invalid value encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:41:46 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 13935.39ms (req_id=7a3277e9-c022-4bd7-bd2e-287f0aa5776b)
-22:41:46 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 13936.28ms (req_id=1e18355d-cfaf-4883-b9a7-c472060ceaa8)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:42:00 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 28503.26ms (req_id=4c2b4c6e-9c68-4873-adcc-b0f00ae87caf)
-22:42:01 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 26266.57ms (req_id=19f7e1e8-8636-410f-a718-be14d1db1e97)
-22:42:01 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 26323.83ms (req_id=eb1de13c-d16b-4a30-8c1e-da2e5b411acb)
-22:42:01 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.601138 26323.29ms (req_id=ff7814bc-b993-444f-bdf3-8b1d74add2f0)
-22:42:01 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.002050 25821.63ms (req_id=45b4fb0c-9922-4a4f-8840-176c4e829ad3)
-22:42:01 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.002050 25740.93ms (req_id=eaf461ba-9d44-45e5-956b-4d7e56d1bf7d)
-22:42:01 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.002050 25745.02ms (req_id=e248f3b4-a8c2-4c29-b3a7-59d3a3c9bdf9)
-22:42:01 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.002050 25726.72ms (req_id=059646ed-700e-42b2-aba4-50d3960263ba)
-22:42:01 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline/fetch-tasks/SZ.002050 15079.88ms (req_id=967bfb3c-71d4-482a-8e24-70229fff67ff)
-22:42:01 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 3005.20ms (req_id=b339f4ce-d9c2-466a-a7e2-b0250e20c075)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:42:28 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 12693.81ms (req_id=ceb0ca0a-0410-4f9d-8123-595351b54ec7)
-22:42:28 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/snapshot 12694.09ms (req_id=d9d06560-915b-4f14-af27-2940f00de367)
-22:42:28 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 12693.25ms (req_id=f35271c6-488c-4cbd-80e2-6ab1ace35ad0)
-22:42:28 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 12693.13ms (req_id=7730653b-2b5b-473e-bcee-ffc15d4a5e7c)
-22:42:28 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 12693.61ms (req_id=daabdf63-68f1-46e3-b4df-345546911acd)
-22:42:28 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:191 - No data returned for SH.600905 K_1M
-22:42:28 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:191 - No data returned for SH.600905 K_1M
-22:42:28 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:191 - No data returned for SH.600905 K_1M
-22:42:28 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:191 - No data returned for SH.600905 K_1M
-22:42:29 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:191 - No data returned for SH.600905 K_1M
-22:42:29 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:191 - No data returned for SH.600905 K_1M
-22:42:29 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SH.600905 (5 pages)
-22:42:29 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SH.600905 K_1M 5000 条
-22:42:30 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SH.600905 (5 pages)
-22:42:30 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SH.600905 K_1M 5000 条
-22:42:30 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SH.600905 (5 pages)
-22:42:31 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SH.600905 K_1M 5000 条
-22:42:31 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SH.600905 (5 pages)
-22:42:31 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SH.600905 K_1M 5000 条
-22:42:32 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SH.600905 (5 pages)
-22:42:32 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SH.600905 K_1M 5000 条
-22:42:32 | INFO     | infrastructure.market_data.futu_client:get_history_kline:188 - Fetched 5000 K_1M bars for SH.600905 (5 pages)
-22:42:33 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:207 - 已缓存 SH.600905 K_1M 5000 条
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: invalid value encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:43:11 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300750 17545.84ms (req_id=cb30ae4e-c704-4af9-a99a-d0f43c208b4c)
-22:43:14 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300750 2615.11ms (req_id=4866c5ad-b24d-4f26-8790-6770caeae0e0)
-22:43:14 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300750 2615.75ms (req_id=f79650db-b602-48ae-aef8-9a5af9f86ee0)
-22:43:14 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.300750 2616.33ms (req_id=4e0fa605-117e-45a6-961c-12e29a1d9b27)
-22:43:14 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 2617.03ms (req_id=241372b6-8a84-4a0a-a3b4-0f5edcdc4ebf)
-22:43:14 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline/fetch-tasks/SZ.300750 2617.68ms (req_id=03d87369-7622-4688-a8e4-21e8f1eb6dd8)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:45:27 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.000725 9761.75ms (req_id=b8c9bdeb-5661-48f2-82d2-b9bc5351403a)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:45:29 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.000725 2736.76ms (req_id=f94ac89a-a3e5-4609-8012-cd3886e46138)
-22:45:29 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.000725 2737.34ms (req_id=099c7f37-4c31-4c66-8ee7-31e381138e6a)
-22:45:29 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.000725 2736.69ms (req_id=c7cda6cd-b6c7-41c5-a941-5cfecb47d2cc)
-22:45:29 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline/fetch-tasks/SZ.000725 2741.57ms (req_id=9ca6e472-f647-4651-bea7-4141515b647e)
-22:45:29 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 2741.90ms (req_id=ea7869b5-3b2e-4dac-80f2-0991d50fea02)
-22:45:29 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 2742.39ms (req_id=a570211d-35d5-40fe-a67f-bca96f197f51)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: invalid value encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:45:42 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/portfolio/positions 12305.96ms (req_id=ad52c8c5-240f-46bd-a280-bd68242c12ce)
-22:45:42 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/snapshot 12306.66ms (req_id=16917af0-cd81-4f2c-b7c6-2e2d5e8ae69c)
-22:45:42 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.601138 12307.14ms (req_id=89a150a9-4981-46ad-90e8-06aa14292388)
-22:45:42 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.601138 12307.63ms (req_id=fec81389-282e-45dc-a446-6e7a46d475de)
-22:45:42 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.601138 12307.98ms (req_id=7358fe0b-c3a8-443d-9c4e-d9001bb516f3)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:45:56 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.601138 14671.08ms (req_id=ab236cca-b183-47f7-b535-5076c948372d)
-22:45:56 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline/fetch-tasks/SH.601138 14671.87ms (req_id=4f36320f-30d8-4b0b-97e5-ed7cb732d5c8)
-22:45:56 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 14672.45ms (req_id=63473585-0577-4f38-87d6-4b58859d456f)
-22:45:56 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 14672.92ms (req_id=7f3614ed-5d09-45fa-b56b-278b4fff3717)
-22:45:56 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 14673.33ms (req_id=e5a397b1-39ea-41a6-a598-f2cf5b023e50)
-22:45:59 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SH.600905 2285.16ms (req_id=f8f68742-c8ad-40a4-93d1-ca714bb15292)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-I:\Project\lianghua\backend\domains\factor\services.py:311: RuntimeWarning: divide by zero encountered in divide
-  return _to_series((close.values - lower) / width, close.index)
-22:46:12 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 12463.09ms (req_id=5da3978e-7d8b-414d-996e-4ba6cafc377b)
-22:46:12 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline/fetch-tasks/SZ.000725 12477.18ms (req_id=11868525-34a9-4e53-a7e5-5aca57fb0e10)
-22:46:12 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.002050 12478.12ms (req_id=a88a5ad7-2bb4-4421-a442-425920f3dae1)
-22:46:12 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.002050 12478.91ms (req_id=54505780-9aa2-4cd5-a7b2-90041eacb9ec)
-22:46:12 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.002050 12479.68ms (req_id=be77ee79-5df1-4efc-a398-823c15cc9f03)
-22:46:12 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/signal/score/SZ.002050 12479.79ms (req_id=a0b6ca6a-81c8-46d0-9ee2-9a9e677fcefb)
-22:46:12 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: GET /api/v1/market-data/kline 12475.34ms (req_id=fbb9c2cf-fa9c-4d97-9477-e71e2c63901d)
+et=0 data=None
+17:20:22 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.300750 period=K_1M count=240 returned=240 truncated=True elapsed_ms=26.5 has_conflict=False
+17:20:22 | ERROR    | presentation.api.v1.api_utils:async_wrapper:272 - API Exception in submit_factor_calc: 'FactorAsyncService' object has no attribute '_calculator'
+Traceback (most recent call last):
+  File "I:\Project\lianghua\start.py", line 935, in <module>
+    main()
+  File "I:\Project\lianghua\start.py", line 919, in main
+    uvicorn.run(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\main.py", line 620, in run
+    server.run()
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\server.py", line 75, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 712, in run_until_complete
+    self.run_forever()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 683, in run_forever
+    self._run_once()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 2050, in _run_once
+    handle._run()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\anyio\_core\_tasks.py", line 278, in _run_coro
+    retval = await self._coro
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 680, in app
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1620, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1629, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1218, in handle
+    await app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 143, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 129, in app
+    response = await f(request)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 683, in app
+    raw_response = await run_endpoint_function(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 337, in run_endpoint_function
+    return await dependant.call(**values)
+> File "I:\Project\lianghua\backend\presentation\api\v1\api_utils.py", line 264, in async_wrapper
+    return await func(*args, **kwargs)
+  File "I:\Project\lianghua\backend\presentation\api\v1\factors.py", line 201, in submit_factor_calc
+    task = svc.submit(
+  File "I:\Project\lianghua\backend\applications\factor\async_service.py", line 175, in submit
+    factor_names = self._calculator.list_factors()
+AttributeError: 'FactorAsyncService' object has no attribute '_calculator'
+17:20:22 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.300750 period=K_DAY count=1000 returned=241 truncated=False elapsed_ms=88.3 has_conflict=False
+17:20:22 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.300750'] subtypes ['QUOTE']
+17:20:22 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.300750', 'QUOTE')} ret=0 data=None
+17:20:22 | WARNING  | applications.kline.services:_fetch_factor_markers:202 - factor markers failed: 'time_key'
+17:20:22 | WARNING  | applications.kline.services:_fetch_strategy_markers:248 - strategy markers failed: 'time_key'
+17:20:22 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.300750 period=K_DAY count=500 returned=1 truncated=False elapsed_ms=4.2 has_conflict=False
+17:20:22 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.300750 period=K_DAY count=1000 returned=241 truncated=False elapsed_ms=17.3 has_conflict=False
+17:20:23 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.300750', 'QUOTE')}
+17:20:23 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SH.600905'] subtypes ['QUOTE']
+17:20:23 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SH.600905', 'QUOTE')} ret=0 data=None
+17:20:23 | ERROR    | presentation.api.v1.api_utils:async_wrapper:272 - API Exception in submit_factor_calc: 'FactorAsyncService' object has no attribute '_calculator'
+Traceback (most recent call last):
+  File "I:\Project\lianghua\start.py", line 935, in <module>
+    main()
+  File "I:\Project\lianghua\start.py", line 919, in main
+    uvicorn.run(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\main.py", line 620, in run
+    server.run()
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\server.py", line 75, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 712, in run_until_complete
+    self.run_forever()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 683, in run_forever
+    self._run_once()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 2050, in _run_once
+    handle._run()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\anyio\_core\_tasks.py", line 278, in _run_coro
+    retval = await self._coro
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 680, in app
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1620, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1629, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1218, in handle
+    await app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 143, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 129, in app
+    response = await f(request)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 683, in app
+    raw_response = await run_endpoint_function(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 337, in run_endpoint_function
+    return await dependant.call(**values)
+> File "I:\Project\lianghua\backend\presentation\api\v1\api_utils.py", line 264, in async_wrapper
+    return await func(*args, **kwargs)
+  File "I:\Project\lianghua\backend\presentation\api\v1\factors.py", line 201, in submit_factor_calc
+    task = svc.submit(
+  File "I:\Project\lianghua\backend\applications\factor\async_service.py", line 175, in submit
+    factor_names = self._calculator.list_factors()
+AttributeError: 'FactorAsyncService' object has no attribute '_calculator'
+17:20:23 | WARNING  | applications.kline.services:_fetch_factor_markers:202 - factor markers failed: 'time_key'
+17:20:23 | WARNING  | applications.kline.services:_fetch_strategy_markers:248 - strategy markers failed: 'time_key'
+17:20:23 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SH.600905 K_1M
+17:20:23 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SH.600905 K_1M
+17:20:23 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SH.600905 K_1M
+17:20:23 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SH.600905 K_1M
+17:20:23 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SH.600905 K_1M
+17:20:23 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SH.600905 K_1M
+17:20:23 | ERROR    | presentation.api.v1.api_utils:async_wrapper:272 - API Exception in submit_factor_calc: 'FactorAsyncService' object has no attribute '_calculator'
+Traceback (most recent call last):
+  File "I:\Project\lianghua\start.py", line 935, in <module>
+    main()
+  File "I:\Project\lianghua\start.py", line 919, in main
+    uvicorn.run(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\main.py", line 620, in run
+    server.run()
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\server.py", line 75, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 712, in run_until_complete
+    self.run_forever()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 683, in run_forever
+    self._run_once()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 2050, in _run_once
+    handle._run()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\anyio\_core\_tasks.py", line 278, in _run_coro
+    retval = await self._coro
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 680, in app
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1620, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1629, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1218, in handle
+    await app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 143, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 129, in app
+    response = await f(request)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 683, in app
+    raw_response = await run_endpoint_function(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 337, in run_endpoint_function
+    return await dependant.call(**values)
+> File "I:\Project\lianghua\backend\presentation\api\v1\api_utils.py", line 264, in async_wrapper
+    return await func(*args, **kwargs)
+  File "I:\Project\lianghua\backend\presentation\api\v1\factors.py", line 201, in submit_factor_calc
+    task = svc.submit(
+  File "I:\Project\lianghua\backend\applications\factor\async_service.py", line 175, in submit
+    factor_names = self._calculator.list_factors()
+AttributeError: 'FactorAsyncService' object has no attribute '_calculator'
+17:20:23 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SH.600905', 'QUOTE')}
+17:20:23 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.002050'] subtypes ['QUOTE']       
+17:20:23 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.002050', 'QUOTE')} ret=0 data=None
+17:20:23 | WARNING  | applications.kline.services:_fetch_factor_markers:202 - factor markers failed: 'time_key'
+17:20:24 | WARNING  | applications.kline.services:_fetch_strategy_markers:248 - strategy markers failed: 'time_key'
+17:20:24 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.002050 K_1M
+17:20:24 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.002050 K_1M
+17:20:24 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.002050 K_1M
+17:20:24 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SH.600905 (5 pages)
+17:20:24 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SH.600905 K_1M 5000 条
+17:20:24 | ERROR    | presentation.api.v1.api_utils:async_wrapper:272 - API Exception in submit_factor_calc: 'FactorAsyncService' object has no attribute '_calculator'
+Traceback (most recent call last):
+  File "I:\Project\lianghua\start.py", line 935, in <module>
+    main()
+  File "I:\Project\lianghua\start.py", line 919, in main
+    uvicorn.run(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\main.py", line 620, in run
+    server.run()
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\server.py", line 75, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 712, in run_until_complete
+    self.run_forever()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 683, in run_forever
+    self._run_once()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 2050, in _run_once
+    handle._run()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\anyio\_core\_tasks.py", line 278, in _run_coro
+    retval = await self._coro
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 680, in app
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1620, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1629, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1218, in handle
+    await app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 143, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 129, in app
+    response = await f(request)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 683, in app
+    raw_response = await run_endpoint_function(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 337, in run_endpoint_function
+    return await dependant.call(**values)
+> File "I:\Project\lianghua\backend\presentation\api\v1\api_utils.py", line 264, in async_wrapper
+    return await func(*args, **kwargs)
+  File "I:\Project\lianghua\backend\presentation\api\v1\factors.py", line 201, in submit_factor_calc
+    task = svc.submit(
+  File "I:\Project\lianghua\backend\applications\factor\async_service.py", line 175, in submit
+    factor_names = self._calculator.list_factors()
+AttributeError: 'FactorAsyncService' object has no attribute '_calculator'
+17:20:24 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.002050', 'QUOTE')}
+17:20:24 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SH.601138'] subtypes ['QUOTE']
+17:20:24 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SH.601138', 'QUOTE')} ret=0 data=None
+17:20:24 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002050 (5 pages)
+17:20:25 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SH.600905 (5 pages)
+17:20:25 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SH.601138 K_1M
+17:20:25 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002050 K_1M 5000 条
+17:20:25 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SH.601138 K_1M
+17:20:25 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SH.601138 K_1M
+17:20:25 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SH.600905 K_1M 5000 条
+17:20:26 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002050 (5 pages)
+17:20:26 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SH.601138 (5 pages)
+17:20:26 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SH.600905 (5 pages)
+17:20:27 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.002050 period=K_DAY count=1000 returned=0 truncated=False elapsed_ms=4.5 has_conflict=False
+17:20:27 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.002050 period=K_1M count=240 returned=240 truncated=True elapsed_ms=17.4 has_conflict=False
+17:20:27 | WARNING  | applications.kline.services:_fetch_factor_markers:202 - factor markers failed: 'time_key'
+17:20:27 | WARNING  | applications.kline.services:_fetch_strategy_markers:248 - strategy markers failed: 'time_key'
+17:20:27 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SH.601138', 'QUOTE')}
+17:20:27 | ERROR    | presentation.api.v1.api_utils:async_wrapper:272 - API Exception in submit_factor_calc: 'FactorAsyncService' object has no attribute '_calculator'
+Traceback (most recent call last):
+  File "I:\Project\lianghua\start.py", line 935, in <module>
+    main()
+  File "I:\Project\lianghua\start.py", line 919, in main
+    uvicorn.run(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\main.py", line 620, in run
+    server.run()
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\server.py", line 75, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 712, in run_until_complete
+    self.run_forever()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 683, in run_forever
+    self._run_once()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 2050, in _run_once
+    handle._run()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\anyio\_core\_tasks.py", line 278, in _run_coro
+    retval = await self._coro
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 680, in app
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1620, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1629, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1218, in handle
+    await app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 143, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 129, in app
+    response = await f(request)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 683, in app
+    raw_response = await run_endpoint_function(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 337, in run_endpoint_function
+    return await dependant.call(**values)
+> File "I:\Project\lianghua\backend\presentation\api\v1\api_utils.py", line 264, in async_wrapper
+    return await func(*args, **kwargs)
+  File "I:\Project\lianghua\backend\presentation\api\v1\factors.py", line 201, in submit_factor_calc
+    task = svc.submit(
+  File "I:\Project\lianghua\backend\applications\factor\async_service.py", line 175, in submit
+    factor_names = self._calculator.list_factors()
+AttributeError: 'FactorAsyncService' object has no attribute '_calculator'
+17:20:27 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002050 K_1M 5000 条
+17:20:27 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SH.600905 K_1M 5000 条
+17:20:27 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SH.601138 K_1M 5000 条
+17:20:27 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002050 (5 pages)
+17:20:27 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SH.600905 (5 pages)
+17:20:27 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SH.601138 (5 pages)
+17:20:28 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.002594 period=K_1M count=240 returned=240 truncated=True elapsed_ms=13.2 has_conflict=False
+17:20:28 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.002050', 'QUOTE')}
+17:20:28 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.002594'] subtypes ['QUOTE']       
+17:20:28 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.002594', 'QUOTE')} ret=0 data=None
+17:20:28 | ERROR    | presentation.api.v1.api_utils:async_wrapper:272 - API Exception in submit_factor_calc: 'FactorAsyncService' object has no attribute '_calculator'
+Traceback (most recent call last):
+  File "I:\Project\lianghua\start.py", line 935, in <module>
+    main()
+  File "I:\Project\lianghua\start.py", line 919, in main
+    uvicorn.run(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\main.py", line 620, in run
+    server.run()
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\server.py", line 75, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 712, in run_until_complete
+    self.run_forever()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 683, in run_forever
+    self._run_once()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 2050, in _run_once
+    handle._run()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\anyio\_core\_tasks.py", line 278, in _run_coro
+    retval = await self._coro
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 680, in app
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1620, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1629, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1218, in handle
+    await app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 143, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 129, in app
+    response = await f(request)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 683, in app
+    raw_response = await run_endpoint_function(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 337, in run_endpoint_function
+    return await dependant.call(**values)
+> File "I:\Project\lianghua\backend\presentation\api\v1\api_utils.py", line 264, in async_wrapper
+    return await func(*args, **kwargs)
+  File "I:\Project\lianghua\backend\presentation\api\v1\factors.py", line 201, in submit_factor_calc
+    task = svc.submit(
+  File "I:\Project\lianghua\backend\applications\factor\async_service.py", line 175, in submit
+    factor_names = self._calculator.list_factors()
+AttributeError: 'FactorAsyncService' object has no attribute '_calculator'
+17:20:28 | WARNING  | applications.kline.services:_fetch_factor_markers:202 - factor markers failed: 'time_key'
+17:20:28 | WARNING  | applications.kline.services:_fetch_strategy_markers:248 - strategy markers failed: 'time_key'
+17:20:28 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.002594 period=K_DAY count=1000 returned=0 truncated=False elapsed_ms=5.3 has_conflict=False
+17:20:28 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002050 K_1M 5000 条
+17:20:29 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SH.600905 K_1M 5000 条
+17:20:29 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.002594 K_1M
+17:20:29 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.002594 K_1M
+17:20:29 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.002594 K_1M
+17:20:29 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SH.601138 K_1M 5000 条
+17:20:29 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.159755 period=K_1M count=240 returned=240 truncated=True elapsed_ms=25.6 has_conflict=False
+17:20:29 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.002594', 'QUOTE')}
+17:20:29 | ERROR    | presentation.api.v1.api_utils:async_wrapper:272 - API Exception in submit_factor_calc: 'FactorAsyncService' object has no attribute '_calculator'
+Traceback (most recent call last):
+  File "I:\Project\lianghua\start.py", line 935, in <module>
+    main()
+  File "I:\Project\lianghua\start.py", line 919, in main
+    uvicorn.run(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\main.py", line 620, in run
+    server.run()
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\server.py", line 75, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 712, in run_until_complete
+    self.run_forever()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 683, in run_forever
+    self._run_once()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 2050, in _run_once
+    handle._run()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\anyio\_core\_tasks.py", line 278, in _run_coro
+    retval = await self._coro
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 680, in app
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1620, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1629, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1218, in handle
+    await app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 143, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 129, in app
+    response = await f(request)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 683, in app
+    raw_response = await run_endpoint_function(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 337, in run_endpoint_function
+    return await dependant.call(**values)
+> File "I:\Project\lianghua\backend\presentation\api\v1\api_utils.py", line 264, in async_wrapper
+    return await func(*args, **kwargs)
+  File "I:\Project\lianghua\backend\presentation\api\v1\factors.py", line 201, in submit_factor_calc
+    task = svc.submit(
+  File "I:\Project\lianghua\backend\applications\factor\async_service.py", line 175, in submit
+    factor_names = self._calculator.list_factors()
+AttributeError: 'FactorAsyncService' object has no attribute '_calculator'
+17:20:29 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.159755'] subtypes ['QUOTE']
+17:20:29 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.159755', 'QUOTE')} ret=0 data=None
+17:20:29 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.159755 period=K_DAY count=1000 returned=241 truncated=False elapsed_ms=68.4 has_conflict=False
+17:20:29 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002050 (5 pages)
+17:20:29 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SH.600905 (5 pages)
+17:20:29 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002594 (5 pages)
+17:20:30 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SH.601138 (5 pages)
+17:20:30 | WARNING  | presentation.middleware.timing:dispatch:33 - slow request: POST /api/v1/market-data/kline/fetch-tiered 1312.04ms (req_id=1ad56a75-179e-40fc-9326-323f5d4ceed0)
+17:20:30 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.159755 K_1M
+17:20:30 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.159755 K_1M
+17:20:30 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.300059 period=K_1M count=240 returned=240 truncated=True elapsed_ms=84.1 has_conflict=False
+17:20:30 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.159755 K_1M
+17:20:30 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.159755', 'QUOTE')}
+17:20:30 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002050 K_1M 5000 条
+17:20:30 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.300059'] subtypes ['QUOTE']
+17:20:30 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.300059', 'QUOTE')} ret=0 data=None
+17:20:31 | ERROR    | presentation.api.v1.api_utils:async_wrapper:272 - API Exception in submit_factor_calc: 'FactorAsyncService' object has no attribute '_calculator'
+Traceback (most recent call last):
+  File "I:\Project\lianghua\start.py", line 935, in <module>
+    main()
+  File "I:\Project\lianghua\start.py", line 919, in main
+    uvicorn.run(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\main.py", line 620, in run
+    server.run()
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\server.py", line 75, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 712, in run_until_complete
+    self.run_forever()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 683, in run_forever
+    self._run_once()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 2050, in _run_once
+    handle._run()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\anyio\_core\_tasks.py", line 278, in _run_coro
+    retval = await self._coro
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 680, in app
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1620, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1629, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1218, in handle
+    await app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 143, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 129, in app
+    response = await f(request)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 683, in app
+    raw_response = await run_endpoint_function(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 337, in run_endpoint_function
+    return await dependant.call(**values)
+> File "I:\Project\lianghua\backend\presentation\api\v1\api_utils.py", line 264, in async_wrapper
+    return await func(*args, **kwargs)
+  File "I:\Project\lianghua\backend\presentation\api\v1\factors.py", line 201, in submit_factor_calc
+    task = svc.submit(
+  File "I:\Project\lianghua\backend\applications\factor\async_service.py", line 175, in submit
+    factor_names = self._calculator.list_factors()
+AttributeError: 'FactorAsyncService' object has no attribute '_calculator'
+17:20:31 | ERROR    | presentation.api.v1.api_utils:async_wrapper:272 - API Exception in submit_factor_calc: 'FactorAsyncService' object has no attribute '_calculator'
+Traceback (most recent call last):
+  File "I:\Project\lianghua\start.py", line 935, in <module>
+    main()
+  File "I:\Project\lianghua\start.py", line 919, in main
+    uvicorn.run(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\main.py", line 620, in run
+    server.run()
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\server.py", line 75, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 712, in run_until_complete
+    self.run_forever()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 683, in run_forever
+    self._run_once()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 2050, in _run_once
+    handle._run()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\anyio\_core\_tasks.py", line 278, in _run_coro
+    retval = await self._coro
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 680, in app
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1620, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1629, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1218, in handle
+    await app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 143, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 129, in app
+    response = await f(request)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 683, in app
+    raw_response = await run_endpoint_function(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 337, in run_endpoint_function
+    return await dependant.call(**values)
+> File "I:\Project\lianghua\backend\presentation\api\v1\api_utils.py", line 264, in async_wrapper
+    return await func(*args, **kwargs)
+  File "I:\Project\lianghua\backend\presentation\api\v1\factors.py", line 201, in submit_factor_calc
+    task = svc.submit(
+  File "I:\Project\lianghua\backend\applications\factor\async_service.py", line 175, in submit
+    factor_names = self._calculator.list_factors()
+AttributeError: 'FactorAsyncService' object has no attribute '_calculator'
+17:20:31 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.159755 K_1M
+17:20:31 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.300059 period=K_DAY count=1000 returned=0 truncated=False elapsed_ms=15.6 has_conflict=False
+17:20:31 | WARNING  | applications.kline.services:_fetch_factor_markers:202 - factor markers failed: 'time_key'
+17:20:31 | WARNING  | applications.kline.services:_fetch_strategy_markers:248 - strategy markers failed: 'time_key'
+17:20:31 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.159755 K_1M
+17:20:31 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.300059', 'QUOTE')}
+17:20:31 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.300450 period=K_1M count=240 returned=240 truncated=True elapsed_ms=18.4 has_conflict=False
+17:20:31 | ERROR    | presentation.api.v1.api_utils:async_wrapper:272 - API Exception in submit_factor_calc: 'FactorAsyncService' object has no attribute '_calculator'
+Traceback (most recent call last):
+  File "I:\Project\lianghua\start.py", line 935, in <module>
+    main()
+  File "I:\Project\lianghua\start.py", line 919, in main
+    uvicorn.run(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\main.py", line 620, in run
+    server.run()
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\server.py", line 75, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 712, in run_until_complete
+    self.run_forever()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 683, in run_forever
+    self._run_once()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 2050, in _run_once
+    handle._run()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\anyio\_core\_tasks.py", line 278, in _run_coro
+    retval = await self._coro
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 680, in app
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1620, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1629, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1218, in handle
+    await app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 143, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 129, in app
+    response = await f(request)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 683, in app
+    raw_response = await run_endpoint_function(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 337, in run_endpoint_function
+    return await dependant.call(**values)
+> File "I:\Project\lianghua\backend\presentation\api\v1\api_utils.py", line 264, in async_wrapper
+    return await func(*args, **kwargs)
+  File "I:\Project\lianghua\backend\presentation\api\v1\factors.py", line 201, in submit_factor_calc
+    task = svc.submit(
+  File "I:\Project\lianghua\backend\applications\factor\async_service.py", line 175, in submit
+    factor_names = self._calculator.list_factors()
+AttributeError: 'FactorAsyncService' object has no attribute '_calculator'
+17:20:31 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.159755 K_1M
+17:20:31 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.300450'] subtypes ['QUOTE']
+17:20:31 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.300450', 'QUOTE')} ret=0 data=None
+17:20:31 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.300450 period=K_DAY count=1000 returned=241 truncated=False elapsed_ms=44.1 has_conflict=False
+17:20:31 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SH.601138 K_1M 5000 条
+17:20:31 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.300660 period=K_1M count=240 returned=240 truncated=True elapsed_ms=26.2 has_conflict=False
+17:20:31 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.300450', 'QUOTE')}
+17:20:31 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.300660'] subtypes ['QUOTE']
+17:20:31 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.300660', 'QUOTE')} ret=0 data=None
+17:20:31 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.300660 period=K_DAY count=1000 returned=0 truncated=False elapsed_ms=33.3 has_conflict=False
+17:20:31 | WARNING  | applications.kline.services:_fetch_factor_markers:202 - factor markers failed: 'time_key'
+17:20:31 | WARNING  | applications.kline.services:_fetch_strategy_markers:248 - strategy markers failed: 'time_key'
+17:20:31 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002050 (5 pages)
+17:20:32 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.159755 (5 pages)
+17:20:32 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.300660 K_1M
+17:20:32 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.300660 K_1M
+17:20:32 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SH.601138 (5 pages)
+17:20:32 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.300660 K_1M
+17:20:32 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.300450 period=K_DAY count=500 returned=0 truncated=False elapsed_ms=7.4 has_conflict=False
+17:20:32 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.300660', 'QUOTE')}
+17:20:32 | ERROR    | presentation.api.v1.api_utils:async_wrapper:272 - API Exception in submit_factor_calc: 'FactorAsyncService' object has no attribute '_calculator'
+Traceback (most recent call last):
+  File "I:\Project\lianghua\start.py", line 935, in <module>
+    main()
+  File "I:\Project\lianghua\start.py", line 919, in main
+    uvicorn.run(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\main.py", line 620, in run
+    server.run()
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\server.py", line 75, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 712, in run_until_complete
+    self.run_forever()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 683, in run_forever
+    self._run_once()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\base_events.py", line 2050, in _run_once
+    handle._run()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\anyio\_core\_tasks.py", line 278, in _run_coro
+    retval = await self._coro
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\routing.py", line 680, in app
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1620, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1629, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 1218, in handle
+    await app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 143, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 129, in app
+    response = await f(request)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 683, in app
+    raw_response = await run_endpoint_function(
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\routing.py", line 337, in run_endpoint_function
+    return await dependant.call(**values)
+> File "I:\Project\lianghua\backend\presentation\api\v1\api_utils.py", line 264, in async_wrapper
+    return await func(*args, **kwargs)
+  File "I:\Project\lianghua\backend\presentation\api\v1\factors.py", line 201, in submit_factor_calc
+    task = svc.submit(
+  File "I:\Project\lianghua\backend\applications\factor\async_service.py", line 175, in submit
+    factor_names = self._calculator.list_factors()
+AttributeError: 'FactorAsyncService' object has no attribute '_calculator'
+17:20:32 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002594 K_1M 5000 条
+17:20:33 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.300450 K_1M
+17:20:33 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.300450 K_1M
+17:20:33 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SH.601138 K_1M 5000 条
+17:20:33 | WARNING  | infrastructure.market_data.futu_client:get_history_kline:206 - No data returned for SZ.300450 K_1M
+17:20:33 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.159755 K_1M 5000 条
+17:20:33 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002050 K_1M 5000 条
+17:20:33 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SH.600905 K_1M 5000 条
+17:20:33 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300660 (5 pages)
+17:20:33 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300660 K_1M 5000 条
+17:20:33 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002594 (5 pages)
+17:20:34 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SH.601138 (5 pages)
+17:20:34 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300450 (5 pages)
+17:20:34 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.159755 (5 pages)
+17:20:34 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002050 (5 pages)
+17:20:35 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SH.600905 (5 pages)
+17:20:35 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300660 (5 pages)
+17:20:35 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002594 K_1M 5000 条
+17:20:35 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300660 K_1M 5000 条
+17:20:35 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SH.601138 K_1M 5000 条
+17:20:35 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SH.600905 K_1M 5000 条
+17:20:36 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300450 K_1M 5000 条
+17:20:36 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002050 K_1M 5000 条
+17:20:36 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.159755 K_1M 5000 条
+17:20:36 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002594 (5 pages)
+17:20:36 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300660 (5 pages)
+17:20:36 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SH.601138 (5 pages)
+17:20:37 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300450 (5 pages)
+17:20:37 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002050 (5 pages)
+17:20:37 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.159755 (5 pages)
+17:20:38 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002594 K_1M 5000 条
+17:20:38 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002050 K_1M 5000 条
+17:20:38 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300450 K_1M 5000 条
+17:20:38 | INFO     | infrastructure.market_data.futu_rate_limiter:acquire:51 - futu 限流：30s 已用满 60 次，sleep 0.98s 等最老请求出窗
+17:20:38 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300660 K_1M 5000 条
+17:20:38 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.159755 K_1M 5000 条
+17:20:38 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SH.601138 K_1M 5000 条
+17:20:38 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002594 (5 pages)
+17:20:38 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002050 (5 pages)
+17:20:39 | INFO     | infrastructure.market_data.futu_rate_limiter:acquire:51 - futu 限流：30s 已用满 60 次，sleep 14.33s 等最老请求出窗
+17:20:39 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002594 K_1M 5000 条
+17:20:39 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002050 K_1M 5000 条
+17:20:39 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300450 (5 pages)
+17:20:39 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300450 K_1M 5000 条
+17:20:53 | INFO     | infrastructure.market_data.futu_rate_limiter:acquire:51 - futu 限流：30s 已用满 60 次，sleep 0.06s 等最老请求出窗
+17:20:53 | INFO     | infrastructure.market_data.futu_rate_limiter:acquire:51 - futu 限流：30s 已用满 60 次，sleep 0.06s 等最老请求出窗
+17:20:54 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SH.601138 (5 pages)
+17:20:54 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.159755 (5 pages)
+17:20:54 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300660 (5 pages)
+17:20:54 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002594 (5 pages)
+17:20:54 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002050 (5 pages)
+17:20:54 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300450 (5 pages)
+17:20:55 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SH.601138 K_1M 5000 条
+17:20:55 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300450 K_1M 5000 条
+17:20:55 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002050 K_1M 5000 条
+17:20:55 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.159755 K_1M 5000 条
+17:20:55 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300660 K_1M 5000 条
+17:20:56 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002594 K_1M 5000 条
+17:20:56 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SH.601138 (5 pages)
+17:20:56 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300450 (5 pages)
+17:20:56 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.159755 (5 pages)
+17:20:57 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300660 (5 pages)
+17:20:57 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002594 (5 pages)
+17:20:57 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SH.601138 K_1M 5000 条
+17:20:57 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300660 K_1M 5000 条
+17:20:57 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002594 K_1M 5000 条
+17:20:57 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.159755 K_1M 5000 条
+17:20:58 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300450 K_1M 5000 条
+17:20:58 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SH.601138 (5 pages)
+17:20:58 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300660 (5 pages)
+17:20:58 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002594 (5 pages)
+17:20:58 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.159755 (5 pages)
+17:20:59 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300450 (5 pages)
+17:20:59 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SH.601138 K_1M 5000 条
+17:20:59 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300450 K_1M 5000 条
+17:20:59 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.159755 K_1M 5000 条
+17:20:59 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300660 K_1M 5000 条
+17:21:00 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002594 K_1M 5000 条
+17:21:00 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300450 (5 pages)
+17:21:00 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300660 (5 pages)
+17:21:00 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002594 (5 pages)
+17:21:01 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300450 K_1M 5000 条
+17:21:01 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002594 K_1M 5000 条
+17:21:01 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300660 K_1M 5000 条
+17:21:01 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300450 (5 pages)
+17:21:01 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.002594 (5 pages)
+17:21:02 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300660 (5 pages)
+17:21:02 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300450 K_1M 5000 条
+17:21:02 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.002594 K_1M 5000 条
+17:21:02 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300660 K_1M 5000 条
+17:21:03 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300450 (5 pages)
+17:21:03 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 5000 K_1M bars for SZ.300660 (5 pages)
+17:21:03 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300450 K_1M 5000 条
+17:21:03 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:359 - 已缓存 SZ.300660 K_1M 5000 条
+17:21:03 | INFO     | applications.market_data.unified_service:fetch:165 - kline.fetch code=SZ.300450 period=K_DAY count=1000 returned=241 truncated=False elapsed_ms=18.3 has_conflict=False
+17:21:22 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SZ.300750'] subtypes ['QUOTE']
+17:21:22 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SZ.300750', 'QUOTE')} ret=0 data=None
+17:21:23 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SH.600905'] subtypes ['QUOTE']
+17:21:23 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SH.600905', 'QUOTE')} ret=0 data=None
+17:21:23 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SZ.002050'] subtypes ['QUOTE']
+17:21:23 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SZ.002050', 'QUOTE')} ret=0 data=None
+17:21:24 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SH.601138'] subtypes ['QUOTE']
+17:21:24 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SH.601138', 'QUOTE')} ret=0 data=None
+17:21:28 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SZ.002594'] subtypes ['QUOTE']
+17:21:28 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SZ.002594', 'QUOTE')} ret=0 data=None
+17:21:29 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SZ.159755'] subtypes ['QUOTE']
+17:21:29 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SZ.159755', 'QUOTE')} ret=0 data=None
+17:21:31 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SZ.300059'] subtypes ['QUOTE']
+17:21:31 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SZ.300059', 'QUOTE')} ret=0 data=None
+17:21:31 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SZ.300450'] subtypes ['QUOTE']
+17:21:31 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SZ.300450', 'QUOTE')} ret=0 data=None
+17:21:31 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SZ.300660'] subtypes ['QUOTE']
+17:21:31 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SZ.300660', 'QUOTE')} ret=0 data=None

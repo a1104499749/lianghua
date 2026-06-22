@@ -1588,3 +1588,367 @@ strategy               5        5  ✅
 6. **MyServer 2174 行的"借鉴 vs 抄"判断标准**: 抄架构骨架(Subscriber + Handler + Sink 三段),不抄实现细节(单文件、CSV、业务耦合、nssm)。最终目标 300-400 行新代码,节省 1500 行
 7. **5W 性能测试调整建议**: `pytest.mark.slow` + `addopts = "-m 'not slow'"` + 阈值 20s。**不要把性能预算测试和正确性测试混在一起**——开发态默认 skip,CI 夜间跑或 weekly 跑
 8. **7 个待用户决策点**: 方案 B 采纳 / REALTIME_ENABLED 默认 / REALTIME_CODES 默认 / 前端消费方式 / 是否要 K 合成 / 是否调整测试 / 是否引入 Polars
+
+---
+
+### 第19条,2026-06-22-12:23:28: 富途实时订阅 v2.2：K 线图集成 + handler 热更与订阅不中断
+
+**用户原始需求**:
+1. 在 v2.1 文档基础上一次到位实现“方式 C: 集成到 K 线图”，完成前端实时跳动体验开发。
+2. 随后按照新补充的 v2.2 文档思路重构后端，实现 handler 热更与订阅不中断。
+
+**AI修改的函数**:
+1. [新增: mergeRealtimeTick] 纯函数，将 WebSocket 实时 tick 合并到最后一根 K 线。
+2. [修改: KLineChartEngine.updateRealtimeBar] 已存在方法，新增 useEffect 在 realtimeBar 变化时调用 series.update。
+3. [修改: KLineChartContainer] 接入 useRealtimeQuote，调用 realtimeSubscribe/unsubscribe，计算 realtimeBar 并透传给 Engine。
+4. [新增: IHandlerRegistry] domains/market_data/repositories.py 中新增处理器注册表 ABC。
+5. [新增: HandlerRegistry] infrastructure/market_data/realtime/handler_registry.py，支持注册/ reload_all / reload，失败回滚旧 handler。
+6. [修改: handlers.py] 新增 HANDLER_SUBTYPES 与 create_handler 工厂函数，供 registry 热更重建。
+7. [修改: subscriber.py] 注入 HandlerRegistry，_build_client 从 registry 取 handler；新增 apply_reloaded_handlers 仅替换回调指针。
+8. [新增: SubscriptionReloadService] applications/market_data/subscription_reload.py，编排 reload → apply → 广播 → 记录历史。
+9. [新增: admin.py] presentation/api/v1/admin.py，提供 /api/v1/admin/reload-handlers 等 REST 端点。
+10. [修改: deps.py] 构造 subscriber 时外部创建 sink + registry；新增 get_subscription_reload_service。
+11. [修改: main.py] lifespan 中启动 subscriber 后安装 SIGHUP 信号处理器（Unix）。
+12. [修复: SQLiteTradeRepository._init_schema] 将 CREATE INDEX 移到 _upgrade_schema 之后，避免老表缺少 settle_date 列时建索引报错。
+13. [修复: loadStrategy.ts] 修正 KLinePeriod 导入路径，消除 typecheck 错误。
+14. [清理: KLineChartContainer] 移除未使用的 extractBoundaryTimes 导入。
+
+**修改后的结果总结**:
+1. 前端 K 线图可在收到 realtime_quote WebSocket 消息后，立即用 series.update 刷新最后一根 K 线 OHLCV，实现 TradingView 式实时跳动。
+2. 当前显示股票切换时，前端自动向后端发起 realtimeSubscribe/unsubscribe，后端维护 (code, subtype) 集合避免重复订阅。
+3. 后端引入 HandlerRegistry，将 handler 实例生命周期从 subscriber / FutuPushClient 解耦，修改 handlers.py 后可通过 REST 或 SIGHUP 热更，不重建 OpenD 长连接、不丢失订阅状态。
+4. reload 失败时自动回滚旧 handler，sink 线程与写盘逻辑完全不受影响。
+5. 前端 npm run typecheck 通过；后端 pytest 245 项全部通过；DDD 架构边界扫描无违规。
+
+**修改了哪些文件**:
+1. frontend/src/domains/market-data/engine/KLineChartEngine.tsx
+2. frontend/src/domains/market-data/components/KLineChartContainer.tsx
+3. frontend/src/domains/market-data/utils/mergeRealtimeTick.ts
+4. frontend/src/domains/market-data/config/loadStrategy.ts
+5. backend/domains/market_data/repositories.py
+6. backend/infrastructure/market_data/realtime/handler_registry.py
+7. backend/infrastructure/market_data/realtime/handlers.py
+8. backend/infrastructure/market_data/realtime/subscriber.py
+9. backend/applications/market_data/subscription_reload.py
+10. backend/presentation/api/v1/admin.py
+11. backend/presentation/api/v1/__init__.py
+12. backend/presentation/deps.py
+13. backend/presentation/main.py
+14. backend/infrastructure/portfolio/repositories.py
+
+**备注**:
+1. v2.2 SIGHUP 触发在 Windows 不可用，开发环境建议使用 POST /api/v1/admin/reload-handlers。
+2. 当前 volume 直接累加 tick.volume；若后端 QUOTE 推送的是累计成交量，会存在重复累加，后续接入 TICKER 后改为增量累加。
+3. portfolio.db 的 settle_date 索引问题已在本轮一并修复。
+
+---
+
+### 第20条,2026-06-22-12:41:37: 富途实时订阅 v2.2.1：按订阅规则完善前后端（OHLC、累计量修正、冷却期、状态查询）
+
+**用户原始需求**:
+1. 阅读 futuapi 订阅规则（opend-skills/skills/futuapi/scripts/subscribe）。
+2. 在已有 v2.2 实时订阅基础上继续完善前后端代码，解决当前只能获得 3 秒快照的限制与合规问题。
+3. 使用 .trae 规则与技能完成开发。
+
+**AI修改的函数**:
+1. [修改: RealtimeTick 实体] backend/domains/market_data/entities.py 增加 open_price/high_price/low_price/prev_close 字段。
+2. [修改: QuoteHandler._parse_quote_row] backend/infrastructure/market_data/realtime/handlers.py 解析日内 OHLC 与 prev_close。
+3. [修改: RealtimeQuoteBroadcaster Protocol] backend/infrastructure/realtime/protocols.py 扩展签名为完整 OHLC。
+4. [修改: RealtimeQuoteBroadcasterImpl] backend/applications/realtime/broadcasters.py 广播完整 OHLC。
+5. [修改: RealtimeSink._flush] backend/infrastructure/market_data/realtime/sink.py 透传 OHLC 字段。
+6. [修改: SQLiteRealtimeMarketDataRepository] backend/infrastructure/market_data/realtime_repositories.py 新增表字段、兼容升级旧表、读写新字段。
+7. [修改: RealtimeSubscriber] backend/infrastructure/market_data/realtime/subscriber.py 增加订阅时间戳、1 分钟反订阅冷却期、query_subscription / get_local_subscription_status。
+8. [修改: FutuPushClient] backend/infrastructure/market_data/realtime/futu_push_client.py 新增 query_subscription 方法。
+9. [修改: RealtimeSubscriptionService] backend/applications/market_data/realtime_subscription.py 暴露查询方法。
+10. [新增: realtime_subscription_status 端点] backend/presentation/api/v1/market_data.py 提供 GET /api/v1/market-data/realtime/subscription。
+11. [修改: useRealtimeQuote] frontend/src/domains/market-data/hooks/useRealtimeQuote.ts 扩展 RealtimeTick 接口。
+12. [重写: mergeRealtimeTick] frontend/src/domains/market-data/utils/mergeRealtimeTick.ts 用日内 high/low 更新 K 线，并将 QUOTE 累计成交量转换为增量累加。
+13. [修改: klineApi] frontend/src/domains/market-data/services/klineApi.ts 增加 getRealtimeSubscriptionStatus。
+
+**修改后的结果总结**:
+1. QUOTE 快照的日内 OHLC 被完整解析并广播到前端，K 线图最后一根 bar 的 high/low 由真实快照字段驱动，不再仅凭最新价推断。
+2. 修复 volume 语义：识别 QUOTE 推送为当日累计成交量，用 tick.volume - lastBar.volume 计算增量，避免重复累加。
+3. 后端实现反订阅 1 分钟冷却期，符合富途规则；不足 1 分钟时自动延迟到冷却期结束后再调用 unsubscribe。
+4. 新增 GET /api/v1/market-data/realtime/subscription，可查询 total_used / remain / own_used / subscriptions，OpenD 不可用时回退到本地状态。
+5. 后端 pytest 245 项全部通过；前端 npm run typecheck 通过；架构边界扫描无违规。
+
+**修改了哪些文件**:
+1. backend/domains/market_data/entities.py
+2. backend/infrastructure/market_data/realtime/handlers.py
+3. backend/infrastructure/market_data/realtime/sink.py
+4. backend/infrastructure/market_data/realtime/futu_push_client.py
+5. backend/infrastructure/market_data/realtime/subscriber.py
+6. backend/infrastructure/market_data/realtime_repositories.py
+7. backend/infrastructure/realtime/protocols.py
+8. backend/applications/realtime/broadcasters.py
+9. backend/applications/market_data/realtime_subscription.py
+10. backend/presentation/api/v1/market_data.py
+11. frontend/src/domains/market-data/hooks/useRealtimeQuote.ts
+12. frontend/src/domains/market-data/utils/mergeRealtimeTick.ts
+13. frontend/src/domains/market-data/services/klineApi.ts
+
+**备注**:
+1. 当前仍基于 QUOTE（3 秒快照）；若需逐笔级别实时，可进一步启用 TICKER subtype。
+2. 反订阅冷却期默认 60 秒，与 futuapi 规则一致。
+3. SQLite 表字段升级使用 ALTER TABLE ADD COLUMN，字段名硬编码（DDL 不可参数化）。
+
+---
+
+### 第21条,2026-06-22-14:14:53: 富途实时订阅 v2.2.1 收尾：warning 过滤、额度 0 诊断、全栈 smoke 测试
+
+### 富途实时订阅 v2.2.1 收尾：warning 过滤、额度 0 诊断、全栈 smoke 测试
+
+**用户原始需求**:
+1. 分析并处理后端 pytest 中 245 passed / 1 warning 的唯一 warning。
+2. 处理以下问题：REALTIME_ENABLED 默认 False 需在 .env 显式开启；tick → K_1M/K_DAY 的 K 线合成已定义接口但需接线；QUOTE 推送下 volume 可能重复计数，接入 TICKER 后改为增量累加。
+3. 编写推送相关技能或测试方法加入 trae skill，并进行全栈测试确保 1 点开盘前能接入 futu。
+4. 用户补充：OpenD 界面显示订阅额度一直为 0。
+
+**AI修改的函数**:
+1. [修改: backend/infrastructure/market_data/realtime/subscriber.py RealtimeSubscriber.subscribe / unsubscribe / _do_unsubscribe / _connect_and_subscribe] 原来 subscribe/unsubscribe 返回 None 且不检查 OpenD 返回码，导致订阅失败被静默忽略；改为返回 dict（含 ret/data/codes/subtypes），_connect_and_subscribe 也返回 results，便于上层诊断额度为何为 0。
+2. [修改: backend/applications/market_data/realtime_subscription.py RealtimeSubscriptionService.subscribe / unsubscribe] 透传 subscriber 返回的 OpenD 结果。
+3. [修改: backend/presentation/api/v1/market_data.py realtime_subscribe / realtime_unsubscribe] 将 OpenD 订阅/反订阅结果放入 api_success 的 opend_result 字段返回。
+4. [修改: backend/presentation/deps.py] 补充缺失的 `import logging`，避免 get_realtime_subscriber 异常时触发 NameError。
+5. [修改: backend/pytest.ini] 将 warning 过滤目标从 `starlette.testclient` 增加 `fastapi.testclient`，因为 StarletteDeprecationWarning 实际在 fastapi.testclient 导入时发出。
+6. [修改: .trae/skills/futu-realtime-push-test/scripts/smoke_test.py subscribe()] 订阅后检查 opend_result.ret 并再次查询额度，若 own_used 仍为 0 则显式 FAIL，帮助定位额度问题。
+7. [修改: .env.example 及新建 .env] REALTIME_SUBTYPES 改为 JSON 数组格式 `["QUOTE"]`，避免 pydantic-settings 解析 list 字段时 JSONDecodeError；.env 中显式设置 REALTIME_ENABLED=true 用于开盘前全栈测试。
+
+**修改后的结果总结**:
+1. pytest warning 根因确认：StarletteDeprecationWarning（UserWarning 子类）由 fastapi.testclient 导入 starlette.testclient 触发，提示使用 httpx2 替代 httpx。因项目不新增 requirements.txt 外依赖，通过 pytest.ini 过滤该外部依赖提示，相关 TestClient 测试不再报告此 warning。
+2. 订阅额度 0 的根因：一是 .env 中 REALTIME_SUBTYPES=QUOTE 导致 settings 解析失败、实时订阅器未初始化；二是 subscribe API 未透传 OpenD 返回码，订阅失败被静默忽略。修复后 backend 启动正确初始化 RealtimeSubscriber，smoke 测试显示订阅后 own_used=1。
+3. 全栈 smoke 测试通过：环境配置 → OpenD 连接 → 订阅 HK.00700 QUOTE → 收到 tick（最新价 431.2）→ 实时 K_1M 合成 → 反订阅，全部 PASS。
+4. K 线合成与 volume 逻辑保持 v2.2.1 实现：RealtimeKlineAggregator 根据 tick.subtype 区分 QUOTE（累计成交量转 delta）与 TICKER（直接累加），已在 test_realtime_kline_aggregation.py 覆盖。
+
+**修改了哪些文件**:
+1. backend/pytest.ini
+2. backend/presentation/deps.py
+3. backend/infrastructure/market_data/realtime/subscriber.py
+4. backend/applications/market_data/realtime_subscription.py
+5. backend/presentation/api/v1/market_data.py
+6. .trae/skills/futu-realtime-push-test/scripts/smoke_test.py
+7. .env.example
+8. .env（测试环境配置，已启用 REALTIME_ENABLED=true）
+
+**备注**:
+1. .env 文件为本地测试配置，包含 REALTIME_ENABLED=true，生产/日常开发请按需开启，避免无意义连接 OpenD。
+2. 后端启动时需从项目根目录执行 `uvicorn backend.presentation.main:app`，以确保 pydantic-settings 正确读取项目根目录的 .env。
+3. futu 内部 logger 在 stdout 重定向时会产生 "Bad file descriptor" 日志错误，不影响 OpenD 连接与推送功能。
+
+---
+
+### 第22条,2026-06-22-15:28:19: 富途实时订阅增强 + 因子系统重构 + start.py 修复
+
+### 富途实时订阅增强 + 因子系统重构 + start.py 修复
+
+**用户原始需求**:
+1. 确认 uvicorn 终端运行状态，富途订阅数量为0，需实现持仓股3秒快照+五档盘口订阅，参考 opend-skills 官方订阅规则
+2. 一键启动 start.py 失败排查修复（pydantic_settings 缺失 + dataclass mutable default）
+3. 阅读因子系统重构方案，完成消除全局可变状态的改造
+4. 阅读 UI 优化方案，重点完善富途订阅、历史K线周期、因子系统三大功能的 API
+5. 遵循 DDD 架构和 .trae 规则
+
+**AI修改的函数**:
+1. [修改: backend/config/settings.py] 修复 dataclass 回退模式的 mutable default 错误（REALTIME_CODES/REALTIME_SUBTYPES 改用 field(default_factory=...)），并添加 _load_from_env() 方法使 dataclass 模式也能正确解析 .env
+2. [修改: requirements.txt] 添加 pydantic-settings>=2.0 依赖
+3. [新增: backend/domains/market_data/entities.py RealtimeOrderBook] 五档盘口实体（bid/ask 各5档）
+4. [新增: backend/infrastructure/market_data/realtime/handlers.py OrderBookHandler] 富途 ORDER_BOOK 推送处理器，解析买卖五档数据
+5. [修改: backend/infrastructure/market_data/realtime/handlers.py HANDLER_SUBTYPES] 添加 ORDER_BOOK 到支持列表
+6. [修改: backend/infrastructure/market_data/realtime/sink.py] 新增 _order_book_queue 独立队列和 _order_book_flush_loop 刷盘线程，避免高频盘口数据阻塞 tick 队列
+7. [修改: backend/domains/market_data/repositories.py IRealtimeMarketDataRepository] 新增 save_order_book 和 get_latest_order_book 抽象方法
+8. [修改: backend/infrastructure/market_data/realtime_repositories.py] 新增 realtime_orderbook 表、save_order_book/get_latest_order_book 实现（SQLite + InMemory）
+9. [新增: backend/applications/market_data/realtime_subscription.py auto_subscribe_portfolio_stocks] 从 portfolio 仓储读取持仓，自动订阅每只持仓股的 QUOTE + ORDER_BOOK
+10. [新增: backend/presentation/api/v1/market_data.py] 添加 GET /realtime/orderbook/{code} 和 POST /realtime/auto-subscribe-portfolio 端点
+11. [修改: backend/presentation/main.py lifespan] 启动后延迟2秒自动调用 auto_subscribe_portfolio_stocks 订阅持仓股
+12. [修改: backend/presentation/deps.py] 默认订阅类型改为 ["QUOTE", "ORDER_BOOK"]
+13. [修改: .env / .env.example] REALTIME_SUBTYPES 改为 ["QUOTE", "ORDER_BOOK"]
+14. [重构: backend/domains/factor/services.py] 消除全局 FACTOR_REGISTRY/FACTOR_CATEGORIES，引入 FactorRegistry dataclass（实例化注册表），FactorCalculator.__init__ 接受可选 registry 参数，_register_builtin_factors 显式注册全部49个因子，移除所有 @_register 装饰器
+15. [修改: backend/domains/factor/__init__.py] 导出 FactorRegistry 替代 FACTOR_REGISTRY/FACTOR_CATEGORIES
+16. [修改: backend/domains/factor/scoring.py] 移除 FACTOR_REGISTRY 导入
+17. [修改: backend/applications/factor/async_service.py] 用 self._calculator.list_factors() 替代 FACTOR_REGISTRY.keys()
+18. [修改: backend/infrastructure/factor/result_repository.py] 用 FactorCalculator().list_factors() 替代 FACTOR_REGISTRY.keys()
+19. [修改: backend/tests/test_factor_talib_calibration.py / test_factor_system_v3.py / test_b001_b004_fixes.py] 适配 FactorRegistry 实例化 API
+
+**修改后的结果总结**:
+1. start.py 一键启动修复：pydantic-settings 加入 requirements.txt；dataclass 回退模式修复 mutable default 和 .env 解析，Python 3.13 venv 下不再崩溃
+2. 富途订阅额度0问题解决：subscribe/unsubscribe 返回 OpenD ret/data 透传到 API；ORDER_BOOK handler 完整实现；启动后自动订阅持仓股的 QUOTE+ORDER_BOOK
+3. 因子系统重构完成：消除全局可变状态，FactorRegistry 实例化 + 依赖注入，49个因子全部通过测试，250 passed 0 failed
+4. 全栈 smoke 测试全部通过：环境配置→OpenD连接→订阅HK.00700 QUOTE→收到tick(最新价434.4)→K_1M聚合→反订阅，全部 PASS
+5. API 验证全部通过：因子列表49个、ORDER_BOOK订阅ret=0、K_DAY/K_1M K线13周期、自动订阅持仓股
+
+**修改了哪些文件**:
+1. backend/config/settings.py
+2. requirements.txt
+3. backend/domains/market_data/entities.py
+4. backend/domains/market_data/repositories.py
+5. backend/infrastructure/market_data/realtime/handlers.py
+6. backend/infrastructure/market_data/realtime/sink.py
+7. backend/infrastructure/market_data/realtime_repositories.py
+8. backend/applications/market_data/realtime_subscription.py
+9. backend/presentation/api/v1/market_data.py
+10. backend/presentation/main.py
+11. backend/presentation/deps.py
+12. backend/domains/factor/services.py
+13. backend/domains/factor/__init__.py
+14. backend/domains/factor/scoring.py
+15. backend/applications/factor/async_service.py
+16. backend/infrastructure/factor/result_repository.py
+17. backend/tests/test_factor_talib_calibration.py
+18. backend/tests/test_factor_system_v3.py
+19. backend/tests/test_b001_b004_fixes.py
+20. .env / .env.example
+
+**备注**:
+1. uvicorn 终端需保持运行才能维持 OpenD 长连接和实时推送，关闭终端即断开订阅
+2. 富途 futu 内部 logger 在 stdout 重定向时会产生 "Bad file descriptor" 日志错误，不影响 OpenD 连接与推送功能
+3. 因子系统重构后 FactorRegistry 支持 __contains__/__len__/keys() 魔术方法，向后兼容旧代码的 `name in registry` 和 `len(registry)` 写法
+4. ORDER_BOOK 推送使用独立队列和刷盘线程，避免高频盘口数据阻塞 tick 队列
+5. 自动订阅持仓股功能依赖 portfolio 仓储，当前无持仓时返回空列表不报错
+
+---
+
+### 第23条,2026-06-22-17:15:55: 审计报告 P0-P3 问题修复（v2.8 DDD 合规）
+
+**用户原始需求**:
+1. 阅读 `docs/diary/conversation-diary1.md` 今日对话日记，理解项目需求和变更背景
+2. 检查所有已修改文件，识别"尾巴"问题（未完成功能、临时方案、调试代码、TODO）
+3. 确保代码严格符合 DDD 架构原则（领域层/应用层/基础设施层/表示层分离，聚合根/实体/值对象正确设计）
+4. 评估代码质量：优雅（SOLID）、逻辑清晰、无向后兼容代码、无妥协代码、无留尾巴
+5. 阅读 `docs/bug报告/审计报告-2026-06-22-代码审计.md`，结合其中问题综合分析
+6. 修复所有已识别的问题（遇到歧义及时询问）
+7. 完成修复后全面测试验证
+
+**AI修改的函数**:
+1. [修改: `StatementImportService.__init__`] 新增 `default_paths` 构造参数，替代私有 `_default_paths` 属性注入
+2. [修改: `StatementImportService.sync_all`] `paths` 参数改为 Optional，未传入时使用 `self.default_paths`，两者均空抛 ValueError
+3. [修改: `get_statement_import_service`] 通过构造函数注入 `default_paths`，不再设置私有属性
+4. [修改: `sync_statements` endpoint] 调用 `svc.sync_all()` 不再传 `_default_paths`
+5. [新增: `RealtimeSubscriber.is_connected`] 公共方法，返回 OpenD 连接是否就绪，替代私有 `_client` 检查
+6. [修改: `main.py lifespan`] 新增 P0-2 自动同步对账单逻辑；P2-5 用 `is_connected()` 轮询替代硬编码 `sleep(2.0)`
+7. [修改: `get_realtime_subscription_service`] P1-4 复用 subscriber.repo 避免重复创建；P1-1/P1-2 注入 `position_reader`
+8. [修改: `reset_singletons`] P1-5 补全 3 个实时单例 + prefetch_task_repo_singleton 的重置
+9. [新增: `RealtimeQuoteBroadcasterImpl.broadcast_order_book`] P2-1 实现五档盘口 WebSocket 广播，激活 sink.py 中的死代码
+10. [修改: `RealtimeSink._flush`/`_flush_order_book`] P2-3 改用 `save_ticks_batch`/`save_order_books_batch` 批量事务写入
+11. [修改: `handlers.py` futu 导入] P2-2 futu 不可用时定义 `_FutuHandlerUnavailable` 占位类，实例化时抛 ImportError，不再静默降级为 object
+12. [新增: `IRealtimeMarketDataRepository.save_ticks_batch`/`save_order_books_batch`] 接口默认实现为逐条调用，SQLite 仓储覆盖为 executemany 批量事务
+13. [修改: `SQLiteRealtimeMarketDataRepository.save_ticks_batch`/`save_order_books_batch`] 使用 `executemany` 单事务批量写入
+14. [修改: `RealtimeKlineAggregator`] P2-8 新增 `_latest_kline_cache` 内存缓存，仅在缓存未命中时读库，避免每 tick 一次 SQLite 查询
+15. [修改: `futu_push_client.py`] P3-5 统一使用 `RET_OK` 常量替代硬编码 `0`
+16. [删除: `RealtimeSubscriber.enqueue_test_tick`] P3-3 移除测试辅助方法（无任何调用方），同步删除 `RealtimeTick` 未使用导入
+
+**修改后的结果总结**:
+1. **P0-2 持仓数据 0 显示根因修复**：`main.py` lifespan 启动时自动调用 `StatementImportService.sync_all()`，确保持仓表非空，从而修复 HoldingsPanel 空白和 OpenD 订阅额度 0/100 的问题
+2. **P1-1/P1-2 DDD 合规**：`RealtimeSubscriptionService` 通过 `IPositionReader` Protocol 端口注入持仓读取接口，应用层不再直接 import 基础设施具体类
+3. **P1-3 封装性**：`FutuMarketDataRepository.get_quota_info()` 公共方法封装 `_quota_guard` 内部状态，表现层不再访问私有属性
+4. **P1-4 仓储去重**：`get_realtime_subscription_service()` 复用 `subscriber.repo`，避免重复创建 `SQLiteRealtimeMarketDataRepository`，消除 WAL 锁竞争风险
+5. **P1-5 测试隔离**：`reset_singletons()` 补全 3 个实时单例 + prefetch 单例，测试间不再泄漏状态
+6. **P2-1 Order Book 广播激活**：`RealtimeQuoteBroadcasterImpl` 实现 `broadcast_order_book` 方法，sink.py 中的死代码被激活，五档盘口可通过 WebSocket 推送到前端
+7. **P2-2 futu 启动校验**：futu-api 未安装时，handler 工厂创建即抛 ImportError，不再静默降级为 object 导致运行时 AttributeError
+8. **P2-3 批量事务写入**：`save_ticks_batch`/`save_order_books_batch` 使用 executemany 单事务，消除每 tick 独立 commit 的开销
+9. **P2-5 连接轮询**：`is_connected()` 方法 + 10 秒轮询循环替代硬编码 `sleep(2.0)`，OpenD 慢启动时不再静默失败
+10. **P2-8 内存缓存**：`RealtimeKlineAggregator` 维护 `_latest_kline_cache`，仅在 bar 边界切换且缓存未命中时读库，大幅减少 SQLite 读次数
+11. **P3-3 测试代码清理**：移除 `enqueue_test_tick` 测试辅助方法，保持生产代码纯净
+12. **P3-5 常量统一**：`futu_push_client.py` 使用 `RET_OK` 常量替代硬编码 `0`
+13. **全量测试验证**：`pytest tests/ -q --tb=short -x` 全部 250 个测试通过，无回归
+
+**修改了哪些文件**:
+1. `backend/applications/portfolio/statement_import.py` — StatementImportService 构造 + sync_all 签名
+2. `backend/presentation/deps.py` — get_statement_import_service、get_realtime_subscription_service、reset_singletons
+3. `backend/presentation/api/v1/portfolio.py` — sync_statements endpoint
+4. `backend/presentation/main.py` — lifespan 自动同步 + 连接轮询
+5. `backend/infrastructure/market_data/realtime/subscriber.py` — is_connected 方法、删除 enqueue_test_tick、清理未使用导入
+6. `backend/applications/realtime/broadcasters.py` — broadcast_order_book 方法
+7. `backend/infrastructure/market_data/realtime/sink.py` — 批量写入调用
+8. `backend/infrastructure/market_data/realtime/handlers.py` — futu 不可用时占位类
+9. `backend/infrastructure/market_data/realtime/futu_push_client.py` — RET_OK 常量
+10. `backend/domains/market_data/repositories.py` — save_ticks_batch/save_order_books_batch 接口默认实现
+11. `backend/infrastructure/market_data/realtime_repositories.py` — SQLite 批量写入实现
+12. `backend/domains/market_data/realtime_aggregation.py` — 内存缓存最新 kline
+
+**备注**:
+1. 审计报告中的 P1-6（Protocol 定义位置不当）和 P1-7（接口风格不一致）被标记为"下迭代"大工作量，本次未处理
+2. P2-4（Reload 事件伪造 quote 推送）、P2-6（SIGHUP 信号处理器）、P2-7（unsubscribe 在同步方法中调用 asyncio.create_task）为"下迭代"中优先级，本次未处理
+3. P3-1（typing 导入）、P3-2（Any 类型标注）、P3-4（TypedDict）为"持续"低优先级，仅处理了 P3-3 和 P3-5
+4. 所有 250 个测试通过，未引入回归
+
+---
+
+### 第24条,2026-06-22-19:41:31: P1-6/P1-7 ABC→Protocol迁移 + WebSocket消息路由修复
+
+**用户原始需求**:
+1. 继续完成审计报告 P1-6/P1-7 剩余工作，参考 `docs/bug报告/审计报告-2026-06-22-代码审计.md`。明确方向：把 ABC 改成 Protocol 风格（去掉 I 前缀），而不是把 Protocol 改成 ABC 风格。
+2. 修复 WebSocket `realtime_quote` 消息路由问题（日志中反复出现 `unknown WS message type: realtime_quote` 警告）。
+
+**AI修改的函数**:
+1. [修改: useWsQuerySync.ts routeWsMessageToQuery] 在 switch 语句中新增 `realtime_quote` / `realtime_orderbook` / `signal_alert` 三个 no-op case，消除 dev 警告。这些消息由专用 hook（useRealtimeQuote 等）直接订阅处理，不需要走 RQ 缓存刷新路径。
+2. [修改: domains/market_data/repositories.py] 4 个 ABC 类改为 Protocol：`IPrefetchTaskRepository` → `PrefetchTaskRepository`、`IRealtimeMarketDataRepository` → `RealtimeMarketDataRepository`、`IHandlerRegistry` → `HandlerRegistry`、`IMarketDataRepository` → `MarketDataRepository`。移除 `from abc import ABC, abstractmethod`，改用 `Protocol`。`RealtimeMarketDataRepository` 的 `save_ticks_batch` / `save_order_books_batch` 从默认实现改为 Protocol 方法声明（Protocol 不支持默认实现）。
+3. [修改: domains/strategy/repositories.py] `IStrategyRepository` → `StrategyRepository(Protocol)`。
+4. [修改: domains/alert/repositories.py] `IAlertRepository` → `AlertRepository(Protocol)`。
+5. [修改: domains/factor/repositories.py] `IFactorRepository` → `FactorRepository(Protocol)`。
+6. [修改: domains/{market_data,alert,factor}/__init__.py] 更新导出名，移除 I 前缀。
+7. [修改: infrastructure/market_data/repositories.py] 移除 4 个 Repository 类对 ABC 的显式继承（Protocol 结构子类型不需要继承）。
+8. [修改: infrastructure/market_data/futu_repository.py] `FutuMarketDataRepository` 移除显式继承。
+9. [修改: infrastructure/market_data/realtime_repositories.py] 2 个 Repository 移除显式继承。`InMemoryRealtimeMarketDataRepository` 新增 `save_ticks_batch` / `save_order_books_batch` 方法实现（原先继承自 ABC 默认实现）。
+10. [修改: infrastructure/market_data/realtime/handler_registry.py] `HandlerRegistry` 移除显式继承。
+11. [修改: infrastructure/strategy/repositories.py] 2 个 Repository 移除显式继承。
+12. [修改: infrastructure/alert/repositories.py] 2 个 Repository 移除显式继承。
+13. [修改: infrastructure/factor/repositories.py] `InMemoryFactorRepository` 移除显式继承。
+14. [修改: infrastructure/factor/result_repository.py] `SQLiteFactorResultRepository` 移除显式继承，注释从 "IFactorRepository 兼容接口" 改为 "FactorRepository 协议接口"。
+15. [新增: shared/domain/broadcasting.py] P1-6 修复 — 将 7 个广播器 Protocol 从 `infrastructure/realtime/protocols.py` 移至 `shared/domain/broadcasting.py`，符合 DDD 规范。
+16. [删除: infrastructure/realtime/protocols.py] Protocol 定义已迁移至 shared 层。
+17. [修改: infrastructure/realtime/__init__.py] 移除对 protocols 模块的导入和导出。
+18. [修改: domains/alert/notifier.py] 移除重复的 Protocol 定义，改为从 `shared.domain.broadcasting` 导入。保留 `SignalBroadcaster` / `EventBroadcaster` 别名维持导出兼容。
+19. [修改: applications/realtime/broadcasters.py] 导入路径从 `infrastructure.realtime.protocols` 改为 `shared.domain.broadcasting`。
+20. [修改: applications/factor/async_service.py] `ProgressBroadcaster` 导入路径改为 `shared.domain.broadcasting`。
+21. [修改: applications/market_data/subscription_reload.py] `RealtimeQuoteBroadcaster` 导入路径改为 `shared.domain.broadcasting`。
+22. [修改: applications/market_data/realtime_subscription.py] `IRealtimeMarketDataRepository` 引用改为 `RealtimeMarketDataRepository`。
+23. [修改: applications/market_data/prefetch.py] `IPrefetchTaskRepository` 引用改为 `PrefetchTaskRepository`。
+24. [修改: domains/market_data/realtime_aggregation.py] `IRealtimeMarketDataRepository` 引用改为 `RealtimeMarketDataRepository`。
+25. [修改: infrastructure/market_data/realtime/subscriber.py + sink.py] 同上 + `RealtimeQuoteBroadcaster` 导入路径改为 `shared.domain.broadcasting`。
+26. [修改: presentation/deps.py] 注释中的旧接口名改为新协议名。
+27. [修改: tests/test_b001_b004_fixes.py + test_task_dependency_graph.py] 更新旧接口名引用。
+
+**修改后的结果总结**:
+1. WebSocket `realtime_quote` / `realtime_orderbook` / `signal_alert` 消息不再触发 dev 警告。这些消息由专用 hook 直接订阅处理，不需要走 React Query 缓存刷新路径。
+2. P1-7 完成：7 个 ABC 接口全部改为 Protocol 风格，去掉 I 前缀，与 portfolio/risk/report/backtest 领域对齐。所有 infrastructure 实现移除显式继承（Protocol 结构子类型不需要继承）。
+3. P1-6 完成：7 个广播器 Protocol 从 `infrastructure/realtime/protocols.py` 移至 `shared/domain/broadcasting.py`，符合 DDD 规范。`domains/alert/notifier.py` 移除重复定义，改为从 shared 层导入。
+4. 250 个后端测试全部通过（120.53s）。
+5. 前端 `tsc --noEmit` 类型检查通过。
+
+**修改了哪些文件**:
+1. frontend/src/shared/hooks/useWsQuerySync.ts
+2. backend/domains/market_data/repositories.py
+3. backend/domains/strategy/repositories.py
+4. backend/domains/alert/repositories.py
+5. backend/domains/factor/repositories.py
+6. backend/domains/market_data/__init__.py
+7. backend/domains/alert/__init__.py
+8. backend/domains/factor/__init__.py
+9. backend/domains/alert/notifier.py
+10. backend/domains/market_data/realtime_aggregation.py
+11. backend/infrastructure/market_data/repositories.py
+12. backend/infrastructure/market_data/futu_repository.py
+13. backend/infrastructure/market_data/realtime_repositories.py
+14. backend/infrastructure/market_data/realtime/handler_registry.py
+15. backend/infrastructure/market_data/realtime/subscriber.py
+16. backend/infrastructure/market_data/realtime/sink.py
+17. backend/infrastructure/strategy/repositories.py
+18. backend/infrastructure/alert/repositories.py
+19. backend/infrastructure/factor/repositories.py
+20. backend/infrastructure/factor/result_repository.py
+21. backend/infrastructure/realtime/__init__.py
+22. backend/infrastructure/realtime/protocols.py（已删除）
+23. backend/shared/domain/broadcasting.py（新增）
+24. backend/applications/realtime/broadcasters.py
+25. backend/applications/factor/async_service.py
+26. backend/applications/market_data/subscription_reload.py
+27. backend/applications/market_data/realtime_subscription.py
+28. backend/applications/market_data/prefetch.py
+29. backend/presentation/deps.py
+30. backend/tests/test_b001_b004_fixes.py
+31. backend/tests/test_task_dependency_graph.py
+
+**备注**:
+1. P1-7 迁移方向：ABC → Protocol（去掉 I 前缀），与项目规则 `00-project-overview.md` 硬约束第 2 条（依赖注入必须用 `Depends() + Protocol`）对齐。portfolio/risk/report/backtest 四个新建领域已使用 Protocol，market_data/strategy/alert/factor 四个早期领域使用 ABC 是遗留写法，本次统一。
+2. P1-6 迁移：广播器 Protocol 从 infrastructure 层移至 shared/domain 层。`domains/alert/notifier.py` 保留 `SignalBroadcaster` / `EventBroadcaster` 别名以维持 `__init__.py` 导出兼容。
+3. `RealtimeMarketDataRepository` Protocol 中的 `save_ticks_batch` / `save_order_books_batch` 从 ABC 默认实现改为 Protocol 方法声明，`InMemoryRealtimeMarketDataRepository` 新增逐条 append 实现。
+4. `applications/market_data/realtime_subscription.py` 中的 `IPositionReader` 保留 I 前缀，因其为应用层内部端口（非领域仓储），与 P1-7 的领域仓储迁移无关。

@@ -93,4 +93,6 @@ export interface KLineChartEngineProps {
    * - 注意：实现方应使用 ref 缓存 chart 实例，避免误判多次创建
    */
   onChartReady?: (chart: import('lightweight-charts').IChartApi) => void;
+  /** 实时更新最后一根 K 线(v2.1 方式 C) */
+  realtimeBar?: KLineDataPoint;
 }

@@ -24,6 +24,7 @@ export type WsMessageType =
   | 'anomaly'
   | 'progress'
   | 'factor_calc_progress'
+  | 'realtime_quote'
   | 'system'
   | 'pong';
 

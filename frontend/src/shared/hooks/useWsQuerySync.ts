@@ -18,6 +18,9 @@
  *   - anomaly_detected    → invalidate monitor.alerts
  *   - anomaly             → invalidate monitor.alerts
  *   - progress            → 通用进度，不触发缓存刷新
+ *   - realtime_quote      → 由 useRealtimeQuote 直接订阅，不触发 RQ 缓存刷新
+ *   - realtime_orderbook  → 由专用 hook 直接订阅，不触发 RQ 缓存刷新
+ *   - signal_alert        → 由因子系统专用 hook 直接订阅，不触发 RQ 缓存刷新
  *
  * 在 AppLayout 顶层挂载一次即可。
  */
@@ -95,6 +98,13 @@ function routeWsMessageToQuery(msg: WsMessage): void {
     case 'pong':
     case 'progress':
     case 'factor_calc_progress':
+      break;
+
+    // 实时行情 / 盘口 / 因子信号：由专用 hook（useRealtimeQuote 等）直接订阅处理，
+    // 不需要走 RQ 缓存刷新路径。这里显式声明 no-op 以消除 dev 警告。
+    case 'realtime_quote':
+    case 'realtime_orderbook':
+    case 'signal_alert':
       break;
 
     default: {

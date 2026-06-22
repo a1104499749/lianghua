@@ -1,7 +1,9 @@
 """
 市场数据 SQLite 仓储实现（v2.5 DDD infrastructure/market_data/repositories.py）
 
-实现 IMarketDataRepository 接口，纯 DDD 干净实现。
+实现 MarketDataRepository 协议，纯 DDD 干净实现。
+
+v2.9（2026-06-22）：ABC → Protocol 迁移，移除显式继承（Protocol 结构子类型）。
 """
 from __future__ import annotations
 
@@ -12,11 +14,13 @@ from typing import List, Optional
 import pandas as pd
 
 from domains.market_data.entities import PrefetchStatus, TieredPrefetchTask
-from domains.market_data.repositories import IMarketDataRepository, IPrefetchTaskRepository
 
 
-class InMemoryPrefetchTaskRepository(IPrefetchTaskRepository):
-    """内存版预取任务仓储（用于测试）。"""
+class InMemoryPrefetchTaskRepository:
+    """内存版预取任务仓储（用于测试）。
+
+    实现 domains.market_data.repositories.PrefetchTaskRepository 协议。
+    """
 
     def __init__(self):
         self._tasks: dict[str, TieredPrefetchTask] = {}
@@ -43,8 +47,11 @@ class InMemoryPrefetchTaskRepository(IPrefetchTaskRepository):
         ]
 
 
-class SQLitePrefetchTaskRepository(IPrefetchTaskRepository):
-    """SQLite 预取任务仓储实现。"""
+class SQLitePrefetchTaskRepository:
+    """SQLite 预取任务仓储实现。
+
+    实现 domains.market_data.repositories.PrefetchTaskRepository 协议。
+    """
 
     def __init__(self, db_path: str = "data/quant_cache.db"):
         self.db_path = db_path
@@ -165,8 +172,11 @@ class SQLitePrefetchTaskRepository(IPrefetchTaskRepository):
         )
 
 
-class InMemoryMarketDataRepository(IMarketDataRepository):
-    """内存版仓储（用于测试与离线场景，不支持 futu-api）"""
+class InMemoryMarketDataRepository:
+    """内存版仓储（用于测试与离线场景，不支持 futu-api）
+
+    实现 domains.market_data.repositories.MarketDataRepository 协议。
+    """
 
     def __init__(self):
         self._kline: dict = {}  # (code, kline_type) -> DataFrame
@@ -231,8 +241,11 @@ class InMemoryMarketDataRepository(IMarketDataRepository):
         return False
 
 
-class SQLiteMarketDataRepository(IMarketDataRepository):
-    """SQLite 仓储（DDD 纯净实现）"""
+class SQLiteMarketDataRepository:
+    """SQLite 仓储（DDD 纯净实现）
+
+    实现 domains.market_data.repositories.MarketDataRepository 协议。
+    """
 
     def __init__(self, db_path: str = "data/quant_cache.db"):
         self.db_path = db_path

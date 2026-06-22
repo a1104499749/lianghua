@@ -14,6 +14,7 @@ fastapi>=0.100.0
 uvicorn[standard]>=0.20.0
 websockets>=12.0
 pydantic>=2.0
+pydantic-settings>=2.0    # 强类型配置（BaseSettings + .env 自动加载）
 
 # === 分析引擎 (双库架构: SQLite 事务 + DuckDB 分析) ===
 duckdb>=1.0.0

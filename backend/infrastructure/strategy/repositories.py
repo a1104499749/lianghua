@@ -1,8 +1,10 @@
 """
 策略仓储实现（v2.7 DDD infrastructure/strategy/repositories.py）
 
-实现 domains/strategy/repositories.py 的 IStrategyRepository 接口。
+实现 domains/strategy/repositories.py 的 StrategyRepository 协议。
 持久化信号与持仓（SQLite）。
+
+v2.9（2026-06-22）：ABC → Protocol 迁移，移除显式继承（Protocol 结构子类型）。
 """
 from __future__ import annotations
 
@@ -12,11 +14,13 @@ from pathlib import Path
 from typing import List, Optional
 
 from domains.strategy.entities import Signal, SignalType, Position
-from domains.strategy.repositories import IStrategyRepository
 
 
-class InMemoryStrategyRepository(IStrategyRepository):
-    """内存策略仓储（DDD 纯净，用于测试）"""
+class InMemoryStrategyRepository:
+    """内存策略仓储（DDD 纯净，用于测试）
+
+    实现 domains.strategy.repositories.StrategyRepository 协议。
+    """
 
     def __init__(self):
         self._signals: List[Signal] = []
@@ -39,8 +43,11 @@ class InMemoryStrategyRepository(IStrategyRepository):
         return list(self._positions)
 
 
-class SQLiteStrategyRepository(IStrategyRepository):
-    """SQLite 策略仓储（DDD 纯净）"""
+class SQLiteStrategyRepository:
+    """SQLite 策略仓储（DDD 纯净）
+
+    实现 domains.strategy.repositories.StrategyRepository 协议。
+    """
 
     def __init__(self, db_path: str = "data/strategy.db"):
         self.db_path = db_path

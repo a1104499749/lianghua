@@ -66,6 +66,9 @@ import type {
   ListTradesApiV1PortfolioTradesGetParams,
   MultiStrategyApiV1BacktestMultiPostBody,
   NameFactorApiV1FactorNamePostBody,
+  RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody,
+  RealtimeTicksApiV1MarketDataRealtimeTicksGetParams,
+  RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody,
   RunBacktestApiV1BacktestRunPostBody,
   SaveKlineApiV1MarketDataKlineSavePostBody,
   ScanSignalsApiV1SignalScanPostBody,
@@ -1054,6 +1057,571 @@ export function useFutuQuotaApiV1MarketDataFutuQuotaGet<TData = Awaited<ReturnTy
 
 
 
+/**
+ * 前端调用,订阅某只股票的实时行情
+ * @summary 订阅实时行情
+ */
+export const realtimeSubscribeApiV1MarketDataRealtimeSubscribePost = (
+    realtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody: RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/realtime/subscribe`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: realtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getRealtimeSubscribeApiV1MarketDataRealtimeSubscribePostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>, TError,{data: RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>, TError,{data: RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody}, TContext> => {
+
+const mutationKey = ['realtimeSubscribeApiV1MarketDataRealtimeSubscribePost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>, {data: RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  realtimeSubscribeApiV1MarketDataRealtimeSubscribePost(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostMutationResult = NonNullable<Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>>
+    export type RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostMutationBody = RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody
+    export type RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostMutationError = HTTPValidationError
+
+    /**
+ * @summary 订阅实时行情
+ */
+export const useRealtimeSubscribeApiV1MarketDataRealtimeSubscribePost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>, TError,{data: RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>,
+        TError,
+        {data: RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody},
+        TContext
+      > => {
+
+      const mutationOptions = getRealtimeSubscribeApiV1MarketDataRealtimeSubscribePostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * @summary 取消实时行情订阅
+ */
+export const realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost = (
+    realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody: RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/realtime/unsubscribe`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getRealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>, TError,{data: RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>, TError,{data: RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody}, TContext> => {
+
+const mutationKey = ['realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>, {data: RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostMutationResult = NonNullable<Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>>
+    export type RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostMutationBody = RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody
+    export type RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostMutationError = HTTPValidationError
+
+    /**
+ * @summary 取消实时行情订阅
+ */
+export const useRealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>, TError,{data: RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>,
+        TError,
+        {data: RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody},
+        TContext
+      > => {
+
+      const mutationOptions = getRealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * 查询富途实时订阅状态
+
+返回：
+- connected: 是否已连接 OpenD
+- total_used: 已用订阅额度（所有连接）
+- remain: 剩余额度
+- own_used: 当前连接已用额度
+- subscriptions: {subtype: [code, ...]}
+ * @summary 查询实时订阅状态（额度 + 列表）
+ */
+export const realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/realtime/subscription`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getRealtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGetQueryKey = () => {
+    return [`/api/v1/market-data/realtime/subscription`] as const;
+    }
+
+    
+export const getRealtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGetQueryOptions = <TData = Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRealtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGetQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>> = ({ signal }) => realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type RealtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGetQueryResult = NonNullable<Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>>
+export type RealtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGetQueryError = unknown
+
+
+export function useRealtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet<TData = Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>,
+          TError,
+          Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useRealtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet<TData = Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>,
+          TError,
+          Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useRealtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet<TData = Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 查询实时订阅状态（额度 + 列表）
+ */
+
+export function useRealtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet<TData = Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getRealtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGetQueryOptions(options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary 查询最近实时 tick
+ */
+export const realtimeTicksApiV1MarketDataRealtimeTicksGet = (
+    params: RealtimeTicksApiV1MarketDataRealtimeTicksGetParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/realtime/ticks`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+export const getRealtimeTicksApiV1MarketDataRealtimeTicksGetQueryKey = (params: RealtimeTicksApiV1MarketDataRealtimeTicksGetParams,) => {
+    return [`/api/v1/market-data/realtime/ticks`, ...(params ? [params]: [])] as const;
+    }
+
+    
+export const getRealtimeTicksApiV1MarketDataRealtimeTicksGetQueryOptions = <TData = Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>, TError = HTTPValidationError>(params: RealtimeTicksApiV1MarketDataRealtimeTicksGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRealtimeTicksApiV1MarketDataRealtimeTicksGetQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>> = ({ signal }) => realtimeTicksApiV1MarketDataRealtimeTicksGet(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type RealtimeTicksApiV1MarketDataRealtimeTicksGetQueryResult = NonNullable<Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>>
+export type RealtimeTicksApiV1MarketDataRealtimeTicksGetQueryError = HTTPValidationError
+
+
+export function useRealtimeTicksApiV1MarketDataRealtimeTicksGet<TData = Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>, TError = HTTPValidationError>(
+ params: RealtimeTicksApiV1MarketDataRealtimeTicksGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>,
+          TError,
+          Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useRealtimeTicksApiV1MarketDataRealtimeTicksGet<TData = Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>, TError = HTTPValidationError>(
+ params: RealtimeTicksApiV1MarketDataRealtimeTicksGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>,
+          TError,
+          Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useRealtimeTicksApiV1MarketDataRealtimeTicksGet<TData = Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>, TError = HTTPValidationError>(
+ params: RealtimeTicksApiV1MarketDataRealtimeTicksGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 查询最近实时 tick
+ */
+
+export function useRealtimeTicksApiV1MarketDataRealtimeTicksGet<TData = Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>, TError = HTTPValidationError>(
+ params: RealtimeTicksApiV1MarketDataRealtimeTicksGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeTicksApiV1MarketDataRealtimeTicksGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getRealtimeTicksApiV1MarketDataRealtimeTicksGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 查询由实时 tick 聚合合成的最新一根 K 线（支持 K_1M / K_DAY）
+ * @summary 查询实时合成 K 线
+ */
+export const realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet = (
+    code: string,
+    ktype: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/realtime/kline/${code}/${ktype}`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getRealtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGetQueryKey = (code: string,
+    ktype: string,) => {
+    return [`/api/v1/market-data/realtime/kline/${code}/${ktype}`] as const;
+    }
+
+    
+export const getRealtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGetQueryOptions = <TData = Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>, TError = HTTPValidationError>(code: string,
+    ktype: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRealtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGetQueryKey(code,ktype);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>> = ({ signal }) => realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet(code,ktype, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(code && ktype), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type RealtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGetQueryResult = NonNullable<Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>>
+export type RealtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGetQueryError = HTTPValidationError
+
+
+export function useRealtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet<TData = Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>, TError = HTTPValidationError>(
+ code: string,
+    ktype: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>,
+          TError,
+          Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useRealtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet<TData = Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>, TError = HTTPValidationError>(
+ code: string,
+    ktype: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>,
+          TError,
+          Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useRealtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet<TData = Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>, TError = HTTPValidationError>(
+ code: string,
+    ktype: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 查询实时合成 K 线
+ */
+
+export function useRealtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet<TData = Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>, TError = HTTPValidationError>(
+ code: string,
+    ktype: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getRealtimeKlineApiV1MarketDataRealtimeKlineCodeKtypeGetQueryOptions(code,ktype,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 查询由 ORDER_BOOK 推送合成的最新五档盘口数据
+ * @summary 查询最新五档盘口
+ */
+export const realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet = (
+    code: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/realtime/orderbook/${code}`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getRealtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGetQueryKey = (code: string,) => {
+    return [`/api/v1/market-data/realtime/orderbook/${code}`] as const;
+    }
+
+    
+export const getRealtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGetQueryOptions = <TData = Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>, TError = HTTPValidationError>(code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRealtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGetQueryKey(code);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>> = ({ signal }) => realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet(code, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(code), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type RealtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGetQueryResult = NonNullable<Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>>
+export type RealtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGetQueryError = HTTPValidationError
+
+
+export function useRealtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet<TData = Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>, TError = HTTPValidationError>(
+ code: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>,
+          TError,
+          Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useRealtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet<TData = Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>, TError = HTTPValidationError>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>,
+          TError,
+          Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useRealtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet<TData = Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>, TError = HTTPValidationError>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary 查询最新五档盘口
+ */
+
+export function useRealtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet<TData = Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>, TError = HTTPValidationError>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof realtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getRealtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGetQueryOptions(code,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 从 portfolio 仓储读取当前持仓，为每只持仓股订阅 3 秒快照和五档盘口
+ * @summary 自动订阅持仓股的 QUOTE + ORDER_BOOK
+ */
+export const realtimeAutoSubscribePortfolioApiV1MarketDataRealtimeAutoSubscribePortfolioPost = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/realtime/auto-subscribe-portfolio`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getRealtimeAutoSubscribePortfolioApiV1MarketDataRealtimeAutoSubscribePortfolioPostMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof realtimeAutoSubscribePortfolioApiV1MarketDataRealtimeAutoSubscribePortfolioPost>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof realtimeAutoSubscribePortfolioApiV1MarketDataRealtimeAutoSubscribePortfolioPost>>, TError,void, TContext> => {
+
+const mutationKey = ['realtimeAutoSubscribePortfolioApiV1MarketDataRealtimeAutoSubscribePortfolioPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof realtimeAutoSubscribePortfolioApiV1MarketDataRealtimeAutoSubscribePortfolioPost>>, void> = () => {
+          
+
+          return  realtimeAutoSubscribePortfolioApiV1MarketDataRealtimeAutoSubscribePortfolioPost(requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RealtimeAutoSubscribePortfolioApiV1MarketDataRealtimeAutoSubscribePortfolioPostMutationResult = NonNullable<Awaited<ReturnType<typeof realtimeAutoSubscribePortfolioApiV1MarketDataRealtimeAutoSubscribePortfolioPost>>>
+    
+    export type RealtimeAutoSubscribePortfolioApiV1MarketDataRealtimeAutoSubscribePortfolioPostMutationError = unknown
+
+    /**
+ * @summary 自动订阅持仓股的 QUOTE + ORDER_BOOK
+ */
+export const useRealtimeAutoSubscribePortfolioApiV1MarketDataRealtimeAutoSubscribePortfolioPost = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof realtimeAutoSubscribePortfolioApiV1MarketDataRealtimeAutoSubscribePortfolioPost>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof realtimeAutoSubscribePortfolioApiV1MarketDataRealtimeAutoSubscribePortfolioPost>>,
+        TError,
+        void,
+        TContext
+      > => {
+
+      const mutationOptions = getRealtimeAutoSubscribePortfolioApiV1MarketDataRealtimeAutoSubscribePortfolioPostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
 /**
  * BFF 聚合 6 个领域的 K 线 markers
 
@@ -5869,3 +6437,223 @@ export const useCorrelationAnalysisApiV1SignalCorrelationPost = <TError = HTTPVa
       return useMutation(mutationOptions , queryClient);
     }
     
+/**
+ * 热更所有 handler（不断开 OpenD 连接）
+
+用途: 修改 handlers.py 中的解析逻辑后，无需重启后端即可生效。
+效果: importlib.reload → 新 handler 实例 → 替换 OpenD 回调。
+ * @summary Reload Handlers
+ */
+export const reloadHandlersApiV1AdminReloadHandlersPost = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/admin/reload-handlers`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getReloadHandlersApiV1AdminReloadHandlersPostMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reloadHandlersApiV1AdminReloadHandlersPost>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof reloadHandlersApiV1AdminReloadHandlersPost>>, TError,void, TContext> => {
+
+const mutationKey = ['reloadHandlersApiV1AdminReloadHandlersPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reloadHandlersApiV1AdminReloadHandlersPost>>, void> = () => {
+          
+
+          return  reloadHandlersApiV1AdminReloadHandlersPost(requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReloadHandlersApiV1AdminReloadHandlersPostMutationResult = NonNullable<Awaited<ReturnType<typeof reloadHandlersApiV1AdminReloadHandlersPost>>>
+    
+    export type ReloadHandlersApiV1AdminReloadHandlersPostMutationError = unknown
+
+    /**
+ * @summary Reload Handlers
+ */
+export const useReloadHandlersApiV1AdminReloadHandlersPost = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reloadHandlersApiV1AdminReloadHandlersPost>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reloadHandlersApiV1AdminReloadHandlersPost>>,
+        TError,
+        void,
+        TContext
+      > => {
+
+      const mutationOptions = getReloadHandlersApiV1AdminReloadHandlersPostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * 热更单个 subtype 的 handler
+ * @summary Reload Single Handler
+ */
+export const reloadSingleHandlerApiV1AdminReloadHandlerSubtypePost = (
+    subtype: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/admin/reload-handler/${subtype}`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getReloadSingleHandlerApiV1AdminReloadHandlerSubtypePostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reloadSingleHandlerApiV1AdminReloadHandlerSubtypePost>>, TError,{subtype: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof reloadSingleHandlerApiV1AdminReloadHandlerSubtypePost>>, TError,{subtype: string}, TContext> => {
+
+const mutationKey = ['reloadSingleHandlerApiV1AdminReloadHandlerSubtypePost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reloadSingleHandlerApiV1AdminReloadHandlerSubtypePost>>, {subtype: string}> = (props) => {
+          const {subtype} = props ?? {};
+
+          return  reloadSingleHandlerApiV1AdminReloadHandlerSubtypePost(subtype,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReloadSingleHandlerApiV1AdminReloadHandlerSubtypePostMutationResult = NonNullable<Awaited<ReturnType<typeof reloadSingleHandlerApiV1AdminReloadHandlerSubtypePost>>>
+    
+    export type ReloadSingleHandlerApiV1AdminReloadHandlerSubtypePostMutationError = HTTPValidationError
+
+    /**
+ * @summary Reload Single Handler
+ */
+export const useReloadSingleHandlerApiV1AdminReloadHandlerSubtypePost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reloadSingleHandlerApiV1AdminReloadHandlerSubtypePost>>, TError,{subtype: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reloadSingleHandlerApiV1AdminReloadHandlerSubtypePost>>,
+        TError,
+        {subtype: string},
+        TContext
+      > => {
+
+      const mutationOptions = getReloadSingleHandlerApiV1AdminReloadHandlerSubtypePostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * 查询 handler reload 状态和历史
+ * @summary Get Reload Status
+ */
+export const getReloadStatusApiV1AdminReloadStatusGet = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/admin/reload-status`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getGetReloadStatusApiV1AdminReloadStatusGetQueryKey = () => {
+    return [`/api/v1/admin/reload-status`] as const;
+    }
+
+    
+export const getGetReloadStatusApiV1AdminReloadStatusGetQueryOptions = <TData = Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReloadStatusApiV1AdminReloadStatusGetQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>> = ({ signal }) => getReloadStatusApiV1AdminReloadStatusGet(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetReloadStatusApiV1AdminReloadStatusGetQueryResult = NonNullable<Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>>
+export type GetReloadStatusApiV1AdminReloadStatusGetQueryError = unknown
+
+
+export function useGetReloadStatusApiV1AdminReloadStatusGet<TData = Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>,
+          TError,
+          Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetReloadStatusApiV1AdminReloadStatusGet<TData = Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>,
+          TError,
+          Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetReloadStatusApiV1AdminReloadStatusGet<TData = Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Get Reload Status
+ */
+
+export function useGetReloadStatusApiV1AdminReloadStatusGet<TData = Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReloadStatusApiV1AdminReloadStatusGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetReloadStatusApiV1AdminReloadStatusGetQueryOptions(options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
