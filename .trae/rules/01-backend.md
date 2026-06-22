@@ -171,6 +171,7 @@ grep -rn "import sqlite3" backend/domains/ backend/applications/   # 期望 0 �
 grep -rn "import futu" backend/domains/ backend/applications/      # 期望 0 行
 grep -rn "set_xxx_deps" backend/ --include="*.py"             # 期望 0 行
 grep -rn '@router\.'.*'/api/' backend/presentation/ --include="*.py"   # 期望 0 行
+grep -rn "class I[A-Z]" backend/domains/ --include="*.py"     # 期望 0 行（Protocol 去 I 前缀）
 ```
 
 ### 自动化测试
@@ -202,3 +203,4 @@ python -m pytest backend/tests/test_ddd_v27.py -v   # DDD 架构验证
 - ❌ 路由函数体内写 5+ 步业务逻辑（用 application service）
 - ❌ `set_xxx_deps()` setter（用 Depends 工厂）
 - ❌ 复用 `core/data_cache.py`（重写为 Repository）
+- ❌ Protocol 接口使用 `I` 前缀（例：用 `MarketDataRepository` 而非 `IMarketDataRepository`）

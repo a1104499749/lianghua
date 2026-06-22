@@ -9,7 +9,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { klineApi } from '../services/klineApi';
+import { getKlineApiV1MarketDataKlineGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
+import type { KLineDataPoint } from '../types';
 
 export interface TimeShareSparklineProps {
   code: string;
@@ -31,10 +32,15 @@ export function TimeShareSparkline({
 }: TimeShareSparklineProps) {
   const { data, isLoading } = useQuery({
     queryKey: ['sparkline-1m', code],
-    queryFn: () =>
-      klineApi
-        .getKLine({ code, kline_type: 'K_1M', adjust: 'NONE', count: 240 })
-        .then((r) => r.rows ?? []),
+    queryFn: async () => {
+      const resp = (await getKlineApiV1MarketDataKlineGet({
+        code,
+        kline_type: 'K_1M',
+        adjust: 'NONE',
+        count: 240,
+      })) as { rows: KLineDataPoint[] };
+      return resp.rows ?? [];
+    },
     enabled: Boolean(code),
     staleTime: 60_000,
     gcTime: 5 * 60_000,

@@ -328,20 +328,22 @@ class TestB003WebSocketInjection:
             "main.py 未提及 signal_alert 通道"
 
     def test_three_broadcast_channels_all_injected(self):
-        """验证三个广播通道均通过 deps.py 注入"""
-        deps_path = os.path.join(_BACKEND_DIR, "presentation", "deps.py")
-        with open(deps_path, "r", encoding="utf-8") as f:
+        """验证三个广播通道均通过依赖注入层注入"""
+        service_providers_path = os.path.join(
+            _BACKEND_DIR, "presentation", "dependencies", "service_providers.py"
+        )
+        with open(service_providers_path, "r", encoding="utf-8") as f:
             content = f.read()
 
         # broadcast_alert 通过 get_alert_app_service 注入
         assert "broadcast_alert" in content, \
-            "deps.py 未注入 broadcast_alert"
+            "service_providers.py 未注入 broadcast_alert"
         # broadcast_signal_alert 通过 get_signal_notifier 注入
         assert "broadcast_signal_alert" in content, \
-            "deps.py 未注入 broadcast_signal_alert"
+            "service_providers.py 未注入 broadcast_signal_alert"
         # broadcast_event_detected 通过 get_signal_notifier 注入
         assert "broadcast_event_detected" in content, \
-            "deps.py 未注入 broadcast_event_detected"
+            "service_providers.py 未注入 broadcast_event_detected"
 
 
 # ============================================================

@@ -170,7 +170,7 @@ def check_api_paths(root: Path) -> tuple[bool, list[dict]]:
     #   @router.get("/kline")  -> 完整路径: /market-data/kline
     # 顶层 api_v1 也有 prefix="/api/v1"
     be_paths: set[str] = set()
-    for p in be_dir.glob("*.py"):
+    for p in be_dir.rglob("*.py"):
         if p.name.startswith("_"):
             continue
         try:

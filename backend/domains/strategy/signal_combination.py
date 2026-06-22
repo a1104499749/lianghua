@@ -406,7 +406,7 @@ class SignalCombinationEngine:
 # ────────── 信号规则仓储接口 ──────────
 
 
-class ISignalRuleRepository(Protocol):
+class SignalRuleRepository(Protocol):
     """信号规则仓储（Protocol 接口，遵循 DDD 依赖倒置）"""
 
     def list_rules(self) -> List[SignalRule]: ...

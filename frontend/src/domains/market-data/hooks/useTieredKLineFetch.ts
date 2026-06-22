@@ -6,16 +6,63 @@
  * 3. 后台按年度分段拉取分钟数据，通过 useAppStore.systemProgress 暴露进度；
  * 4. 网络中断时保留任务 ID，采用指数退避重试，恢复后继续轮询；
  * 5. 完成后通知 React Query 刷新对应周期缓存。
+ *
+ * v3.0 重构：使用 orval 生成的 API 函数替代手写 klineApi。
  */
 import { useAppStore } from '@shared/store/useAppStore';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 
-import { klineApi } from '../services/klineApi';
+import {
+  fetchTieredKlineApiV1MarketDataKlineFetchTieredPost,
+  getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet,
+  listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet,
+} from '@infrastructure/api/generated/lianghuaQuantAPI';
 
 const PROGRESS_ID = 'kline-fetch';
 const POLL_INTERVAL_MS = 1500;
 const MAX_POLL_INTERVAL_MS = 15000;
+
+interface FetchProgressResponse {
+  progress: number;
+  status: 'pending' | 'running' | 'done' | 'failed';
+  message: string;
+  error?: string;
+}
+
+interface FetchTaskResponse {
+  task_id: string;
+  status: string;
+  progress: number;
+}
+
+interface FetchTasksResponse {
+  tasks: FetchTaskResponse[];
+}
+
+function asFetchProgress(data: unknown): FetchProgressResponse {
+  const d = data as FetchProgressResponse;
+  return {
+    progress: typeof d.progress === 'number' ? d.progress : 0,
+    status: d.status ?? 'running',
+    message: d.message ?? '',
+    error: d.error,
+  };
+}
+
+function asFetchTasks(data: unknown): FetchTasksResponse {
+  const d = data as FetchTasksResponse;
+  return { tasks: Array.isArray(d?.tasks) ? d.tasks : [] };
+}
+
+function asFetchTask(data: unknown): FetchTaskResponse {
+  const d = data as FetchTaskResponse;
+  return {
+    task_id: typeof d?.task_id === 'string' ? d.task_id : '',
+    status: typeof d?.status === 'string' ? d.status : 'pending',
+    progress: typeof d?.progress === 'number' ? d.progress : 0,
+  };
+}
 
 export function useTieredKLineFetch(symbol: string | undefined) {
   const qc = useQueryClient();
@@ -45,7 +92,8 @@ export function useTieredKLineFetch(symbol: string | undefined) {
       const tick = async () => {
         if (cancelledRef.current || activeTaskRef.current !== taskId) return;
         try {
-          const progress = await klineApi.getFetchProgress(taskId);
+          const resp = await getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet(taskId);
+          const progress = asFetchProgress(resp);
           consecutiveErrorsRef.current = 0;
           pollIntervalRef.current = POLL_INTERVAL_MS;
 
@@ -121,7 +169,8 @@ export function useTieredKLineFetch(symbol: string | undefined) {
         updateProgress(PROGRESS_ID, `${symbol} 检查数据加载状态…`, 0);
 
         // 1. 先查询该股票是否有未完成的任务（应用重启/页面刷新后恢复）
-        const { tasks } = await klineApi.listFetchTasks(symbol);
+        const tasksResp = await listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet(symbol);
+        const { tasks } = asFetchTasks(tasksResp);
         if (cancelledRef.current) return;
 
         const running = tasks.find((t) => t.status === 'running' || t.status === 'pending');
@@ -143,7 +192,12 @@ export function useTieredKLineFetch(symbol: string | undefined) {
 
         // 2. 无历史任务：提交新的分层预取
         updateProgress(PROGRESS_ID, `${symbol} 日线加载中…`, 0);
-        const task = await klineApi.fetchTiered(symbol, 'K_1M', 'QFQ');
+        const taskResp = await fetchTieredKlineApiV1MarketDataKlineFetchTieredPost({
+          code: symbol,
+          kline_type: 'K_1M',
+          adjust: 'QFQ',
+        });
+        const task = asFetchTask(taskResp);
         if (cancelledRef.current) return;
 
         // 修复瓶颈 1：移除 setQueryData — queryKey 与 useKLineQuery 实际 key 不匹配，

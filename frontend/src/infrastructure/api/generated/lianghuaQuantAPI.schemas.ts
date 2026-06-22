@@ -9,6 +9,26 @@ export interface HTTPValidationError {
   detail?: ValidationError[];
 }
 
+export type RealtimeSubscribeBodySubtypes = string[] | null;
+
+/**
+ * 实时行情订阅请求体
+ */
+export interface RealtimeSubscribeBody {
+  code: string;
+  subtypes?: RealtimeSubscribeBodySubtypes;
+}
+
+export type RealtimeUnsubscribeBodySubtypes = string[] | null;
+
+/**
+ * 实时行情取消订阅请求体
+ */
+export interface RealtimeUnsubscribeBody {
+  code: string;
+  subtypes?: RealtimeUnsubscribeBodySubtypes;
+}
+
 export type ValidationErrorLocItem = string | number;
 
 export type ValidationErrorCtx = { [key: string]: unknown };
@@ -109,6 +129,21 @@ end?: string;
 adjust?: string;
 };
 
+export type GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams = {
+/**
+ * 来源列表，逗号分隔（factor,strategy,portfolio,risk,backtest,monitor）
+ */
+sources?: string;
+/**
+ * 时间范围 1M/3M/6M/1Y/3Y/ALL
+ */
+time_range?: string;
+/**
+ * K线类型
+ */
+kline_type?: string;
+};
+
 export type FetchKlineApiV1MarketDataKlineFetchPostBody = { [key: string]: unknown };
 
 export type GetSnapshotApiV1MarketDataSnapshotGetParams = {
@@ -132,10 +167,6 @@ export type SearchStockApiV1MarketDataSearchGetParams = {
 keyword: string;
 };
 
-export type RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody = { [key: string]: unknown };
-
-export type RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody = { [key: string]: unknown };
-
 export type RealtimeTicksApiV1MarketDataRealtimeTicksGetParams = {
 code: string;
 /**
@@ -143,21 +174,6 @@ code: string;
  * @maximum 1000
  */
 limit?: number;
-};
-
-export type GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams = {
-/**
- * 来源列表，逗号分隔（factor,strategy,portfolio,risk,backtest,monitor）
- */
-sources?: string;
-/**
- * 时间范围 1M/3M/6M/1Y/3Y/ALL
- */
-time_range?: string;
-/**
- * K线类型
- */
-kline_type?: string;
 };
 
 export type FetchTieredKlineApiV1MarketDataKlineFetchTieredPostBody = { [key: string]: unknown };

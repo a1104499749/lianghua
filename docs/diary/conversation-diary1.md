@@ -1952,3 +1952,54 @@ strategy               5        5  ✅
 2. P1-6 迁移：广播器 Protocol 从 infrastructure 层移至 shared/domain 层。`domains/alert/notifier.py` 保留 `SignalBroadcaster` / `EventBroadcaster` 别名以维持 `__init__.py` 导出兼容。
 3. `RealtimeMarketDataRepository` Protocol 中的 `save_ticks_batch` / `save_order_books_batch` 从 ABC 默认实现改为 Protocol 方法声明，`InMemoryRealtimeMarketDataRepository` 新增逐条 append 实现。
 4. `applications/market_data/realtime_subscription.py` 中的 `IPositionReader` 保留 I 前缀，因其为应用层内部端口（非领域仓储），与 P1-7 的领域仓储迁移无关。
+
+---
+
+### 第25条,2026-06-22-23:20:53: 按重构后续报告完成 market_data 路由拆分与 LWC 优化
+
+按照 docs/reports/refactor-followup-report-2026-06-22.md 完成后续优化，聚焦后端路由拆分、LWC 渲染优化、orval 迁移收尾与类型回归。
+
+**用户原始需求**:
+1. 解决预先存在的 I-前缀问题并固化规范（已在前期完成，本次验证）。
+2. 评估 git commit 548243b2 是否需要更新规则/技能（已确认无需新增）。
+3. 检查前端 TW5 K 线渲染逻辑与 API 调用是否最佳实践，识别 DDD 优化空间。
+4. 按照重构后续报告完成优化，确保代码优雅、无向后兼容妥协、符合 DDD 架构规范。
+
+**AI修改的函数**:
+1. [拆分: backend/presentation/api/v1/market_data.py] 按职责拆分为 market_data/__init__.py、kline.py、futu.py、realtime.py、prefetch.py；每个子路由自包含 /market-data 前缀，原单文件已删除。
+2. [修改: frontend/src/domains/market-data/engine/core/ChartCore.ts] 在 timeScale 中启用 enableConflation: true，优化大数据集缩放渲染性能。
+3. [修复: frontend/src/domains/market-data/hooks/useKLineQuery.ts] 修正 orval 生成模块的 import 路径（@shared/infrastructure → @infrastructure），并显式标注 select 回调参数类型。
+4. [修复: frontend/src/domains/market-data/components/KLineChartContainer.tsx] 修正 orval import 路径；为 realtime subscribe catch 参数显式标注 unknown 类型；修复 query.error.message 类型访问。
+5. [修复: frontend/src/domains/market-data/components/TimeShareSparkline.tsx] 修正 orval import 路径。
+6. [修复: frontend/src/domains/market-data/hooks/useTieredKLineFetch.ts] 修正 orval import 路径。
+7. [修改: frontend/src/domains/market-data/hooks/useViewportExpansion.ts] 实现 mergeKLineData 的 position 参数语义（prepend/append），消除未使用参数错误。
+8. [更新: .trae/rules/03-api-contract.md] 在 API 严禁清单中新增“market-data 领域内手写 REST 封装（必须使用 orval 生成）”。
+9. [更新: .trae/skills/consistency-check/scripts/check.py] 将后端路由扫描从 glob("*.py") 改为 rglob("*.py")，支持子路由包的 API 路径一致性校验。
+
+**修改后的结果总结**:
+1. 后端 market_data 路由按 K线/futu/实时/预取 四个职责拆分，单文件行数从 587 行降至每个子文件 < 200 行，DDD presentation 层职责更清晰。
+2. LWC v5.2（已安装）启用 enableConflation，在分钟线多年数据缩放场景下提升渲染性能。
+3. 前端 orval 迁移的 import 路径错误全部修正，tsc --noEmit 零错误通过；useViewportExpansion 的 position 参数语义落地。
+4. 架构合规：arch-audit 12/12 通过；consistency-check C_api_paths 从 INCONSISTENT 修复为 OK（backend_routes=78, frontend_routes=78, 无孤儿端点）；openapi-sync 无阻塞问题。
+5. 后端测试 216 passed/22 skipped；前端 vitest 18 passed。
+
+**修改了哪些文件**:
+1. backend/presentation/api/v1/market_data/__init__.py（新增）
+2. backend/presentation/api/v1/market_data/kline.py（新增）
+3. backend/presentation/api/v1/market_data/futu.py（新增）
+4. backend/presentation/api/v1/market_data/realtime.py（新增）
+5. backend/presentation/api/v1/market_data/prefetch.py（新增）
+6. backend/presentation/api/v1/market_data.py（删除）
+7. frontend/src/domains/market-data/engine/core/ChartCore.ts
+8. frontend/src/domains/market-data/hooks/useKLineQuery.ts
+9. frontend/src/domains/market-data/components/KLineChartContainer.tsx
+10. frontend/src/domains/market-data/components/TimeShareSparkline.tsx
+11. frontend/src/domains/market-data/hooks/useTieredKLineFetch.ts
+12. frontend/src/domains/market-data/hooks/useViewportExpansion.ts
+13. .trae/rules/03-api-contract.md
+14. .trae/skills/consistency-check/scripts/check.py
+
+**备注**:
+1. consistency-check 的 A_enum（KLineType/AdjustType/AnomalyType）和 B_error_codes 仍为历史 WARN/SKIP，非本次引入，后续可单独治理。
+2. openapi-sync 的 20 个未引用 hook 为历史保留项，报告已说明按优先级逐步迁移。
+3. 子路由均显式声明 prefix="/market-data"，使每个文件自描述完整路径，同时让 consistency-check 无需解析 include_router 嵌套即可正确提取路径。

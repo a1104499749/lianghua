@@ -5,18 +5,9 @@
  */
 import { useEffect, useState } from 'react';
 import { wsService, type WsMessage } from '@shared/services/wsService';
+import type { RealtimeTick } from '../types';
 
-export interface RealtimeTick {
-  code: string;
-  price: number;
-  volume: number;
-  turnover: number;
-  timestamp_ms: number;
-  open_price: number;
-  high_price: number;
-  low_price: number;
-  prev_close: number;
-}
+export type { RealtimeTick };
 
 export function useRealtimeQuote(codes: string[]) {
   const [quotes, setQuotes] = useState<Record<string, RealtimeTick>>({});

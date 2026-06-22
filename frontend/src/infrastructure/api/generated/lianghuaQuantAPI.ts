@@ -66,9 +66,9 @@ import type {
   ListTradesApiV1PortfolioTradesGetParams,
   MultiStrategyApiV1BacktestMultiPostBody,
   NameFactorApiV1FactorNamePostBody,
-  RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody,
+  RealtimeSubscribeBody,
   RealtimeTicksApiV1MarketDataRealtimeTicksGetParams,
-  RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody,
+  RealtimeUnsubscribeBody,
   RunBacktestApiV1BacktestRunPostBody,
   SaveKlineApiV1MarketDataKlineSavePostBody,
   ScanSignalsApiV1SignalScanPostBody,
@@ -91,7 +91,7 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
  * 获取 K 线：优先读 SQLite 缓存，缓存缺失时自动从 futu-api 拉取并缓存
 
 v3.4 关键变更：
-- **统一拉线**（UnifiedKLineService）：覆盖 13 个周期（K_DAY/K_WEEK/.../K_1M...K_120M）
+- **统一拉线**（UnifiedKLineService）：覆盖 13 个周期
 - time_key 标准化（ISO8601 + UTC）
 - 冲突检测（time_key 格式、时序、因子-周期适配）
 - **K线/score 与因子计算解耦**：此接口不调任何 factor 域代码
@@ -187,13 +187,6 @@ export function useGetKlineApiV1MarketDataKlineGet<TData = Awaited<ReturnType<ty
 
 /**
  * 统一拉线 v3.4：股票切换 + 周期切换的统一入口
-
-设计目标：
-- 任意 code × 任意 13 周期 = 同一接口
-- 返回标准化 time_key（ISO8601 + UTC）
-- 返回该周期支持的因子列表（supported_factors）
-- 返回冲突报告（conflict）
-- 与因子计算解耦：factors 参数只用于冲突检测，不在此计算
  * @summary 统一拉线（v3.4：13 周期 + 校验 + 冲突检测 + 因子-周期映射）
  */
 export const getKlineUnifiedApiV1MarketDataKlineUnifiedGet = (
@@ -526,15 +519,104 @@ export function useKlineWithFactorsApiV1MarketDataKlineWithFactorsGet<TData = Aw
 
 
 /**
- * 主动从 futu-api 拉取 K 线并写入本地缓存。
+ * BFF 聚合 6 个领域的 K 线 markers
+ * @summary K 线 markers BFF 聚合查询
+ */
+export const getKlineMarkersApiV1MarketDataKlineCodeMarkersGet = (
+    code: string,
+    params?: GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/kline/${code}/markers`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
 
-Body:
-    code: 股票代码（如 SZ.000725）
-    kline_type: K_DAY / K_WEEK / K_MON / K_QUARTER / K_YEAR / K_1M / K_3M / K_5M / K_10M / K_15M / K_30M / K_60M / K_120M
-    start: 开始日期 YYYY-MM-DD（可选）
-    end: 结束日期 YYYY-MM-DD（可选）
-    adjust: 复权类型 NONE/QFQ/HFQ（默认 QFQ）
-    count: 最大返回数量（默认 1000）
+export const getGetKlineMarkersApiV1MarketDataKlineCodeMarkersGetQueryKey = (code: string,
+    params?: GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams,) => {
+    return [`/api/v1/market-data/kline/${code}/markers`, ...(params ? [params]: [])] as const;
+    }
+
+    
+export const getGetKlineMarkersApiV1MarketDataKlineCodeMarkersGetQueryOptions = <TData = Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError = HTTPValidationError>(code: string,
+    params?: GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetKlineMarkersApiV1MarketDataKlineCodeMarkersGetQueryKey(code,params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>> = ({ signal }) => getKlineMarkersApiV1MarketDataKlineCodeMarkersGet(code,params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(code), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetQueryResult = NonNullable<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>>
+export type GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetQueryError = HTTPValidationError
+
+
+export function useGetKlineMarkersApiV1MarketDataKlineCodeMarkersGet<TData = Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError = HTTPValidationError>(
+ code: string,
+    params: undefined |  GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>,
+          TError,
+          Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetKlineMarkersApiV1MarketDataKlineCodeMarkersGet<TData = Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError = HTTPValidationError>(
+ code: string,
+    params?: GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>,
+          TError,
+          Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetKlineMarkersApiV1MarketDataKlineCodeMarkersGet<TData = Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError = HTTPValidationError>(
+ code: string,
+    params?: GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary K 线 markers BFF 聚合查询
+ */
+
+export function useGetKlineMarkersApiV1MarketDataKlineCodeMarkersGet<TData = Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError = HTTPValidationError>(
+ code: string,
+    params?: GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetKlineMarkersApiV1MarketDataKlineCodeMarkersGetQueryOptions(code,params,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 主动从 futu-api 拉取 K 线并写入本地缓存。
  * @summary 从 futu-api 拉取 K 线并缓存
  */
 export const fetchKlineApiV1MarketDataKlineFetchPost = (
@@ -960,16 +1042,6 @@ export function useFutuStatusApiV1MarketDataFutuStatusGet<TData = Awaited<Return
 
 /**
  * 查询 futu 历史 K 线额度
-
-RFC-0002: 此端点用于调试 + 监控 — 让前端能可视化额度，避免"误判不足"。
-
-Returns:
-    {
-        "remain": 89,      # 剩余额度
-        "used": 11,         # 已使用
-        "checked_at": 1234.5,  # 内部单调时钟
-        "is_fresh": true    # 60s 内是否新鲜
-    }
  * @summary futu 历史 K 线额度（v3.7 RFC-0002）
  */
 export const futuQuotaApiV1MarketDataFutuQuotaGet = (
@@ -1062,7 +1134,7 @@ export function useFutuQuotaApiV1MarketDataFutuQuotaGet<TData = Awaited<ReturnTy
  * @summary 订阅实时行情
  */
 export const realtimeSubscribeApiV1MarketDataRealtimeSubscribePost = (
-    realtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody: RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody,
+    realtimeSubscribeBody: RealtimeSubscribeBody,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
@@ -1070,7 +1142,7 @@ export const realtimeSubscribeApiV1MarketDataRealtimeSubscribePost = (
       return customInstance<unknown>(
       {url: `/api/v1/market-data/realtime/subscribe`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: realtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody, signal
+      data: realtimeSubscribeBody, signal
     },
       options);
     }
@@ -1078,8 +1150,8 @@ export const realtimeSubscribeApiV1MarketDataRealtimeSubscribePost = (
 
 
 export const getRealtimeSubscribeApiV1MarketDataRealtimeSubscribePostMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>, TError,{data: RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>, TError,{data: RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>, TError,{data: RealtimeSubscribeBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>, TError,{data: RealtimeSubscribeBody}, TContext> => {
 
 const mutationKey = ['realtimeSubscribeApiV1MarketDataRealtimeSubscribePost'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -1091,7 +1163,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>, {data: RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>, {data: RealtimeSubscribeBody}> = (props) => {
           const {data} = props ?? {};
 
           return  realtimeSubscribeApiV1MarketDataRealtimeSubscribePost(data,requestOptions)
@@ -1103,18 +1175,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostMutationResult = NonNullable<Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>>
-    export type RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostMutationBody = RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody
+    export type RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostMutationBody = RealtimeSubscribeBody
     export type RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostMutationError = HTTPValidationError
 
     /**
  * @summary 订阅实时行情
  */
 export const useRealtimeSubscribeApiV1MarketDataRealtimeSubscribePost = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>, TError,{data: RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>, TError,{data: RealtimeSubscribeBody}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof realtimeSubscribeApiV1MarketDataRealtimeSubscribePost>>,
         TError,
-        {data: RealtimeSubscribeApiV1MarketDataRealtimeSubscribePostBody},
+        {data: RealtimeSubscribeBody},
         TContext
       > => {
 
@@ -1127,7 +1199,7 @@ export const useRealtimeSubscribeApiV1MarketDataRealtimeSubscribePost = <TError 
  * @summary 取消实时行情订阅
  */
 export const realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost = (
-    realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody: RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody,
+    realtimeUnsubscribeBody: RealtimeUnsubscribeBody,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
@@ -1135,7 +1207,7 @@ export const realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost = (
       return customInstance<unknown>(
       {url: `/api/v1/market-data/realtime/unsubscribe`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody, signal
+      data: realtimeUnsubscribeBody, signal
     },
       options);
     }
@@ -1143,8 +1215,8 @@ export const realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost = (
 
 
 export const getRealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>, TError,{data: RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>, TError,{data: RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>, TError,{data: RealtimeUnsubscribeBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>, TError,{data: RealtimeUnsubscribeBody}, TContext> => {
 
 const mutationKey = ['realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -1156,7 +1228,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>, {data: RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>, {data: RealtimeUnsubscribeBody}> = (props) => {
           const {data} = props ?? {};
 
           return  realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost(data,requestOptions)
@@ -1168,18 +1240,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostMutationResult = NonNullable<Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>>
-    export type RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostMutationBody = RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody
+    export type RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostMutationBody = RealtimeUnsubscribeBody
     export type RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostMutationError = HTTPValidationError
 
     /**
  * @summary 取消实时行情订阅
  */
 export const useRealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>, TError,{data: RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>, TError,{data: RealtimeUnsubscribeBody}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost>>,
         TError,
-        {data: RealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePostBody},
+        {data: RealtimeUnsubscribeBody},
         TContext
       > => {
 
@@ -1190,13 +1262,6 @@ export const useRealtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost = <TEr
     
 /**
  * 查询富途实时订阅状态
-
-返回：
-- connected: 是否已连接 OpenD
-- total_used: 已用订阅额度（所有连接）
-- remain: 剩余额度
-- own_used: 当前连接已用额度
-- subscriptions: {subtype: [code, ...]}
  * @summary 查询实时订阅状态（额度 + 列表）
  */
 export const realtimeSubscriptionStatusApiV1MarketDataRealtimeSubscriptionGet = (
@@ -1623,116 +1688,9 @@ export const useRealtimeAutoSubscribePortfolioApiV1MarketDataRealtimeAutoSubscri
     }
     
 /**
- * BFF 聚合 6 个领域的 K 线 markers
-
-依据 docs/ui/10_渲染架构设计_SmartWorkspace_v3.md §6.2 + §8.1
-依据 docs/API架构升级/前端DDD架构与各领域设计-v2.md §4.4 方案 A
-
-前端通过单一 HTTP 请求获取所有 markers，不跨领域 import。
- * @summary K 线 markers BFF 聚合查询
- */
-export const getKlineMarkersApiV1MarketDataKlineCodeMarkersGet = (
-    code: string,
-    params?: GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<unknown>(
-      {url: `/api/v1/market-data/kline/${code}/markers`, method: 'GET',
-        params, signal
-    },
-      options);
-    }
-  
-
-export const getGetKlineMarkersApiV1MarketDataKlineCodeMarkersGetQueryKey = (code: string,
-    params?: GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams,) => {
-    return [`/api/v1/market-data/kline/${code}/markers`, ...(params ? [params]: [])] as const;
-    }
-
-    
-export const getGetKlineMarkersApiV1MarketDataKlineCodeMarkersGetQueryOptions = <TData = Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError = HTTPValidationError>(code: string,
-    params?: GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetKlineMarkersApiV1MarketDataKlineCodeMarkersGetQueryKey(code,params);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>> = ({ signal }) => getKlineMarkersApiV1MarketDataKlineCodeMarkersGet(code,params, requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: !!(code), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
-}
-
-export type GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetQueryResult = NonNullable<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>>
-export type GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetQueryError = HTTPValidationError
-
-
-export function useGetKlineMarkersApiV1MarketDataKlineCodeMarkersGet<TData = Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError = HTTPValidationError>(
- code: string,
-    params: undefined |  GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>,
-          TError,
-          Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-export function useGetKlineMarkersApiV1MarketDataKlineCodeMarkersGet<TData = Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError = HTTPValidationError>(
- code: string,
-    params?: GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>,
-          TError,
-          Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-export function useGetKlineMarkersApiV1MarketDataKlineCodeMarkersGet<TData = Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError = HTTPValidationError>(
- code: string,
-    params?: GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-/**
- * @summary K 线 markers BFF 聚合查询
- */
-
-export function useGetKlineMarkersApiV1MarketDataKlineCodeMarkersGet<TData = Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError = HTTPValidationError>(
- code: string,
-    params?: GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKlineMarkersApiV1MarketDataKlineCodeMarkersGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
-
-  const queryOptions = getGetKlineMarkersApiV1MarketDataKlineCodeMarkersGetQueryOptions(code,params,options)
-
-  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-/**
  * 分层拉取 K 线：
 1. 立即同步拉取日线数据并返回；
 2. 后台按年度分段拉取目标分钟周期数据并写入缓存。
-
-Body:
-    code: 股票代码
-    target_kline_type: 目标分钟周期（默认 K_1M）
-    adjust: 复权类型（默认 QFQ）
  * @summary 分层异步预取 K 线（日线立即返回 + 分钟后台拉取）
  */
 export const fetchTieredKlineApiV1MarketDataKlineFetchTieredPost = (

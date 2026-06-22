@@ -23,6 +23,12 @@ import {
 import { toLwcTime } from '../../utils/toLwcTime';
 
 /**
+ * 内部使用的 marker，附加 providerId 用于排序和点击溯源。
+ * LWC 会忽略不认识的字段，因此 _providerId 不会影响渲染。
+ */
+type InternalSeriesMarker = SeriesMarker<Time> & { _providerId?: string };
+
+/**
  * Marker Provider 接口 — 每个领域实现一个
  */
 export interface MarkerProvider {
@@ -102,9 +108,13 @@ export class MarkerManager {
   /** 全量合并 + 排序 + setMarkers */
   private refresh(): void {
     if (!this.markersPrimitive) return;
-    const all: SeriesMarker<Time>[] = [];
+    const all: InternalSeriesMarker[] = [];
     for (const provider of this.providers.values()) {
-      all.push(...provider.getMarkers());
+      const markers = provider.getMarkers();
+      for (const m of markers) {
+        // 浅拷贝并附加 providerId，避免污染 provider 内部缓存
+        all.push({ ...m, _providerId: provider.id });
+      }
     }
     // 按 time 升序，同 time 按 priority 升序
     all.sort((a, b) => {
@@ -118,11 +128,9 @@ export class MarkerManager {
     this.markersPrimitive.setMarkers(all);
   }
 
-  private findProviderByMarker(_marker: SeriesMarker<Time>): MarkerProvider | undefined {
-    // 简化实现：实际场景需 provider 自带 ID 标记
-    // 当前实现按注册顺序返回第一个（足够用于排序）
-    for (const p of this.providers.values()) return p;
-    return undefined;
+  private findProviderByMarker(marker: InternalSeriesMarker): MarkerProvider | undefined {
+    if (!marker._providerId) return undefined;
+    return this.providers.get(marker._providerId);
   }
 
   detach(): void {

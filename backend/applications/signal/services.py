@@ -16,10 +16,10 @@ from domains.factor.scoring import FactorScoringService, FactorScore, FactorScor
 from domains.factor.correlation import FactorCorrelationAnalyzer
 from domains.strategy.signal_combination import (
     BUILTIN_TEMPLATES,
-    ISignalRuleRepository,
     SignalCombinationEngine,
     SignalResult,
     SignalRule,
+    SignalRuleRepository,
 )
 
 logger = logging.getLogger(__name__)
@@ -34,7 +34,7 @@ class SignalApplicationService:
         scoring_service: Optional[FactorScoringService] = None,
         signal_engine: Optional[SignalCombinationEngine] = None,
         correlation_analyzer: Optional[FactorCorrelationAnalyzer] = None,
-        signal_rule_repo: Optional[ISignalRuleRepository] = None,
+        signal_rule_repo: Optional[SignalRuleRepository] = None,
         signal_log_repo: Any = None,
         market_data_repo: Any = None,
     ):

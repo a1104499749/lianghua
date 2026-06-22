@@ -1,11 +1,11 @@
 ---
 name: arch-audit
-description: 扫描项目代码与文档，验证 11 条架构硬约束（无 Flask / 无微服务 / 8 contexts / 8 域镜像 / 风险独立 / Portfolio 独立 / Pydantic v2 / orval 唯一来源 / 不写兼容层 / CI 锁 Python 3.13 / 严格 TS strict）。扫描结果含违规位置、影响范围、修复建议。
+description: 扫描项目代码与文档，验证 12 条架构硬约束（无 Flask / 无微服务 / 8 contexts / 8 域镜像 / 风险独立 / Portfolio 独立 / Pydantic v2 / orval 唯一来源 / 不写兼容层 / CI 锁 Python 3.13 / 严格 TS strict / 领域接口 Protocol 无 I 前缀）。扫描结果含违规位置、影响范围、修复建议。
 ---
 
 # 架构合规审计 (arch-audit)
 
-**目的**：每次大改动后自动验证 12 条硬约束。**早发现、早修复**，避免架构退化。
+**目的**：每次大改动后自动验证 12 条架构硬约束。**早发现、早修复**，避免架构退化。
 
 ## 何时触发
 
@@ -14,7 +14,7 @@ description: 扫描项目代码与文档，验证 11 条架构硬约束（无 Fl
 - 准备合并到 main 之前的最后一道关卡
 - `@scene#18:"Skill 开发"` 主动调用
 
-## 11 条硬约束（来源：`docs/后端DDD重构迁移计划-v2.md` + `docs/前端DDD架构与各领域设计-v1.md`）
+## 12 条硬约束（来源：`docs/后端DDD重构迁移计划-v2.md` + `docs/前端DDD架构与各领域设计-v1.md`）
 
 | # | 约束 | 检测方式 |
 |---|---|---|
@@ -53,7 +53,7 @@ python .trae/skills/arch-audit/scripts/scan.py
 ✅ 4. risk 独立                      (domains/risk/ 存在)
 ...
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-PASS: 9/11  FAIL: 2/11
+PASS: 10/12  FAIL: 2/12
 ```
 
 退出码：**0 = 全 PASS**，**1 = 有 FAIL**（CI 可直接 gate）。
@@ -83,4 +83,4 @@ arch:audit:
 
 ## 进化
 
-约束列表可调整，但**改 11 条必须同步改 `docs/后端DDD重构迁移计划-v2.md` §0**。任何对约束的变更触发"规则进化"meta-rule（见 `.trae/rules/07-rule-evolution.md`）。
+约束列表可调整，但**改 12 条必须同步改 `docs/后端DDD重构迁移计划-v2.md` §0**。任何对约束的变更触发"规则进化"meta-rule（见 `.trae/rules/07-rule-evolution.md`）。

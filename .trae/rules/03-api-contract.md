@@ -101,3 +101,4 @@ grep -rn "@router\." backend/presentation/api/v1/
 - ❌ 错误响应省略 `data` 字段
 - ❌ 改错误码不同步 4 处文件
 - ❌ orval 输出位置改到 `src/api/generated.ts`（应在 `src/infrastructure/api/generated/`）
+- ❌ market-data 领域内手写 REST 封装（必须使用 orval 生成）

@@ -43,6 +43,7 @@ export class ChartCore {
         borderColor: options.gridColor,
         timeVisible: true,
         secondsVisible: false,
+        enableConflation: true,
       },
       width: options.width ?? container.clientWidth,
       height: options.height,

@@ -35,6 +35,19 @@ function extractTimeKey(point: KLineDataPoint): string | number {
   return point.time_key;
 }
 
+/**
+ * 将 time_key 统一转换为 UTC 时间戳（毫秒）。
+ * - 数字：视为秒级 Unix timestamp，乘以 1000
+ * - 字符串：尝试解析为 ISO 8601 或 "YYYY-MM-DD"
+ */
+function timeKeyToMs(timeKey: string | number): number {
+  if (typeof timeKey === 'number') return timeKey * 1000;
+  const parsed = Date.parse(timeKey);
+  if (!Number.isNaN(parsed)) return parsed;
+  // 兜底：按天解析 "YYYY-MM-DD"
+  return Date.parse(`${timeKey}T00:00:00Z`);
+}
+
 function getDataTimeRange(data: KLineDataPoint[]): {
   first: string | number | null;
   last: string | number | null;
@@ -245,13 +258,13 @@ export function mergeKLineData(
 
   if (uniqueAdditions.length === 0) return existing;
 
-  if (position === 'prepend') {
-    return [...uniqueAdditions, ...existing].sort((a, b) =>
-      String(toKey(a.time_key)).localeCompare(String(toKey(b.time_key))),
-    );
-  }
-  return [...existing, ...uniqueAdditions].sort((a, b) =>
-    String(toKey(a.time_key)).localeCompare(String(toKey(b.time_key))),
+  const merged =
+    position === 'prepend'
+      ? [...uniqueAdditions, ...existing]
+      : [...existing, ...uniqueAdditions];
+
+  return merged.sort(
+    (a, b) => timeKeyToMs(a.time_key) - timeKeyToMs(b.time_key),
   );
 }
 

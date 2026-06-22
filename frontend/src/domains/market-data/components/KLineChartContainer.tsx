@@ -24,16 +24,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { KLineChartEngine } from '../engine/KLineChartEngine';
 import type { CrosshairUpdate, OverlayLine, TradeMarker } from '../engine/types';
 import type { MarkerProvider } from '../engine/core';
+import {
+  getKlineApiV1MarketDataKlineGet,
+  realtimeSubscribeApiV1MarketDataRealtimeSubscribePost,
+  realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost,
+} from '@infrastructure/api/generated/lianghuaQuantAPI';
 import { useKLineQuery } from '../hooks/useKLineQuery';
 import { useRealtimeQuote } from '../hooks/useRealtimeQuote';
 import {
   mergeKLineData,
   useViewportExpansion,
 } from '../hooks/useViewportExpansion';
-import { mergeRealtimeTick } from '../utils/mergeRealtimeTick';
+import { realtimeTickAggregator } from '../services';
 import { MarketRegistry } from '../markets/MarketRegistry';
-import { klineApi } from '../services/klineApi';
-import type { ChartTypeVariant, KLineDataPoint } from '../types';
+import type { ChartTypeVariant, KLineDataPoint, KLineResponse } from '../types';
 import type { KLinePeriod } from '../types/KLinePeriod';
 import type { LoadConfig } from '../config/loadStrategy';
 
@@ -165,13 +169,13 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   const handleLoadEarlier = useCallback(
     async (anchorTime: string | number) => {
       try {
-        const resp = await klineApi.getKLine({
+        const resp = (await getKlineApiV1MarketDataKlineGet({
           code,
           kline_type: period,
           adjust,
           end: String(anchorTime),
           count: loadConfig?.expandSize ?? 500,
-        });
+        })) as KLineResponse;
         const rows = resp.rows;
         if (rows.length === 0) return null;
         setMergedData((prev) => mergeKLineData(prev, rows, 'prepend'));
@@ -189,13 +193,13 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   const handleLoadLater = useCallback(
     async (anchorTime: string | number) => {
       try {
-        const resp = await klineApi.getKLine({
+        const resp = (await getKlineApiV1MarketDataKlineGet({
           code,
           kline_type: period,
           adjust,
           start: String(anchorTime),
           count: loadConfig?.expandSize ?? 500,
-        });
+        })) as KLineResponse;
         const rows = resp.rows;
         if (rows.length === 0) return null;
         setMergedData((prev) => mergeKLineData(prev, rows, 'append'));
@@ -240,7 +244,10 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   const quotes = useRealtimeQuote([code]);
   useEffect(() => {
     let cancelled = false;
-    klineApi.realtimeSubscribe(code, ['QUOTE']).catch((e) => {
+    realtimeSubscribeApiV1MarketDataRealtimeSubscribePost({
+      code,
+      subtypes: ['QUOTE'],
+    }).catch((e: unknown) => {
       if (!cancelled) {
         // eslint-disable-next-line no-console
         console.warn('[KLineChartContainer] realtime subscribe failed:', e);
@@ -248,7 +255,10 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
     });
     return () => {
       cancelled = true;
-      klineApi.realtimeUnsubscribe(code, ['QUOTE']).catch(() => {
+      realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost({
+        code,
+        subtypes: ['QUOTE'],
+      }).catch(() => {
         // 取消订阅失败可忽略
       });
     };
@@ -259,7 +269,7 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
     const tick = quotes[code];
     const lastBar = data[data.length - 1];
     if (!tick || !lastBar) return undefined;
-    return mergeRealtimeTick(lastBar, tick);
+    return realtimeTickAggregator.merge(lastBar, tick);
   }, [quotes, data, code]);
 
   if (query.isLoading && mergedData.length === 0) {
@@ -277,7 +287,7 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
         style={{ height }}
       >
         <AlertCircle className="h-4 w-4" />
-        <span>K线加载失败：{query.error?.message ?? '未知错误'}</span>
+        <span>K线加载失败：{(query.error as Error | null)?.message ?? '未知错误'}</span>
       </div>
     );
   }

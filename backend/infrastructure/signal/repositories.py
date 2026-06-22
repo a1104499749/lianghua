@@ -11,17 +11,17 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from domains.strategy.signal_combination import (
+    BUILTIN_TEMPLATES,
     FactorCondition,
-    ISignalRuleRepository,
     SignalDirection,
     SignalResult,
     SignalRule,
+    SignalRuleRepository,
     SignalTemplate,
-    BUILTIN_TEMPLATES,
 )
 
 
-class SQLiteSignalRuleRepository(ISignalRuleRepository):
+class SQLiteSignalRuleRepository(SignalRuleRepository):
     """SQLite 信号规则仓储"""
 
     def __init__(self, db_path: str = "data/signals.db"):
