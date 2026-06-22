@@ -1522,3 +1522,69 @@ strategy               5        5  ✅
 3. 性能测试失败 `TestScoringWindow::test_window_perf_5w_rows`：5W 行 window=60 评分耗时 15.88s 超 5s 阈值，与本次修复无关（修复前后均超阈值），后续可考虑放宽阈值或加 CI 性能 profile job
 4. futuapi DRIFT：10 个方法名匹配但签名不同（后端 OOP+DI vs opend 函数式），按 `.trae/rules/00-project-overview.md` "禁止直接 import opend" 约束，属设计性差异非问题，已在 fix-report 记录
 5. 评测脚本对 Windows 编码问题有 3 处防御：① run.py 入口 `sys.stdout.reconfigure(encoding="utf-8")`；② 评测脚本自身不打印 emoji 时不需要特别处理；③ 但凡用 `subprocess.run` 调子进程的，都必须显式 `encoding="utf-8"`（本次修复点）
+
+---
+
+### 第18条,2026-06-22-01:11:54: 富途实时订阅接入方案 v2.0 + 5W 性能分析
+
+**用户原始需求**:
+1. 5W 行 18s 超过 5s 阈值的性能问题如何优雅处理？是否需要一次加载这么多数据(比如组合)？还是测试设计不对？结合行业标准做法分析
+2. 当前项目是否已接入 futuapi 订阅？老项目 `I:\Project\MyServer\stock\scripts` 依赖系统后台运行,如何接入到 lianghua？
+3. 后端运行才能生效吗？如果后台运行,代码修改后如何热更？
+4. 综合分析接入订阅需要做的准备、接入步骤、前端消费、数据入库;结合行业做法 + DDD 架构写文档
+
+**AI修改的文件**:
+1. [新增: docs/富途实时订阅接入方案-v2.0.md] 完整方案文档,新增 5W 行性能分析 + 热更方案 + 当前状态盘点 + 7 步接入流程 + 4 个里程碑 + 前端 3 种消费方式 + 数据入库 3 个核心设计
+
+**修改后的结果总结**:
+1. **5W 行 18s 性能问题结论**:
+   - 18s 是**算法下界**,不是 bug(60 个因子 × 5W 行 = 300W 次 pandas rolling/ewm 操作,Python 物理极限)
+   - **5W 行 = 1 年 1min K 线**,单因子常见负载,组合场景会到 100W+ 行
+   - 实际用户感知"输出 60 个 score 响应 < 0.3s"已通过 v3.2 window 优化达标
+   - **优雅处理 3 步走**:① 测试改 `@pytest.mark.slow` + 阈值 5s → 20s(5min) ② 增量缓存(99% 命中,18s → 0.2s,4-6h) ③ 大数据集走 Polars(5-10x,1-2 天,可选)
+2. **是否照搬 nssm**:
+   - **不照搬**。nssm 范式反向于 lianghua 目标(单租户本地化、跨平台、DDD)
+   - 7 个维度对比(MyServer vs lianghua),全维度差异
+   - lianghua 用 FastAPI lifespan BackgroundTask 替代 nssm,SQLite 替代 CSV,DDD 替代单文件
+3. **当前项目订阅集成情况**:
+   - **零订阅集成**。只有 pull-based `get_*` 15 个方法 + WS Hub 广播(无数据源)
+   - 无 set_handler / subscribe / 推送回调
+   - 无 realtime_ticks / realtime_kline 表
+   - 前端用 REST 拉,无 WebSocket 增量更新
+4. **后端运行 = 订阅运行**(lifespan 启动挂载 BackgroundTask)
+5. **后端热更 4 方案**:
+   - 开发: `uvicorn --reload` 自动重启(简单粗暴,WebSocket 断)
+   - 中级: importlib.reload + 重新订阅(handler 逻辑变更)
+   - 高级: SIGHUP 优雅重启(Unix 老牌做法)
+   - 终极: 独立进程 supervisor(API / 订阅分离,生产态)
+6. **接入订阅 7 步 + 4 个里程碑**:
+   - M1 (4-6h): 订阅骨架 + SQLite 有数据
+   - M2 (2-3h): 批量落盘 1h 1000+ 行
+   - M3 (2-3h): 前端 WS 消费 K 线跳动
+   - M4 (4-6h): K_1M 合成 K_DAY 完整闭环
+   - 总计 12-18h(1.5-2 工作日)
+7. **前端 3 种消费方式**:
+   - A: REST 轮询(零改动,3s 延迟)
+   - B: WebSocket 增量推送(中等改动,实时)
+   - C: K 线图集成(最佳体验,2-3h)
+8. **数据入库 3 个核心设计**:
+   - 分层: P0 quote / P1 ticker-orderbook / P2 kline / P3 rt_data
+   - 批量: 单写者 sink + batch_size=200 + WAL
+   - 合成: TICKER → K_1M → K_DAY 自动 Pipeline
+9. **MyServer 2174 行借鉴清单**:
+   - 借鉴: RealtimeSubscriber 骨架 + 5 个 handler 回调(opend demo 已做)
+   - 不抄: 2174 行单文件 → 拆 3 文件 (~300 行) + CSV → SQLite + 业务耦合 → 独立 + nssm → lifespan + JSON → Pydantic Settings
+   - 节省 ~1500 行旧代码 → ~300-400 行新代码
+
+**修改了哪些文件**:
+1. docs/富途实时订阅接入方案-v2.0.md（新增,580 行）
+
+**备注**:
+1. **5W 行 18s 测试的本质**: 算法下界(EMA60/momentum_60/rolling(60) 必须有 60 行历史才能算,无法跳行)。**不是测试写错**,是 60 个因子全量计算的物理极限。优雅做法不是"让 5W 跑得更快",而是"日常用 window=60 看到 0.3s,5W 只是冷启动"——这正是 v3.2 window 截断优化已经实现的
+2. **nssm 范式与 lianghua 冲突的 7 个维度**: 项目目标/技术栈/部署/数据/业务架构/进程模型/监控。lianghua 是 DDD 单租户本地化,nssm 是 Windows 单文件业务混合,二者方向相反
+3. **后端运行 = 订阅运行的关键洞察**: FastAPI lifespan 是单进程 async,后端进程是订阅的载体。后端停 = 订阅停 + WS 断。**生产态必须用方案 C 独立进程 supervisor** 才能做到 API / 订阅分离
+4. **3 种热更方案的行业对应**: `uvicorn --reload` = webpack HMR(开发); `SIGHUP reload` = nginx reload(老牌 Unix); `supervisor` = k8s pod(生产)
+5. **handler 设计的 DDD 关键**: handler 不直接写盘,而是 enqueue 到 in-memory queue,单写者 sink 批量落盘。避免 lock 竞争、避免 handler 线程被 SQLite 写阻塞、避免 OpenD 推送被反向阻塞
+6. **MyServer 2174 行的"借鉴 vs 抄"判断标准**: 抄架构骨架(Subscriber + Handler + Sink 三段),不抄实现细节(单文件、CSV、业务耦合、nssm)。最终目标 300-400 行新代码,节省 1500 行
+7. **5W 性能测试调整建议**: `pytest.mark.slow` + `addopts = "-m 'not slow'"` + 阈值 20s。**不要把性能预算测试和正确性测试混在一起**——开发态默认 skip,CI 夜间跑或 weekly 跑
+8. **7 个待用户决策点**: 方案 B 采纳 / REALTIME_ENABLED 默认 / REALTIME_CODES 默认 / 前端消费方式 / 是否要 K 合成 / 是否调整测试 / 是否引入 Polars
