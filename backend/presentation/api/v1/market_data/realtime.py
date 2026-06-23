@@ -7,6 +7,7 @@ import logging
 
 from fastapi import APIRouter, Depends, Query
 
+from applications.market_data.realtime_subscription import RealtimeSubscriptionService
 from presentation.deps import get_realtime_subscription_service
 from presentation.schemas.market_data import RealtimeSubscribeBody, RealtimeUnsubscribeBody
 
@@ -20,7 +21,7 @@ router = APIRouter(prefix="/market-data", tags=["market_data_realtime"])
 @handle_api_exceptions
 async def realtime_subscribe(
     payload: RealtimeSubscribeBody,
-    svc = Depends(get_realtime_subscription_service),
+    svc: RealtimeSubscriptionService = Depends(get_realtime_subscription_service),
 ):
     """前端调用,订阅某只股票的实时行情"""
     if not payload.code:
@@ -35,7 +36,7 @@ async def realtime_subscribe(
 @handle_api_exceptions
 async def realtime_unsubscribe(
     payload: RealtimeUnsubscribeBody,
-    svc = Depends(get_realtime_subscription_service),
+    svc: RealtimeSubscriptionService = Depends(get_realtime_subscription_service),
 ):
     if not payload.code:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code")
@@ -48,7 +49,7 @@ async def realtime_unsubscribe(
 @router.get("/realtime/subscription", summary="查询实时订阅状态（额度 + 列表）")
 @handle_api_exceptions
 async def realtime_subscription_status(
-    svc = Depends(get_realtime_subscription_service),
+    svc: RealtimeSubscriptionService = Depends(get_realtime_subscription_service),
 ):
     """查询富途实时订阅状态"""
     if svc is None:
@@ -67,7 +68,7 @@ async def realtime_subscription_status(
 async def realtime_ticks(
     code: str = Query(...),
     limit: int = Query(100, ge=1, le=1000),
-    svc = Depends(get_realtime_subscription_service),
+    svc: RealtimeSubscriptionService = Depends(get_realtime_subscription_service),
 ):
     if svc is None:
         return api_error(ApiErrorCode.SERVICE_UNAVAILABLE, "实时订阅未启用")
@@ -80,7 +81,7 @@ async def realtime_ticks(
 async def realtime_kline(
     code: str,
     ktype: str,
-    svc = Depends(get_realtime_subscription_service),
+    svc: RealtimeSubscriptionService = Depends(get_realtime_subscription_service),
 ):
     """查询由实时 tick 聚合合成的最新一根 K 线（支持 K_1M / K_DAY）"""
     if svc is None:
@@ -95,7 +96,7 @@ async def realtime_kline(
 @handle_api_exceptions
 async def realtime_orderbook(
     code: str,
-    svc = Depends(get_realtime_subscription_service),
+    svc: RealtimeSubscriptionService = Depends(get_realtime_subscription_service),
 ):
     """查询由 ORDER_BOOK 推送合成的最新五档盘口数据"""
     if svc is None:
@@ -109,7 +110,7 @@ async def realtime_orderbook(
 @router.post("/realtime/auto-subscribe-portfolio", summary="自动订阅持仓股的 QUOTE + ORDER_BOOK")
 @handle_api_exceptions
 async def realtime_auto_subscribe_portfolio(
-    svc = Depends(get_realtime_subscription_service),
+    svc: RealtimeSubscriptionService = Depends(get_realtime_subscription_service),
 ):
     """从 portfolio 仓储读取当前持仓，为每只持仓股订阅 3 秒快照和五档盘口"""
     if svc is None:

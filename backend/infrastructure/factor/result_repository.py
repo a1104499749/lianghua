@@ -387,15 +387,25 @@ class SQLiteFactorResultRepository:
         done = set(self.list_computed_factors(code, kline_type))
         return {name: name in done for name in factor_names}
 
-    def clear(self, code: Optional[str] = None) -> int:
-        """清空结果（测试用）。走写锁 + 持久连接。"""
+    def clear(
+        self, code: Optional[str] = None, kline_type: Optional[str] = None
+    ) -> int:
+        """清空结果（测试 / 管理用）。走写锁 + 持久连接。"""
+        conditions: list[str] = []
+        params: list = []
+        if code is not None:
+            conditions.append("code=?")
+            params.append(code)
+        if kline_type is not None:
+            conditions.append("kline_type=?")
+            params.append(kline_type)
+
+        sql = "DELETE FROM factor_results"
+        if conditions:
+            sql += " WHERE " + " AND ".join(conditions)
+
         with self._write_lock:
             conn = self._get_write_conn()
-            if code is None:
-                cur = conn.execute("DELETE FROM factor_results")
-            else:
-                cur = conn.execute(
-                    "DELETE FROM factor_results WHERE code=?", (code,)
-                )
+            cur = conn.execute(sql, params)
             conn.commit()
             return cur.rowcount

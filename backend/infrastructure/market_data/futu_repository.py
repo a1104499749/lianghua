@@ -252,6 +252,16 @@ class FutuMarketDataRepository:
             return 0
         return self._cache.save_kline(code, kline_type, df)
 
+    def clear_kline(
+        self,
+        code: Optional[str] = None,
+        kline_type: Optional[str] = None,
+    ) -> int:
+        """清空本地 SQLite K 线缓存（若无缓存仓储则返回 0）"""
+        if self._cache is None:
+            return 0
+        return self._cache.clear_kline(code=code, kline_type=kline_type)
+
     def list_codes(self) -> List[str]:
         """列出缓存中的所有股票代码"""
         if self._cache is None:
@@ -384,39 +394,53 @@ class FutuMarketDataRepository:
             return pd.DataFrame()
 
         # 统一列名：Futu API 原始字段 -> 项目标准字段
+        # 注意：price_spread 是盘口价差/最小变动单位，不是涨跌幅，不要映射到 change_rate
         column_map = {
             "open_price": "open",
             "high_price": "high",
             "low_price": "low",
             "prev_close_price": "prev_close",
-            "change_val": "change_value",
-            "change_value": "change_value",
-            "price_spread": "change_rate",
             "lastPrice": "last_price",
             "openPrice": "open",
             "highPrice": "high",
             "lowPrice": "low",
             "prevClosePrice": "prev_close",
-            "priceSpread": "change_rate",
-            "changeRate": "change_rate",
         }
         for raw, standard in column_map.items():
             if raw in df.columns and standard not in df.columns:
                 df[standard] = df[raw]
 
-        # change_rate 在 Futu API 中可能是小数（0.0523）或百分比（5.23 / 5.23%）
-        # 统一转换为百分比数字，便于前端直接显示
-        if "change_rate" in df.columns:
-            rate_raw = df["change_rate"].astype(str).str.replace("%", "", regex=False)
-            rate = pd.to_numeric(rate_raw, errors="coerce")
-            # 若绝对值 < 1 视为小数，乘以 100
-            df["change_rate"] = rate.where(rate.abs() >= 1, rate * 100)
-
         # 价格类统一转浮点，空字符串/异常值兜底为 0
-        numeric_cols = ["last_price", "open", "high", "low", "prev_close", "change_value"]
+        numeric_cols = ["last_price", "open", "high", "low", "prev_close"]
         for col in numeric_cols:
             if col in df.columns:
                 df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
+
+        # Futu 快照不直接提供 change_value/change_rate，需从 last_price / prev_close 推导
+        # 计算顺序：change_value -> change_rate，确保两者同时存在
+        if "change_value" not in df.columns:
+            df["change_value"] = df["last_price"] - df["prev_close"]
+        df["change_value"] = pd.to_numeric(df["change_value"], errors="coerce").fillna(0)
+
+        if "change_rate" not in df.columns:
+            df["change_rate"] = (
+                (df["change_value"] / df["prev_close"].replace(0, pd.NA)) * 100
+            ).fillna(0)
+        else:
+            # change_rate 归一化：Futu API 可能返回小数（0.0523）或百分比数字（5.23）或带 % 字符串
+            rate_raw = df["change_rate"].astype(str).str.replace("%", "", regex=False)
+            rate = pd.to_numeric(rate_raw, errors="coerce").fillna(0)
+            # 若绝对值 < 1 视为小数，乘以 100
+            df["change_rate"] = rate.where(rate.abs() >= 1, rate * 100)
+
+        # 兜底：若 change_rate 仍为 0 但 last/prev 有效，用 (last - prev) / prev 计算真实涨跌幅
+        need_recompute = (
+            (df["change_rate"] == 0) |
+            (df["change_rate"].abs() < 0.001)
+        ) & (df["last_price"] > 0) & (df["prev_close"] > 0)
+        if need_recompute.any():
+            computed = ((df["last_price"] - df["prev_close"]) / df["prev_close"] * 100).fillna(0)
+            df.loc[need_recompute, "change_rate"] = computed.loc[need_recompute]
 
         # 统一输出列
         result_cols = [

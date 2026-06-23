@@ -144,6 +144,10 @@ time_range?: string;
 kline_type?: string;
 };
 
+export type ClearKlineCacheApiV1MarketDataKlineClearPostBody = { [key: string]: unknown };
+
+export type RefetchKlineApiV1MarketDataKlineRefetchPostBody = { [key: string]: unknown };
+
 export type FetchKlineApiV1MarketDataKlineFetchPostBody = { [key: string]: unknown };
 
 export type GetSnapshotApiV1MarketDataSnapshotGetParams = {
@@ -221,6 +225,10 @@ end?: string;
  */
 limit?: number;
 };
+
+export type ClearFactorResultsApiV1FactorClearPostBody = { [key: string]: unknown };
+
+export type RecalcFactorsApiV1FactorRecalcPostBody = { [key: string]: unknown };
 
 export type GenerateSignalsApiV1StrategySignalsPostBody = { [key: string]: unknown };
 

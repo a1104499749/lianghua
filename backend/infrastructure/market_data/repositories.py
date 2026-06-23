@@ -7,11 +7,14 @@ v2.9（2026-06-22）：ABC → Protocol 迁移，移除显式继承（Protocol �
 """
 from __future__ import annotations
 
+import logging
 import sqlite3
 from pathlib import Path
 from typing import List, Optional
 
 import pandas as pd
+
+logger = logging.getLogger(__name__)
 
 from domains.market_data.entities import PrefetchStatus, TieredPrefetchTask
 
@@ -205,6 +208,21 @@ class InMemoryMarketDataRepository:
         self._kline[(code, kline_type)] = df.copy()
         return len(df)
 
+    def clear_kline(
+        self,
+        code: Optional[str] = None,
+        kline_type: Optional[str] = None,
+    ) -> int:
+        """内存版：清空 K 线缓存"""
+        keys_to_remove = [
+            k for k in self._kline.keys()
+            if (code is None or k[0] == code)
+            and (kline_type is None or k[1] == kline_type)
+        ]
+        for k in keys_to_remove:
+            del self._kline[k]
+        return len(keys_to_remove)
+
     def peek_kline_any_adjust(self, code: str, kline_type: str) -> bool:
         """内存版快查：判断 DataFrame 是否有行（v3.8 — 任务依赖图）
 
@@ -353,6 +371,30 @@ class SQLiteMarketDataRepository:
             )
             conn.commit()
         return len(rows)
+
+    def clear_kline(
+        self,
+        code: Optional[str] = None,
+        kline_type: Optional[str] = None,
+    ) -> int:
+        """SQLite 版：按 code / kline_type 清空 K 线缓存（参数化查询）。"""
+        conditions: list[str] = []
+        params: list = []
+        if code is not None:
+            conditions.append("code=?")
+            params.append(code)
+        if kline_type is not None:
+            conditions.append("kline_type=?")
+            params.append(kline_type)
+
+        sql = "DELETE FROM kline"
+        if conditions:
+            sql += " WHERE " + " AND ".join(conditions)
+
+        with self._connect() as conn:
+            cur = conn.execute(sql, params)
+            conn.commit()
+            return cur.rowcount
 
     def peek_kline_any_adjust(self, code: str, kline_type: str) -> bool:
         """SQLite 快查：任意 adjust_type 下是否存在任意一条匹配行（v3.8 — 任务依赖图）

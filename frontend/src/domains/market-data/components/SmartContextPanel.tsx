@@ -21,8 +21,11 @@ import { cn } from '@shared/utils/cn';
 import { LineChart, Loader2 } from 'lucide-react';
 import { useMemo } from 'react';
 import { useKLineQuery } from '../hooks';
+import { useKLineDataStore } from '../store/useKLineDataStore';
+import { KLineDataActions } from './KLineDataActions';
 
 export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onAction }) => {
+  const period = useKLineDataStore((s) => s.currentPeriod);
   // 拉取最近 5 根 K 线，用末两根计算涨跌
   const { data, isLoading, error } = useKLineQuery(symbol ? { code: symbol, kline_type: 'K_DAY', count: 5 } : null);
 
@@ -135,6 +138,9 @@ export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol, onActio
           查看财报
         </button>
       </div>
+
+      {/* K 线/因子数据管理 */}
+      {symbol && <KLineDataActions symbol={symbol} period={period} />}
     </div>
   );
 };

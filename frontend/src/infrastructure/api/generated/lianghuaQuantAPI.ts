@@ -33,6 +33,8 @@ import type {
   CheckDrawdownApiV1RiskCheckDrawdownPostBody,
   CheckEntryApiV1RiskCheckEntryPostBody,
   CheckExitApiV1RiskCheckExitPostBody,
+  ClearFactorResultsApiV1FactorClearPostBody,
+  ClearKlineCacheApiV1MarketDataKlineClearPostBody,
   CorrelationAnalysisApiV1SignalCorrelationPostBody,
   CreateRuleApiV1AlertRulesPostBody,
   CreateRuleApiV1SignalRulesPostBody,
@@ -69,6 +71,8 @@ import type {
   RealtimeSubscribeBody,
   RealtimeTicksApiV1MarketDataRealtimeTicksGetParams,
   RealtimeUnsubscribeBody,
+  RecalcFactorsApiV1FactorRecalcPostBody,
+  RefetchKlineApiV1MarketDataKlineRefetchPostBody,
   RunBacktestApiV1BacktestRunPostBody,
   SaveKlineApiV1MarketDataKlineSavePostBody,
   ScanSignalsApiV1SignalScanPostBody,
@@ -615,6 +619,154 @@ export function useGetKlineMarkersApiV1MarketDataKlineCodeMarkersGet<TData = Awa
 
 
 
+/**
+ * 清空后端 SQLite K 线缓存。
+
+Body:
+    code: 股票代码（可选，空字符串视为 None）
+    kline_type: K 线周期（可选，空字符串视为 None）
+
+Returns:
+    {deleted_rows: int}
+ * @summary 清理本地 K 线缓存（支持按 code / kline_type 过滤或全部清空）
+ */
+export const clearKlineCacheApiV1MarketDataKlineClearPost = (
+    clearKlineCacheApiV1MarketDataKlineClearPostBody: ClearKlineCacheApiV1MarketDataKlineClearPostBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/kline/clear`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: clearKlineCacheApiV1MarketDataKlineClearPostBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getClearKlineCacheApiV1MarketDataKlineClearPostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearKlineCacheApiV1MarketDataKlineClearPost>>, TError,{data: ClearKlineCacheApiV1MarketDataKlineClearPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof clearKlineCacheApiV1MarketDataKlineClearPost>>, TError,{data: ClearKlineCacheApiV1MarketDataKlineClearPostBody}, TContext> => {
+
+const mutationKey = ['clearKlineCacheApiV1MarketDataKlineClearPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof clearKlineCacheApiV1MarketDataKlineClearPost>>, {data: ClearKlineCacheApiV1MarketDataKlineClearPostBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  clearKlineCacheApiV1MarketDataKlineClearPost(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClearKlineCacheApiV1MarketDataKlineClearPostMutationResult = NonNullable<Awaited<ReturnType<typeof clearKlineCacheApiV1MarketDataKlineClearPost>>>
+    export type ClearKlineCacheApiV1MarketDataKlineClearPostMutationBody = ClearKlineCacheApiV1MarketDataKlineClearPostBody
+    export type ClearKlineCacheApiV1MarketDataKlineClearPostMutationError = HTTPValidationError
+
+    /**
+ * @summary 清理本地 K 线缓存（支持按 code / kline_type 过滤或全部清空）
+ */
+export const useClearKlineCacheApiV1MarketDataKlineClearPost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearKlineCacheApiV1MarketDataKlineClearPost>>, TError,{data: ClearKlineCacheApiV1MarketDataKlineClearPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof clearKlineCacheApiV1MarketDataKlineClearPost>>,
+        TError,
+        {data: ClearKlineCacheApiV1MarketDataKlineClearPostBody},
+        TContext
+      > => {
+
+      const mutationOptions = getClearKlineCacheApiV1MarketDataKlineClearPostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * 清理本地缓存后强制回源拉取 K 线。
+
+Body:
+    code: 股票代码（必填）
+    kline_type: K 线周期（默认 K_DAY）
+    adjust: 复权类型（默认 QFQ）
+    count: 返回条数（默认 1000）
+
+Returns:
+    {code, kline_type, rows, adjust}
+ * @summary 清空并重新从 futu-api 拉取 K 线
+ */
+export const refetchKlineApiV1MarketDataKlineRefetchPost = (
+    refetchKlineApiV1MarketDataKlineRefetchPostBody: RefetchKlineApiV1MarketDataKlineRefetchPostBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/market-data/kline/refetch`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: refetchKlineApiV1MarketDataKlineRefetchPostBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getRefetchKlineApiV1MarketDataKlineRefetchPostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refetchKlineApiV1MarketDataKlineRefetchPost>>, TError,{data: RefetchKlineApiV1MarketDataKlineRefetchPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof refetchKlineApiV1MarketDataKlineRefetchPost>>, TError,{data: RefetchKlineApiV1MarketDataKlineRefetchPostBody}, TContext> => {
+
+const mutationKey = ['refetchKlineApiV1MarketDataKlineRefetchPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refetchKlineApiV1MarketDataKlineRefetchPost>>, {data: RefetchKlineApiV1MarketDataKlineRefetchPostBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  refetchKlineApiV1MarketDataKlineRefetchPost(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RefetchKlineApiV1MarketDataKlineRefetchPostMutationResult = NonNullable<Awaited<ReturnType<typeof refetchKlineApiV1MarketDataKlineRefetchPost>>>
+    export type RefetchKlineApiV1MarketDataKlineRefetchPostMutationBody = RefetchKlineApiV1MarketDataKlineRefetchPostBody
+    export type RefetchKlineApiV1MarketDataKlineRefetchPostMutationError = HTTPValidationError
+
+    /**
+ * @summary 清空并重新从 futu-api 拉取 K 线
+ */
+export const useRefetchKlineApiV1MarketDataKlineRefetchPost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refetchKlineApiV1MarketDataKlineRefetchPost>>, TError,{data: RefetchKlineApiV1MarketDataKlineRefetchPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof refetchKlineApiV1MarketDataKlineRefetchPost>>,
+        TError,
+        {data: RefetchKlineApiV1MarketDataKlineRefetchPostBody},
+        TContext
+      > => {
+
+      const mutationOptions = getRefetchKlineApiV1MarketDataKlineRefetchPostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
 /**
  * 主动从 futu-api 拉取 K 线并写入本地缓存。
  * @summary 从 futu-api 拉取 K 线并缓存
@@ -2641,6 +2793,155 @@ export function useGetFactorResultsApiV1FactorResultsGet<TData = Awaited<ReturnT
 
 
 
+/**
+ * 清空后端 factor_results 表中的因子计算结果。
+
+Body:
+    code: 股票代码（可选，空字符串视为 None）
+    kline_type: K 线周期（可选，空字符串视为 None）
+
+Returns:
+    {deleted_rows: int}
+ * @summary 清空因子计算结果（支持按 code / kline_type 过滤或全部清空）
+ */
+export const clearFactorResultsApiV1FactorClearPost = (
+    clearFactorResultsApiV1FactorClearPostBody: ClearFactorResultsApiV1FactorClearPostBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/factor/clear`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: clearFactorResultsApiV1FactorClearPostBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getClearFactorResultsApiV1FactorClearPostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearFactorResultsApiV1FactorClearPost>>, TError,{data: ClearFactorResultsApiV1FactorClearPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof clearFactorResultsApiV1FactorClearPost>>, TError,{data: ClearFactorResultsApiV1FactorClearPostBody}, TContext> => {
+
+const mutationKey = ['clearFactorResultsApiV1FactorClearPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof clearFactorResultsApiV1FactorClearPost>>, {data: ClearFactorResultsApiV1FactorClearPostBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  clearFactorResultsApiV1FactorClearPost(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClearFactorResultsApiV1FactorClearPostMutationResult = NonNullable<Awaited<ReturnType<typeof clearFactorResultsApiV1FactorClearPost>>>
+    export type ClearFactorResultsApiV1FactorClearPostMutationBody = ClearFactorResultsApiV1FactorClearPostBody
+    export type ClearFactorResultsApiV1FactorClearPostMutationError = HTTPValidationError
+
+    /**
+ * @summary 清空因子计算结果（支持按 code / kline_type 过滤或全部清空）
+ */
+export const useClearFactorResultsApiV1FactorClearPost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearFactorResultsApiV1FactorClearPost>>, TError,{data: ClearFactorResultsApiV1FactorClearPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof clearFactorResultsApiV1FactorClearPost>>,
+        TError,
+        {data: ClearFactorResultsApiV1FactorClearPostBody},
+        TContext
+      > => {
+
+      const mutationOptions = getClearFactorResultsApiV1FactorClearPostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * 清理因子结果后提交异步因子计算任务。
+
+任务内部会通过任务依赖图等待 K 线就绪，因此调用方无需先手动拉 K 线。
+
+Body:
+    code: 股票代码（必填）
+    kline_type: K 线周期（默认 K_DAY）
+    factor_names: 因子名列表（None=全部）
+
+Returns:
+    task.to_dict()
+ * @summary 清空并重新计算某 (code, kline_type) 的因子
+ */
+export const recalcFactorsApiV1FactorRecalcPost = (
+    recalcFactorsApiV1FactorRecalcPostBody: RecalcFactorsApiV1FactorRecalcPostBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/factor/recalc`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: recalcFactorsApiV1FactorRecalcPostBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getRecalcFactorsApiV1FactorRecalcPostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recalcFactorsApiV1FactorRecalcPost>>, TError,{data: RecalcFactorsApiV1FactorRecalcPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof recalcFactorsApiV1FactorRecalcPost>>, TError,{data: RecalcFactorsApiV1FactorRecalcPostBody}, TContext> => {
+
+const mutationKey = ['recalcFactorsApiV1FactorRecalcPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recalcFactorsApiV1FactorRecalcPost>>, {data: RecalcFactorsApiV1FactorRecalcPostBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  recalcFactorsApiV1FactorRecalcPost(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecalcFactorsApiV1FactorRecalcPostMutationResult = NonNullable<Awaited<ReturnType<typeof recalcFactorsApiV1FactorRecalcPost>>>
+    export type RecalcFactorsApiV1FactorRecalcPostMutationBody = RecalcFactorsApiV1FactorRecalcPostBody
+    export type RecalcFactorsApiV1FactorRecalcPostMutationError = HTTPValidationError
+
+    /**
+ * @summary 清空并重新计算某 (code, kline_type) 的因子
+ */
+export const useRecalcFactorsApiV1FactorRecalcPost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recalcFactorsApiV1FactorRecalcPost>>, TError,{data: RecalcFactorsApiV1FactorRecalcPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recalcFactorsApiV1FactorRecalcPost>>,
+        TError,
+        {data: RecalcFactorsApiV1FactorRecalcPostBody},
+        TContext
+      > => {
+
+      const mutationOptions = getRecalcFactorsApiV1FactorRecalcPostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
 /**
  * @summary 列出已注册策略（DDD）
  */

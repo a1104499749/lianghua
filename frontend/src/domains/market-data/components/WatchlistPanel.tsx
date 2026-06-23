@@ -35,44 +35,9 @@ import {
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useWatchlistStore, type WatchlistItem } from '../store/useWatchlistStore';
-import { getSnapshotApiV1MarketDataSnapshotGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
 import { searchStockApiV1MarketDataSearchGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
 import { TimeShareSparkline } from './TimeShareSparkline';
-
-interface QuoteSnapshot {
-  price: number;
-  change: number;
-  changePct: number;
-  name?: string;
-}
-
-function parseSnapshotRow(row: Record<string, unknown>): QuoteSnapshot {
-  const lastPrice = Number(row.last_price ?? row.lastPrice ?? 0);
-  const prevClose = Number(
-    row.prev_close ?? row.prev_close_price ?? row.prevClosePrice ?? lastPrice,
-  );
-
-  // 优先使用后端已计算好的涨跌额/涨跌幅（兼容多种原始字段名）
-  let change = Number(row.change_value ?? row.change_val ?? row.changeVal ?? 0);
-  let changePct = Number(
-    row.change_rate ?? row.price_spread ?? row.priceSpread ?? row.changeRate ?? 0,
-  );
-
-  // 后端未提供时，基于 last/prev 自行计算
-  if (change === 0 && lastPrice > 0 && prevClose > 0 && prevClose !== lastPrice) {
-    change = lastPrice - prevClose;
-  }
-  if (changePct === 0 && prevClose > 0 && change !== 0) {
-    changePct = (change / prevClose) * 100;
-  }
-
-  return {
-    price: lastPrice,
-    change,
-    changePct,
-    name: row.name ? String(row.name) : undefined,
-  };
-}
+import { useMarketDataSnapshot, type QuoteSnapshot } from '../hooks/useMarketDataSnapshot';
 
 interface SearchResult {
   code: string;
@@ -121,33 +86,12 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
-  // 批量拉取自选股实时快照（futu-api）
+  // 批量拉取自选股实时快照（futu-api，与持仓股共用同一套 hook）
   const codes = useMemo(() => items.map((i) => i.code), [items]);
-  const { data: snapshotMap } = useQuery<Record<string, QuoteSnapshot>>({
-    queryKey: ['watchlist-snapshot', codes],
-    queryFn: async () => {
-      if (codes.length === 0) return {};
-      const resp = await getSnapshotApiV1MarketDataSnapshotGet({
-        codes: codes.join(','),
-      });
-      const rows = (resp as { rows?: Record<string, unknown>[] })?.rows ?? [];
-      const map: Record<string, QuoteSnapshot> = {};
-      for (const row of rows) {
-        const code = String(row.code ?? '');
-        if (code) map[code] = parseSnapshotRow(row);
-      }
-      return map;
-    },
-    enabled: codes.length > 0,
-    staleTime: 60_000,
-    gcTime: 120_000,
-    retry: 1,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: true,
-  });
+  const { snapshotMap } = useMarketDataSnapshot(codes);
 
   // 股票搜索（futu-api）
-  const { data: searchResults, isLoading: searchLoading } = useQuery({
+  const { data: searchResults, isLoading: searchLoading } = useQuery<SearchResult[]>({
     queryKey: ['stock-search', keyword.trim()],
     queryFn: async () => {
       const kw = keyword.trim();

@@ -35,14 +35,33 @@ function asKLineResponse(data: unknown): KLineResponse {
   return data as KLineResponse;
 }
 
+/**
+ * 根据周期选择缓存策略：
+ * - 高级周期（周/月/季/年）数据量小且稳定，缓存最久
+ * - 日线数据量中等，保留 30 分钟避免切换时重拉
+ * - 分钟线数据变化快，保留 10 分钟，足够应对短时间切来切去
+ */
+function getCachePolicy(klineType?: string) {
+  if (!klineType) {
+    return { staleTime: 60_000, gcTime: 5 * 60_000 };
+  }
+  if (['K_WEEK', 'K_MON', 'K_QUARTER', 'K_YEAR'].includes(klineType)) {
+    return { staleTime: 5 * 60_000, gcTime: 60 * 60_000 };
+  }
+  if (klineType === 'K_DAY') {
+    return { staleTime: 2 * 60_000, gcTime: 30 * 60_000 };
+  }
+  return { staleTime: 30_000, gcTime: 10 * 60_000 };
+}
+
 export function useKLineQuery(params: GetKLineParams | null) {
+  const cachePolicy = getCachePolicy(params?.kline_type);
   return useGetKlineApiV1MarketDataKlineGet(
     params ?? { code: '' },
     {
       query: {
         enabled: !!params && !!params.code,
-        staleTime: 60_000, // 1 minute for intraday, longer for daily
-        gcTime: 5 * 60_000,
+        ...cachePolicy,
         placeholderData: keepPreviousData, // ✅ 切股票/切周期时保留旧数据，图表不闪烁
         select: (response: unknown) => asKLineResponse(response),
       },

@@ -113,6 +113,22 @@ class MarketDataRepository(Protocol):
         """保存 K 线数据，返回写入行数"""
         ...
 
+    def clear_kline(
+        self,
+        code: Optional[str] = None,
+        kline_type: Optional[str] = None,
+    ) -> int:
+        """清空本地 K 线缓存。
+
+        Args:
+            code: 股票代码；None 表示全部股票
+            kline_type: K 线周期；None 表示全部周期
+
+        Returns:
+            删除的行数
+        """
+        ...
+
     def peek_kline_any_adjust(self, code: str, kline_type: str) -> bool:
         """快查：任意复权类型下 K 线缓存是否已存在（v3.8 — 任务依赖图）
 

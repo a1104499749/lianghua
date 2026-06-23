@@ -11,12 +11,12 @@ import { useKLineMarkers } from '@shared/hooks/useKLineMarkers';
 import { clickLog, cn } from '@shared/utils';
 import { BarChart3 } from 'lucide-react';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { getLoadConfig } from '../config/loadStrategy';
 import type { CrosshairUpdate } from '../engine/types';
 import type { KLineDataPoint } from '../types';
-import { useTieredKLineFetch } from '../hooks/useTieredKLineFetch';
+import { useTieredKLineFetch, useKLinePrefetchQueue, useAdaptiveKLineCount } from '../hooks';
 import { useKLineDataStore } from '../store/useKLineDataStore';
 import { getOneYearRange } from '../utils/dateRange';
 import { KLineChartContainer } from './KLineChartContainer';
@@ -50,13 +50,17 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
   const showVolume = useKLineDataStore((s) => s.showVolume);
 
   const effectiveSymbol = symbol ?? storeSymbol;
+  const chartContainerRef = useRef<HTMLDivElement>(null);
 
   // 分级加载策略（RFC-0003）：根据 period 动态设置 count
   // - 周/月/季/年：count=0（一次性全量）
-  // - 日线：count=1000（≈ 4 年日线）
-  // - 分钟线：count=240（≈ 1 天 K_1M）
+  // - 日线/分钟线：窗口自适应条数（有上下界），视口扩容兜底
   const loadConfig = getLoadConfig(period);
-  const initialCount = loadConfig.mode === 'full' ? 0 : loadConfig.initialCount;
+  const adaptiveCount = useAdaptiveKLineCount(chartContainerRef, period);
+  const initialCount = loadConfig.mode === 'full' ? 0 : adaptiveCount;
+
+  // 后台请求队列：跨股票优先级插队 + 主线程外执行
+  useKLinePrefetchQueue(effectiveSymbol, period, adjustment);
 
   // 分层异步预取：日线立即加载，分钟数据后台分段拉取
   useTieredKLineFetch(effectiveSymbol);
@@ -159,15 +163,15 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
 
       <ResonanceBanner code={effectiveSymbol} />
 
-      <div className="relative min-h-0 flex-1 overflow-hidden">
+      <div ref={chartContainerRef} className="relative min-h-0 flex-1 overflow-hidden">
         <KLineChartContainer
           code={effectiveSymbol}
           period={period}
           chartType={chartType}
           adjust={adjustment}
-          // RFC-0003：分级加载策略
+          // RFC-0003 + 窗口自适应：
           // - full 模式（周/月/季/年）：count=0 不截断
-          // - viewport 模式（日线/分钟线）：用 initialCount + 视口驱动扩容
+          // - viewport 模式（日线/分钟线）：用 adaptiveCount + 视口驱动扩容
           count={initialCount}
           start={period === 'K_DAY' ? dateRange?.start : undefined}
           end={period === 'K_DAY' ? dateRange?.end : undefined}

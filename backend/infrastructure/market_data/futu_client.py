@@ -481,13 +481,19 @@ class FutuClient:
                         continue
                     seen_codes.add(actual_code)
                     market = self._parse_market(actual_code)
+                    last_price = float(row.get('last_price', 0))
+                    prev_close = float(row.get('prev_close_price', last_price))
+                    change_rate = (
+                        ((last_price - prev_close) / prev_close * 100)
+                        if prev_close > 0 else 0.0
+                    )
                     results.append({
                         'code': actual_code,
                         'name': name,
-                    'last_price': float(row.get('last_price', 0)),
-                    'market': market,
-                    'change_rate': float(row.get('price_spread', 0)),
-                })
+                        'last_price': last_price,
+                        'market': market,
+                        'change_rate': change_rate,
+                    })
 
             if results:
                 logger.info(f"Search '{keyword}': found {len(results)} results")

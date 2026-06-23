@@ -273,3 +273,54 @@ async def get_factor_results(
         "code": code, "kline_type": kline_type, "factor": factor,
         "rows": to_json_safe(rows), "count": len(rows),
     })
+
+
+@router.post("/clear", summary="清空因子计算结果（支持按 code / kline_type 过滤或全部清空）")
+@handle_api_exceptions
+async def clear_factor_results(
+    payload: dict = Body(default_factory=dict),
+    svc: FactorAsyncService = Depends(get_factor_async_service),
+):
+    """清空后端 factor_results 表中的因子计算结果。
+
+    Body:
+        code: 股票代码（可选，空字符串视为 None）
+        kline_type: K 线周期（可选，空字符串视为 None）
+
+    Returns:
+        {deleted_rows: int}
+    """
+    code = payload.get("code") or None
+    kline_type = payload.get("kline_type") or None
+    deleted = svc._results.clear(code=code, kline_type=kline_type)
+    return api_success({"deleted_rows": deleted})
+
+
+@router.post("/recalc", summary="清空并重新计算某 (code, kline_type) 的因子")
+@handle_api_exceptions
+async def recalc_factors(
+    payload: dict = Body(default_factory=dict),
+    svc: FactorAsyncService = Depends(get_factor_async_service),
+):
+    """清理因子结果后提交异步因子计算任务。
+
+    任务内部会通过任务依赖图等待 K 线就绪，因此调用方无需先手动拉 K 线。
+
+    Body:
+        code: 股票代码（必填）
+        kline_type: K 线周期（默认 K_DAY）
+        factor_names: 因子名列表（None=全部）
+
+    Returns:
+        task.to_dict()
+    """
+    code = payload.get("code", "")
+    kline_type = payload.get("kline_type", "K_DAY")
+    factor_names = payload.get("factor_names") or None
+
+    if not code:
+        return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code")
+
+    svc._results.clear(code=code, kline_type=kline_type)
+    task = svc.submit(code=code, kline_type=kline_type, factor_names=factor_names, force=True)
+    return api_success(task.to_dict())

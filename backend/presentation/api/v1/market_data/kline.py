@@ -8,9 +8,11 @@ from fastapi import APIRouter, Body, Depends, Query
 from applications.kline.services import KLineMarkerApplicationService
 from applications.market_data.services import MarketDataApplicationService, KlineRequest
 from applications.market_data.unified_service import UnifiedKLineRequest, UnifiedKLineService
+from infrastructure.market_data.futu_repository import FutuMarketDataRepository
 from presentation.deps import (
     get_kline_marker_app_service,
     get_market_data_app_service,
+    get_market_data_repository,
     get_unified_kline_service,
     to_json_safe,
 )
@@ -178,3 +180,67 @@ async def get_kline_markers(
     )
     markers = svc.aggregate(req)
     return api_success(to_json_safe(markers))
+
+
+@router.post("/kline/clear", summary="清理本地 K 线缓存（支持按 code / kline_type 过滤或全部清空）")
+@handle_api_exceptions
+async def clear_kline_cache(
+    payload: dict = Body(default_factory=dict),
+    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+):
+    """清空后端 SQLite K 线缓存。
+
+    Body:
+        code: 股票代码（可选，空字符串视为 None）
+        kline_type: K 线周期（可选，空字符串视为 None）
+
+    Returns:
+        {deleted_rows: int}
+    """
+    code = payload.get("code") or None
+    kline_type = payload.get("kline_type") or None
+    deleted = repo.clear_kline(code=code, kline_type=kline_type)
+    return api_success({"deleted_rows": deleted})
+
+
+@router.post("/kline/refetch", summary="清空并重新从 futu-api 拉取 K 线")
+@handle_api_exceptions
+async def refetch_kline(
+    payload: dict = Body(default_factory=dict),
+    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+):
+    """清理本地缓存后强制回源拉取 K 线。
+
+    Body:
+        code: 股票代码（必填）
+        kline_type: K 线周期（默认 K_DAY）
+        adjust: 复权类型（默认 QFQ）
+        count: 返回条数（默认 1000）
+
+    Returns:
+        {code, kline_type, rows, adjust}
+    """
+    code = payload.get("code", "")
+    kline_type = payload.get("kline_type", "K_DAY")
+    adjust = payload.get("adjust", "QFQ")
+    count = int(payload.get("count", 1000))
+
+    if not code:
+        return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code")
+
+    repo.clear_kline(code=code, kline_type=kline_type)
+    df = repo.get_kline(
+        code=code, kline_type=kline_type, adjust=adjust, count=count,
+    )
+    if df.empty:
+        return api_error(
+            ApiErrorCode.DATA_NOT_FOUND,
+            f"回源失败，未获取到 {code} {kline_type} 数据",
+        )
+    return api_success({
+        "code": code,
+        "kline_type": kline_type,
+        "adjust": adjust,
+        "rows": to_json_safe(df.to_dict(orient="records")),
+        "count": len(df),
+    })

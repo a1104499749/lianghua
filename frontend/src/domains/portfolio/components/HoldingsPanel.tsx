@@ -8,12 +8,14 @@
  */
 
 import { useKLineDataStore } from '@domains/market-data/store/useKLineDataStore';
+import { useMarketDataSnapshot } from '@domains/market-data/hooks/useMarketDataSnapshot';
 import { usePositions } from '@domains/portfolio/hooks/usePortfolio';
 import { Button } from '@shared/components/ui';
 import { useGlobalStore } from '@shared/store/useGlobalStore';
 import { cn } from '@shared/utils/cn';
 import { useQueryClient } from '@tanstack/react-query';
 import { Briefcase, RefreshCw, TrendingDown, TrendingUp } from 'lucide-react';
+import { useMemo } from 'react';
 
 export interface HoldingsPanelProps {
   className?: string;
@@ -26,6 +28,31 @@ export function HoldingsPanel({ className }: HoldingsPanelProps) {
   const setCurrentGlobalSymbol = useGlobalStore((s) => s.setCurrentSymbol);
   const setCurrentKLineSymbol = useKLineDataStore((s) => s.setCurrentSymbol);
 
+  // 持仓股与自选股共用同一套实时快照逻辑
+  const codes = useMemo(() => (positions ?? []).map((p) => p.code), [positions]);
+  const { snapshotMap } = useMarketDataSnapshot(codes);
+
+  const enrichedPositions = useMemo(() => {
+    return (positions ?? []).map((pos) => {
+      const quote = snapshotMap[pos.code];
+      if (!quote || quote.price <= 0) return pos;
+      const currentPrice = quote.price;
+      const marketValue = currentPrice * pos.shares;
+      const unrealizedPnl = (currentPrice - pos.entry_price) * pos.shares;
+      const unrealizedPnlPct =
+        pos.entry_price > 0
+          ? ((currentPrice - pos.entry_price) / pos.entry_price) * 100
+          : 0;
+      return {
+        ...pos,
+        current_price: currentPrice,
+        market_value: marketValue,
+        unrealized_pnl: unrealizedPnl,
+        unrealized_pnl_pct: unrealizedPnlPct,
+      };
+    });
+  }, [positions, snapshotMap]);
+
   const handleClick = (code: string) => {
     setCurrentGlobalSymbol(code);
     setCurrentKLineSymbol(code);
@@ -33,6 +60,7 @@ export function HoldingsPanel({ className }: HoldingsPanelProps) {
 
   const handleRefresh = () => {
     qc.invalidateQueries({ queryKey: ['portfolio', 'positions'] });
+    qc.invalidateQueries({ queryKey: ['market-data', 'snapshot', codes] });
   };
 
   return (
@@ -48,7 +76,7 @@ export function HoldingsPanel({ className }: HoldingsPanelProps) {
           <Briefcase className="h-3.5 w-3.5 text-quantum-green" />
           <span className="font-display text-sm font-semibold">持仓</span>
           <span className="font-mono text-[10px] text-text-secondary">
-            ({positions?.length ?? 0})
+            ({enrichedPositions?.length ?? 0})
           </span>
         </div>
         <Button
@@ -71,11 +99,11 @@ export function HoldingsPanel({ className }: HoldingsPanelProps) {
           <div className="px-3 py-8 text-center text-xs text-destructive">
             加载失败：{(error as Error).message}
           </div>
-        ) : !positions || positions.length === 0 ? (
+        ) : !enrichedPositions || enrichedPositions.length === 0 ? (
           <div className="px-3 py-8 text-center text-xs text-text-secondary">暂无持仓</div>
         ) : (
           <ul className="divide-y divide-border/40">
-            {positions.map((pos) => {
+            {enrichedPositions.map((pos) => {
               const isUp = pos.unrealized_pnl >= 0;
               const active = pos.code === currentSymbol;
               return (

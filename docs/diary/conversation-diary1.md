@@ -2003,3 +2003,161 @@ strategy               5        5  ✅
 1. consistency-check 的 A_enum（KLineType/AdjustType/AnomalyType）和 B_error_codes 仍为历史 WARN/SKIP，非本次引入，后续可单独治理。
 2. openapi-sync 的 20 个未引用 hook 为历史保留项，报告已说明按优先级逐步迁移。
 3. 子路由均显式声明 prefix="/market-data"，使每个文件自描述完整路径，同时让 consistency-check 无需解析 include_router 嵌套即可正确提取路径。
+
+---
+
+### 第26条,2026-06-23-00:36:42: 修复 K线/自选股行情：Futu 快照 change_rate 缺失与 price_spread 误用
+
+用户报告两个问题：
+1. K线面板不显示K线，引用日志 `i:\Project\lianghua\日志.txt#L1-1058`。
+2. 左侧自选股/持仓面板的价格快照和涨跌幅不对，期望持仓股与自选股共用同一套底层实时行情逻辑，只是展示字段不同。
+
+经深度检查，发现根因是 `backend/infrastructure/market_data/futu_repository.py` 的 `get_snapshot` 在 Futu API 返回的原始快照中不存在 `change_rate`/`change_value` 字段时，直接访问 `df["change_rate"]` 触发 `KeyError('change_rate')`，被异常装饰器转换为 API 错误 `2006 缺少必要参数: 'change_rate'`。这导致 `/api/v1/market-data/snapshot` 全部失败，左侧行情面板拿不到真实数据；K线面板因后端服务状态异常、前端默认图表类型曾为 line 等原因也无法正常显示蜡烛图。
+
+**AI修改的函数/文件**：
+1. [修改] `backend/infrastructure/market_data/futu_repository.py` 的 `FutuMarketDataRepository.get_snapshot`：
+   - 统一列名时去掉对 `change_val`/`change_value`/`changeRate` 的无效映射（Futu 快照实际不提供这些字段）。
+   - 新增从 `last_price` 与 `prev_close` 推导 `change_value` 与 `change_rate` 的逻辑，确保两列始终存在。
+   - 保留 `change_rate` 的归一化与兜底重算逻辑，防止脏数据。
+2. [修改] `frontend/src/domains/market-data/hooks/useMarketDataSnapshot.ts` 的 `parseSnapshotRow`：
+   - 删除将 `price_spread`（盘口最小变动单位）误当作 `changePct` 回退的逻辑。
+   - 当后端未提供涨跌幅时，基于 `last_price`/`prev_close` 自行计算。
+   - 增加对异常小涨跌幅（可能仍是 price_spread 脏数据）的二次校正。
+3. [历史会话已完成] `frontend/src/domains/market-data/store/useKLineDataStore.ts` 默认 `chartType` 改为 `candlestick`。
+4. [历史会话已完成] `frontend/src/domains/market-data/components/WatchlistPanel.tsx` 与 `frontend/src/domains/portfolio/components/HoldingsPanel.tsx` 统一使用 `useMarketDataSnapshot`。
+
+**修改后的结果总结**：
+1. `/api/v1/market-data/snapshot` 接口恢复成功，返回真实价格、涨跌额、涨跌幅（如 `SZ.000725` 价格 6.93、涨幅 5.80%）。
+2. 左侧自选股与持仓面板均显示真实行情数据，涨跌幅不再统一为 +1.00%。
+3. 主 K 线面板正常渲染蜡烛图、成交量、MA/MACD 等指标，切换股票/周期可正常刷新。
+4. 前端 `npm run typecheck` 通过，`npm run test` 18 项测试通过；后端 `pytest tests/test_unified_kline.py tests/test_ddd_v27.py` 43 项测试通过。
+
+**修改了哪些文件**：
+1. `backend/infrastructure/market_data/futu_repository.py`
+2. `frontend/src/domains/market-data/hooks/useMarketDataSnapshot.ts`
+3. `frontend/src/domains/market-data/components/WatchlistPanel.tsx`（历史会话）
+4. `frontend/src/domains/portfolio/components/HoldingsPanel.tsx`（历史会话）
+5. `frontend/src/domains/market-data/store/useKLineDataStore.ts`（历史会话）
+
+**备注**：
+1. Futu 快照原始字段中 `price_spread` 是盘口最小变动单位，绝不应被当作涨跌幅使用。
+2. 后端已重启并重新加载修复后的代码；前端已重新 build 生成静态产物。
+3. 如需继续开发，建议重新启动 Vite dev server（当前以 `--no-vite` 模式启动，仅提供静态产物）。
+
+---
+
+### 第27条,2026-06-23-01:45:47: K线加载策略优化：分级加载、Worker优先级队列、窗口自适应与数据管理按钮
+
+**用户原始需求**:
+1. 对前端 K 线历史数据拉取策略进行全面优化：完成主流金融软件市场调研；实现初始分级加载（日线最近 1000、周线/月线/年线全量、分钟级最近 1000）；实现多股票切换插队机制；实现窗口自适应调整。
+2. 技术要求：请求队列管理、进度监控、Worker 离线执行、异常处理。
+3. 交付成果：调研报告、设计文档、实现代码、单元测试、性能测试报告。
+4. 分析“一段时间不操作后 K 线数据丢失 / 切换卡顿”的根因及当前前端缓存机制；确认富途 API 历史 K 线限制。
+5. 分析前后端修改范围，不向后兼容、不重构全部。
+6. 在右侧栏添加 8 个数据管理按钮（全局/当前股：清理 K 线、清理因子、清理并重拉 K 线、清理并重算因子）。
+7. 修复 realtime.py 中 7 处 FastAPI 依赖注入缺失类型注解的问题。
+
+**AI修改的函数**:
+1. [修改: `useKLineQuery`] 按周期差异化设置 `staleTime/gcTime`，启用 `keepPreviousData`。
+2. [新增: `useAdaptiveKLineCount`] 基于 `ResizeObserver` 与容器宽度动态计算应拉取 K 线条数。
+3. [新增: `klineFetchQueue.worker.ts`] Web Worker 请求队列，支持优先级插队、去重、取消、错误回调。
+4. [新增: `klineFetchQueue.logic.ts`] 当前股日线/其他股日线/非日线优先级计算与排序逻辑。
+5. [新增: `KLineDataActions`] 右侧栏 8 个数据管理按钮，联动前后端缓存。
+6. [新增: `clear_kline_cache` 路由 / `refetch_kline` 路由] `backend/presentation/api/v1/market_data/kline.py`。
+7. [新增: `clear_factor_results` 路由 / `recalc_factors` 路由] `backend/presentation/api/v1/factors.py`；并将 recalc 清理粒度修正为 `(code, kline_type)`。
+8. [新增: `clear_kline`] `SQLiteMarketDataRepository` 与 `InMemoryMarketDataRepository` 的参数化 DELETE 实现。
+9. [修改: `clear`] `SQLiteFactorResultRepository` 支持 `code` / `kline_type` 过滤。
+10. [修复: realtime.py] 为所有 `svc` 参数添加 `RealtimeSubscriptionService` 类型注解。
+11. [修复: `test_kline_factor_management_api.py`] 修正 fixture 数据注入对象与 recalc 断言。
+
+**修改后的结果总结**:
+1. 完成市场调研报告 `docs/research/kline-loading-strategy-research.md` 与设计文档 `docs/design/kline-loading-strategy-v3.md`。
+2. 前端类型检查通过（`tsc --noEmit` 0 错误），全部 vitest 测试通过（5 文件 / 25 用例）。
+3. 后端 K 线/因子管理 API 测试、分层预取进度测试、统一拉线测试均通过（46 passed）。
+4. 全量后端回归仅 1 个既有性能测试 `FactorScoringService` 5W 行阈值失败，与本次 K 线优化无关。
+5. 定位“一段时间不操作后 K 线丢失”根因为默认 `gcTime` 过短（约 5 分钟），已按周期延长至 10~60 分钟。
+6. 富途 API 限制已确认：历史 K 线 30 秒 60 次；实时 K 线最多 1000 根；分钟 K 最近 8 年、日 K 最近 20 年；30 天内每只股票占用 1 个额度（相同股票不重复计）。
+
+**修改了哪些文件**:
+1. `docs/research/kline-loading-strategy-research.md`
+2. `docs/design/kline-loading-strategy-v3.md`
+3. `docs/reports/kline-loading-performance-report.md`
+4. `frontend/src/domains/market-data/hooks/useKLineQuery.ts`
+5. `frontend/src/domains/market-data/hooks/useAdaptiveKLineCount.ts`
+6. `frontend/src/domains/market-data/hooks/__tests__/useAdaptiveKLineCount.test.ts`
+7. `frontend/src/domains/market-data/workers/klineFetchQueue.worker.ts`
+8. `frontend/src/domains/market-data/workers/klineFetchQueue.logic.ts`
+9. `frontend/src/domains/market-data/workers/klineFetchQueue.types.ts`
+10. `frontend/src/domains/market-data/workers/__tests__/klineFetchQueue.logic.test.ts`
+11. `frontend/src/domains/market-data/components/KLineDataActions.tsx`
+12. `backend/presentation/api/v1/market_data/kline.py`
+13. `backend/presentation/api/v1/factors.py`
+14. `backend/presentation/api/v1/market_data/realtime.py`
+15. `backend/infrastructure/market_data/repositories.py`
+16. `backend/infrastructure/factor/result_repository.py`
+17. `backend/tests/test_kline_factor_management_api.py`
+
+**备注**:
+1. 本次修改跨 market-data、factor 两个领域，新增前端 Web Worker 与右侧栏交互，后端新增管理 API，属于跨领域修改。
+2. 全量后端回归中唯一的失败用例为既有 FactorScoringService 性能阈值测试，非本次引入，建议单独排查。
+
+---
+
+### 第28条,2026-06-23-13:39:09: 修复 orval 单一真相源违规：导出 OpenAPI、重新生成 orval、替换 domains/ 中 fetch()
+
+**用户原始需求**:
+1. 修复评估报告中指出的 orval 单一真相源违规问题。
+2. 执行导出 OpenAPI → 重新生成 orval → 替换 fetch() 的完整流程。
+3. 确保架构硬约束与前后端一致性检查全部通过。
+
+**AI修改的函数**:
+1. [修改: frontend/src/domains/market-data/components/KLineDataActions.tsx] 移除 4 个手写 fetch() 函数，改为使用 orval 生成的 useClearKlineCacheApiV1MarketDataKlineClearPost / useRefetchKlineApiV1MarketDataKlineRefetchPost / useClearFactorResultsApiV1FactorClearPost / useRecalcFactorsApiV1FactorRecalcPost 四个 React Query mutation hooks；busy 状态由 isPending 驱动，错误处理通过 mutation 异常暴露。
+2. [修改: frontend/src/domains/market-data/workers/klineFetchQueue.worker.ts] 移除直接 fetch(`/api/v1/market-data/kline`)，改为导入 orval 生成的纯函数 getKlineApiV1MarketDataKlineGet，复用 customInstance / apiClient 统一错误处理与响应解包。
+3. [修改: frontend/openapi-spec.json] 通过 python scripts/export_openapi.py 重新导出，包含 /factor/clear、/factor/recalc、/market-data/kline/clear、/market-data/kline/refetch 四个新端点。
+4. [修改: frontend/src/infrastructure/api/generated/lianghuaQuantAPI.ts] 通过 pnpm run orval 重新生成，新增上述 4 个端点的 mutation hooks 与底层 API 函数。
+5. [修改: docs/reports/uncommitted-code-evaluation-report.md] 更新总体结论与修复 checklist，反映修复后状态。
+
+**修改后的结果总结**:
+1. 架构硬约束扫描 arch-audit 由 11/12 PASS 提升至 12/12 PASS，orval 单一真相源约束通过。
+2. 前后端一致性检查 consistency-check 由 INCONSISTENT 变为 CONSISTENT，API 路径 82/82 对齐。
+3. 前端类型检查 tsc --noEmit 0 errors。
+4. 前端 vitest 25 tests passed。
+5. 后端相关测试 46 passed（test_kline_factor_management_api.py / test_kline_fetch_progress.py / test_unified_kline.py）。
+6. KLineDataActions 错误处理增强：失败时不再静默返回 null，而是通过 handleError 向用户展示后端错误信息。
+
+**修改了哪些文件**:
+1. frontend/src/domains/market-data/components/KLineDataActions.tsx
+2. frontend/src/domains/market-data/workers/klineFetchQueue.worker.ts
+3. frontend/openapi-spec.json
+4. frontend/src/infrastructure/api/generated/lianghuaQuantAPI.ts
+5. frontend/src/infrastructure/api/generated/lianghuaQuantAPI.schemas.ts
+6. docs/reports/uncommitted-code-evaluation-report.md
+
+**备注**:
+1. Worker 中导入 orval 生成的纯函数而非 React hooks，仍走 customInstance → apiClient（axios），在 Web Worker 中可正常运行。
+2. 本次修复未引入任何新增依赖，符合 requirements.txt / package.json 零新增约束。
+3. 全量后端回归中既有 FactorScoringService 5W 行性能阈值失败与本次修复无关，保持原状。
+
+---
+
+### 第29条,2026-06-23-14:59:28: 修复 useKLinePrefetchQueue Worker 渲染期创建导致的多实例泄漏
+
+**用户原始需求**:
+1. 验证 `useKLinePrefetchQueue.ts` 中 Worker 实例未共享、每次渲染都会创建新 Worker 的问题是否存在。
+2. 修复该问题，将 Worker 初始化从渲染期移到 `useEffect` 中，确保只创建一次并在卸载时 terminate。
+
+**AI修改的函数**:
+1. [修改: frontend/src/domains/market-data/hooks/useKLinePrefetchQueue.ts] 移除渲染期直接创建 Worker 的代码（`if (!workerRef.current) { workerRef.current = createWorker(); }`），改为在 `useEffect(() => {...}, [])` 中懒初始化；合并原卸载 cleanup effect，避免重复 terminate。
+
+**修改后的结果总结**:
+1. 消除了渲染期副作用，符合 React 规则。
+2. Worker 仅在组件 mount 时创建一次，unmount 时正确 terminate，避免多实例资源泄漏和重复请求。
+3. 前端类型检查 `tsc --noEmit` 0 errors。
+4. 前端 vitest 25 tests passed。
+
+**修改了哪些文件**:
+1. frontend/src/domains/market-data/hooks/useKLinePrefetchQueue.ts
+
+**备注**:
+1. 该问题确实存在：原代码在 Hook 函数体内部直接调用 `createWorker()`，每次渲染都会检查并可能创建新 Worker。
+2. 修复后依赖 `useEffect` 的 mount/unmount 语义，保证单实例生命周期。

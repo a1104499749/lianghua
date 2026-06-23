@@ -19,3 +19,10 @@ export type {
   UseViewportExpansionParams,
   UseViewportExpansionResult,
 } from './useViewportExpansion';
+export {
+  useMarketDataSnapshot,
+  parseSnapshotRow,
+  type QuoteSnapshot,
+} from './useMarketDataSnapshot';
+export { useKLinePrefetchQueue } from './useKLinePrefetchQueue';
+export { useAdaptiveKLineCount } from './useAdaptiveKLineCount';

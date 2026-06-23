@@ -37,15 +37,15 @@ export const KLINE_LOAD_STRATEGY: Record<KLinePeriod, LoadConfig> = {
   // 日线：max(1000 条, 1 年自然日 ~244)，按较大者 = 1000
   K_DAY: { mode: 'viewport', initialCount: 1000, expandSize: 500, expandThreshold: 100 },
 
-  // 分钟线：默认 240 根（2 天 K_1M ~ 1 天 K_120M），视口扩容
-  K_120M: { mode: 'viewport', initialCount: 240, expandSize: 240, expandThreshold: 60 },
-  K_60M: { mode: 'viewport', initialCount: 240, expandSize: 240, expandThreshold: 60 },
-  K_30M: { mode: 'viewport', initialCount: 240, expandSize: 240, expandThreshold: 60 },
-  K_15M: { mode: 'viewport', initialCount: 240, expandSize: 240, expandThreshold: 60 },
-  K_10M: { mode: 'viewport', initialCount: 240, expandSize: 240, expandThreshold: 60 },
-  K_5M: { mode: 'viewport', initialCount: 240, expandSize: 240, expandThreshold: 60 },
-  K_3M: { mode: 'viewport', initialCount: 240, expandSize: 240, expandThreshold: 60 },
-  K_1M: { mode: 'viewport', initialCount: 240, expandSize: 240, expandThreshold: 60 },
+  // 分钟线：统一最近 1000 根，视口扩容
+  K_120M: { mode: 'viewport', initialCount: 1000, expandSize: 500, expandThreshold: 100 },
+  K_60M: { mode: 'viewport', initialCount: 1000, expandSize: 500, expandThreshold: 100 },
+  K_30M: { mode: 'viewport', initialCount: 1000, expandSize: 500, expandThreshold: 100 },
+  K_15M: { mode: 'viewport', initialCount: 1000, expandSize: 500, expandThreshold: 100 },
+  K_10M: { mode: 'viewport', initialCount: 1000, expandSize: 500, expandThreshold: 100 },
+  K_5M: { mode: 'viewport', initialCount: 1000, expandSize: 500, expandThreshold: 100 },
+  K_3M: { mode: 'viewport', initialCount: 1000, expandSize: 500, expandThreshold: 100 },
+  K_1M: { mode: 'viewport', initialCount: 1000, expandSize: 500, expandThreshold: 100 },
 };
 
 /**
