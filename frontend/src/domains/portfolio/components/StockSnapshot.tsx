@@ -98,9 +98,7 @@ export function StockSnapshot({ code, className }: StockSnapshotProps) {
         <div className="flex items-center gap-2">
           <Activity className="h-3.5 w-3.5 text-quantum-green" />
           <div className="flex flex-col">
-            <span className="font-display text-sm font-semibold text-text-primary">
-              {s.name || code}
-            </span>
+            <span className="font-display text-sm font-semibold text-text-primary">{s.name || code}</span>
             {s.name && <span className="font-mono text-[10px] text-text-secondary">{code}</span>}
           </div>
         </div>
@@ -108,7 +106,9 @@ export function StockSnapshot({ code, className }: StockSnapshotProps) {
           <span className={cn('font-mono text-lg font-bold tabular-nums', isUp ? 'color-up' : 'color-down')}>
             {last.toFixed(2)}
           </span>
-          <span className={cn('flex items-center gap-0.5 font-mono text-xs tabular-nums', isUp ? 'color-up' : 'color-down')}>
+          <span
+            className={cn('flex items-center gap-0.5 font-mono text-xs tabular-nums', isUp ? 'color-up' : 'color-down')}
+          >
             {isUp ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
             {isUp ? '+' : ''}
             {change.toFixed(2)} ({isUp ? '+' : ''}

@@ -73,6 +73,12 @@ export interface UseViewportExpansionParams {
   onLoadEarlier?: (anchorTime: string | number) => Promise<KLineDataPoint[] | null>;
   /** 加载更新数据的回调：返回晚于 anchorTime 的 K 线；返回 null 表示已无更多数据 */
   onLoadLater?: (anchorTime: string | number) => Promise<KLineDataPoint[] | null>;
+  /**
+   * 数据源重置标识。当此值变化时，所有内部扩容状态被重置
+   * （throttle 冷却、loading 锁、上次扩容记录等）。
+   * 典型用法：传入 `${code}_${period}`，切换股票/周期时自动重置。
+   */
+  resetKey?: string;
 }
 
 export interface UseViewportExpansionResult {
@@ -87,15 +93,7 @@ export interface UseViewportExpansionResult {
 }
 
 export function useViewportExpansion(params: UseViewportExpansionParams): UseViewportExpansionResult {
-  const {
-    chart,
-    data,
-    mode,
-    expandThreshold,
-    expandSize: _expandSize,
-    onLoadEarlier,
-    onLoadLater,
-  } = params;
+  const { chart, data, mode, expandThreshold, expandSize: _expandSize, onLoadEarlier, onLoadLater, resetKey } = params;
 
   const [isLoadingEarlier, setIsLoadingEarlier] = useState(false);
   const [isLoadingLater, setIsLoadingLater] = useState(false);
@@ -105,6 +103,17 @@ export function useViewportExpansion(params: UseViewportExpansionParams): UseVie
   const lastTriggerRef = useRef<{ direction: 'earlier' | 'later'; ts: number } | null>(null);
   const expandingRef = useRef(false);
   const dataLengthRef = useRef<number>(0);
+
+  // 切换数据源（股票/周期）时重置所有扩容状态
+  useEffect(() => {
+    setIsLoadingEarlier(false);
+    setIsLoadingLater(false);
+    setLastExpand(null);
+    setLastExpandAt(null);
+    lastTriggerRef.current = null;
+    expandingRef.current = false;
+    dataLengthRef.current = 0;
+  }, [resetKey]);
 
   // 同步 data length 用于回调内判断
   useEffect(() => {
@@ -116,10 +125,7 @@ export function useViewportExpansion(params: UseViewportExpansionParams): UseVie
     if (data.length === 0) return;
 
     const now = Date.now();
-    if (
-      lastTriggerRef.current?.direction === 'earlier' &&
-      now - lastTriggerRef.current.ts < TRIGGER_THROTTLE_MS
-    ) {
+    if (lastTriggerRef.current?.direction === 'earlier' && now - lastTriggerRef.current.ts < TRIGGER_THROTTLE_MS) {
       return;
     }
 
@@ -157,10 +163,7 @@ export function useViewportExpansion(params: UseViewportExpansionParams): UseVie
     if (data.length === 0) return;
 
     const now = Date.now();
-    if (
-      lastTriggerRef.current?.direction === 'later' &&
-      now - lastTriggerRef.current.ts < TRIGGER_THROTTLE_MS
-    ) {
+    if (lastTriggerRef.current?.direction === 'later' && now - lastTriggerRef.current.ts < TRIGGER_THROTTLE_MS) {
       return;
     }
 
@@ -258,14 +261,9 @@ export function mergeKLineData(
 
   if (uniqueAdditions.length === 0) return existing;
 
-  const merged =
-    position === 'prepend'
-      ? [...uniqueAdditions, ...existing]
-      : [...existing, ...uniqueAdditions];
+  const merged = position === 'prepend' ? [...uniqueAdditions, ...existing] : [...existing, ...uniqueAdditions];
 
-  return merged.sort(
-    (a, b) => timeKeyToMs(a.time_key) - timeKeyToMs(b.time_key),
-  );
+  return merged.sort((a, b) => timeKeyToMs(a.time_key) - timeKeyToMs(b.time_key));
 }
 
 /**

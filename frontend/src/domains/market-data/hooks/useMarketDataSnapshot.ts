@@ -22,9 +22,7 @@ export interface QuoteSnapshot {
 
 export function parseSnapshotRow(row: Record<string, unknown>): QuoteSnapshot {
   const lastPrice = Number(row.last_price ?? row.lastPrice ?? 0);
-  const prevClose = Number(
-    row.prev_close ?? row.prev_close_price ?? row.prevClosePrice ?? lastPrice,
-  );
+  const prevClose = Number(row.prev_close ?? row.prev_close_price ?? row.prevClosePrice ?? lastPrice);
 
   // 优先使用后端已计算好的涨跌额/涨跌幅（兼容多种原始字段名）
   let change = Number(row.change_value ?? row.change_val ?? row.changeVal ?? 0);

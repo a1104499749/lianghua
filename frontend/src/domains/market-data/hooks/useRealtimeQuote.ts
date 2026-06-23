@@ -3,8 +3,9 @@
  *
  * 复用全局 wsService，监听 realtime_quote 消息，按 code 过滤。
  */
+
+import { type WsMessage, wsService } from '@shared/services/wsService';
 import { useEffect, useState } from 'react';
-import { wsService, type WsMessage } from '@shared/services/wsService';
 import type { RealtimeTick } from '../types';
 
 export type { RealtimeTick };

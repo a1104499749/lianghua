@@ -4,4 +4,3 @@ export { PortfolioGroupDialog } from './PortfolioGroupDialog';
 export { SmartContextPanel } from './SmartContextPanel';
 export { StockSnapshot } from './StockSnapshot';
 export { TradesPanel } from './TradesPanel';
-

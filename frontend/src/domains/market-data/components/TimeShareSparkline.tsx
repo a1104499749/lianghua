@@ -6,10 +6,10 @@
  *   - 仅在 active 行按需拉 K_1M，避免 N+1 拉取所有自选股
  *   - 不写妥协代码：折线基于真实 K_1M 收盘价序列，无数据时显式占位
  */
-import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
 
 import { getKlineApiV1MarketDataKlineGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import type { KLineDataPoint } from '../types';
 
 export interface TimeShareSparklineProps {
@@ -24,12 +24,7 @@ const SPARK_W = 64;
 const SPARK_H = 22;
 const STROKE_W = 1;
 
-export function TimeShareSparkline({
-  code,
-  width = SPARK_W,
-  height = SPARK_H,
-  isUp,
-}: TimeShareSparklineProps) {
+export function TimeShareSparkline({ code, width = SPARK_W, height = SPARK_H, isUp }: TimeShareSparklineProps) {
   const { data, isLoading } = useQuery({
     queryKey: ['sparkline-1m', code],
     queryFn: async () => {
@@ -67,13 +62,7 @@ export function TimeShareSparkline({
 
   if (isLoading) {
     return (
-      <svg
-        width={width}
-        height={height}
-        viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-label="分时加载中"
-      >
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="分时加载中">
         <line
           x1={0}
           y1={height / 2}
@@ -90,20 +79,8 @@ export function TimeShareSparkline({
 
   if (!path) {
     return (
-      <svg
-        width={width}
-        height={height}
-        viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-label="无分时数据"
-      >
-        <text
-          x={width / 2}
-          y={height / 2 + 3}
-          textAnchor="middle"
-          className="fill-text-tertiary"
-          fontSize={8}
-        >
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="无分时数据">
+        <text x={width / 2} y={height / 2 + 3} textAnchor="middle" className="fill-text-tertiary" fontSize={8}>
           --
         </text>
       </svg>
@@ -111,13 +88,7 @@ export function TimeShareSparkline({
   }
 
   return (
-    <svg
-      width={width}
-      height={height}
-      viewBox={`0 0 ${width} ${height}`}
-      role="img"
-      aria-label="今日分时"
-    >
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="今日分时">
       <path
         d={path}
         fill="none"

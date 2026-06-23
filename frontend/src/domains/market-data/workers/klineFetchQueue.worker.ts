@@ -6,14 +6,14 @@
  * - 串行执行 fetch，避免主线程阻塞
  * - 向主线程回传 progress / complete / error
  *
- * 优先级规则（与 docs/design/kline-loading-strategy-v3.md 一致）：
- * - 0: 当前选中股票的日线请求（允许插队到队首）
- * - 1: 其他股票的日线请求
- * - 2: 非日线请求（周线/月线/分钟线等），严格 FIFO
+ * 优先级规则（v2 — 频繁切换周期优化）：
+ *   0: 当前活跃周期（用户正在看的，最高优先级）
+ *   1: 当前股的日线（常用切换目标，次高优先级）
+ *   2: 其他常用周期 / 其他股日线 / 其余所有周期
  */
 
 import { getKlineApiV1MarketDataKlineGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
-
+import { calcPriority as calcPriorityRaw, sortQueue } from './klineFetchQueue.logic';
 import type {
   KLineQueueCompletePayload,
   KLineQueueMessageFromWorker,
@@ -21,19 +21,16 @@ import type {
   KLineQueueProgressPayload,
   KLineQueueTask,
 } from './klineFetchQueue.types';
-import { calcPriority as calcPriorityRaw, sortQueue } from './klineFetchQueue.logic';
 
 const queue: KLineQueueTask[] = [];
 let running = false;
 let currentTaskId: string | null = null;
 let activeCode = '';
+let activePeriod = '';
 
 interface WorkerCtx {
   postMessage(message: KLineQueueMessageFromWorker): void;
-  addEventListener(
-    type: 'message',
-    listener: (event: MessageEvent<KLineQueueMessageToWorker>) => void,
-  ): void;
+  addEventListener(type: 'message', listener: (event: MessageEvent<KLineQueueMessageToWorker>) => void): void;
 }
 
 const ctx = self as unknown as WorkerCtx;
@@ -43,7 +40,7 @@ function post(message: KLineQueueMessageFromWorker) {
 }
 
 function calcPriority(code: string, klineType: string): 0 | 1 | 2 {
-  return calcPriorityRaw(activeCode, code, klineType);
+  return calcPriorityRaw(activeCode, activePeriod, code, klineType);
 }
 
 function sortInPlace() {
@@ -62,25 +59,27 @@ async function fetchKLine(task: KLineQueueTask): Promise<KLineQueueCompletePaylo
     kline_type: task.klineType,
     adjust: task.adjust,
     count: task.count > 0 ? task.count : undefined,
+    start: task.start,
+    end: task.end,
   };
 
   const response = (await getKlineApiV1MarketDataKlineGet(params)) as KLineApiResponse;
-  if (!response || !response.rows) {
+  if (!response?.rows) {
     throw new Error('API 返回错误');
   }
   return {
     id: task.id,
     code: task.code,
     klineType: task.klineType,
+    adjust: task.adjust,
+    count: task.count,
+    start: task.start,
+    end: task.end,
     response,
   };
 }
 
-function reportProgress(
-  task: KLineQueueTask,
-  status: KLineQueueProgressPayload['status'],
-  progress: number,
-) {
+function reportProgress(task: KLineQueueTask, status: KLineQueueProgressPayload['status'], progress: number) {
   post({
     type: 'progress',
     payload: {
@@ -127,6 +126,19 @@ async function processQueue() {
   running = false;
 }
 
+/**
+ * 重新计算队列中所有任务的优先级并重新排序。
+ * 当 activeCode 或 activePeriod 变化时调用。
+ * 正在执行的任务不受影响。
+ */
+function rebalancePriorities() {
+  for (const task of queue) {
+    if (task.id === currentTaskId) continue;
+    task.priority = calcPriority(task.code, task.klineType);
+  }
+  sortInPlace();
+}
+
 ctx.addEventListener('message', (event: MessageEvent<KLineQueueMessageToWorker>) => {
   const message = event.data;
 
@@ -148,10 +160,13 @@ ctx.addEventListener('message', (event: MessageEvent<KLineQueueMessageToWorker>)
 
   if (message.type === 'setActiveCode') {
     activeCode = message.payload.code;
-    for (const task of queue) {
-      if (task.id === currentTaskId) continue;
-      task.priority = calcPriority(task.code, task.klineType);
-    }
+    rebalancePriorities();
+    return;
+  }
+
+  if (message.type === 'setActivePeriod') {
+    activePeriod = message.payload.klineType;
+    rebalancePriorities();
     return;
   }
 
@@ -163,6 +178,16 @@ ctx.addEventListener('message', (event: MessageEvent<KLineQueueMessageToWorker>)
 
   if (message.type === 'clear') {
     queue.length = 0;
+    return;
+  }
+
+  if (message.type === 'clearExcept') {
+    const { code } = message.payload;
+    for (let i = queue.length - 1; i >= 0; i--) {
+      if (queue[i]!.code !== code && queue[i]!.id !== currentTaskId) {
+        queue.splice(i, 1);
+      }
+    }
     return;
   }
 });

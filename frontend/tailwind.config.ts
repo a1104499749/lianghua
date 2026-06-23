@@ -9,10 +9,11 @@
  *
  * 集成 shadcn/ui 所需的 HSL 变量（在 src/shared/styles/theme.css 定义）。
  */
-import type { Config } from 'tailwindcss';
-import animate from 'tailwindcss-animate';
+
 import forms from '@tailwindcss/forms';
 import typography from '@tailwindcss/typography';
+import type { Config } from 'tailwindcss';
+import animate from 'tailwindcss-animate';
 
 const config: Config = {
   darkMode: ['class'],
@@ -141,11 +142,11 @@ const config: Config = {
         'glow-pulse': 'glow-pulse 2s ease-in-out infinite',
       },
       spacing: {
-        'topbar': '56px',
-        'statusbar': '32px',
-        'sidebar': '64px',
+        topbar: '56px',
+        statusbar: '32px',
+        sidebar: '64px',
         'sidebar-expanded': '240px',
-        'rightpanel': '320px',
+        rightpanel: '320px',
       },
     },
   },

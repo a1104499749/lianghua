@@ -17,7 +17,7 @@ import type { FeatureContentProps } from '@shared/config/featureContentRegistry'
 import { cn } from '@shared/utils/cn';
 import { BarChart3, ListOrdered, Loader2, Wallet, Zap } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { usePositions, usePortfolioStatus, useSubmitOrder } from '../hooks';
+import { usePortfolioStatus, usePositions, useSubmitOrder } from '../hooks';
 import { StockSnapshot } from './StockSnapshot';
 import { TradesPanel } from './TradesPanel';
 
@@ -136,9 +136,7 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
           <section className="rounded-md border border-border bg-deep-space/40 p-2">
             <div className="mb-1.5 flex items-center justify-between border-b border-border pb-1">
               <span className="font-display text-[10px] font-semibold text-text-secondary">持仓列表</span>
-              <span className="font-mono text-[9px] text-text-secondary">
-                {positions?.length ?? 0} 个
-              </span>
+              <span className="font-mono text-[9px] text-text-secondary">{positions?.length ?? 0} 个</span>
             </div>
 
             {positionsLoading ? (
@@ -183,9 +181,7 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
           {/* 模拟下单 */}
           {symbol && (
             <section className="rounded-md border border-border bg-deep-space/40 p-2">
-              <h3 className="mb-1.5 font-display text-[10px] font-semibold text-text-secondary">
-                模拟下单 · {symbol}
-              </h3>
+              <h3 className="mb-1.5 font-display text-[10px] font-semibold text-text-secondary">模拟下单 · {symbol}</h3>
               <div className="flex flex-col gap-1.5 font-mono text-[10px]">
                 <div className="flex gap-1">
                   <button
@@ -283,4 +279,4 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
   );
 };
 
-export default FeatureContent
+export default FeatureContent;

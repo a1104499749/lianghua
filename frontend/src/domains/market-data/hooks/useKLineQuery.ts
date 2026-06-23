@@ -4,16 +4,18 @@
  * Container-layer hook: wraps the orval-generated hook with domain typing.
  * Engine and Container layers both consume this hook.
  *
- * Cache key: ['kline', code, kline_type, start, end, adjust, count]
+ * Cache key: ['/api/v1/market-data/kline', { code, kline_type, start, end, adjust, count }]
+ * （与 orval 生成的 getGetKlineApiV1MarketDataKlineGetQueryKey 完全一致）
  *
  * v3.0 重构：
  * - 使用 orval 生成的 useGetKlineApiV1MarketDataKlineGet，遵循 orval 单一真相源。
  * - 返回类型统一转换为领域类型 KLineResponse，隔离后端 schema 细节。
  * - 保留 keepPreviousData，切股票时图表保留旧数据，避免闪烁。
  */
-import { keepPreviousData } from '@tanstack/react-query';
+
 import { useGetKlineApiV1MarketDataKlineGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
 import type { GetKlineApiV1MarketDataKlineGetParams } from '@infrastructure/api/generated/lianghuaQuantAPI.schemas';
+import { keepPreviousData } from '@tanstack/react-query';
 import type { KLineResponse } from '../types';
 
 export type GetKLineParams = GetKlineApiV1MarketDataKlineGetParams;
@@ -21,11 +23,7 @@ export type GetKLineParams = GetKlineApiV1MarketDataKlineGetParams;
 function isKLineResponse(data: unknown): data is KLineResponse {
   if (typeof data !== 'object' || data === null) return false;
   const d = data as Record<string, unknown>;
-  return (
-    typeof d.code === 'string' &&
-    typeof d.kline_type === 'string' &&
-    Array.isArray(d.rows)
-  );
+  return typeof d.code === 'string' && typeof d.kline_type === 'string' && Array.isArray(d.rows);
 }
 
 function asKLineResponse(data: unknown): KLineResponse {
@@ -56,15 +54,18 @@ function getCachePolicy(klineType?: string) {
 
 export function useKLineQuery(params: GetKLineParams | null) {
   const cachePolicy = getCachePolicy(params?.kline_type);
-  return useGetKlineApiV1MarketDataKlineGet(
-    params ?? { code: '' },
-    {
-      query: {
-        enabled: !!params && !!params.code,
-        ...cachePolicy,
-        placeholderData: keepPreviousData, // ✅ 切股票/切周期时保留旧数据，图表不闪烁
-        select: (response: unknown) => asKLineResponse(response),
+  return useGetKlineApiV1MarketDataKlineGet(params ?? { code: '' }, {
+    query: {
+      enabled: !!params && !!params.code,
+      ...cachePolicy,
+      placeholderData: keepPreviousData,
+      select: (response: unknown) => {
+        const resp = asKLineResponse(response);
+        return {
+          ...resp,
+          totalAvailable: resp.totalAvailable ?? resp.rows.length,
+        };
       },
     },
-  );
+  });
 }

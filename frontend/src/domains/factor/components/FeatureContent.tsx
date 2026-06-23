@@ -84,9 +84,7 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
       <section className="rounded-md border border-border bg-deep-space/40 p-2">
         <div className="mb-1.5 flex items-center justify-between border-b border-border pb-1">
           <span className="font-display text-[10px] font-semibold text-text-secondary">因子列表</span>
-          <span className="font-mono text-[9px] text-text-secondary">
-            共 {filteredFactors.length} 个
-          </span>
+          <span className="font-mono text-[9px] text-text-secondary">共 {filteredFactors.length} 个</span>
         </div>
 
         {isLoading ? (

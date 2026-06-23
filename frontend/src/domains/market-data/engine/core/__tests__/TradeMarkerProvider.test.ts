@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { tradeMarkerToLwc } from '../TradeMarkerProvider';
 import type { TradeMarker } from '../../types';
+import { tradeMarkerToLwc } from '../TradeMarkerProvider';
 
 describe('tradeMarkerToLwc', () => {
   it('uses BUY defaults for arrowUp marker', () => {

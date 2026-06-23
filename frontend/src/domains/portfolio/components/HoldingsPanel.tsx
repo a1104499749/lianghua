@@ -7,8 +7,8 @@
  * 点击持仓行 → 同步 currentSymbol 到 useGlobalStore + useKLineDataStore，触发 K 线刷新
  */
 
-import { useKLineDataStore } from '@domains/market-data/store/useKLineDataStore';
 import { useMarketDataSnapshot } from '@domains/market-data/hooks/useMarketDataSnapshot';
+import { useKLineDataStore } from '@domains/market-data/store/useKLineDataStore';
 import { usePositions } from '@domains/portfolio/hooks/usePortfolio';
 import { Button } from '@shared/components/ui';
 import { useGlobalStore } from '@shared/store/useGlobalStore';
@@ -39,10 +39,7 @@ export function HoldingsPanel({ className }: HoldingsPanelProps) {
       const currentPrice = quote.price;
       const marketValue = currentPrice * pos.shares;
       const unrealizedPnl = (currentPrice - pos.entry_price) * pos.shares;
-      const unrealizedPnlPct =
-        pos.entry_price > 0
-          ? ((currentPrice - pos.entry_price) / pos.entry_price) * 100
-          : 0;
+      const unrealizedPnlPct = pos.entry_price > 0 ? ((currentPrice - pos.entry_price) / pos.entry_price) * 100 : 0;
       return {
         ...pos,
         current_price: currentPrice,
@@ -75,9 +72,7 @@ export function HoldingsPanel({ className }: HoldingsPanelProps) {
         <div className="flex items-center gap-1.5">
           <Briefcase className="h-3.5 w-3.5 text-quantum-green" />
           <span className="font-display text-sm font-semibold">持仓</span>
-          <span className="font-mono text-[10px] text-text-secondary">
-            ({enrichedPositions?.length ?? 0})
-          </span>
+          <span className="font-mono text-[10px] text-text-secondary">({enrichedPositions?.length ?? 0})</span>
         </div>
         <Button
           variant="ghost"
@@ -96,9 +91,7 @@ export function HoldingsPanel({ className }: HoldingsPanelProps) {
         {isLoading ? (
           <div className="px-3 py-8 text-center text-xs text-text-secondary">加载中...</div>
         ) : error ? (
-          <div className="px-3 py-8 text-center text-xs text-destructive">
-            加载失败：{(error as Error).message}
-          </div>
+          <div className="px-3 py-8 text-center text-xs text-destructive">加载失败：{(error as Error).message}</div>
         ) : !enrichedPositions || enrichedPositions.length === 0 ? (
           <div className="px-3 py-8 text-center text-xs text-text-secondary">暂无持仓</div>
         ) : (
@@ -116,20 +109,13 @@ export function HoldingsPanel({ className }: HoldingsPanelProps) {
                   )}
                 >
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-xs font-medium text-text-primary">
-                      {pos.name || pos.code}
-                    </span>
+                    <span className="truncate text-xs font-medium text-text-primary">{pos.name || pos.code}</span>
                     <span className="font-mono text-[10px] text-text-secondary">
                       {pos.shares} 股 @ {(pos.entry_price ?? 0).toFixed(2)}
                     </span>
                   </div>
                   <div className="flex flex-col items-end gap-0.5">
-                    <span
-                      className={cn(
-                        'font-mono text-sm tabular-nums',
-                        isUp ? 'color-up' : 'color-down',
-                      )}
-                    >
+                    <span className={cn('font-mono text-sm tabular-nums', isUp ? 'color-up' : 'color-down')}>
                       {(pos.current_price ?? 0).toFixed(2)}
                     </span>
                     <span
@@ -138,11 +124,7 @@ export function HoldingsPanel({ className }: HoldingsPanelProps) {
                         isUp ? 'color-up' : 'color-down',
                       )}
                     >
-                      {isUp ? (
-                        <TrendingUp className="h-2.5 w-2.5" />
-                      ) : (
-                        <TrendingDown className="h-2.5 w-2.5" />
-                      )}
+                      {isUp ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
                       {isUp ? '+' : ''}
                       {(pos.unrealized_pnl_pct ?? 0).toFixed(2)}%
                     </span>

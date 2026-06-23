@@ -24,18 +24,25 @@ import type { IChartApi, ISeriesApi, LogicalRange, SeriesType } from 'lightweigh
 import { CrosshairMode } from 'lightweight-charts';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { CrosshairLabels } from '../components/CrosshairLabels';
+import type { CrosshairLabelsHandle } from '../components/CrosshairLabels';
+import { CrosshairTimeLabel } from '../components/CrosshairTimeLabel';
+import type { CrosshairTimeLabelHandle } from '../components/CrosshairTimeLabel';
 import { ChartTypeRegistry } from '../adapters';
 import { MarketRegistry } from '../markets/MarketRegistry';
 import {
   ChartCore,
   CrosshairManager,
+  IndependentIndicatorManager,
   MainSeriesManager,
   MarkerManager,
   OverlayManager,
+  PaneManager,
   TradeMarkerProvider,
   VolumeManager,
 } from './core';
-import type { KLineChartEngineProps } from './types';
+import { IndicatorCalcCache, IndicatorRegistry } from './indicators';
+import type { CrosshairDataPoint, CrosshairLabelItem, KLineChartEngineProps } from './types';
 
 /**
  * 锁定可见范围，防止向左滑动时右侧出现空白（超过最新一根 K 线）。
@@ -64,38 +71,69 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   marketId,
   width,
   height = 500,
+  symbolKey,
   markers = [],
   markerProviders = [],
   overlayLines = [],
+  indicators = [],
   onCrosshairUpdate,
   showVolume = true,
   showGrid = true,
   crosshairMagnet = true,
   onChartReady,
   realtimeBar,
+  indicatorCacheKey,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const labelsRef = useRef<CrosshairLabelsHandle>(null);
+  const timeLabelRef = useRef<CrosshairTimeLabelHandle>(null);
   const [error, setError] = useState<string | null>(null);
+  /** chart 重建代数，每次 chart 重建后 +1，用于触发下游 Effect 重新初始化 */
+  const [chartGeneration, setChartGeneration] = useState(0);
+
+  // 共享的指标计算缓存（OverlayManager + IndependentIndicatorManager 共用）
+  // 多 dataKey LRU 模式，跨周期切换时命中缓存，避免重复计算
+  const indicatorCalcCacheRef = useRef<IndicatorCalcCache>(new IndicatorCalcCache(5));
 
   // Manager 实例（useRef 保持跨渲染稳定）
   const chartCoreRef = useRef<ChartCore>(new ChartCore());
   const mainSeriesMgrRef = useRef<MainSeriesManager>(new MainSeriesManager());
   const volumeMgrRef = useRef<VolumeManager>(new VolumeManager());
-  const overlayMgrRef = useRef<OverlayManager>(new OverlayManager());
+  const overlayMgrRef = useRef<OverlayManager>(
+    new OverlayManager(indicatorCalcCacheRef.current),
+  );
   const crosshairMgrRef = useRef<CrosshairManager>(new CrosshairManager());
   const markerMgrRef = useRef<MarkerManager>(new MarkerManager());
+  const paneMgrRef = useRef<PaneManager>(new PaneManager());
+  const independentIndMgrRef = useRef<IndependentIndicatorManager>(
+    new IndependentIndicatorManager(indicatorCalcCacheRef.current),
+  );
   // V2 风格 trade markers 的内置 Provider
   const tradeProviderRef = useRef<TradeMarkerProvider>(new TradeMarkerProvider());
   // 已注册的外部 Provider IDs（用于增量更新）
   const registeredProviderIdsRef = useRef<Set<string>>(new Set());
+  // 已注册到 CrosshairManager 的 overlay series ID
+  const registeredOverlayIdsRef = useRef<Set<string>>(new Set());
+  // 已注册到 CrosshairManager 的 overlay indicator series ID
+  const registeredOverlayIndicatorIdsRef = useRef<Set<string>>(new Set());
+  // crosshair 订阅清理函数
+  const crosshairUnsubRef = useRef<(() => void) | null>(null);
   // 上一次数据条数，仅在条数变化时执行 fitContent，避免大数据量下频繁重排
   const prevDataLengthRef = useRef<number>(0);
   // 当前数据条数（用于可见范围锁定订阅回调读取）
   const dataLengthRef = useRef<number>(0);
   // 当前挂载 markers 的 series 引用（Effect #2/#3 共享，用于判断是否需要 re-attach）
   const seriesRef = useRef<ISeriesApi<SeriesType> | null>(null);
+  // onCrosshairUpdate 回调 ref（避免因引用变化导致 chart 重建）
+  const onCrosshairUpdateRef = useRef<typeof onCrosshairUpdate>(onCrosshairUpdate);
+  const onChartReadyRef = useRef<typeof onChartReady>(onChartReady);
 
-  // 初始化 chart（仅 marketId/height/width/crosshairMagnet/onCrosshairUpdate 变化时重建）
+  // 始终保持 ref 与最新 props 同步
+  onCrosshairUpdateRef.current = onCrosshairUpdate;
+  onChartReadyRef.current = onChartReady;
+
+  // 初始化 chart（仅 marketId/height/width/crosshairMagnet 变化时重建）
+  // onCrosshairUpdate / onChartReady 通过 ref 访问，避免引用变化触发重建
   useEffect(() => {
     if (!containerRef.current) return;
     try {
@@ -109,15 +147,38 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
         crosshairMode: crosshairMagnet ? CrosshairMode.Magnet : CrosshairMode.Normal,
       });
 
-      // 挂载 CrosshairManager
-      if (onCrosshairUpdate) {
-        crosshairMgrRef.current.attach(chart, onCrosshairUpdate, {
-          getSeriesName: (s) => overlayMgrRef.current.getSeriesName(s),
-        });
+      // 挂载 CrosshairManager（新 API：attach + subscribe）
+      crosshairMgrRef.current.attach(chart, containerRef.current);
+
+      // 挂载 PaneManager
+      paneMgrRef.current.attach(chart);
+
+      // 挂载 IndependentIndicatorManager（依赖 PaneManager + CrosshairManager）
+      independentIndMgrRef.current.attach(
+        chart,
+        paneMgrRef.current,
+        crosshairMgrRef.current,
+      );
+
+      if (labelsRef.current || timeLabelRef.current || onCrosshairUpdateRef.current) {
+        crosshairUnsubRef.current = crosshairMgrRef.current.subscribe(
+          (data: CrosshairDataPoint | null, labels: CrosshairLabelItem[]) => {
+            // 更新跟随标签组件
+            labelsRef.current?.update(labels);
+            // 更新底部时间标签
+            if (data && data.cursorPoint) {
+              timeLabelRef.current?.update(data.time_key, data.cursorPoint.x);
+            } else {
+              timeLabelRef.current?.update(null, null);
+            }
+            // 通知父组件（通过 ref，避免依赖变化触发重建）
+            onCrosshairUpdateRef.current?.(data);
+          },
+        );
       }
 
-      // 通知父组件：chart 实例已就绪（仅触发一次）
-      onChartReady?.(chart);
+      // 通知父组件：chart 实例已就绪（通过 ref 调用）
+      onChartReadyRef.current?.(chart);
 
       // 左滑锁定：持续订阅可见范围变化，防止用户拖拽导致右侧空白
       const handleVisibleRangeChange = () => {
@@ -125,15 +186,23 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
       };
       chart.timeScale().subscribeVisibleLogicalRangeChange(handleVisibleRangeChange);
 
+      // 触发下游 Effect 重新初始化（series / markers / indicators）
+      setChartGeneration((g) => g + 1);
+
       return () => {
         try {
           chart.timeScale().unsubscribeVisibleLogicalRangeChange(handleVisibleRangeChange);
         } catch {
           // chart 已销毁时忽略
         }
+        crosshairUnsubRef.current = null;
+        independentIndMgrRef.current.detach();
+        paneMgrRef.current.detach();
         crosshairMgrRef.current.detach();
         markerMgrRef.current.detach();
         registeredProviderIdsRef.current.clear();
+        registeredOverlayIdsRef.current.clear();
+        registeredOverlayIndicatorIdsRef.current.clear();
         overlayMgrRef.current.detach();
         volumeMgrRef.current.detach();
         mainSeriesMgrRef.current.detach();
@@ -142,24 +211,85 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [marketId, height, width, onCrosshairUpdate, crosshairMagnet]);
+  }, [marketId, height, width, crosshairMagnet]);
 
-  // Effect #2：Series 生命周期（chartType/marketId/showVolume 变化时）
-  //   仅在此 effect 中 attach series + markers 插件，确保 markers 插件实例唯一
+  // ── 内部辅助函数 ────────────────────────────────────────────
+
+  /**
+   * 同步 overlay series 到 CrosshairManager（增量注册/注销）。
+   * 仅 Effect #3 调用，确保数据更新后 crosshair 注册与实际 series 一致。
+   */
+  const syncOverlayCrosshairRegistration = (): void => {
+    const allOverlays = overlayMgrRef.current.getAllLines();
+    const currentNames = new Set(allOverlays.map((o) => o.name));
+    // 移除不再存在的
+    for (const name of registeredOverlayIdsRef.current) {
+      if (!currentNames.has(name)) {
+        crosshairMgrRef.current.unregisterSeries(name);
+        registeredOverlayIdsRef.current.delete(name);
+      }
+    }
+    // 注册新增的
+    for (const { name, series, color } of allOverlays) {
+      if (!registeredOverlayIdsRef.current.has(name)) {
+        crosshairMgrRef.current.registerSeries(name, series, name, color, 'OVERLAY');
+        registeredOverlayIdsRef.current.add(name);
+      }
+    }
+  };
+
+  /**
+   * 同步 marker providers：增量注册新增 provider + 更新所有 provider 数据 + 移除不再存在的 provider。
+   * 仅 Effect #3 调用，统一负责 marker 数据更新。
+   */
+  const syncMarkerProviders = (): void => {
+    // V2 风格 trade markers
+    tradeProviderRef.current.setMarkers(markers);
+    if (!registeredProviderIdsRef.current.has(tradeProviderRef.current.id)) {
+      markerMgrRef.current.register(tradeProviderRef.current);
+      registeredProviderIdsRef.current.add(tradeProviderRef.current.id);
+    } else {
+      markerMgrRef.current.updateProvider(tradeProviderRef.current.id);
+    }
+    // V3 风格领域 providers
+    for (const provider of markerProviders) {
+      if (!registeredProviderIdsRef.current.has(provider.id)) {
+        markerMgrRef.current.register(provider);
+        registeredProviderIdsRef.current.add(provider.id);
+      } else {
+        markerMgrRef.current.updateProvider(provider.id);
+      }
+    }
+    // 移除不再存在的外部 provider（trade provider 始终保留）
+    const currentIds = new Set(markerProviders.map((p) => p.id));
+    currentIds.add(tradeProviderRef.current.id);
+    for (const id of registeredProviderIdsRef.current) {
+      if (!currentIds.has(id)) {
+        markerMgrRef.current.unregister(id);
+        registeredProviderIdsRef.current.delete(id);
+      }
+    }
+  };
+
+  // Effect #2：Series 生命周期（chartType/marketId/showVolume/chartGeneration 变化时）
+  //   仅负责 series 创建/销毁、manager attach/detach、markers 插件 attach、涨跌色设置
+  //   不设置任何数据，数据统一由 Effect #3 负责
   useEffect(() => {
     const chart = chartCoreRef.current.get();
     if (!chart) return;
-    dataLengthRef.current = data.length;
     try {
       const market = MarketRegistry.getAll().find((m) => m.id === marketId) ?? MarketRegistry.getDefault();
       const adapter = ChartTypeRegistry.get(chartType);
 
-      // 主图 series（adapter 不变时复用 series，仅数据更新）
-      const series = mainSeriesMgrRef.current.attach(chart, adapter, data);
+      // 主图 series（传空数组，数据由 Effect #3 统一设置）
+      const series = mainSeriesMgrRef.current.attach(chart, adapter, []);
+
+      // 设置主图 series 到 CrosshairManager（用于提取 OHLCV）
+      crosshairMgrRef.current.setMainSeries(series);
 
       // 仅当 series 引用变化时才 re-attach markers 插件（防止多个插件实例叠加）
       if (seriesRef.current !== series) {
-        markerMgrRef.current.attach(series);
+        markerMgrRef.current.attach(chart, series);
         seriesRef.current = series;
         // series 变化时清除注册跟踪，强制全量重新注册
         registeredProviderIdsRef.current.clear();
@@ -181,9 +311,9 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
         });
       }
 
-      // 成交量副图
+      // 成交量副图（传空数组，数据由 Effect #3 统一设置）
       if (adapter.showVolume && showVolume) {
-        volumeMgrRef.current.attach(chart, data, {
+        volumeMgrRef.current.attach(chart, [], {
           volumeUp: market.colors.volumeUp,
           volumeDown: market.colors.volumeDown,
         });
@@ -191,37 +321,16 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
         volumeMgrRef.current.detach();
       }
 
-      // 叠加线
+      // 叠加线 manager attach（不设数据，数据由 Effect #3 统一设置）
       overlayMgrRef.current.attach(chart);
-      overlayMgrRef.current.setLines(overlayLines);
-
-      // 注册/更新所有 MarkerProviders（series 变化时已 clear，需全量重新注册）
-      tradeProviderRef.current.setMarkers(markers);
-      if (!registeredProviderIdsRef.current.has(tradeProviderRef.current.id)) {
-        markerMgrRef.current.register(tradeProviderRef.current);
-        registeredProviderIdsRef.current.add(tradeProviderRef.current.id);
-      }
-
-      for (const provider of markerProviders) {
-        if (!registeredProviderIdsRef.current.has(provider.id)) {
-          markerMgrRef.current.register(provider);
-          registeredProviderIdsRef.current.add(provider.id);
-        }
-      }
-
-      if (data.length !== prevDataLengthRef.current) {
-        prevDataLengthRef.current = data.length;
-        chart.timeScale().fitContent();
-      }
-
-      clampVisibleRange(chart, data.length);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [chartType, marketId, showVolume]);
+  }, [chartType, marketId, showVolume, chartGeneration]);
 
-  // Effect #3：数据更新（data/overlayLines/markers/markerProviders 变化时）
-  //   仅更新数据，不重建 series 或 markers 插件实例
+  // Effect #3：数据更新（data/overlayLines/markers/markerProviders/chartType 变化时）
+  //   统一负责所有数据更新：主图/成交量/叠加线/指标/markers/crosshair 注册/视口调整
+  //   不重建 series 或 markers 插件实例（生命周期由 Effect #2 负责）
   useEffect(() => {
     const chart = chartCoreRef.current.get();
     if (!chart) return;
@@ -230,37 +339,138 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
       const market = MarketRegistry.getAll().find((m) => m.id === marketId) ?? MarketRegistry.getDefault();
       const adapter = ChartTypeRegistry.get(chartType);
 
-      // 更新主图数据（series 复用时走 setData 快速路径）
+      // 数据条数变化时，先记录旧视口状态（用于智能视口保持）
+      const prevLength = prevDataLengthRef.current;
+      let prevRange: LogicalRange | null = null;
+      if (prevLength > 0 && data.length !== prevLength) {
+        prevRange = chart.timeScale().getVisibleLogicalRange();
+      }
+
+      // 更新主图数据
       mainSeriesMgrRef.current.setData(data);
 
       // 更新成交量副图数据（VolumeManager 内部复用 series）
       if (adapter.showVolume && showVolume) {
-        volumeMgrRef.current.attach(chart, data, {
+        volumeMgrRef.current.setData(data, {
           volumeUp: market.colors.volumeUp,
           volumeDown: market.colors.volumeDown,
         });
       }
 
-      // 更新叠加线
+      // 更新叠加线配置与数据
       overlayMgrRef.current.setLines(overlayLines);
 
-      // 更新 marker 数据并触发刷新
-      tradeProviderRef.current.setMarkers(markers);
-      markerMgrRef.current.updateProvider(tradeProviderRef.current.id);
-      for (const provider of markerProviders) {
-        markerMgrRef.current.updateProvider(provider.id);
-      }
+      // 更新 overlay 指标和独立指标的数据源
+      overlayMgrRef.current.setBars(data, indicatorCacheKey);
+      independentIndMgrRef.current.setData(data, indicatorCacheKey);
 
+      // 同步 overlay series 到 CrosshairManager（增量）
+      syncOverlayCrosshairRegistration();
+
+      // 同步 marker providers：增量注册 + 更新数据 + 刷新
+      syncMarkerProviders();
+
+      // 数据条数变化时的视口处理（智能视口保持）
       if (data.length !== prevDataLengthRef.current) {
         prevDataLengthRef.current = data.length;
-        chart.timeScale().fitContent();
+
+        if (prevLength === 0) {
+          // 首次加载：fitContent 显示全部
+          chart.timeScale().fitContent();
+        } else if (prevRange && data.length > 0) {
+          // 非首次加载：根据旧视口的右边界比例决定新视口位置
+          const rightRatio = prevRange.to / (prevLength - 1);
+
+          if (rightRatio >= 0.95) {
+            // 用户在看最新数据（右边界贴近最新一根）：fitContent 保持右对齐
+            chart.timeScale().fitContent();
+          } else {
+            // 用户在看历史数据：按比例保持右边界位置
+            const newTo = Math.floor(rightRatio * (data.length - 1));
+            const viewWidth = prevRange.to - prevRange.from;
+            const newFrom = Math.max(0, newTo - viewWidth);
+            chart.timeScale().setVisibleLogicalRange({
+              from: newFrom,
+              to: newTo,
+            } as LogicalRange);
+          }
+        }
       }
 
+      // 锁定可见范围，防止右滑出现空白
       clampVisibleRange(chart, data.length);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
   }, [data, overlayLines, markers, markerProviders, chartType]);
+
+  // Effect #4：指标状态同步（indicators 或 chart 重建时增删 overlay + independent 指标）
+  // 优化：independent 指标使用 applyConfig 批量处理，减少多次 layout
+  //       overlay 指标采用先收集变化再批量应用的策略
+  useEffect(() => {
+    const chart = chartCoreRef.current.get();
+    if (!chart) return;
+    try {
+      // ── 1. 独立指标：批量应用（一次性处理增删改，减少 layout 次数） ──
+      independentIndMgrRef.current.applyConfig(
+        indicators.map((i) => ({
+          type: i.type,
+          params: i.params,
+          enabled: i.enabled,
+        })),
+      );
+
+      // ── 2. 叠加指标：增量更新（先收集，再应用） ──
+      const overlayTarget = new Map<string, number[]>();
+      for (const indicator of indicators) {
+        const definition = IndicatorRegistry.get(indicator.type);
+        if (definition && definition.category === 'overlay' && indicator.enabled) {
+          overlayTarget.set(indicator.type, indicator.params);
+        }
+      }
+
+      // 移除不再启用的 overlay 指标
+      for (const id of overlayMgrRef.current.getEnabledOverlayIndicators()) {
+        if (!overlayTarget.has(id)) {
+          overlayMgrRef.current.removeOverlayIndicator(id);
+        }
+      }
+
+      // 新增或更新 overlay 指标
+      for (const [id, params] of overlayTarget.entries()) {
+        overlayMgrRef.current.addOverlayIndicator(id, params);
+      }
+
+      // ── 3. 同步 overlay indicator series 到 CrosshairManager（增量） ──
+      const allIndSeries = overlayMgrRef.current.getAllIndicatorSeries();
+      const currentIndIds = new Set(
+        allIndSeries.map((s) => `${s.indicatorId}_${s.name}`),
+      );
+      // 移除不再存在的
+      for (const id of registeredOverlayIndicatorIdsRef.current) {
+        if (!currentIndIds.has(id)) {
+          crosshairMgrRef.current.unregisterSeries(id);
+          registeredOverlayIndicatorIdsRef.current.delete(id);
+        }
+      }
+      // 注册新增的
+      for (const { name, series, color, indicatorId } of allIndSeries) {
+        const id = `${indicatorId}_${name}`;
+        if (!registeredOverlayIndicatorIdsRef.current.has(id)) {
+          crosshairMgrRef.current.registerSeries(
+            id,
+            series,
+            name,
+            color,
+            indicatorId,
+          );
+          registeredOverlayIndicatorIdsRef.current.add(id);
+        }
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }, [indicators, chartGeneration]);
 
   // 实时更新最后一根 K 线（v2.1 方式 C：不重建 chart，直接 series.update）
   useEffect(() => {
@@ -272,6 +482,19 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
       setError(e instanceof Error ? e.message : String(e));
     }
   }, [realtimeBar]);
+
+  // 切换股票时重置 crosshair 位置，避免显示旧股票的价格数据
+  useEffect(() => {
+    const chart = chartCoreRef.current.get();
+    if (!chart || !symbolKey) return;
+    try {
+      chart.clearCrosshairPosition();
+      // 同时通知 crosshair 订阅者数据已清空
+      onCrosshairUpdateRef.current?.(null);
+    } catch {
+      // chart 已销毁时忽略
+    }
+  }, [symbolKey]);
 
   // 显示样式变化时通过 applyOptions 增量更新（不重建 chart）
   useEffect(() => {
@@ -300,7 +523,12 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
       </div>
     );
   }
-  return <div ref={containerRef} className="h-full w-full" style={{ height }} />;
+  return (
+    <div ref={containerRef} className="h-full w-full relative" style={{ height }}>
+      <CrosshairLabels ref={labelsRef} />
+      <CrosshairTimeLabel ref={timeLabelRef} />
+    </div>
+  );
 };
 
 export default KLineChartEngine;

@@ -9,7 +9,7 @@
  * - 结果按周期裁剪到合理区间
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useState } from 'react';
 import type { KLinePeriod } from '../types/KLinePeriod';
 
 const BAR_WIDTH_PX = 8;
@@ -29,10 +29,7 @@ function getBounds(period: KLinePeriod): { min: number; max: number } {
   return { min: 500, max: 3000 };
 }
 
-export function useAdaptiveKLineCount(
-  containerRef: React.RefObject<HTMLElement | null>,
-  period: KLinePeriod,
-): number {
+export function useAdaptiveKLineCount(containerRef: React.RefObject<HTMLElement | null>, period: KLinePeriod): number {
   const [count, setCount] = useState<number>(() => getBounds(period).min);
 
   const compute = useCallback(() => {
@@ -44,9 +41,9 @@ export function useAdaptiveKLineCount(
     const withBuffer = visibleBars * BUFFER_FACTOR;
     const bounds = getBounds(period);
     setCount(clamp(withBuffer, bounds.min, bounds.max));
-  }, [containerRef, period]);
+  }, [period]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return undefined;
 
@@ -65,7 +62,7 @@ export function useAdaptiveKLineCount(
       ro.disconnect();
       window.removeEventListener('resize', onResize);
     };
-  }, [containerRef, compute]);
+  }, [compute]);
 
   return count;
 }

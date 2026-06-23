@@ -12,8 +12,9 @@
  * (useTradeStore, useNoteStore) into these pure props. This is the heart of
  * the Engine/Container split.
  */
-import type { MarkerProvider } from './core';
+
 import type { ChartTypeVariant, IndicatorType, KLineDataPoint } from '../types';
+import type { MarkerProvider } from './core';
 
 /** A trade marker to overlay on the chart (buy/sell arrows). */
 export interface TradeMarker {
@@ -46,26 +47,73 @@ export interface IndependentResult {
   paneHeight?: number;
 }
 
-/** 叠加指标数值 */
-export interface OverlayValue {
-  name: string;
+/** 单个指标在十字光标处的数值 */
+export interface CrosshairIndicatorValue {
+  /** 所属指标 ID，如 "MACD", "MA" */
+  indicatorId: string;
+  /** 显示名，如 "MACD-DIF" / "MA5" */
+  label: string;
   value: number;
-  color?: string;
+  color: string;
 }
 
-/** Pure callback for crosshair updates. */
-export interface CrosshairUpdate {
-  time: string | number | null;
-  price: number | null;
-  open?: number;
-  high?: number;
-  low?: number;
-  close?: number;
-  volume?: number;
-  /** Canvas 坐标（用于 UI 智能避让 / 精确位置计算） */
+/** 十字光标数据点（OHLCV + 所有指标值） */
+export interface CrosshairDataPoint {
+  time_key: string;
+  /** 子图上悬停时为 NaN */
+  open: number;
+  /** 子图上悬停时为 NaN */
+  high: number;
+  /** 子图上悬停时为 NaN */
+  low: number;
+  /** 子图上悬停时为 NaN */
+  close: number;
+  /** 子图上悬停时为 NaN */
+  volume: number;
+  /** 所有指标在光标处的值（主图叠加 + 子图独立） */
+  indicators: CrosshairIndicatorValue[];
+  /** 可视范围高低价 */
+  visibleRange?: { high: number; low: number };
+  /** 光标像素位置（相对 chart 容器） */
   cursorPoint?: { x: number; y: number };
-  /** 主图叠加指标数值（MA/BOLL/因子时序等） */
-  overlayValues?: OverlayValue[];
+}
+
+/** 单个十字标签项（用于 CrosshairLabels 组件渲染） */
+export interface CrosshairLabelItem {
+  /** 所属指标 ID，如 "MA", "MACD" */
+  indicatorId: string;
+  /** 系列 ID，如 "MA_p1", "MACD_DIF" */
+  seriesId: string;
+  /** 显示名，如 "MA5", "DIF" */
+  label: string;
+  /** 数值 */
+  value: number;
+  /** 颜色（与线条一致） */
+  color: string;
+  /** X 坐标（十字线位置，相对 chart 容器） */
+  x: number;
+  /** Y 坐标（交点位置，含 pane 偏移，相对 chart 容器） */
+  y: number;
+  /** 所在 pane 索引 */
+  paneIndex: number;
+}
+
+/** Crosshair 订阅回调类型 */
+export type CrosshairSubscriber = (
+  data: CrosshairDataPoint | null,
+  labels: CrosshairLabelItem[],
+) => void;
+
+
+
+/** 单个指标配置（来自 store，由 Container 桥接到 Engine） */
+export interface IndicatorConfigProp {
+  /** 指标类型，如 'MA' | 'MACD' | 'RSI' */
+  type: string;
+  /** 是否启用 */
+  enabled: boolean;
+  /** 指标参数 */
+  params: number[];
 }
 
 export interface KLineChartEngineProps {
@@ -74,13 +122,19 @@ export interface KLineChartEngineProps {
   marketId: 'ashare' | 'hkstock' | 'usstock';
   width?: number;
   height?: number;
+  /** 股票标识，变化时重置 crosshair（切换股票时清除旧位置） */
+  symbolKey?: string;
+  /** 指标缓存 key（如 "code_period_adjust"），用于跨周期 LRU 缓存 */
+  indicatorCacheKey?: string;
   /** V2 风格交易 markers（内部转 TradeMarkerProvider） */
   markers?: TradeMarker[];
   /** v3.0 风格领域 MarkerProvider（factor/strategy/portfolio/risk/...） */
   markerProviders?: MarkerProvider[];
   overlayLines?: OverlayLine[];
   independentResults?: IndependentResult[];
-  onCrosshairUpdate?: (u: CrosshairUpdate) => void;
+  /** 指标配置列表（overlay + independent，由 Engine 内部分发） */
+  indicators?: IndicatorConfigProp[];
+  onCrosshairUpdate?: (data: CrosshairDataPoint | null) => void;
   /** 是否显示成交量副图（默认 true） */
   showVolume?: boolean;
   /** 是否显示网格（默认 true） */

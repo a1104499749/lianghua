@@ -8,21 +8,24 @@
  *   - useTieredKLineFetch: 分层异步预取（日线立即返回 + 分钟后台拉取）
  *   - useViewportExpansion: 视口驱动扩容（RFC-0003 viewport 模式）
  */
+
+export { useAdaptiveKLineCount } from './useAdaptiveKLineCount';
+export type { UseHistoryPaginationParams, UseHistoryPaginationResult } from './useHistoryPagination';
+export { useHistoryPagination } from './useHistoryPagination';
+export { useKLinePrefetchQueue } from './useKLinePrefetchQueue';
 export { useKLineQuery } from './useKLineQuery';
-export { useTieredKLineFetch } from './useTieredKLineFetch';
 export {
-  useViewportExpansion,
-  mergeKLineData,
-  extractBoundaryTimes,
-} from './useViewportExpansion';
+  parseSnapshotRow,
+  type QuoteSnapshot,
+  useMarketDataSnapshot,
+} from './useMarketDataSnapshot';
+export { useTieredKLineFetch } from './useTieredKLineFetch';
 export type {
   UseViewportExpansionParams,
   UseViewportExpansionResult,
 } from './useViewportExpansion';
 export {
-  useMarketDataSnapshot,
-  parseSnapshotRow,
-  type QuoteSnapshot,
-} from './useMarketDataSnapshot';
-export { useKLinePrefetchQueue } from './useKLinePrefetchQueue';
-export { useAdaptiveKLineCount } from './useAdaptiveKLineCount';
+  extractBoundaryTimes,
+  mergeKLineData,
+  useViewportExpansion,
+} from './useViewportExpansion';

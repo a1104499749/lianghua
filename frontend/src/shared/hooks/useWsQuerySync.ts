@@ -10,7 +10,7 @@
  *   3. 触发 queryClient.invalidateQueries 或 setQueryData
  *
  * 消息类型 → 缓存刷新映射：
- *   - price_update        → invalidate quote.realtime / kline (prefix match)
+ *   - price_update        → invalidate quote.realtime / kline（orval key: ['/api/v1/market-data/kline', params]）
  *   - alert_triggered     → invalidate monitor.alerts / monitor.history
  *   - alert               → invalidate monitor.alerts
  *   - backtest_progress   → setQueryData backtest.result（部分更新）
@@ -42,7 +42,7 @@ function routeWsMessageToQuery(msg: WsMessage): void {
       const symbol = (data as { code?: string })?.code;
       if (symbol) {
         queryClient.invalidateQueries({ queryKey: ['quote', 'realtime'] });
-        queryClient.invalidateQueries({ queryKey: ['kline', symbol] });
+        queryClient.invalidateQueries({ queryKey: ['/api/v1/market-data/kline', { code: symbol }] });
       } else {
         queryClient.invalidateQueries({ queryKey: ['quote'] });
       }

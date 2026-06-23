@@ -9,13 +9,17 @@
 
 export type { ChartCoreOptions } from './ChartCore';
 export { ChartCore } from './ChartCore';
-export type { CrosshairHandler } from './CrosshairManager';
+export type { MarkerClickEvent, MarkerClickHandler } from './ClickManager';
+export { ClickManager } from './ClickManager';
 export { CrosshairManager } from './CrosshairManager';
+export { IndependentIndicatorManager } from './IndependentIndicatorManager';
 export { MainSeriesManager } from './MainSeriesManager';
 export type { MarkerProvider, RawMarker } from './MarkerManager';
 export { MarkerManager, toLwcMarker } from './MarkerManager';
 export type { OverlayLineData } from './OverlayManager';
 export { OverlayManager } from './OverlayManager';
+export type { PaneOptions } from './PaneManager';
+export { PaneManager } from './PaneManager';
 export { TradeMarkerProvider, tradeMarkerToLwc } from './TradeMarkerProvider';
 export type { VolumeColors } from './VolumeManager';
 export { VolumeManager } from './VolumeManager';

@@ -22,7 +22,7 @@ _BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if _BACKEND_DIR not in sys.path:
     sys.path.insert(0, _BACKEND_DIR)
 
-from domains.market_data.kline_compat import (  # noqa: E402
+from domains.market_data.kline_periods import (  # noqa: E402
     FACTOR_COMPAT_TABLE,
     KLinePeriod,
     detect_conflicts,

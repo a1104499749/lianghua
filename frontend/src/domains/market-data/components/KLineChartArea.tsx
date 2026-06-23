@@ -14,10 +14,10 @@ import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { getLoadConfig } from '../config/loadStrategy';
-import type { CrosshairUpdate } from '../engine/types';
-import type { KLineDataPoint } from '../types';
-import { useTieredKLineFetch, useKLinePrefetchQueue, useAdaptiveKLineCount } from '../hooks';
+import type { CrosshairDataPoint } from '../engine/types';
+import { useAdaptiveKLineCount, useKLinePrefetchQueue, useTieredKLineFetch } from '../hooks';
 import { useKLineDataStore } from '../store/useKLineDataStore';
+import type { KLineDataPoint } from '../types';
 import { getOneYearRange } from '../utils/dateRange';
 import { KLineChartContainer } from './KLineChartContainer';
 import { KLineToolbar } from './KLineToolbar';
@@ -60,12 +60,15 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
   const initialCount = loadConfig.mode === 'full' ? 0 : adaptiveCount;
 
   // 后台请求队列：跨股票优先级插队 + 主线程外执行
-  useKLinePrefetchQueue(effectiveSymbol, period, adjustment);
+  // 传入 adaptiveCount 确保预取的缓存键与 useKLineQuery 一致
+  useKLinePrefetchQueue(effectiveSymbol, period, adjustment, adaptiveCount);
 
   // 分层异步预取：日线立即加载，分钟数据后台分段拉取
   useTieredKLineFetch(effectiveSymbol);
 
   // RFC-0004 P0 修复：切股票/切周期时触发因子计算（修复 v3.6 触发链断裂）
+  // 优化：200ms 防抖，快速切换股票/周期时避免提交大量无用的因子计算任务
+  const factorCalcTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (!effectiveSymbol) return;
     clickLog('kline-context-change', {
@@ -73,7 +76,18 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
       period,
       adjust: adjustment,
     });
-    void submitFactorCalc(effectiveSymbol, period, undefined, false);
+    if (factorCalcTimerRef.current) {
+      clearTimeout(factorCalcTimerRef.current);
+    }
+    factorCalcTimerRef.current = setTimeout(() => {
+      void submitFactorCalc(effectiveSymbol, period, undefined, false);
+    }, 200);
+    return () => {
+      if (factorCalcTimerRef.current) {
+        clearTimeout(factorCalcTimerRef.current);
+        factorCalcTimerRef.current = null;
+      }
+    };
   }, [effectiveSymbol, period, adjustment]);
 
   // 日线默认展示最近一年（仅在日线模式使用 dateRange 过滤）
@@ -94,15 +108,24 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
     }));
   }, [markers]);
 
-  const [klineRows, setKlineRows] = useState<KLineDataPoint[]>([]);
-  const [crosshairData, setCrosshairData] = useState<CrosshairUpdate | null>(null);
+  const [snapshot, setSnapshot] = useState<OHLCVSnapshot | null>(null);
+  const [crosshairData, setCrosshairData] = useState<CrosshairDataPoint | null>(null);
 
-  const snapshot: OHLCVSnapshot | null = useMemo(() => {
-    const rows = klineRows;
-    if (rows.length === 0) return null;
+  // 切换股票时清空 crosshair 数据，避免显示旧股票位置的价格
+  useEffect(() => {
+    setCrosshairData(null);
+  }, [effectiveSymbol]);
+
+  // 数据加载完成时只提取 snapshot（最后一根 K 线 + 前收），不存储全量数据
+  // 避免与 KLineChartContainer 内的 mergedData 重复存储
+  const handleDataLoaded = (rows: KLineDataPoint[]) => {
+    if (rows.length === 0) {
+      setSnapshot(null);
+      return;
+    }
     const last = rows[rows.length - 1];
     const prevClose = rows.length >= 2 ? rows[rows.length - 2].close : last.open;
-    return {
+    setSnapshot({
       time: last.time_key,
       open: last.open,
       high: last.high,
@@ -110,33 +133,8 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
       close: last.close,
       volume: last.volume,
       prevClose,
-    };
-  }, [klineRows]);
-
-  const overlayLines = useMemo(() => {
-    const rows = klineRows;
-    const maIndicator = indicators.find((i) => i.enabled && i.type === 'MA');
-    if (!maIndicator || rows.length === 0) return [];
-
-    return maIndicator.params.map((period, idx) => {
-      const colors = ['#3b82f6', '#f59e0b', '#8b5cf6', '#10b981'];
-      const data: { time: string | number; value: number }[] = [];
-      for (let i = 0; i < rows.length; i++) {
-        if (i + 1 < period) continue;
-        let sum = 0;
-        for (let j = 0; j < period; j++) {
-          sum += rows[i - j].close;
-        }
-        data.push({ time: rows[i].time_key, value: sum / period });
-      }
-      return {
-        name: `MA${period}`,
-        color: colors[idx % colors.length],
-        lineWidth: 1,
-        data,
-      };
     });
-  }, [indicators, klineRows]);
+  };
 
   return (
     <div
@@ -177,12 +175,12 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
           end={period === 'K_DAY' ? dateRange?.end : undefined}
           loadConfig={loadConfig}
           tradeMarkers={tradeMarkers}
-          overlayLines={overlayLines}
+          indicators={indicators}
           strategyMarkerProvider={strategyMarkerProvider}
           strategyMarkerVersion={strategyMarkerVersion}
           height={undefined}
           onCrosshairUpdate={setCrosshairData}
-          onDataLoaded={setKlineRows}
+          onDataLoaded={handleDataLoaded}
           showVolume={showVolume}
           showGrid={showGrid}
           crosshairMagnet={crosshairMagnet}

@@ -5,8 +5,6 @@
  * 所有 API 调用走 @shared/services/apiClient（自动解包 envelope）
  */
 
-export { strategyApi } from './strategyApi';
-export { signalApi } from './signalApi';
 export { FactorMarkerProvider, factorScoreToMarker } from './FactorMarkerProvider';
 export { StrategyMarkerProvider } from './StrategyMarkerProvider';
 export type {
@@ -14,3 +12,5 @@ export type {
   CorrelationRequest,
   ScanSignalsRequest,
 } from './signalApi';
+export { signalApi } from './signalApi';
+export { strategyApi } from './strategyApi';

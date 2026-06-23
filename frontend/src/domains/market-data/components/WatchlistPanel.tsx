@@ -17,27 +17,19 @@
  *   - useSnapshot（futu-api 实时行情快照，React Query）
  */
 
+import { useKLineDataStore } from '@domains/market-data/store/useKLineDataStore';
 import { usePositions } from '@domains/portfolio/hooks/usePortfolio';
 import { usePortfolioGroupStore } from '@domains/portfolio/store/usePortfolioGroupStore';
+import { searchStockApiV1MarketDataSearchGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
 import { Button, Input } from '@shared/components/ui';
-import { useKLineDataStore } from '@domains/market-data/store/useKLineDataStore';
 import { useGlobalStore } from '@shared/store/useGlobalStore';
 import { cn } from '@shared/utils/cn';
 import { useQuery } from '@tanstack/react-query';
-import {
-  Plus,
-  Search,
-  Star,
-  TrendingDown,
-  TrendingUp,
-  X,
-  Loader2,
-} from 'lucide-react';
+import { Loader2, Plus, Search, Star, TrendingDown, TrendingUp, X } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
+import { type QuoteSnapshot, useMarketDataSnapshot } from '../hooks/useMarketDataSnapshot';
 import { useWatchlistStore, type WatchlistItem } from '../store/useWatchlistStore';
-import { searchStockApiV1MarketDataSearchGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
 import { TimeShareSparkline } from './TimeShareSparkline';
-import { useMarketDataSnapshot, type QuoteSnapshot } from '../hooks/useMarketDataSnapshot';
 
 interface SearchResult {
   code: string;
@@ -112,8 +104,7 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
     retry: 1,
   });
 
-  const getQuote = (code: string): QuoteSnapshot =>
-    snapshotMap?.[code] ?? { price: 0, change: 0, changePct: 0 };
+  const getQuote = (code: string): QuoteSnapshot => snapshotMap?.[code] ?? { price: 0, change: 0, changePct: 0 };
 
   const getDisplayName = (item: WatchlistItem): string => {
     if (item.name && item.name !== item.code) return item.name;
@@ -123,16 +114,10 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
   const filtered = useMemo(() => {
     const kw = keyword.trim().toLowerCase();
     const list = kw
-      ? items.filter(
-          (i) =>
-            i.code.toLowerCase().includes(kw) ||
-            getDisplayName(i).toLowerCase().includes(kw),
-        )
+      ? items.filter((i) => i.code.toLowerCase().includes(kw) || getDisplayName(i).toLowerCase().includes(kw))
       : items;
     if (sortBy === 'changePct') {
-      return [...list].sort(
-        (a, b) => getQuote(b.code).changePct - getQuote(a.code).changePct,
-      );
+      return [...list].sort((a, b) => getQuote(b.code).changePct - getQuote(a.code).changePct);
     }
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -235,9 +220,7 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
                   搜索中…
                 </div>
               ) : !searchResults || searchResults.length === 0 ? (
-                <div className="px-3 py-4 text-center text-xs text-text-secondary">
-                  未找到匹配股票
-                </div>
+                <div className="px-3 py-4 text-center text-xs text-text-secondary">未找到匹配股票</div>
               ) : (
                 <ul>
                   {searchResults.map((result) => (
@@ -248,12 +231,8 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
                         className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-white/5"
                       >
                         <div className="flex min-w-0 flex-1 flex-col">
-                          <span className="truncate text-xs font-medium text-text-primary">
-                            {result.name}
-                          </span>
-                          <span className="font-mono text-[10px] text-text-secondary">
-                            {result.code}
-                          </span>
+                          <span className="truncate text-xs font-medium text-text-primary">{result.name}</span>
+                          <span className="font-mono text-[10px] text-text-secondary">{result.code}</span>
                         </div>
                         <Plus className="h-3.5 w-3.5 shrink-0 text-quantum-blue-light" />
                       </button>

@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Callable, Optional
 
 from .entities import FactorCategory
+from shared.indicators import _ema_talib_compatible
 
 logger = logging.getLogger(__name__)
 
@@ -186,24 +187,6 @@ def volume_change(df: pd.DataFrame) -> pd.Series:
 
 def _sma_talib(series: pd.Series, period: int) -> pd.Series:
     return _to_series(talib.SMA(series.values.astype("float64"), timeperiod=period), series.index)
-
-
-def _ema_talib_compatible(series: pd.Series, period: int) -> pd.Series:
-    """TA-Lib 兼容的 EMA fallback：前 period 期 SMA 作为初值，之后递推
-
-    TA-Lib EMA 算法：
-    - 初值 = 前 period 期 SMA
-    - EMA_t = (2 * price + (period - 1) * EMA_{t-1}) / (period + 1)
-    """
-    n = period
-    values = series.values.astype("float64")
-    out = np.full(len(values), np.nan, dtype="float64")
-    if len(values) >= n:
-        out[n - 1] = values[:n].mean()
-        alpha = 2.0 / (n + 1)
-        for i in range(n, len(values)):
-            out[i] = (1 - alpha) * out[i - 1] + alpha * values[i]
-    return pd.Series(out, index=series.index, dtype="float64")
 
 
 def ma_cross_5_20(df: pd.DataFrame) -> pd.Series:

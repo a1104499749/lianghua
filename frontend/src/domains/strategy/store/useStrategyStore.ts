@@ -35,7 +35,18 @@ interface StrategyUiState {
   reset: () => void;
 }
 
-const DEFAULTS: Omit<StrategyUiState, 'setSelectedStrategy' | 'setSelectedCode' | 'setKlineType' | 'setParams' | 'updateParam' | 'setInitialCapital' | 'toggleOverlayStrategy' | 'isStrategyOverlaid' | 'reset'> = {
+const DEFAULTS: Omit<
+  StrategyUiState,
+  | 'setSelectedStrategy'
+  | 'setSelectedCode'
+  | 'setKlineType'
+  | 'setParams'
+  | 'updateParam'
+  | 'setInitialCapital'
+  | 'toggleOverlayStrategy'
+  | 'isStrategyOverlaid'
+  | 'reset'
+> = {
   selectedStrategy: null,
   selectedCode: null,
   klineType: 'K_DAY',
@@ -52,8 +63,7 @@ export const useStrategyStore = create<StrategyUiState>()(
       setSelectedCode: (selectedCode) => set({ selectedCode }),
       setKlineType: (klineType) => set({ klineType }),
       setParams: (params) => set({ params }),
-      updateParam: (name, value) =>
-        set((s) => ({ params: { ...s.params, [name]: value } })),
+      updateParam: (name, value) => set((s) => ({ params: { ...s.params, [name]: value } })),
       setInitialCapital: (initialCapital) => set({ initialCapital }),
       toggleOverlayStrategy: (name) =>
         set((s) => {

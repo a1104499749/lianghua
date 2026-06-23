@@ -38,13 +38,10 @@ export const CenterPanel: React.FC<CenterPanelProps> = ({ className }) => {
   const strategyProviderRef = useRef<StrategyMarkerProvider>(new StrategyMarkerProvider());
   const [strategyMarkerVersion, setStrategyMarkerVersion] = useState(0);
 
-  const handleStrategyOverlayChange = useCallback(
-    (name: string, signals: Record<string, number> | null) => {
-      strategyProviderRef.current.setSignals(name, signals);
-      setStrategyMarkerVersion((v) => v + 1);
-    },
-    [],
-  );
+  const handleStrategyOverlayChange = useCallback((name: string, signals: Record<string, number> | null) => {
+    strategyProviderRef.current.setSignals(name, signals);
+    setStrategyMarkerVersion((v) => v + 1);
+  }, []);
 
   return (
     <main className={cn('flex h-full w-full min-w-0 flex-1 flex-col gap-2 overflow-hidden p-2', className)}>

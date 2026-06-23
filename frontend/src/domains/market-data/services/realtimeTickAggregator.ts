@@ -23,10 +23,10 @@ export class RealtimeTickAggregator {
     const price = tick.price;
     // QUOTE 的 volume 是累计量；TICKER 是单笔成交量，通常远小于 lastBar.volume。
     const isCumulative = tick.volume > lastBar.volume;
-    const deltaVolume = isCumulative ? tick.volume - lastBar.volume : (tick.volume || 0);
+    const deltaVolume = isCumulative ? tick.volume - lastBar.volume : tick.volume || 0;
     const deltaTurnover = isCumulative
       ? Math.max(0, (tick.turnover || 0) - (lastBar.turnover || 0))
-      : (tick.turnover || 0);
+      : tick.turnover || 0;
 
     return {
       ...lastBar,

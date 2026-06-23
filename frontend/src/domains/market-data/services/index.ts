@@ -7,4 +7,4 @@
  * - 保留领域服务（RealtimeTickAggregator），封装纯领域逻辑。
  */
 
-export { realtimeTickAggregator, RealtimeTickAggregator } from './realtimeTickAggregator';
+export { RealtimeTickAggregator, realtimeTickAggregator } from './realtimeTickAggregator';

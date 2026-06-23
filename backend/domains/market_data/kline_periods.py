@@ -1,5 +1,5 @@
 """
-K线多周期统一基础设施（v3.4 domains/market_data/kline_compat.py）
+K线多周期统一基础设施（v3.4 domains/market_data/kline_periods.py）
 
 为"自由切换 K线周期 / 任意点击切换股票"提供领域层统一规范：
 1. KLinePeriod 枚举：12 个周期的标准定义 + 频率 + 建议因子窗口

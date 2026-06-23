@@ -5,9 +5,9 @@
  * Phase 5 时各 domain 内部 __tests__ 用例遵循 V3 §2.1 "每个类不超过 300 行"原则。
  */
 
-import { defineConfig } from 'vitest/config';
-import react from '@vitejs/plugin-react';
 import path from 'node:path';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],

@@ -20,11 +20,7 @@ export class MainSeriesManager {
   private series: ISeriesApi<SeriesType> | null = null;
   private currentAdapter: ChartTypeAdapter | null = null;
 
-  attach(
-    chart: IChartApi,
-    adapter: ChartTypeAdapter,
-    data: KLineDataPoint[],
-  ): ISeriesApi<SeriesType> {
+  attach(chart: IChartApi, adapter: ChartTypeAdapter, data: KLineDataPoint[]): ISeriesApi<SeriesType> {
     // 同一 adapter 仅数据更新：复用 series，避免重建
     if (this.currentAdapter?.id === adapter.id && this.series && this.chart === chart) {
       this.setData(data);
@@ -46,17 +42,13 @@ export class MainSeriesManager {
     if (!this.series || !this.currentAdapter) return;
     // adapter.transform 返回 unknown[]，LWC setData 接受具体类型
     // 这里用类型断言绕过泛型（运行时数据格式由 adapter 保证）
-    const transformed = this.currentAdapter.transform(data) as Parameters<
-      typeof this.series.setData
-    >[0];
+    const transformed = this.currentAdapter.transform(data) as Parameters<typeof this.series.setData>[0];
     this.series.setData(transformed);
   }
 
   updateRealtimeBar(bar: KLineDataPoint): void {
     if (!this.series || !this.currentAdapter) return;
-    const transformed = this.currentAdapter.transform([bar])[0] as Parameters<
-      typeof this.series.update
-    >[0];
+    const transformed = this.currentAdapter.transform([bar])[0] as Parameters<typeof this.series.update>[0];
     this.series.update(transformed);
   }
 

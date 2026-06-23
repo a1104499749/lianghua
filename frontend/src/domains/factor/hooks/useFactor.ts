@@ -41,10 +41,7 @@ export function useFactorEvaluate() {
     onSuccess: (data, variables) => {
       updateProgress(FACTOR_PROGRESS_ID, '因子计算完成', 100);
       setTimeout(() => removeProgress(FACTOR_PROGRESS_ID), 2000);
-      qc.setQueryData(
-        ['factor', 'evaluate', variables.code, variables.factor, variables.forward_days ?? 5],
-        data,
-      );
+      qc.setQueryData(['factor', 'evaluate', variables.code, variables.factor, variables.forward_days ?? 5], data);
     },
     onError: () => {
       removeProgress(FACTOR_PROGRESS_ID);

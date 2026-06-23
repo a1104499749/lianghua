@@ -11,10 +11,10 @@
  *     面板展示：每个任务的进度、当前在算的因子、涉及股票列表、失败因子
  */
 
-import { useAppStore, type SystemProgressItem } from '@shared/store/useAppStore';
-import { useFactorCalcWs, fetchActiveFactorTasks } from '@shared/hooks/useFactorCalcWs';
+import { fetchActiveFactorTasks, useFactorCalcWs } from '@shared/hooks/useFactorCalcWs';
+import { type SystemProgressItem, useAppStore } from '@shared/store/useAppStore';
 import { cn } from '@shared/utils/cn';
-import { Bell, CheckCheck, CircleDot, Loader2, X, Activity, TrendingUp } from 'lucide-react';
+import { Activity, Bell, CheckCheck, CircleDot, Loader2, TrendingUp, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 export function StatusBar() {
@@ -44,20 +44,15 @@ export function StatusBar() {
       for (const t of data.active_tasks) {
         const progressId = `factor-${t.code}-${t.kline_type}`;
         const total = (t.factors_done?.length ?? 0) + (t.factors_pending?.length ?? 0);
-        updateSystemProgress(
-          progressId,
-          `计算 ${t.factors_done?.length ?? 0}/${total} 因子`,
-          (t.progress ?? 0) * 100,
-          {
-            code: t.code,
-            kline_type: t.kline_type,
-            factors_total: total,
-            factors_done: t.factors_done ?? [],
-            factors_pending: t.factors_pending ?? [],
-            current_factor: t.current_factor,
-            task_id: t.task_id,
-          },
-        );
+        updateSystemProgress(progressId, `计算 ${t.factors_done?.length ?? 0}/${total} 因子`, (t.progress ?? 0) * 100, {
+          code: t.code,
+          kline_type: t.kline_type,
+          factors_total: total,
+          factors_done: t.factors_done ?? [],
+          factors_pending: t.factors_pending ?? [],
+          current_factor: t.current_factor,
+          task_id: t.task_id,
+        });
       }
     }, 1500);
     return () => clearInterval(id);
@@ -344,14 +339,10 @@ function ProgressDetailList({ items }: { items: SystemProgressItem[] }) {
           {/* 数量摘要 */}
           {item.detail && (
             <div className="flex flex-wrap items-center gap-1.5 text-[9px] text-text-tertiary">
-              <span className="text-quantum-growth">
-                ✓ {item.detail.factors_done.length}
-              </span>
+              <span className="text-quantum-growth">✓ {item.detail.factors_done.length}</span>
               <span>已完成</span>
               <span className="mx-1">·</span>
-              <span className="text-text-secondary">
-                ○ {item.detail.factors_pending.length}
-              </span>
+              <span className="text-text-secondary">○ {item.detail.factors_pending.length}</span>
               <span>待算</span>
               {item.detail.rows_computed ? (
                 <>

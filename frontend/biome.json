@@ -52,11 +52,6 @@
     }
   },
   "files": {
-    "includes": [
-      "**",
-      "!src/infrastructure/api/generated/**",
-      "!dist/**",
-      "!node_modules/**"
-    ]
+    "includes": ["**", "!src/infrastructure/api/generated", "!dist", "!node_modules"]
   }
 }

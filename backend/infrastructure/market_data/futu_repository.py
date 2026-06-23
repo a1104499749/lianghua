@@ -133,6 +133,22 @@ class FutuMarketDataRepository:
             return False
         return self._cache.peek_kline_any_adjust(code, kline_type)
 
+    def count_kline(
+        self,
+        code: str,
+        kline_type: str = "K_DAY",
+        start: Optional[str] = None,
+        end: Optional[str] = None,
+        adjust: str = "NONE",
+    ) -> int:
+        """统计 K 线缓存条数（委托给缓存仓储）
+
+        v2.11 新增：用于 UnifiedKLineService 计算 total_available 字段。
+        """
+        if self._cache is not None:
+            return self._cache.count_kline(code, kline_type, start, end, adjust)
+        return 0
+
     # ---------- K 线高层 API（集成全部守卫）----------
 
     def get_kline(
@@ -172,12 +188,12 @@ class FutuMarketDataRepository:
 
         # 3. OpenD 可用性
         if not self.is_futu_available():
-            logger.warning(f"futu OpenD 不可用，无法回源拉取 {code} {kline_type}")
+            logger.warning("futu OpenD 不可用，无法回源拉取 %s %s", code, kline_type)
             return pd.DataFrame()
 
         # 4. 5 分钟去重（同 (code, kline_type) 已 fetch 过 → 仍写缓存但不再调 futu）
         if self._dedup.is_recent(code, kline_type):
-            logger.debug(f"5 分钟内已 fetch 过 {code} {kline_type}，跳过 futu 走缓存")
+            logger.debug("5 分钟内已 fetch 过 %s %s，跳过 futu 走缓存", code, kline_type)
             if self._cache is not None:
                 df = self._cache.get_kline(
                     code=code, kline_type=kline_type,
@@ -190,18 +206,28 @@ class FutuMarketDataRepository:
         # 5. 官方要求：调用 request_history_kline 前检查额度
         if not self._quota_guard.has_quota():
             logger.warning(
-                f"futu K 线额度不足，无法回源 {code} {kline_type}"
+                "futu K 线额度不足，无法回源 %s %s", code, kline_type
             )
             return pd.DataFrame()
 
         # 6. 进程级 fetch 锁：避免并发回源同 (code, kline_type)
+        # 修复竞态条件：获取锁失败时，等待正在进行的 fetch 完成后再读缓存
         if not self._acquire_fetch_lock(code, kline_type):
-            logger.info(f"已在回源中，跳过并发请求 {code} {kline_type}")
+            logger.info("已在回源中，等待并发请求完成 %s %s", code, kline_type)
+            self._wait_for_fetch(code, kline_type)
+            # 等待完成后重新读缓存
+            if self._cache is not None:
+                df = self._cache.get_kline(
+                    code=code, kline_type=kline_type,
+                    start=start, end=end, adjust=adjust, count=count,
+                )
+                if not df.empty:
+                    return df
             return pd.DataFrame()
 
         # 7. 预占额度
         if not self._quota_guard.reserve(code):
-            logger.warning(f"futu 额度预占失败: {code}")
+            logger.warning("futu 额度预占失败: %s", code)
             self._release_fetch_lock(code, kline_type)
             return pd.DataFrame()
 
@@ -223,7 +249,7 @@ class FutuMarketDataRepository:
                 df = df.tail(count).reset_index(drop=True)
             return df
         except Exception as e:
-            logger.error(f"回源 futu-api 失败 {code} {kline_type}: {e}")
+            logger.error("回源 futu-api 失败 %s %s: %s", code, kline_type, e)
             self._quota_guard.release(code)
             return pd.DataFrame()
         finally:
@@ -232,19 +258,55 @@ class FutuMarketDataRepository:
     # ---------- 进程级 fetch 锁 ----------
 
     def _acquire_fetch_lock(self, code: str, kline_type: str) -> bool:
-        """获取 (code, kline_type) 进程级 fetch 锁（防并发回源）"""
+        """获取 (code, kline_type) 进程级 fetch 锁（防并发回源）
+        
+        Returns:
+            True: 获取成功，当前线程负责执行回源
+            False: 锁已被其他线程持有，当前线程应该等待
+        """
         key = (code, kline_type)
         with self._fetch_lock_guard:
             if key in self._fetch_locks:
                 return False
-            self._fetch_locks[key] = True
+            # 使用 threading.Event 用于通知等待方
+            event = threading.Event()
+            self._fetch_locks[key] = event
             return True
 
-    def _release_fetch_lock(self, code: str, kline_type: str) -> None:
-        """释放 fetch 锁"""
+    def _wait_for_fetch(self, code: str, kline_type: str, timeout: float = 30.0) -> None:
+        """等待正在进行的 fetch 完成
+        
+        Args:
+            code: 股票代码
+            kline_type: K 线类型
+            timeout: 最大等待时间（秒），默认 30 秒
+        """
         key = (code, kline_type)
+        event = None
         with self._fetch_lock_guard:
-            self._fetch_locks.pop(key, None)
+            if key in self._fetch_locks:
+                # _fetch_locks[key] 是 Event 对象
+                event = self._fetch_locks[key]
+        
+        if event is not None and isinstance(event, threading.Event):
+            # 等待回源完成（最多等待 timeout 秒）
+            logger.debug("等待 %s %s 回源完成...", code, kline_type)
+            event.wait(timeout=timeout)
+            logger.debug("等待完成 %s %s", code, kline_type)
+        else:
+            # 锁已释放，说明回源已完成
+            logger.debug("锁已释放，回源可能已完成 %s %s", code, kline_type)
+            pass
+
+    def _release_fetch_lock(self, code: str, kline_type: str) -> None:
+        """释放 fetch 锁并通知所有等待方"""
+        key = (code, kline_type)
+        event = None
+        with self._fetch_lock_guard:
+            event = self._fetch_locks.pop(key, None)
+        # 通知所有等待方
+        if event is not None and isinstance(event, threading.Event):
+            event.set()
 
     def save_kline(self, code: str, kline_type: str, df: pd.DataFrame) -> int:
         """写入 SQLite 缓存（若无缓存仓储则返回 0）"""
@@ -294,7 +356,7 @@ class FutuMarketDataRepository:
                 self._cache.save_stock(stock)
             return stock
         except Exception as e:
-            logger.error(f"get_stock {code} 失败: {e}")
+            logger.error("get_stock %s 失败: %s", code, e)
             return None
 
     def save_stock(self, stock: dict) -> int:
@@ -369,7 +431,7 @@ class FutuMarketDataRepository:
             df_with_adjust = df.copy()
             df_with_adjust["adjust_type"] = api_adjust
             self._cache.save_kline(code, kline_type, df_with_adjust)
-            logger.info(f"已缓存 {code} {kline_type} {len(df)} 条")
+            logger.info("已缓存 %s %s %s 条", code, kline_type, len(df))
 
             # v3.7：触发 on_kline_ready 回调（任务依赖图 — 唤醒所有 waiter）
             if self._on_kline_ready is not None:
@@ -377,7 +439,7 @@ class FutuMarketDataRepository:
                     self._on_kline_ready(code, kline_type)
                 except Exception as cb_err:
                     logger.warning(
-                        f"on_kline_ready 回调异常 {code} {kline_type}: {cb_err}"
+                        "on_kline_ready 回调异常 %s %s: %s", code, kline_type, cb_err
                     )
 
         return df

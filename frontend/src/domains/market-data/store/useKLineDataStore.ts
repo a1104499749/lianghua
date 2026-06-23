@@ -23,8 +23,31 @@ export type AdjustmentType = 'NONE' | 'QFQ' | 'HFQ';
 
 /**
  * 副图指标类型
+ *
+ * 19 个指标：
+ * - 主图叠加 (7)：MA, EMA, BOLL, VWAP, ENE, EXPMA, SAR
+ * - 独立副图 (12)：MACD, RSI, KDJ, ATR, OBV, WR, CCI, DMI, BIAS, TRIX, DMA, ROC
  */
-export type IndicatorType = 'MA' | 'BOLL' | 'SAR' | 'VWAP' | 'MACD' | 'RSI' | 'KDJ' | 'ATR';
+export type IndicatorType =
+  | 'MA'
+  | 'EMA'
+  | 'BOLL'
+  | 'VWAP'
+  | 'ENE'
+  | 'EXPMA'
+  | 'SAR'
+  | 'MACD'
+  | 'RSI'
+  | 'KDJ'
+  | 'ATR'
+  | 'OBV'
+  | 'WR'
+  | 'CCI'
+  | 'DMI'
+  | 'BIAS'
+  | 'TRIX'
+  | 'DMA'
+  | 'ROC';
 
 /**
  * 副图指标配置
@@ -79,15 +102,34 @@ interface KLineDataState {
  * 默认副图指标
  */
 const DEFAULT_INDICATORS: IndicatorConfig[] = [
+  // ── 主图叠加指标 (7) ──
   { type: 'MA', params: [5, 10, 20, 60], enabled: true },
+  { type: 'EMA', params: [12, 26], enabled: false },
+  { type: 'BOLL', params: [20, 2], enabled: false },
+  { type: 'VWAP', params: [], enabled: false },
+  { type: 'ENE', params: [6, 24, 6], enabled: false },
+  { type: 'EXPMA', params: [12, 50], enabled: false },
+  { type: 'SAR', params: [0.02, 0.02, 0.2], enabled: false },
+  // ── 独立副图指标 (12) ──
   { type: 'MACD', params: [12, 26, 9], enabled: true },
   { type: 'RSI', params: [14], enabled: false },
   { type: 'KDJ', params: [9, 3, 3], enabled: false },
-  { type: 'BOLL', params: [20, 2], enabled: false },
-  { type: 'SAR', params: [0.02, 0.02, 0.2], enabled: false },
-  { type: 'VWAP', params: [], enabled: false },
   { type: 'ATR', params: [14], enabled: false },
+  { type: 'OBV', params: [], enabled: false },
+  { type: 'WR', params: [14], enabled: false },
+  { type: 'CCI', params: [14], enabled: false },
+  { type: 'DMI', params: [14, 14], enabled: false },
+  { type: 'BIAS', params: [6, 12, 24], enabled: false },
+  { type: 'TRIX', params: [14, 20], enabled: false },
+  { type: 'DMA', params: [10, 50, 10], enabled: false },
+  { type: 'ROC', params: [12, 6], enabled: false },
 ];
+
+/**
+ * 所有指标类型的有序列表（与 DEFAULT_INDICATORS 顺序一致）
+ * 用于渲染列表等场景，避免订阅完整 indicators 数组导致不必要的重渲染
+ */
+export const INDICATOR_TYPES: IndicatorType[] = DEFAULT_INDICATORS.map((i) => i.type);
 
 export const useKLineDataStore = create<KLineDataState>()(
   devtools(

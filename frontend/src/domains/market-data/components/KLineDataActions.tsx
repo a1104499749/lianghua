@@ -24,12 +24,7 @@ import {
 import { useAppStore } from '@shared/store/useAppStore';
 import { cn } from '@shared/utils/cn';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  Database,
-  DatabaseBackup,
-  Eraser,
-  RefreshCw,
-} from 'lucide-react';
+import { Database, DatabaseBackup, Eraser, RefreshCw } from 'lucide-react';
 import type React from 'react';
 import { useMemo } from 'react';
 
@@ -62,19 +57,15 @@ export function KLineDataActions({ symbol, period, className }: KLineDataActions
   const { data: positions } = usePositions();
   const selectedCode = useWatchlistStore((s) => s.selectedCode);
 
-  const { mutateAsync: clearKline, isPending: isClearingKline } =
-    useClearKlineCacheApiV1MarketDataKlineClearPost();
-  const { mutateAsync: refetchKline, isPending: isRefetchingKline } =
-    useRefetchKlineApiV1MarketDataKlineRefetchPost();
-  const { mutateAsync: clearFactor, isPending: isClearingFactor } =
-    useClearFactorResultsApiV1FactorClearPost();
-  const { mutateAsync: recalcFactor, isPending: isRecalcingFactor } =
-    useRecalcFactorsApiV1FactorRecalcPost();
+  const { mutateAsync: clearKline, isPending: isClearingKline } = useClearKlineCacheApiV1MarketDataKlineClearPost();
+  const { mutateAsync: refetchKline, isPending: isRefetchingKline } = useRefetchKlineApiV1MarketDataKlineRefetchPost();
+  const { mutateAsync: clearFactor, isPending: isClearingFactor } = useClearFactorResultsApiV1FactorClearPost();
+  const { mutateAsync: recalcFactor, isPending: isRecalcingFactor } = useRecalcFactorsApiV1FactorRecalcPost();
 
   const allCodes = useMemo(() => {
     const set = new Set<string>();
-    (activeGroup?.stocks ?? []).forEach((s) => set.add(s.code));
-    (positions ?? []).forEach((p) => set.add(p.code));
+    (activeGroup?.stocks ?? []).forEach((s) => void set.add(s.code));
+    (positions ?? []).forEach((p) => void set.add(p.code));
     if (selectedCode) set.add(selectedCode);
     if (symbol) set.add(symbol);
     return Array.from(set).filter(Boolean);

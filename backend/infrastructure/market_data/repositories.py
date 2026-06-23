@@ -231,6 +231,27 @@ class InMemoryMarketDataRepository:
         df = self._kline.get((code, kline_type))
         return df is not None and not df.empty
 
+    def count_kline(
+        self,
+        code: str,
+        kline_type: str = "K_DAY",
+        start: Optional[str] = None,
+        end: Optional[str] = None,
+        adjust: str = "NONE",
+    ) -> int:
+        """统计 K 线缓存条数（内存版）
+
+        v2.11 新增：用于测试和可观测性。
+        """
+        df = self._kline.get((code, kline_type), pd.DataFrame())
+        if df.empty:
+            return 0
+        if start and "time_key" in df.columns:
+            df = df[df["time_key"] >= start]
+        if end and "time_key" in df.columns:
+            df = df[df["time_key"] <= end]
+        return len(df)
+
     def list_codes(self) -> List[str]:
         return list({k[0] for k in self._kline.keys()})
 
@@ -352,6 +373,36 @@ class SQLiteMarketDataRepository:
         # v3.3: 把 time_key 当成 index，确保下游 batch_compute → save_results 写入
         # factor_results.time_key 是真实日期字符串，而非 pandas RangeIndex
         return df.set_index("time_key")
+
+    def count_kline(
+        self,
+        code: str,
+        kline_type: str = "K_DAY",
+        start: Optional[str] = None,
+        end: Optional[str] = None,
+        adjust: str = "NONE",
+    ) -> int:
+        """统计 K 线缓存条数（高效 COUNT 查询，不返回数据）
+
+        v2.11 新增：用于 UnifiedKLineService 计算 total_available 字段，
+        避免为了获取 count 而传输大量数据。
+        """
+        params: list = [code, kline_type, adjust]
+        where_clause = ""
+        if start:
+            where_clause += " AND time_key >= ?"
+            params.append(start)
+        if end:
+            where_clause += " AND time_key <= ?"
+            params.append(end)
+
+        sql = (
+            "SELECT COUNT(*) FROM kline WHERE code=? AND kline_type=? AND adjust_type=?"
+            + where_clause
+        )
+        with self._connect() as conn:
+            cursor = conn.execute(sql, params)
+            return cursor.fetchone()[0]
 
     def save_kline(self, code, kline_type, df) -> int:
         if df is None or len(df) == 0:

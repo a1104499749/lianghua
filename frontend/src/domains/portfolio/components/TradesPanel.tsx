@@ -10,7 +10,7 @@
 
 import { Button, Input } from '@shared/components/ui';
 import { cn } from '@shared/utils/cn';
-import { Loader2, RefreshCw, Search, RefreshCcw } from 'lucide-react';
+import { Loader2, RefreshCcw, RefreshCw, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useSyncStatements, useTrades, useTradesSummary } from '../hooks';
 
@@ -48,7 +48,12 @@ export function TradesPanel({ className }: TradesPanelProps) {
   }, [trades, filter]);
 
   return (
-    <div className={cn('flex h-full w-full flex-col overflow-hidden rounded-lg border border-border bg-deep-space-2/60', className)}>
+    <div
+      className={cn(
+        'flex h-full w-full flex-col overflow-hidden rounded-lg border border-border bg-deep-space-2/60',
+        className,
+      )}
+    >
       {/* Header */}
       <div className="flex shrink-0 flex-col gap-2 border-b border-border px-3 py-2">
         <div className="flex items-center justify-between">
@@ -75,7 +80,11 @@ export function TradesPanel({ className }: TradesPanelProps) {
               disabled={syncMutation.isPending}
               title="从对账单同步"
             >
-              {syncMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCcw className="h-3.5 w-3.5" />}
+              {syncMutation.isPending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <RefreshCcw className="h-3.5 w-3.5" />
+              )}
             </Button>
           </div>
         </div>
@@ -116,9 +125,7 @@ export function TradesPanel({ className }: TradesPanelProps) {
       {/* List */}
       <div className="flex-1 overflow-y-auto scrollbar-thin">
         {error ? (
-          <div className="px-3 py-8 text-center text-xs text-destructive">
-            加载失败：{(error as Error).message}
-          </div>
+          <div className="px-3 py-8 text-center text-xs text-destructive">加载失败：{(error as Error).message}</div>
         ) : isLoading && !trades ? (
           <div className="flex items-center justify-center gap-1.5 px-3 py-8 text-xs text-text-secondary">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -132,7 +139,8 @@ export function TradesPanel({ className }: TradesPanelProps) {
           <ul className="divide-y divide-border/40">
             {filtered.map((trade) => {
               const side = trade.side?.toLowerCase() ?? '';
-              const isBuy = side === 'buy' || (trade.business_type?.includes('买') && !trade.business_type.includes('卖'));
+              const isBuy =
+                side === 'buy' || (trade.business_type?.includes('买') && !trade.business_type.includes('卖'));
               return (
                 <li
                   key={trade.trade_id}
@@ -162,7 +170,10 @@ export function TradesPanel({ className }: TradesPanelProps) {
                   </div>
                   <div className="flex items-center justify-between font-mono text-[10px]">
                     <span className="text-text-secondary">
-                      金额 <span className="tabular-nums text-text-primary">{formatMoney(trade.amount ?? trade.price * trade.shares)}</span>
+                      金额{' '}
+                      <span className="tabular-nums text-text-primary">
+                        {formatMoney(trade.amount ?? trade.price * trade.shares)}
+                      </span>
                     </span>
                     <span className="text-text-secondary">
                       佣金 <span className="tabular-nums text-text-primary">{trade.commission.toFixed(2)}</span>

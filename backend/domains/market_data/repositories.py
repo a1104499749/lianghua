@@ -109,6 +109,30 @@ class MarketDataRepository(Protocol):
         """
         ...
 
+    def count_kline(
+        self,
+        code: str,
+        kline_type: str = "K_DAY",
+        start: Optional[str] = None,
+        end: Optional[str] = None,
+        adjust: str = "NONE",
+    ) -> int:
+        """统计 K 线缓存条数（不返回数据，仅返回 COUNT）
+
+        用于高效获取缓存中的总条数，避免为了获取 count 而传输大量数据。
+
+        Args:
+            code: 股票代码
+            kline_type: K线周期
+            start: 开始日期 YYYY-MM-DD
+            end: 结束日期 YYYY-MM-DD
+            adjust: 复权类型
+
+        Returns:
+            缓存中的条数
+        """
+        ...
+
     def save_kline(self, code: str, kline_type: str, df: pd.DataFrame) -> int:
         """保存 K 线数据，返回写入行数"""
         ...

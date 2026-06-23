@@ -9,12 +9,7 @@
  */
 
 import { apiClient } from '@shared/services/apiClient';
-import type {
-  MultiStrategyRequest,
-  MultiStrategyResponse,
-  RunBacktestRequest,
-  RunBacktestResponse,
-} from '../types';
+import type { MultiStrategyRequest, MultiStrategyResponse, RunBacktestRequest, RunBacktestResponse } from '../types';
 
 export const backtestApi = {
   /** POST /backtest/run — 执行单次回测 */

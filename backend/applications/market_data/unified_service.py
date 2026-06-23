@@ -4,7 +4,7 @@ K线多周期统一拉线服务（v3.4 applications/market_data/unified_service.
 职责：
 - 接收 (code, kline_type, count) → 调 repository 拉数据
 - time_key 标准化（ISO8601 + UTC）
-- 调用 kline_compat 校验 + 冲突检测
+- 调用 kline_periods 校验 + 冲突检测
 - INFO 日志（每次拉线留痕）
 - 不调任何 factor 域代码（K线与因子计算彻底解耦）
 
@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
-from domains.market_data.kline_compat import (
+from domains.market_data.kline_periods import (
     ConflictReport,
     KLinePeriod,
     detect_conflicts,
@@ -57,6 +57,7 @@ class UnifiedKLineResponse:
     conflict: Optional[ConflictReport] = None
     supported_factors: List[str] = field(default_factory=list)
     kline_meta: Dict[str, Any] = field(default_factory=dict)
+    total_available: int = 0  # 缓存在 SQLite 中的总条数
 
     def to_dict(self) -> dict:
         return {
@@ -70,6 +71,7 @@ class UnifiedKLineResponse:
             "kline_meta": self.kline_meta,
             "conflict": self.conflict.to_dict() if self.conflict else None,
             "supported_factors": self.supported_factors,
+            "total_available": self.total_available,  # 缓存在 SQLite 中的总条数
         }
 
 
@@ -143,6 +145,21 @@ class UnifiedKLineService:
         truncated = req.count > 0 and len(df) == req.count
         elapsed_ms = (time.perf_counter() - t0) * 1000
 
+        # 计算 total_available（缓存在 SQLite 中的总条数）
+        total_available = 0
+        try:
+            total_available = self.repository.count_kline(
+                code=req.code,
+                kline_type=req.kline_type,
+                adjust=req.adjust,
+                start=req.start,
+                end=req.end,
+            )
+        except Exception as e:
+            logger.warning("计算 total_available 失败: %s", e)
+            # fallback: 使用当前返回的条数
+            total_available = len(rows) if rows else 0
+
         resp = UnifiedKLineResponse(
             code=req.code,
             kline_type=req.kline_type,
@@ -159,6 +176,7 @@ class UnifiedKLineService:
                 "pandas_freq": period.pandas_freq,
                 "adjust": req.adjust,
             },
+            total_available=total_available,  # 缓存在 SQLite 中的总条数
         )
 
         # 6. INFO 日志（每次拉线留痕）

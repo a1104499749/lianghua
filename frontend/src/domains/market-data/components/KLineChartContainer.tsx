@@ -14,32 +14,29 @@
  * is pure rendering — no business coupling.
  */
 
-import { Skeleton } from '@shared/components/ui';
-import { useFactorScore } from '@domains/strategy';
-import { FactorMarkerProvider } from '@domains/strategy';
-import { AlertCircle } from 'lucide-react';
-import type { IChartApi } from 'lightweight-charts';
-import type React from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { KLineChartEngine } from '../engine/KLineChartEngine';
-import type { CrosshairUpdate, OverlayLine, TradeMarker } from '../engine/types';
-import type { MarkerProvider } from '../engine/core';
+import { FactorMarkerProvider, useFactorScore } from '@domains/strategy';
 import {
-  getKlineApiV1MarketDataKlineGet,
   realtimeSubscribeApiV1MarketDataRealtimeSubscribePost,
   realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost,
 } from '@infrastructure/api/generated/lianghuaQuantAPI';
+import { Skeleton } from '@shared/components/ui';
+import { useDebounce } from '@shared/hooks/useDebounce';
+import type { IChartApi } from 'lightweight-charts';
+import { AlertCircle, Loader2 } from 'lucide-react';
+import type React from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { LoadConfig } from '../config/loadStrategy';
+import type { MarkerProvider } from '../engine/core';
+import { KLineChartEngine } from '../engine/KLineChartEngine';
+import type { CrosshairDataPoint, IndicatorConfigProp, OverlayLine, TradeMarker } from '../engine/types';
+import { useHistoryPagination } from '../hooks/useHistoryPagination';
 import { useKLineQuery } from '../hooks/useKLineQuery';
 import { useRealtimeQuote } from '../hooks/useRealtimeQuote';
-import {
-  mergeKLineData,
-  useViewportExpansion,
-} from '../hooks/useViewportExpansion';
-import { realtimeTickAggregator } from '../services';
+import { useViewportExpansion } from '../hooks/useViewportExpansion';
 import { MarketRegistry } from '../markets/MarketRegistry';
-import type { ChartTypeVariant, KLineDataPoint, KLineResponse } from '../types';
-import type { KLinePeriod } from '../types/KLinePeriod';
-import type { LoadConfig } from '../config/loadStrategy';
+import { realtimeTickAggregator } from '../services';
+import type { ChartTypeVariant, KLineDataPoint } from '../types';
+import { isIntradayPeriod, type KLinePeriod } from '../types/KLinePeriod';
 
 export interface KLineChartContainerProps {
   /** Stock code, e.g. "SH.600000" or "HK.00700" */
@@ -50,6 +47,8 @@ export interface KLineChartContainerProps {
   tradeMarkers?: TradeMarker[];
   /** Pre-computed overlay lines (from factor store). Optional. */
   overlayLines?: OverlayLine[];
+  /** 指标配置列表（overlay + independent，来自 useKLineDataStore） */
+  indicators?: IndicatorConfigProp[];
   /** Display height in px. */
   height?: number;
   /** Start date (YYYY-MM-DD). Optional. */
@@ -61,7 +60,7 @@ export interface KLineChartContainerProps {
   /** Return latest N rows (0 = all). */
   count?: number;
   /** Crosshair update callback. */
-  onCrosshairUpdate?: (u: CrosshairUpdate) => void;
+  onCrosshairUpdate?: (data: CrosshairDataPoint | null) => void;
   /** 是否显示成交量副图（默认 true） */
   showVolume?: boolean;
   /** 是否显示网格（默认 true） */
@@ -94,6 +93,7 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   chartType,
   tradeMarkers = [],
   overlayLines = [],
+  indicators = [],
   height = 500,
   start,
   end,
@@ -121,6 +121,7 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   }, [code]);
 
   const query = useKLineQuery({ code, kline_type: period, start, end, adjust, count });
+  const totalAvailable = query.data?.totalAvailable;
 
   // 因子评分数据流（v3.0 §7）：useFactorScore → FactorMarkerProvider
   const factorScoreQuery = useFactorScore(enableFactorScore ? code : null, period);
@@ -156,62 +157,43 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
     initialDataRef.current = null;
   }, [code, period, adjust, start, end]);
 
+  // 追踪上一次的 code 和 period，用于区分股票切换 vs 周期切换
+  const prevCodeRef = useRef(code);
+  const prevPeriodRef = useRef(period);
+
   // 初始拉取完成后，**首次**写入 mergedData
+  // 注意：必须排除 placeholderData（keepPreviousData 保留的旧数据），否则切股票时旧数据会被写入
   useEffect(() => {
     const rows = query.data?.rows;
-    if (rows && rows.length > 0 && initialDataRef.current === null) {
+    if (rows && rows.length > 0 && initialDataRef.current === null && !query.isPlaceholderData) {
       initialDataRef.current = rows;
       setMergedData(rows);
     }
-  }, [query.data?.rows]);
+  }, [query.data?.rows, query.isPlaceholderData]);
 
-  // 视口扩容回调：向左加载更早数据
-  const handleLoadEarlier = useCallback(
-    async (anchorTime: string | number) => {
-      try {
-        const resp = (await getKlineApiV1MarketDataKlineGet({
-          code,
-          kline_type: period,
-          adjust,
-          end: String(anchorTime),
-          count: loadConfig?.expandSize ?? 500,
-        })) as KLineResponse;
-        const rows = resp.rows;
-        if (rows.length === 0) return null;
-        setMergedData((prev) => mergeKLineData(prev, rows, 'prepend'));
-        return rows;
-      } catch (e) {
-        // eslint-disable-next-line no-console
-        console.warn('[KLineChartContainer] loadEarlier failed:', e);
-        return null;
-      }
-    },
-    [code, period, adjust, loadConfig?.expandSize],
-  );
+  // 历史数据分页加载（抽离自内联逻辑）
+  const { loadEarlier, loadLater } = useHistoryPagination({
+    code,
+    period,
+    adjust,
+    mergedData,
+    expandSize: loadConfig?.expandSize ?? 500,
+    onDataMerged: (merged) => setMergedData(merged),
+  });
 
-  // 视口扩容回调：向右加载更新数据
-  const handleLoadLater = useCallback(
-    async (anchorTime: string | number) => {
-      try {
-        const resp = (await getKlineApiV1MarketDataKlineGet({
-          code,
-          kline_type: period,
-          adjust,
-          start: String(anchorTime),
-          count: loadConfig?.expandSize ?? 500,
-        })) as KLineResponse;
-        const rows = resp.rows;
-        if (rows.length === 0) return null;
-        setMergedData((prev) => mergeKLineData(prev, rows, 'append'));
-        return rows;
-      } catch (e) {
-        // eslint-disable-next-line no-console
-        console.warn('[KLineChartContainer] loadLater failed:', e);
-        return null;
-      }
-    },
-    [code, period, adjust, loadConfig?.expandSize],
-  );
+  // 主动加载：当缓存数据接近上限时，提前拉取新数据
+  useEffect(() => {
+    if (!totalAvailable || !mergedData || mergedData.length === 0) return;
+    if (!loadLater) return;
+
+    const remaining = totalAvailable - mergedData.length;
+    const threshold = loadConfig?.expandThreshold ?? 100;
+
+    if (remaining < threshold) {
+      const latestTime = mergedData[mergedData.length - 1].time_key;
+      loadLater(latestTime);
+    }
+  }, [mergedData?.length, totalAvailable, loadLater, loadConfig?.expandThreshold]);
 
   // 启用视口扩容（仅 viewport 模式）
   const expansionEnabled = loadConfig?.mode === 'viewport';
@@ -221,8 +203,10 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
     mode: loadConfig?.mode ?? 'full',
     expandThreshold: loadConfig?.expandThreshold ?? 100,
     expandSize: loadConfig?.expandSize ?? 500,
-    onLoadEarlier: expansionEnabled ? handleLoadEarlier : undefined,
-    onLoadLater: expansionEnabled ? handleLoadLater : undefined,
+    onLoadEarlier: expansionEnabled ? loadEarlier : undefined,
+    onLoadLater: expansionEnabled ? loadLater : undefined,
+    // 切换股票/周期/复权时重置扩容状态，避免旧周期 throttle 锁影响新周期
+    resetKey: `${code}_${period}_${adjust}`,
   });
 
   // chart 实例就绪回调
@@ -237,15 +221,35 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
     }
   }, [mergedData, onDataLoaded]);
 
-  // 计算最终的 data：合并数据优先，否则用 query.data
-  const data: KLineDataPoint[] = mergedData.length > 0 ? mergedData : (query.data?.rows ?? []);
+  // 计算最终展示数据：
+  // - mergedData 有数据时用 mergedData（分页/扩容后的完整数据）
+  // - 切换股票时（placeholderData）保留旧数据展示，避免骨架屏闪烁
+  // - 注意：mergedData 作为分页数据源保持精确，仅展示层用旧数据过渡
+  const data: KLineDataPoint[] = mergedData.length > 0
+    ? mergedData
+    : (query.data?.rows ?? []);
+
+  // 是否处于"切换股票中"状态：有旧数据占位但新数据尚未到达
+  // 股票切换：code 变化导致的 placeholder
+  const isSwitchingSymbol =
+    query.isPlaceholderData && mergedData.length === 0 && code !== prevCodeRef.current;
+
+  // 是否处于"切换周期中"状态：period 变化且新数据未到达
+  // 周期切换：code 未变但 period 变化导致的 placeholder
+  const isSwitchingPeriod =
+    query.isPlaceholderData &&
+    mergedData.length === 0 &&
+    code === prevCodeRef.current &&
+    period !== prevPeriodRef.current;
 
   // 实时行情订阅(v2.1 方式 C)：当前图表 code 通知后端订阅/取消订阅
+  // 优化：REST 订阅/取消订阅做 200ms 去抖，快速切换股票时避免反复订阅
+  const debouncedCode = useDebounce(code, 200);
   const quotes = useRealtimeQuote([code]);
   useEffect(() => {
     let cancelled = false;
     realtimeSubscribeApiV1MarketDataRealtimeSubscribePost({
-      code,
+      code: debouncedCode,
       subtypes: ['QUOTE'],
     }).catch((e: unknown) => {
       if (!cancelled) {
@@ -256,23 +260,43 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
     return () => {
       cancelled = true;
       realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost({
-        code,
+        code: debouncedCode,
         subtypes: ['QUOTE'],
       }).catch(() => {
         // 取消订阅失败可忽略
       });
     };
+  }, [debouncedCode]);
+
+  // 切换股票时立即清空因子评分 Provider，避免旧股票数据残留
+  useEffect(() => {
+    factorProviderRef.current.setScoreHistory([]);
   }, [code]);
 
+  // 更新上一次的 code/period 引用（用于区分切换类型）
+  useEffect(() => {
+    prevCodeRef.current = code;
+    prevPeriodRef.current = period;
+  }, [code, period]);
+
+  // 切换股票时立即清空策略信号 Provider（外部注入的），避免旧股票信号残留
+  useEffect(() => {
+    strategyMarkerProvider?.clearAll?.();
+  }, [code, strategyMarkerProvider]);
+
   // 将最新 tick 合并到最后一根 K 线，驱动 Engine 实时刷新
+  // 仅日内分钟线周期启用：日线及以上周期的单根K线跨度大，实时跳动无意义且浪费性能
   const realtimeBar = useMemo(() => {
+    if (!isIntradayPeriod(period)) return undefined;
     const tick = quotes[code];
     const lastBar = data[data.length - 1];
     if (!tick || !lastBar) return undefined;
     return realtimeTickAggregator.merge(lastBar, tick);
-  }, [quotes, data, code]);
+  }, [quotes, data, code, period]);
 
-  if (query.isLoading && mergedData.length === 0) {
+  // 仅首次加载（无任何旧数据）时显示骨架屏；切换股票时保留旧图表 + 加载遮罩
+  const isInitialLoading = query.isLoading && !query.isPlaceholderData && mergedData.length === 0;
+  if (isInitialLoading) {
     return (
       <div className="flex h-full w-full flex-col gap-2 p-3" style={{ height }}>
         <Skeleton className="h-4 w-40" />
@@ -293,21 +317,38 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   }
 
   return (
-    <KLineChartEngine
-      data={data}
-      chartType={chartType}
-      marketId={marketId}
-      height={height}
-      markers={tradeMarkers}
-      markerProviders={markerProviders}
-      overlayLines={overlayLines}
-      onCrosshairUpdate={onCrosshairUpdate}
-      onChartReady={handleChartReady}
-      showVolume={showVolume}
-      showGrid={showGrid}
-      crosshairMagnet={crosshairMagnet}
-      realtimeBar={realtimeBar}
-    />
+    <div className="relative h-full w-full">
+      <KLineChartEngine
+        data={data}
+        chartType={chartType}
+        marketId={marketId}
+        height={height}
+        markers={tradeMarkers}
+        markerProviders={markerProviders}
+        overlayLines={overlayLines}
+        indicators={indicators}
+        onCrosshairUpdate={onCrosshairUpdate}
+        onChartReady={handleChartReady}
+        showVolume={showVolume}
+        showGrid={showGrid}
+        crosshairMagnet={crosshairMagnet}
+        realtimeBar={realtimeBar}
+        indicatorCacheKey={`${code}_${period}_${adjust}`}
+      />
+      {isSwitchingSymbol && (
+        <div className="pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1.5 rounded-md bg-deep-space-2/80 px-2 py-1 text-[10px] text-text-secondary backdrop-blur-sm">
+          <Loader2 className="h-3 w-3 animate-spin" />
+          <span>切换中…</span>
+        </div>
+      )}
+      {isSwitchingPeriod && (
+        <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 flex items-center justify-center">
+          <div className="flex h-0.5 w-full items-center overflow-hidden bg-deep-space-2/30">
+            <div className="h-full w-1/3 animate-[shimmer_1.5s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 

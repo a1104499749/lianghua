@@ -66,9 +66,7 @@ export async function aggregateKLineMarkers(params: KLineMarkersBFFParams): Prom
 /**
  * 聚合并返回详细统计信息
  */
-export async function aggregateKLineMarkersWithStats(
-  params: KLineMarkersBFFParams,
-): Promise<KLineMarkersBFFResponse> {
+export async function aggregateKLineMarkersWithStats(params: KLineMarkersBFFParams): Promise<KLineMarkersBFFResponse> {
   const markers = await aggregateKLineMarkers(params);
 
   const counts: Partial<Record<MarkerSource, number>> = {};

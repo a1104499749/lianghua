@@ -3,6 +3,7 @@
  *
  * 依据 docs/K线中枢/K线面板优化设计文档-v3.0.md §7 因子系统
  * 依据 docs/K线中枢/K线面板优化设计文档-v3.0.md §3.4.2 MarkerManager
+ * 依据 docs/K线Markers点击跳转与数据追溯.md §Phase 1.3
  *
  * 职责：
  *   - 实现 MarkerProvider 接口，将 FactorScorePoint[] 转为 LWC SeriesMarker[]
@@ -10,6 +11,7 @@
  *     · score >= 5  → belowBar + arrowUp + 绿色（看多）
  *     · score <= -5 → aboveBar + arrowDown + 红色（看空）
  *   - 中性评分（|score| < 5）不显示 marker
+ *   - marker 附加 raw 字段（score, direction, time_key）供点击回调使用
  *
  * 该 Provider 由 KLineChartContainer 实例化并注册到 MarkerManager。
  */
@@ -29,9 +31,13 @@ const COLOR_BEARISH = '#ef4444'; // 看空：红
 /**
  * 将单个 FactorScorePoint 转换为 LWC SeriesMarker
  *
+ * 附加 raw 字段，包含原始评分数据，供点击回调使用。
+ *
  * @returns SeriesMarker 或 null（中性评分不显示）
  */
-export function factorScoreToMarker(point: FactorScorePoint): SeriesMarker<Time> | null {
+export function factorScoreToMarker(
+  point: FactorScorePoint,
+): (SeriesMarker<Time> & { raw: FactorScorePoint }) | null {
   const { score, time_key, direction } = point;
 
   // 中性评分不显示
@@ -46,6 +52,7 @@ export function factorScoreToMarker(point: FactorScorePoint): SeriesMarker<Time>
     color: isBullish ? COLOR_BULLISH : COLOR_BEARISH,
     shape: isBullish ? 'arrowUp' : 'arrowDown',
     text,
+    raw: point,
   };
 }
 
@@ -70,9 +77,9 @@ export class FactorMarkerProvider implements MarkerProvider {
     this.scoreHistory = history ?? [];
   }
 
-  /** 返回当前 markers（已转 LWC 格式，已过滤中性评分） */
-  getMarkers(): SeriesMarker<Time>[] {
-    const markers: SeriesMarker<Time>[] = [];
+  /** 返回当前 markers（已转 LWC 格式，已过滤中性评分，含 raw 数据） */
+  getMarkers(): (SeriesMarker<Time> & { raw?: unknown })[] {
+    const markers: (SeriesMarker<Time> & { raw?: unknown })[] = [];
     for (const point of this.scoreHistory) {
       const marker = factorScoreToMarker(point);
       if (marker) markers.push(marker);
@@ -80,6 +87,6 @@ export class FactorMarkerProvider implements MarkerProvider {
     return markers;
   }
 
-  /** 点击 marker 回调（暂未实现，预留接口） */
+  /** 点击 marker 回调（暂未实现，预留接口，Phase 2 实现跳转逻辑） */
   onClick?(_time: Time, _providerId: string, _originalData: unknown): void;
 }

@@ -31,4 +31,5 @@ export interface KLineResponse {
   conflict: KLineConflictReport | null;
   supported_factors: string[];
   kline_meta: KLineMeta;
+  totalAvailable?: number; // 缓存在 SQLite 中的总条数
 }

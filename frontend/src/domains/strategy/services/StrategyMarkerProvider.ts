@@ -2,6 +2,7 @@
  * StrategyMarkerProvider — 策略信号 → K 线 markers 适配器
  *
  * 依据 docs/K线中枢/K线面板优化设计文档-v3.0.md §3.4.2 MarkerManager
+ * 依据 docs/K线Markers点击跳转与数据追溯.md §Phase 1.3
  *
  * 职责：
  *   - 实现 MarkerProvider 接口，将策略生成的 {date: 1|0|-1} 转为 LWC SeriesMarker[]
@@ -9,6 +10,7 @@
  *   - -1 → aboveBar + arrowDown + 红色（卖出）
  *   - 0 / 其他值不显示 marker
  *   - 支持多个策略同时叠加，每策略独立维护一份 signals
+ *   - marker 附加 raw 字段（strategyName, signal）供点击回调使用
  */
 
 import type { MarkerProvider } from '@domains/market-data';
@@ -19,6 +21,13 @@ import type { SeriesMarker, Time } from 'lightweight-charts';
 const COLOR_BUY = '#22c55e';
 /** 卖出 marker 颜色（红色） */
 const COLOR_SELL = '#ef4444';
+
+/** 策略信号 marker 的 raw 数据 */
+export interface StrategySignalRaw {
+  strategyName: string;
+  signal: 1 | -1;
+  date: string;
+}
 
 /**
  * 策略信号 MarkerProvider 实现
@@ -51,9 +60,14 @@ export class StrategyMarkerProvider implements MarkerProvider {
     }
   }
 
-  /** 返回当前所有叠加策略的 markers（已转 LWC 格式，已过滤非 1/-1 信号） */
-  getMarkers(): SeriesMarker<Time>[] {
-    const markers: SeriesMarker<Time>[] = [];
+  /** 清空所有策略信号（切换股票时调用，避免旧股票信号残留） */
+  clearAll(): void {
+    this.signalsMap.clear();
+  }
+
+  /** 返回当前所有叠加策略的 markers（已转 LWC 格式，已过滤非 1/-1 信号，含 raw 数据） */
+  getMarkers(): (SeriesMarker<Time> & { raw?: unknown })[] {
+    const markers: (SeriesMarker<Time> & { raw?: StrategySignalRaw })[] = [];
     for (const [name, signals] of this.signalsMap) {
       for (const [date, value] of Object.entries(signals)) {
         if (value !== 1 && value !== -1) continue;
@@ -64,12 +78,17 @@ export class StrategyMarkerProvider implements MarkerProvider {
           color: isBuy ? COLOR_BUY : COLOR_SELL,
           shape: isBuy ? 'arrowUp' : 'arrowDown',
           text: name,
+          raw: {
+            strategyName: name,
+            signal: value as 1 | -1,
+            date,
+          },
         });
       }
     }
     return markers;
   }
 
-  /** 点击 marker 回调（暂未实现，预留接口） */
+  /** 点击 marker 回调（暂未实现，预留接口，Phase 2 实现跳转逻辑） */
   onClick?(_time: Time, _providerId: string, _originalData: unknown): void;
 }

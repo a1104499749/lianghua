@@ -9,9 +9,8 @@
  *   - scaleMargins 顶部留 80% 空间给主图
  */
 import { HistogramSeries, type IChartApi, type ISeriesApi, type Time } from 'lightweight-charts';
-
-import { toLwcTime } from '../../utils/toLwcTime';
 import type { KLineDataPoint } from '../../types';
+import { toLwcTime } from '../../utils/toLwcTime';
 
 export interface VolumeColors {
   volumeUp: string;
@@ -54,7 +53,9 @@ export class VolumeManager {
     if (this.chart && this.series) {
       try {
         this.chart.removeSeries(this.series);
-      } catch { /* chart 已销毁 */ }
+      } catch {
+        /* chart 已销毁 */
+      }
     }
     this.series = null;
     this.chart = null;

@@ -2,19 +2,20 @@
  * TradeMarkerProvider — 交易 markers 适配器（V2 TradeMarker → MarkerProvider）
  *
  * 依据 docs/K线中枢/K线面板优化设计文档-v3.0.md §3.4.2
+ * 依据 docs/K线Markers点击跳转与数据追溯.md §Phase 1.3
  *
  * 职责：
  *   - 将 V2 风格的 TradeMarker[] 包装为 MarkerProvider 接口
  *   - 用于 KLineChartEngine 内部，将 tradeMarkers prop 接入 MarkerManager
  *   - 后续 BFF 聚合 markers 也可通过此 Provider 接入
+ *   - marker 附加 raw 字段（side, price, quantity, note）供点击回调使用
  *
  * 该 Provider 由 KLineChartEngine 内部实例化，不对外暴露。
  */
 import type { SeriesMarker, Time } from 'lightweight-charts';
-
-import type { MarkerProvider } from './MarkerManager';
 import { toLwcTime } from '../../utils/toLwcTime';
 import type { TradeMarker } from '../types';
+import type { MarkerProvider } from './MarkerManager';
 
 /** 交易 marker 颜色（与 portfolio 领域一致） */
 const COLOR_BUY = '#22c55e';
@@ -24,8 +25,11 @@ const COLOR_SELL = '#ef4444';
  * 将单个 TradeMarker 转换为 LWC SeriesMarker
  *
  * 优先使用 marker 自身定义的 color/shape/position；未定义时按买卖方向使用默认样式。
+ * 附加 raw 字段，包含原始交易数据，供点击回调使用。
  */
-export function tradeMarkerToLwc(m: TradeMarker): SeriesMarker<Time> {
+export function tradeMarkerToLwc(
+  m: TradeMarker,
+): SeriesMarker<Time> & { raw?: { side: string; price: number; quantity: number; note?: string } } {
   const isBuy = m.side === 'BUY';
   return {
     time: toLwcTime(m.time) as Time,
@@ -33,6 +37,12 @@ export function tradeMarkerToLwc(m: TradeMarker): SeriesMarker<Time> {
     color: m.color ?? (isBuy ? COLOR_BUY : COLOR_SELL),
     shape: m.shape ?? (isBuy ? 'arrowUp' : 'arrowDown'),
     text: m.note ?? `${m.side} ${m.quantity}`,
+    raw: {
+      side: m.side,
+      price: m.price,
+      quantity: m.quantity,
+      note: m.note,
+    },
   };
 }
 
@@ -54,11 +64,11 @@ export class TradeMarkerProvider implements MarkerProvider {
     this.tradeMarkers = markers ?? [];
   }
 
-  /** 返回当前 markers（已转 LWC 格式） */
-  getMarkers(): SeriesMarker<Time>[] {
+  /** 返回当前 markers（已转 LWC 格式，含 raw 数据） */
+  getMarkers(): (SeriesMarker<Time> & { raw?: unknown })[] {
     return this.tradeMarkers.map(tradeMarkerToLwc);
   }
 
-  /** 点击 marker 回调（暂未实现，预留接口） */
+  /** 点击 marker 回调（暂未实现，预留接口，Phase 2 实现跳转逻辑） */
   onClick?(_time: Time, _providerId: string, _originalData: unknown): void;
 }

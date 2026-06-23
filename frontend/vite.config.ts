@@ -1,6 +1,6 @@
-import { defineConfig, type Plugin } from 'vite';
-import react from '@vitejs/plugin-react';
 import path from 'node:path';
+import react from '@vitejs/plugin-react';
+import { defineConfig, type Plugin } from 'vite';
 
 /**
  * 静默 WS 代理瞬态错误（ECONNABORTED/ECONNRESET）。
@@ -10,9 +10,9 @@ import path from 'node:path';
 function suppressWsProxyErrors(): Plugin {
   return {
     name: 'suppress-ws-errors',
-    configureServer(server) {
+    configureServer(_server) {
       const _origError = console.error;
-      console.error = function (...args: unknown[]) {
+      console.error = (...args: unknown[]) => {
         const msg = args[0];
         if (typeof msg === 'string' && msg.includes('ws proxy socket error')) {
           return;

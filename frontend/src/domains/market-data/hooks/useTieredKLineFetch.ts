@@ -9,15 +9,15 @@
  *
  * v3.0 重构：使用 orval 生成的 API 函数替代手写 klineApi。
  */
-import { useAppStore } from '@shared/store/useAppStore';
-import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef } from 'react';
 
 import {
   fetchTieredKlineApiV1MarketDataKlineFetchTieredPost,
   getFetchProgressApiV1MarketDataKlineFetchProgressTaskIdGet,
   listFetchTasksByCodeApiV1MarketDataKlineFetchTasksCodeGet,
 } from '@infrastructure/api/generated/lianghuaQuantAPI';
+import { useAppStore } from '@shared/store/useAppStore';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef } from 'react';
 
 const PROGRESS_ID = 'kline-fetch';
 const POLL_INTERVAL_MS = 1500;
@@ -161,7 +161,7 @@ export function useTieredKLineFetch(symbol: string | undefined) {
         // 修复瓶颈 4：先检查 RQ cache 是否已有该股票的有效数据
         // 如果日线 cache 还在 staleTime 内，跳过 tiered fetch 流程，避免不必要的请求
         const existingKDay = qc.getQueryData<{ rows: unknown[] }>(['kline', symbol, 'K_DAY']);
-        if (existingKDay && existingKDay.rows && existingKDay.rows.length > 0) {
+        if (existingKDay?.rows && existingKDay.rows.length > 0) {
           // cache 命中，无需走 tiered fetch
           return;
         }

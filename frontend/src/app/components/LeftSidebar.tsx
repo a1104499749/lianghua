@@ -18,8 +18,8 @@ import { PortfolioGroupDialog } from '@domains/portfolio/components/PortfolioGro
 import { useGlobalStore } from '@shared/store/useGlobalStore';
 import { cn } from '@shared/utils/cn';
 import { Briefcase, FlaskConical, LineChart, RefreshCw, Settings, Star } from 'lucide-react';
-import { useState } from 'react';
 import type React from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export interface LeftSidebarProps {

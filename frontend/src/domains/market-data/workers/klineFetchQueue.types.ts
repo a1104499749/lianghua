@@ -20,6 +20,10 @@ export interface KLineQueueTask {
   adjust: string;
   /** 请求条数（0=全量） */
   count: number;
+  /** 开始日期（可选，YYYY-MM-DD） */
+  start?: string;
+  /** 结束日期（可选，YYYY-MM-DD） */
+  end?: string;
   /** 优先级：0 当前股日线，1 其他日线，2 非日线 */
   priority: KLineQueueTaskPriority;
   /** 入队时间戳，同优先级内 FIFO */
@@ -29,8 +33,10 @@ export interface KLineQueueTask {
 export type KLineQueueMessageToWorker =
   | { type: 'enqueue'; payload: KLineQueueTask[] }
   | { type: 'setActiveCode'; payload: { code: string } }
+  | { type: 'setActivePeriod'; payload: { klineType: string } }
   | { type: 'cancel'; payload: { id: string } }
-  | { type: 'clear' };
+  | { type: 'clear' }
+  | { type: 'clearExcept'; payload: { code: string } };
 
 export type KLineQueueTaskStatus = 'pending' | 'running' | 'done' | 'failed';
 
@@ -46,6 +52,10 @@ export interface KLineQueueCompletePayload {
   id: string;
   code: string;
   klineType: string;
+  adjust: string;
+  count: number;
+  start?: string;
+  end?: string;
   response: {
     code: string;
     kline_type: string;
@@ -65,7 +75,22 @@ export type KLineQueueMessageFromWorker =
   | { type: 'complete'; payload: KLineQueueCompletePayload }
   | { type: 'error'; payload: KLineQueueErrorPayload };
 
-/** 构建 React Query 的 K 线缓存 key */
-export function buildKLineQueryKey(code: string, klineType: string, adjust: string): unknown[] {
-  return ['kline', code, klineType, adjust];
+/**
+ * 构建 React Query 的 K 线缓存 key。
+ *
+ * 必须与 orval 生成的 getGetKlineApiV1MarketDataKlineGetQueryKey 格式完全一致：
+ *   ['/api/v1/market-data/kline', params]
+ *
+ * 其中 params 是包含 code/kline_type/adjust/count/start/end 等字段的对象。
+ * key 不匹配会导致 Worker 预取的数据永远无法被 useKLineQuery 命中。
+ */
+export function buildKLineQueryKey(params: {
+  code: string;
+  kline_type?: string;
+  adjust?: string;
+  count?: number;
+  start?: string;
+  end?: string;
+}): unknown[] {
+  return ['/api/v1/market-data/kline', params];
 }

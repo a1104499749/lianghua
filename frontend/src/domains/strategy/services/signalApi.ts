@@ -9,10 +9,7 @@
  */
 
 import { apiClient } from '@shared/services/apiClient';
-import type {
-  BatchFactorScoreResponse,
-  FactorScoreResponse,
-} from '../types';
+import type { BatchFactorScoreResponse, FactorScoreResponse } from '../types';
 
 export interface BatchFactorScoreRequest {
   /** 股票代码列表 */

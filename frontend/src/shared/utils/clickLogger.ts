@@ -52,8 +52,18 @@ function pickExtraAttrs(el: HTMLElement): Record<string, string> {
   const out: Record<string, string> = {};
   // 仅提取与业务相关的 data-* 字段
   const interestingKeys = [
-    'symbol', 'code', 'period', 'kline-type', 'factor', 'strategy',
-    'action', 'variant', 'source', 'tab', 'mode', 'name',
+    'symbol',
+    'code',
+    'period',
+    'kline-type',
+    'factor',
+    'strategy',
+    'action',
+    'variant',
+    'source',
+    'tab',
+    'mode',
+    'name',
   ];
   for (const k of interestingKeys) {
     const v = el.getAttribute(`data-${k}`);
@@ -63,7 +73,7 @@ function pickExtraAttrs(el: HTMLElement): Record<string, string> {
   const domain = el.closest<HTMLElement>('[data-domain]');
   if (domain) {
     const d = domain.getAttribute('data-domain');
-    if (d) out['domain'] = d;
+    if (d) out.domain = d;
   }
   return out;
 }
@@ -107,11 +117,11 @@ export function installClickLogger(): void {
   (window as unknown as { __CLICK_LOGGER_ENABLED__?: boolean }).__CLICK_LOGGER_ENABLED__ = true;
 
   // 全局 API：业务代码可手动打印
-  (window as unknown as { clickLog: (feature: string, attrs: Record<string, string | number | boolean>, err?: unknown) => void }).clickLog = (
-    feature: string,
-    attrs: Record<string, string | number | boolean>,
-    err?: unknown,
-  ) => {
+  (
+    window as unknown as {
+      clickLog: (feature: string, attrs: Record<string, string | number | boolean>, err?: unknown) => void;
+    }
+  ).clickLog = (feature: string, attrs: Record<string, string | number | boolean>, err?: unknown) => {
     const status = err ? 'err' : 'ok';
     const extraStr = formatAttrs(attrs);
     if (err) {
@@ -121,10 +131,7 @@ export function installClickLogger(): void {
         'color:#ef4444;font-weight:bold',
       );
     } else {
-      console.log(
-        `%c[${nowTime()}] [CLICK] ${feature} ${extraStr} status=${status}`,
-        'color:#22c55e',
-      );
+      console.log(`%c[${nowTime()}] [CLICK] ${feature} ${extraStr} status=${status}`, 'color:#22c55e');
     }
   };
 
@@ -153,26 +160,20 @@ export function installClickLogger(): void {
       const feature = pickFeatureName(found);
       const extra = pickExtraAttrs(found);
       const text = (found.textContent ?? '').trim().slice(0, 30);
-      if (text) extra['text'] = text;
+      if (text) extra.text = text;
       const tag = found.tagName.toLowerCase();
-      extra['tag'] = tag;
+      extra.tag = tag;
 
       const extraStr = formatAttrs(extra);
       // 区分样式：button 默认绿，disabled/err 红
       const isDisabled = (found as HTMLButtonElement).disabled;
       const color = isDisabled ? '#f59e0b' : '#3b82f6';
-      console.log(
-        `%c[${nowTime()}] [CLICK] ${feature} ${extraStr}`,
-        `color:${color};font-weight:bold`,
-      );
+      console.log(`%c[${nowTime()}] [CLICK] ${feature} ${extraStr}`, `color:${color};font-weight:bold`);
     },
     true, // capture 阶段，确保看到所有点击
   );
 
-  console.info(
-    '%c[clickLogger] 已启用 — 所有 button/link 点击都会打印到 console',
-    'color:#22c55e;font-weight:bold',
-  );
+  console.info('%c[clickLogger] 已启用 — 所有 button/link 点击都会打印到 console', 'color:#22c55e;font-weight:bold');
 }
 
 /**
@@ -191,11 +192,9 @@ export function useClickLogger(): void {
  *   clickLog('factor-calc-submit', { code, period, factors: 'rsi_14,macd' });
  *   clickLog('kline-period-switch', { period: 'K_WEEK' }, error);
  */
-export function clickLog(
-  feature: string,
-  attrs: Record<string, string | number | boolean>,
-  err?: unknown,
-): void {
-  const w = window as unknown as { clickLog?: (f: string, a: Record<string, string | number | boolean>, e?: unknown) => void };
+export function clickLog(feature: string, attrs: Record<string, string | number | boolean>, err?: unknown): void {
+  const w = window as unknown as {
+    clickLog?: (f: string, a: Record<string, string | number | boolean>, e?: unknown) => void;
+  };
   w.clickLog?.(feature, attrs, err);
 }

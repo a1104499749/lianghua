@@ -59,3 +59,23 @@ export const KLINE_PERIOD_OPTIONS: { value: KLinePeriod; label: string }[] = [
   { value: 'K_QUARTER', label: '季' },
   { value: 'K_YEAR', label: '年' },
 ];
+
+// ── 周期类型判断工具函数 ────────────────────────────────────────
+
+/** 所有分钟线级别周期（日内交易使用） */
+const INTRADAY_PERIODS: KLinePeriod[] = [
+  'K_1M', 'K_3M', 'K_5M', 'K_10M', 'K_15M', 'K_30M', 'K_60M', 'K_120M',
+];
+
+/**
+ * 判断是否为日内分钟线周期。
+ * 用于决定是否启用实时 tick 合并、是否启用视口扩容等。
+ */
+export function isIntradayPeriod(period: KLinePeriod): boolean {
+  return INTRADAY_PERIODS.includes(period);
+}
+
+/** 常用周期（用于预取队列优先级调度） */
+export const COMMON_PERIODS: KLinePeriod[] = [
+  'K_DAY', 'K_WEEK', 'K_MON',
+];

@@ -16,12 +16,7 @@ import type { FeatureContentProps } from '@shared/config/featureContentRegistry'
 import { cn } from '@shared/utils/cn';
 import { Eye, Layers, Loader2, MousePointer2, Play, Workflow } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import {
-  useGenerateSignals,
-  useSignalRules,
-  useSignalStats,
-  useStrategyList,
-} from '../hooks';
+import { useGenerateSignals, useSignalRules, useSignalStats, useStrategyList } from '../hooks';
 import { useStrategyStore } from '../store/useStrategyStore';
 
 export interface StrategyFeatureContentProps extends FeatureContentProps {
@@ -143,12 +138,8 @@ export const FeatureContent: React.FC<StrategyFeatureContentProps> = ({ symbol, 
             <span className="font-mono text-[9px] text-text-secondary">总计 {stats.total}</span>
           </div>
           <div className="grid grid-cols-3 gap-1.5 font-mono text-[10px]">
-            <div className="rounded bg-up/10 px-1.5 py-1 text-center text-up">
-              买入 {stats.buy}
-            </div>
-            <div className="rounded bg-down/10 px-1.5 py-1 text-center text-down">
-              卖出 {stats.sell}
-            </div>
+            <div className="rounded bg-up/10 px-1.5 py-1 text-center text-up">买入 {stats.buy}</div>
+            <div className="rounded bg-down/10 px-1.5 py-1 text-center text-down">卖出 {stats.sell}</div>
             <div className="rounded bg-white/5 px-1.5 py-1 text-center text-text-secondary">
               观望 {Math.max(0, stats.total - stats.buy - stats.sell)}
             </div>
@@ -200,9 +191,7 @@ export const FeatureContent: React.FC<StrategyFeatureContentProps> = ({ symbol, 
                       <MousePointer2 className="h-2.5 w-2.5 text-text-secondary opacity-0 transition-opacity group-hover:opacity-100" />
                       <span className={cn('text-text-primary', isSelected && 'text-quantum-cyan')}>{s.name}</span>
                     </div>
-                    {s.description && (
-                      <span className="pl-4 text-[9px] text-text-secondary">{s.description}</span>
-                    )}
+                    {s.description && <span className="pl-4 text-[9px] text-text-secondary">{s.description}</span>}
                   </div>
 
                   <div className="flex items-center gap-1.5">
@@ -231,11 +220,7 @@ export const FeatureContent: React.FC<StrategyFeatureContentProps> = ({ symbol, 
                       className="flex items-center gap-0.5 rounded border border-border px-1.5 py-0.5 text-[9px] text-text-secondary transition-colors hover:border-quantum-cyan/50 hover:text-quantum-cyan disabled:opacity-50"
                       title="生成信号"
                     >
-                      {isGenerating ? (
-                        <Loader2 className="h-2 w-2 animate-spin" />
-                      ) : (
-                        <Play className="h-2 w-2" />
-                      )}
+                      {isGenerating ? <Loader2 className="h-2 w-2 animate-spin" /> : <Play className="h-2 w-2" />}
                       信号
                     </button>
                   </div>
@@ -264,12 +249,8 @@ export const FeatureContent: React.FC<StrategyFeatureContentProps> = ({ symbol, 
             <span className="font-mono text-[9px] text-text-secondary">{signalStats.total} 根 K 线</span>
           </div>
           <div className="grid grid-cols-3 gap-1.5 font-mono text-[10px]">
-            <div className="rounded bg-up/10 px-1.5 py-1 text-center text-up">
-              买入 {signalStats.buy}
-            </div>
-            <div className="rounded bg-down/10 px-1.5 py-1 text-center text-down">
-              卖出 {signalStats.sell}
-            </div>
+            <div className="rounded bg-up/10 px-1.5 py-1 text-center text-up">买入 {signalStats.buy}</div>
+            <div className="rounded bg-down/10 px-1.5 py-1 text-center text-down">卖出 {signalStats.sell}</div>
             <div className="rounded bg-white/5 px-1.5 py-1 text-center text-text-secondary">
               观望 {signalStats.hold}
             </div>
@@ -330,4 +311,4 @@ export const FeatureContent: React.FC<StrategyFeatureContentProps> = ({ symbol, 
   );
 };
 
-export default FeatureContent
+export default FeatureContent;

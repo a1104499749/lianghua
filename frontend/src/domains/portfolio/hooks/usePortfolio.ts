@@ -5,7 +5,15 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { portfolioApi, type Position, type PortfolioStatus, type Order, type Trade, type KLineMarker, type TradesSummary } from '../services/portfolioApi';
+import {
+  type KLineMarker,
+  type Order,
+  type PortfolioStatus,
+  type Position,
+  portfolioApi,
+  type Trade,
+  type TradesSummary,
+} from '../services/portfolioApi';
 
 /** 持仓列表 Query */
 export function usePositions() {
@@ -78,8 +86,7 @@ export function useTradeMarkers(code: string | null) {
 export function useSubmitOrder() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (payload: Parameters<typeof portfolioApi.submitOrder>[0]) =>
-      portfolioApi.submitOrder(payload),
+    mutationFn: (payload: Parameters<typeof portfolioApi.submitOrder>[0]) => portfolioApi.submitOrder(payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['portfolio'] });
     },
@@ -90,8 +97,7 @@ export function useSubmitOrder() {
 export function useExecuteOrder() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (payload: Parameters<typeof portfolioApi.executeOrder>[0]) =>
-      portfolioApi.executeOrder(payload),
+    mutationFn: (payload: Parameters<typeof portfolioApi.executeOrder>[0]) => portfolioApi.executeOrder(payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['portfolio'] });
     },
