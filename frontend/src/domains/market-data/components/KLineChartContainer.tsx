@@ -19,10 +19,9 @@ import {
   realtimeSubscribeApiV1MarketDataRealtimeSubscribePost,
   realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost,
 } from '@infrastructure/api/generated/lianghuaQuantAPI';
-import { Skeleton } from '@shared/components/ui';
 import { useDebounce } from '@shared/hooks/useDebounce';
 import type { IChartApi } from 'lightweight-charts';
-import { AlertCircle, Loader2 } from 'lucide-react';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LoadConfig } from '../config/loadStrategy';
@@ -33,6 +32,7 @@ import { useHistoryPagination } from '../hooks/useHistoryPagination';
 import { useKLineQuery } from '../hooks/useKLineQuery';
 import { useRealtimeQuote } from '../hooks/useRealtimeQuote';
 import { useViewportExpansion } from '../hooks/useViewportExpansion';
+import { KLineSkeleton } from './KLineSkeleton';
 import { MarketRegistry } from '../markets/MarketRegistry';
 import { realtimeTickAggregator } from '../services';
 import type { ChartTypeVariant, KLineDataPoint } from '../types';
@@ -294,24 +294,35 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
     return realtimeTickAggregator.merge(lastBar, tick);
   }, [quotes, data, code, period]);
 
-  // 仅首次加载（无任何旧数据）时显示骨架屏；切换股票时保留旧图表 + 加载遮罩
-  const isInitialLoading = query.isLoading && !query.isPlaceholderData && mergedData.length === 0;
-  if (isInitialLoading) {
-    return (
-      <div className="flex h-full w-full flex-col gap-2 p-3" style={{ height }}>
-        <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-full w-full" />
-      </div>
-    );
+  // 显示骨架屏的条件：
+  //   1. 首次加载（无任何数据且无占位数据）
+  //   2. 切换股票中（code 变化，新数据尚未到达）
+  // 切换周期时保留旧图表 + 顶部进度条，不显示骨架屏
+  const showSkeleton =
+    (query.isLoading && !query.isPlaceholderData && mergedData.length === 0) ||
+    isSwitchingSymbol;
+
+  if (showSkeleton) {
+    return <KLineSkeleton height={height} showVolume={showVolume} />;
   }
   if (query.isError) {
     return (
       <div
-        className="flex h-full w-full items-center justify-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 text-sm text-destructive"
+        className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-md border border-destructive/30 bg-destructive/10 text-sm text-destructive"
         style={{ height }}
       >
-        <AlertCircle className="h-4 w-4" />
-        <span>K线加载失败：{(query.error as Error | null)?.message ?? '未知错误'}</span>
+        <div className="flex items-center gap-2">
+          <AlertCircle className="h-4 w-4" />
+          <span>K线加载失败：{(query.error as Error | null)?.message ?? '未知错误'}</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => query.refetch?.()}
+          className="flex items-center gap-1.5 rounded-md border border-destructive/40 bg-destructive/20 px-3 py-1.5 text-xs text-destructive transition-colors hover:bg-destructive/30"
+        >
+          <RefreshCw className="h-3 w-3" />
+          <span>重试</span>
+        </button>
       </div>
     );
   }
@@ -335,12 +346,6 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
         realtimeBar={realtimeBar}
         indicatorCacheKey={`${code}_${period}_${adjust}`}
       />
-      {isSwitchingSymbol && (
-        <div className="pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1.5 rounded-md bg-deep-space-2/80 px-2 py-1 text-[10px] text-text-secondary backdrop-blur-sm">
-          <Loader2 className="h-3 w-3 animate-spin" />
-          <span>切换中…</span>
-        </div>
-      )}
       {isSwitchingPeriod && (
         <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 flex items-center justify-center">
           <div className="flex h-0.5 w-full items-center overflow-hidden bg-deep-space-2/30">

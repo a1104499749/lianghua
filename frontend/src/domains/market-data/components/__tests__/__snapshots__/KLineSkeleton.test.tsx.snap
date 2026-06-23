@@ -1,0 +1,1536 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`KLineSkeleton 快照测试 > 无成交量副图快照匹配 1`] = `
+<div
+  class="animate-fade-in"
+  style="animation-delay: 0ms; animation-fill-mode: both;"
+>
+  <div
+    aria-label="K线加载中"
+    class="flex h-full w-full flex-col gap-2"
+    data-testid="kline-skeleton"
+    role="status"
+    style="height: 100%;"
+  >
+    <div
+      class="flex items-center gap-2 rounded-md bg-deep-space/60 p-1.5"
+    >
+      <div
+        class="flex flex-col gap-0.5"
+      >
+        <div
+          class="flex gap-0.5"
+        >
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+        </div>
+        <div
+          class="flex gap-0.5"
+        >
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+        </div>
+      </div>
+      <div
+        class="mx-1 h-6 w-px bg-border/40"
+      />
+      <div
+        class="flex flex-1 items-center justify-between gap-2"
+      >
+        <div
+          class="flex gap-0.5"
+        >
+          <div
+            class="animate-pulse bg-muted h-5 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-5 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-5 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-5 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-5 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-5 w-10 rounded"
+          />
+        </div>
+        <div
+          class="animate-pulse bg-muted h-6 w-14 rounded"
+        />
+      </div>
+    </div>
+    <div
+      class="relative flex flex-1 flex-col overflow-hidden rounded-md border border-border/40 bg-deep-space/40"
+    >
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 opacity-30"
+      >
+        <div
+          class="absolute inset-0 flex flex-col justify-between py-2"
+        >
+          <div
+            class="h-px w-full bg-border/30"
+          />
+          <div
+            class="h-px w-full bg-border/30"
+          />
+          <div
+            class="h-px w-full bg-border/30"
+          />
+          <div
+            class="h-px w-full bg-border/30"
+          />
+          <div
+            class="h-px w-full bg-border/30"
+          />
+        </div>
+        <div
+          class="absolute inset-0 flex justify-between px-2"
+        >
+          <div
+            class="h-full w-px bg-border/20"
+          />
+          <div
+            class="h-full w-px bg-border/20"
+          />
+          <div
+            class="h-full w-px bg-border/20"
+          />
+          <div
+            class="h-full w-px bg-border/20"
+          />
+          <div
+            class="h-full w-px bg-border/20"
+          />
+          <div
+            class="h-full w-px bg-border/20"
+          />
+          <div
+            class="h-full w-px bg-border/20"
+          />
+        </div>
+      </div>
+      <div
+        class="relative flex-1 overflow-hidden"
+      >
+        <div
+          aria-hidden="true"
+          class="absolute inset-0 flex items-end justify-around px-6 pb-0"
+        >
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 55%; height: 10%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 58%; height: 6%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 49.666666666666664%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 53.86666666666667%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 44.33333333333333%; height: 18%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 49.73333333333333%; height: 10.799999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 39%; height: 16%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 43.8%; height: 9.6%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 33.66666666666666%; height: 20.000000000000007%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 39.66666666666666%; height: 12.000000000000004%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 38.33333333333333%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 42.53333333333333%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 33%; height: 12%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 36.6%; height: 7.199999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 27.666666666666657%; height: 16.000000000000007%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 32.466666666666654%; height: 9.600000000000003%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 22.33333333333333%; height: 20%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 28.33333333333333%; height: 12%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 17%; height: 18%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 22.400000000000013%; height: 10.799999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 21.666666666666657%; height: 12%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 25.266666666666644%; height: 7.199999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 16.33333333333333%; height: 16%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 21.133333333333322%; height: 9.6%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 23.614901718344726%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 27.814901718344732%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 31.417397036284797%; height: 18.000000000000007%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 36.8173970362848%; height: 10.800000000000004%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 31.687665937269756%; height: 22%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 38.28766593726976%; height: 13.2%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 33.04859377000653%; height: 9.999999999999993%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 36.04859377000653%; height: 5.999999999999996%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 19.527352623476915%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 23.72735262347692%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 8.11257277715255%; height: 18%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 13.512572777152563%; height: 10.799999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 5%; height: 15.515133351760838%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 9.654540005528244%; height: 9.309080011056503%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 9.704019667193023%; height: 20%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 15.704019667193023%; height: 12%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 29.318549749975972%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 33.518549749975975%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 36.31350550372257%; height: 12%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 39.91350550372257%; height: 7.199999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 35.232667468771865%; height: 15.999999999999993%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 40.03266746877186%; height: 9.599999999999996%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 25.51848433107841%; height: 19.999999999999993%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 31.518484331078415%; height: 11.999999999999995%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 12%; height: 18%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 17.400000000000013%; height: 10.799999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 22.8125%; height: 12%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 26.412499999999987%; height: 7.199999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 23.625%; height: 16%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 28.424999999999994%; height: 9.6%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 24.4375%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 28.637500000000006%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 25.25%; height: 18%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 30.650000000000006%; height: 10.799999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 26.0625%; height: 22%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 32.662499999999994%; height: 13.2%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 36.875%; height: 10%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 39.875%; height: 6%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 37.6875%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 41.8875%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 38.5%; height: 18%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 43.9%; height: 10.799999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 39.3125%; height: 16%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 44.1125%; height: 9.6%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 40.125%; height: 20%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 46.125%; height: 12%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 50.9375%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 55.1375%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 51.75000000000001%; height: 12%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 55.35000000000001%; height: 7.199999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 52.56250000000001%; height: 16%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 57.362500000000004%; height: 9.6%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 53.37499999999999%; height: 20%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 59.375%; height: 12%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 54.1875%; height: 18%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 59.5875%; height: 10.799999999999999%;"
+            />
+          </div>
+        </div>
+        <div
+          class="absolute right-0 top-0 h-full w-12 bg-gradient-to-l from-deep-space/80 to-transparent"
+        />
+      </div>
+      <div
+        class="h-5 w-full border-t border-border/30 bg-deep-space/60"
+      >
+        <div
+          class="flex h-full items-center justify-around px-4"
+        >
+          <div
+            class="animate-pulse bg-muted h-2 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-2 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-2 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-2 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-2 w-10 rounded"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`KLineSkeleton 快照测试 > 默认状态快照匹配 1`] = `
+<div
+  class="animate-fade-in"
+  style="animation-delay: 0ms; animation-fill-mode: both;"
+>
+  <div
+    aria-label="K线加载中"
+    class="flex h-full w-full flex-col gap-2"
+    data-testid="kline-skeleton"
+    role="status"
+    style="height: 100%;"
+  >
+    <div
+      class="flex items-center gap-2 rounded-md bg-deep-space/60 p-1.5"
+    >
+      <div
+        class="flex flex-col gap-0.5"
+      >
+        <div
+          class="flex gap-0.5"
+        >
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+        </div>
+        <div
+          class="flex gap-0.5"
+        >
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-4 w-8 rounded"
+          />
+        </div>
+      </div>
+      <div
+        class="mx-1 h-6 w-px bg-border/40"
+      />
+      <div
+        class="flex flex-1 items-center justify-between gap-2"
+      >
+        <div
+          class="flex gap-0.5"
+        >
+          <div
+            class="animate-pulse bg-muted h-5 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-5 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-5 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-5 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-5 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-5 w-10 rounded"
+          />
+        </div>
+        <div
+          class="animate-pulse bg-muted h-6 w-14 rounded"
+        />
+      </div>
+    </div>
+    <div
+      class="relative flex flex-1 flex-col overflow-hidden rounded-md border border-border/40 bg-deep-space/40"
+    >
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 opacity-30"
+      >
+        <div
+          class="absolute inset-0 flex flex-col justify-between py-2"
+        >
+          <div
+            class="h-px w-full bg-border/30"
+          />
+          <div
+            class="h-px w-full bg-border/30"
+          />
+          <div
+            class="h-px w-full bg-border/30"
+          />
+          <div
+            class="h-px w-full bg-border/30"
+          />
+          <div
+            class="h-px w-full bg-border/30"
+          />
+        </div>
+        <div
+          class="absolute inset-0 flex justify-between px-2"
+        >
+          <div
+            class="h-full w-px bg-border/20"
+          />
+          <div
+            class="h-full w-px bg-border/20"
+          />
+          <div
+            class="h-full w-px bg-border/20"
+          />
+          <div
+            class="h-full w-px bg-border/20"
+          />
+          <div
+            class="h-full w-px bg-border/20"
+          />
+          <div
+            class="h-full w-px bg-border/20"
+          />
+          <div
+            class="h-full w-px bg-border/20"
+          />
+        </div>
+      </div>
+      <div
+        class="relative flex-1 overflow-hidden"
+      >
+        <div
+          aria-hidden="true"
+          class="absolute inset-0 flex items-end justify-around px-6 pb-0"
+        >
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 55%; height: 10%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 58%; height: 6%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 49.666666666666664%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 53.86666666666667%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 44.33333333333333%; height: 18%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 49.73333333333333%; height: 10.799999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 39%; height: 16%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 43.8%; height: 9.6%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 33.66666666666666%; height: 20.000000000000007%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 39.66666666666666%; height: 12.000000000000004%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 38.33333333333333%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 42.53333333333333%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 33%; height: 12%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 36.6%; height: 7.199999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 27.666666666666657%; height: 16.000000000000007%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 32.466666666666654%; height: 9.600000000000003%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 22.33333333333333%; height: 20%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 28.33333333333333%; height: 12%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 17%; height: 18%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 22.400000000000013%; height: 10.799999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 21.666666666666657%; height: 12%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 25.266666666666644%; height: 7.199999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 16.33333333333333%; height: 16%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 21.133333333333322%; height: 9.6%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 23.614901718344726%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 27.814901718344732%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 31.417397036284797%; height: 18.000000000000007%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 36.8173970362848%; height: 10.800000000000004%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 31.687665937269756%; height: 22%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 38.28766593726976%; height: 13.2%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 33.04859377000653%; height: 9.999999999999993%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 36.04859377000653%; height: 5.999999999999996%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 19.527352623476915%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 23.72735262347692%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 8.11257277715255%; height: 18%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 13.512572777152563%; height: 10.799999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 5%; height: 15.515133351760838%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 9.654540005528244%; height: 9.309080011056503%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 9.704019667193023%; height: 20%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 15.704019667193023%; height: 12%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 29.318549749975972%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 33.518549749975975%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 36.31350550372257%; height: 12%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 39.91350550372257%; height: 7.199999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 35.232667468771865%; height: 15.999999999999993%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 40.03266746877186%; height: 9.599999999999996%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 25.51848433107841%; height: 19.999999999999993%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 31.518484331078415%; height: 11.999999999999995%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 12%; height: 18%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 17.400000000000013%; height: 10.799999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 22.8125%; height: 12%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 26.412499999999987%; height: 7.199999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 23.625%; height: 16%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 28.424999999999994%; height: 9.6%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 24.4375%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 28.637500000000006%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 25.25%; height: 18%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 30.650000000000006%; height: 10.799999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 26.0625%; height: 22%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 32.662499999999994%; height: 13.2%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 36.875%; height: 10%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 39.875%; height: 6%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 37.6875%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 41.8875%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 38.5%; height: 18%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 43.9%; height: 10.799999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 39.3125%; height: 16%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 44.1125%; height: 9.6%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 40.125%; height: 20%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 46.125%; height: 12%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 50.9375%; height: 14%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 55.1375%; height: 8.4%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 51.75000000000001%; height: 12%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 55.35000000000001%; height: 7.199999999999999%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 52.56250000000001%; height: 16%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 57.362500000000004%; height: 9.6%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-up/40"
+              style="top: 53.37499999999999%; height: 20%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-up/30"
+              style="top: 59.375%; height: 12%;"
+            />
+          </div>
+          <div
+            class="relative flex h-full items-center justify-center"
+          >
+            <div
+              class="absolute w-px animate-pulse bg-down/40"
+              style="top: 54.1875%; height: 18%;"
+            />
+            <div
+              class="absolute w-1.5 animate-pulse rounded-sm bg-down/30"
+              style="top: 59.5875%; height: 10.799999999999999%;"
+            />
+          </div>
+        </div>
+        <div
+          class="absolute right-0 top-0 h-full w-12 bg-gradient-to-l from-deep-space/80 to-transparent"
+        />
+      </div>
+      <div
+        class="h-px w-full bg-border/30"
+      />
+      <div
+        class="relative h-1/4 min-h-[60px] overflow-hidden"
+      >
+        <div
+          aria-hidden="true"
+          class="absolute inset-0 flex items-end justify-around px-6"
+        >
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-down/25"
+            style="height: 30%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 50%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 70%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-down/25"
+            style="height: 70%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 40%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 60%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-down/25"
+            style="height: 60%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 80%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 50%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-down/25"
+            style="height: 50%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 70%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 90%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-down/25"
+            style="height: 40%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 60%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 80%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-down/25"
+            style="height: 80%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 50%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 70%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-down/25"
+            style="height: 70%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 90%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 40%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-down/25"
+            style="height: 60%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 80%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 80%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-down/25"
+            style="height: 50%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 70%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 70%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-down/25"
+            style="height: 40%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 60%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 60%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-down/25"
+            style="height: 80%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 50%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 50%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-down/25"
+            style="height: 70%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 90%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 40%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-down/25"
+            style="height: 60%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 80%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-up/25"
+            style="height: 80%;"
+          />
+          <div
+            class="w-1.5 animate-pulse rounded-t-sm bg-down/25"
+            style="height: 50%;"
+          />
+        </div>
+        <div
+          class="absolute right-0 top-0 h-full w-12 bg-gradient-to-l from-deep-space/80 to-transparent"
+        />
+      </div>
+      <div
+        class="h-5 w-full border-t border-border/30 bg-deep-space/60"
+      >
+        <div
+          class="flex h-full items-center justify-around px-4"
+        >
+          <div
+            class="animate-pulse bg-muted h-2 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-2 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-2 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-2 w-10 rounded"
+          />
+          <div
+            class="animate-pulse bg-muted h-2 w-10 rounded"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

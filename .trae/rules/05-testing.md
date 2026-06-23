@@ -24,7 +24,14 @@ backend/tests/
 ├── test_factor_llm_naming.py          # LLM 命名
 ├── test_portfolio_persistence.py      # 持仓持久化
 ├── test_ddd_v27.py                    # DDD 架构验证
-└── test_b001_b004_fixes.py            # 特定修复验证
+├── test_b001_b004_fixes.py            # 特定修复验证
+└── data_infrastructure/               # 数据基础设施层测试
+    ├── dag/                           # DAG 引擎测试
+    ├── quality/                       # 质量引擎测试
+    ├── cache/                         # 缓存管理器测试
+    ├── lineage/                       # 血缘追踪器测试
+    ├── versioning/                    # 版本管理器测试
+    └── observability/                 # 可观测中心测试
 ```
 
 ## 协议 fake + Depends override（核心范式）
@@ -84,11 +91,38 @@ async def test_get_kline(client, fake_repos):
     assert isinstance(body["data"]["data"], list)
 ```
 
+## 数据基础设施层测试规范
+
+### 单元测试
+
+- **核心模块覆盖率 ≥ 90%**：DAG 引擎、质量校验器、缓存管理器
+- 一般模块覆盖率 ≥ 70%：血缘追踪、版本管理、可观测中心
+- 测试粒度：每个公共方法至少一条正向 + 一条异常用例
+
+### 集成测试
+
+- 依赖链端到端测试（K线→因子→信号），验证 DAG 调度正确性
+- 缓存穿透测试：L1 miss → L2 → L3 → 回源全链路
+- 质量校验链路测试：脏数据拦截 + 告警触发
+
+### 性能测试
+
+- 使用 `pytest-benchmark` 基准测试
+- 各数据类型加载速度基准（K线/因子/信号）
+- 缓存命中率基准测试
+
+### 回归测试
+
+- 迁移前后性能对比：新路径不慢于旧路径
+- 数据一致性对比：迁移前后输出数据完全一致
+- 内存占用回归：长期运行内存增长不超标
+
 ## 覆盖率要求
 
 - `domains/{x}/services.py`: 100%（纯逻辑）
 - `applications/`: 跨领域编排验证
 - `presentation/`: httpx + Depends override
+- `data_infrastructure/`: 总覆盖率 ≥ 85%
 - 总覆盖率 > 70%
 
 ## 运行命令
@@ -108,3 +142,4 @@ cd frontend && pnpm exec vitest run
 - mock 整个 cache/client — 应 fake Protocol Repository
 - 测试中直接 `import sqlite3` — 应注入 fake repo
 - 让真实 futu-api 联网 — 必须用 fake
+- 数据基础设施测试直接 mock SQLite（应使用测试数据库）

@@ -19,6 +19,7 @@
 export { FeatureContent } from './FeatureContent';
 export { KLineChartArea } from './KLineChartArea';
 export { KLineChartContainer } from './KLineChartContainer';
+export { KLineSkeleton } from './KLineSkeleton';
 export { KLineToolbar } from './KLineToolbar';
 export { ResonanceBanner } from './ResonanceBanner';
 export { SmartContextPanel } from './SmartContextPanel';

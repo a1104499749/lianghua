@@ -12,16 +12,18 @@
  */
 
 import type { FeatureContentProps } from '@shared/config/featureContentRegistry';
+import { Button } from '@shared/components/ui';
 import { cn } from '@shared/utils/cn';
-import { FlaskConical, Loader2, Sparkles } from 'lucide-react';
+import { FlaskConical, Loader2, RefreshCw, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useFactorList, useNameFactor } from '../hooks';
+import { FactorSkeleton } from './FactorSkeleton';
 
 export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
   const [activeCategory, setActiveCategory] = useState<string>('全部');
   const [selectedFactor, setSelectedFactor] = useState<string | null>(null);
 
-  const { data: factorList, isLoading, error } = useFactorList();
+  const { data: factorList, isLoading, error, refetch } = useFactorList();
   const nameFactorMutation = useNameFactor();
 
   // 分类聚合
@@ -59,83 +61,97 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
       </div>
 
       {/* 因子筛选器 */}
-      <section className="rounded-md border border-border bg-deep-space/40 p-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] text-text-secondary">分类：</span>
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setActiveCategory(cat)}
-              className={cn(
-                'h-auto rounded px-1.5 py-0.5 text-[10px] transition-colors',
-                cat === activeCategory
-                  ? 'bg-quantum-purple/20 text-quantum-purple'
-                  : 'text-text-secondary hover:bg-white/5',
-              )}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* 因子列表 */}
-      <section className="rounded-md border border-border bg-deep-space/40 p-2">
-        <div className="mb-1.5 flex items-center justify-between border-b border-border pb-1">
-          <span className="font-display text-[10px] font-semibold text-text-secondary">因子列表</span>
-          <span className="font-mono text-[9px] text-text-secondary">共 {filteredFactors.length} 个</span>
-        </div>
-
-        {isLoading ? (
-          <div className="flex items-center justify-center py-4 text-text-secondary">
-            <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
-            <span className="text-[10px]">加载因子库...</span>
+      {!isLoading && !error && (
+        <section className="rounded-md border border-border bg-deep-space/40 p-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] text-text-secondary">分类：</span>
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCategory(cat)}
+                className={cn(
+                  'h-auto rounded px-1.5 py-0.5 text-[10px] transition-colors',
+                  cat === activeCategory
+                    ? 'bg-quantum-purple/20 text-quantum-purple'
+                    : 'text-text-secondary hover:bg-white/5',
+                )}
+              >
+                {cat}
+              </button>
+            ))}
           </div>
-        ) : error ? (
-          <div className="py-4 text-center text-[10px] text-down">
-            加载失败：{error instanceof Error ? error.message : '未知错误'}
+        </section>
+      )}
+
+      {/* 因子列表 / 骨架屏 / 错误状态 */}
+      {isLoading ? (
+        <FactorSkeleton />
+      ) : error ? (
+        <div className="flex flex-col items-center justify-center gap-3 rounded-md border border-border bg-deep-space/40 py-6">
+          <div className="flex items-center gap-2 text-down">
+            <span className="text-[11px]">
+              加载失败：{error instanceof Error ? error.message : '未知错误'}
+            </span>
           </div>
-        ) : filteredFactors.length === 0 ? (
-          <div className="py-4 text-center text-[10px] text-text-secondary">暂无因子</div>
-        ) : (
-          <div className="flex max-h-48 flex-col gap-1 overflow-y-auto">
-            {filteredFactors.map((factor) => {
-              const isSelected = selectedFactor === factor.name;
-              const namingResult = nameFactorMutation.data;
-              const displayName =
-                isSelected && namingResult?.factor === factor.name && namingResult.source === 'llm'
-                  ? namingResult.name
-                  : factor.name;
-              return (
-                <div
-                  key={factor.name}
-                  className="flex items-center justify-between rounded bg-deep-space-2/40 px-2 py-1 font-mono text-[10px]"
-                >
-                  <span className="text-text-primary">{displayName}</span>
-                  <span className="rounded bg-white/5 px-1 text-[9px] text-text-secondary">
-                    {factor.category || '-'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleNameFactor(factor.name)}
-                    disabled={isSelected && nameFactorMutation.isPending}
-                    className="flex items-center gap-0.5 rounded border border-border px-1.5 py-0.5 text-[9px] text-text-secondary transition-colors hover:border-quantum-purple/50 hover:text-quantum-purple disabled:opacity-50"
-                    title="LLM 智能命名（Phase 7）"
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => refetch()}
+            className="h-7 gap-1 px-3 text-[10px]"
+          >
+            <RefreshCw className="h-3 w-3" />
+            重试
+          </Button>
+        </div>
+      ) : (
+        <section className="rounded-md border border-border bg-deep-space/40 p-2">
+          <div className="mb-1.5 flex items-center justify-between border-b border-border pb-1">
+            <span className="font-display text-[10px] font-semibold text-text-secondary">因子列表</span>
+            <span className="font-mono text-[9px] text-text-secondary">共 {filteredFactors.length} 个</span>
+          </div>
+
+          {filteredFactors.length === 0 ? (
+            <div className="py-4 text-center text-[10px] text-text-secondary">暂无因子</div>
+          ) : (
+            <div className="flex max-h-48 flex-col gap-1 overflow-y-auto">
+              {filteredFactors.map((factor) => {
+                const isSelected = selectedFactor === factor.name;
+                const namingResult = nameFactorMutation.data;
+                const displayName =
+                  isSelected && namingResult?.factor === factor.name && namingResult.source === 'llm'
+                    ? namingResult.name
+                    : factor.name;
+                return (
+                  <div
+                    key={factor.name}
+                    className="flex items-center justify-between rounded bg-deep-space-2/40 px-2 py-1 font-mono text-[10px]"
                   >
-                    {isSelected && nameFactorMutation.isPending ? (
-                      <Loader2 className="h-2 w-2 animate-spin" />
-                    ) : (
-                      <Sparkles className="h-2 w-2" />
-                    )}
-                    命名
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
+                    <span className="text-text-primary">{displayName}</span>
+                    <span className="rounded bg-white/5 px-1 text-[9px] text-text-secondary">
+                      {factor.category || '-'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleNameFactor(factor.name)}
+                      disabled={isSelected && nameFactorMutation.isPending}
+                      className="flex items-center gap-0.5 rounded border border-border px-1.5 py-0.5 text-[9px] text-text-secondary transition-colors hover:border-quantum-purple/50 hover:text-quantum-purple disabled:opacity-50"
+                      title="LLM 智能命名（Phase 7）"
+                    >
+                      {isSelected && nameFactorMutation.isPending ? (
+                        <Loader2 className="h-2 w-2 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-2 w-2" />
+                      )}
+                      命名
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* LLM 命名状态提示 */}
       {nameFactorMutation.data && (

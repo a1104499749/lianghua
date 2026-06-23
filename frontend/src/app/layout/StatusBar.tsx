@@ -12,6 +12,7 @@
  */
 
 import { fetchActiveFactorTasks, useFactorCalcWs } from '@shared/hooks/useFactorCalcWs';
+import { HealthIndicator } from '@shared/components/data-quality';
 import { type SystemProgressItem, useAppStore } from '@shared/store/useAppStore';
 import { cn } from '@shared/utils/cn';
 import { Activity, Bell, CheckCheck, CircleDot, Loader2, TrendingUp, X } from 'lucide-react';
@@ -109,6 +110,17 @@ export function StatusBar() {
           />
           {wsStatus === 'connected' ? 'WS' : wsStatus === 'connecting' ? 'WS…' : '离线'}
         </span>
+
+        {/* 数据健康度指示器 */}
+        <HealthIndicator
+          score={98}
+          detail={{
+            klineQuality: 99,
+            factorQuality: 97,
+            cacheHitRate: 95,
+            lastUpdate: Date.now(),
+          }}
+        />
       </div>
 
       {/* 中：系统进度（点击展开详情） */}

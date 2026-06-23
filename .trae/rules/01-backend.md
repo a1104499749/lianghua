@@ -18,8 +18,19 @@ backend/
 │   └── {name}/                     # entities.py + services.py + repositories.py (Protocol)
 ├── applications/                   # 运行 ls backend/applications/ 查看
 │   └── {name}/services.py          # 跨领域编排
+├── data_infrastructure/            # 数据基础设施层（横切，介于 domains 和 infrastructure 之间）
+│   ├── assets/                     # 数据资产定义
+│   ├── dag/                        # DAG 调度引擎
+│   ├── quality/                    # 质量校验引擎
+│   ├── cache/                      # 四级缓存管理器
+│   ├── lineage/                    # 数据血缘追踪
+│   ├── versioning/                 # 数据版本管理
+│   ├── observability/              # 可观测中心（指标/日志/追踪）
+│   ├── realtime/                   # 实时数据管道
+│   ├── repositories/               # Repository 具体实现（逐步从 infrastructure/ 迁移）
+│   └── events/                     # 数据事件定义（通过 event_bus 发布）
 ├── infrastructure/                 # 每个领域一个目录
-│   └── {name}/repositories.py      # SQLite/DuckDB 具体实现
+│   └── {name}/repositories.py      # SQLite/DuckDB 具体实现（逐步迁移到 data_infrastructure/repositories/）
 ├── presentation/
 │   ├── api/v1/                     # 运行 ls 查看 router 列表 + deps.py
 │   ├── ws/realtime.py
@@ -30,7 +41,31 @@ backend/
 └── tests/
 ```
 
-每层职责：domains（领域逻辑）、applications（跨领域编排）、infrastructure（持久化/外部服务）、presentation（API/WS/中间件）、shared（公共基础）。
+每层职责：domains（领域逻辑）、applications（跨领域编排）、data_infrastructure（数据基础设施：DAG/质量/缓存/血缘/版本/可观测）、infrastructure（持久化/外部服务）、presentation（API/WS/中间件）、shared（公共基础）。
+
+## 数据基础设施层开发规范
+
+### 分层职责
+
+| 子层 | 职责 |
+|---|---|
+| assets/ | 数据资产定义（K线、因子、信号等数据类型元信息） |
+| dag/ | DAG 调度引擎，编排数据依赖链（K线→因子→信号） |
+| quality/ | 质量校验引擎，完整性/一致性/时效性校验 |
+| cache/ | 四级缓存管理器（L1内存 / L2diskcache / L3SQLite / L4回源） |
+| lineage/ | 数据血缘追踪器，记录数据上下游依赖 |
+| versioning/ | 数据版本管理器，支持回溯与回滚 |
+| observability/ | 可观测中心，指标/日志/链路追踪 |
+| realtime/ | 实时数据管道，WebSocket 推送与增量更新 |
+| repositories/ | Repository 具体实现（原 infrastructure/*/repositories.py 逐步迁移） |
+| events/ | 数据事件定义，通过 event_bus 发布，不直接调用领域服务 |
+
+### 核心约束
+
+- **Repository 实现放在 `data_infrastructure/repositories/`**（原 `infrastructure/*/repositories.py` 逐步迁移）
+- **数据事件通过 event_bus 发布**，不直接调用领域服务
+- **Provider 模式**：每个数据类型一个 Provider，通过 DAG 调度
+- **不包含业务规则**（因子计算/信号生成等业务逻辑必须落 domains/）
 
 ## 依赖注入：Depends + Protocol
 
@@ -59,6 +94,8 @@ async def get_kline(
 ```
 
 **核心约束**：所有路由处理函数必须通过 `Depends()` 注入服务和仓储，禁止在函数体内直接调用工厂函数。
+
+**data_infrastructure 层注入**：`data_infrastructure/repositories/` 中的 Repository 实现通过 `presentation/api/v1/deps.py` 注入，领域层无感知（仅依赖 Protocol）。迁移期间 `infrastructure/*/repositories.py` 与 `data_infrastructure/repositories/` 共存，最终全部迁入 data_infrastructure。
 
 ## Application Service 三准则
 
@@ -172,6 +209,8 @@ grep -rn "import futu" backend/domains/ backend/applications/      # 期望 0 �
 grep -rn "set_xxx_deps" backend/ --include="*.py"             # 期望 0 行
 grep -rn '@router\.'.*'/api/' backend/presentation/ --include="*.py"   # 期望 0 行
 grep -rn "class I[A-Z]" backend/domains/ --include="*.py"     # 期望 0 行（Protocol 去 I 前缀）
+grep -rn "import.*data_infrastructure" backend/domains/ --include="*.py"  # 期望 0 行（领域层不得直接引用）
+grep -rn "from.*domains.*import" backend/data_infrastructure/ --include="*.py"  # 期望 0 行（不得反向依赖领域）
 ```
 
 ### 自动化测试
@@ -204,3 +243,4 @@ python -m pytest backend/tests/test_ddd_v27.py -v   # DDD 架构验证
 - ❌ `set_xxx_deps()` setter（用 Depends 工厂）
 - ❌ 复用 `core/data_cache.py`（重写为 Repository）
 - ❌ Protocol 接口使用 `I` 前缀（例：用 `MarketDataRepository` 而非 `IMarketDataRepository`）
+- ❌ 数据基础设施层包含业务规则（因子计算/信号生成等）

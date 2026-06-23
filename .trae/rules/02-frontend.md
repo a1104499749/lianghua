@@ -66,7 +66,8 @@ frontend/src/
 ├── infrastructure/
 │   ├── api/{customInstance.ts, generated/}
 │   ├── bff/klineMarkers.ts
-│   └── cache/{queryClient,queryKeys}.ts
+│   ├── cache/{queryClient,queryKeys}.ts
+│   └── loading/                   # LoadingStateBus + useDataLoading
 └── test/setup.ts
 ```
 
@@ -126,8 +127,42 @@ series.setMarkers(markers);  // v5: 通过 series.setMarkers
 | K线业务状态 | `domains/market-data/store/useKLineDataStore` | Zustand |
 | 自选股 | `domains/market-data/store/useWatchlistStore` | Zustand + persist |
 | 全局应用状态 | `shared/store/useAppStore` | Zustand |
+| 加载状态 | `shared/hooks/useDataLoading.ts` | LoadingStateBus |
 
 禁止把业务状态塞进 `useGlobalStore`。
+
+## 数据加载与骨架屏
+
+### LoadingStateBus
+
+- 单例 Bus 管理全局数据加载状态（各领域/各区域独立追踪）
+- 通过事件订阅驱动 UI，不侵入业务组件
+- 支持加载中 / 成功 / 失败 / 重试中 四种状态
+
+### 三级骨架屏体系
+
+| 级别 | 场景 | 组件 |
+|---|---|---|
+| 页面级 | 整页首次加载 / 领域切换 | `PageSkeleton`（全区域占位） |
+| 区域级 | 面板 / 卡片 / K线区域 | `AreaSkeleton`（分块骨架 + 进度环） |
+| 元素级 | 单条数据 / 按钮 / 文本 | `Skeleton`（shadcn/ui 基础骨架） |
+
+### useDataLoading hook
+
+- 封装 React Query 加载状态，统一驱动骨架屏展示
+- 支持进度估算（基于已加载/总量）
+- 与 LoadingStateBus 双向同步
+
+### 进度展示
+
+- **状态栏**：全局加载进度（StatusBar 中展示）
+- **区域级进度环**：各面板右上角环形进度指示
+
+### 错误状态
+
+- 加载失败显示**重试按钮**（一键重新加载）
+- 数据质量警告以**黄色角标**提示（不阻塞展示）
+- 错误详情通过 toast 通知，不弹窗打断
 
 ## orval + customInstance
 
@@ -182,6 +217,8 @@ grep -rn "react-resizable-panels" frontend/src/ | grep -v "v4"   # 期望 0 行
 grep -rn "lightweight-charts.*v4" frontend/src/                # 期望 0 行
 grep -rn "dangerouslySetInnerHTML" frontend/src/                # 期望 0 行
 grep -rn ":\s*any\b" frontend/src/ --include="*.ts" --include="*.tsx"  # 期望 0 行
+grep -rn "isLoading && null" frontend/src/ --include="*.tsx"  # 期望 0 行（禁止加载中显示白屏）
+grep -rn "position.*fixed.*inset-0.*bg" frontend/src/ --include="*.tsx" | grep -i "loading\|spinner"  # 期望 0 行（禁止全局 loading 遮罩）
 ```
 
 ### 自动化测试
@@ -216,3 +253,5 @@ cd frontend && pnpm run orval                 # API 契约重新生成
 - ❌ 硬编码颜色（必须走 Tailwind 主题 token）
 - ❌ 把 K线 Engine 写含 store（违反 Container/Engine 分层）
 - ❌ 新增 shadcn/ui 组件时复制代码（直接 Write 单文件）
+- ❌ 加载中显示白屏（必须有骨架屏）
+- ❌ 全局 loading 遮罩（必须使用区域级骨架屏）

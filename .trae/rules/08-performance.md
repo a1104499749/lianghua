@@ -40,12 +40,52 @@ globs:
 - 因子矩阵缓存: DuckDB parquet
 - 应用服务单例: `deps.py` 中 `_app_services` 字典懒加载（不重复实例化）
 
+### 四级缓存架构
+
+统一由 `data_infrastructure/cache/CacheManager` 管理：
+
+| 层级 | 介质 | 说明 | 典型命中耗时 |
+|---|---|---|---|
+| L1 | 内存（LRU） | 热点数据缓存，进程内 | < 1ms |
+| L2 | diskcache | 本地磁盘缓存，跨进程共享 | < 10ms |
+| L3 | SQLite / DuckDB | 持久化存储，结构化查询 | < 100ms |
+| L4 | 富途回源 | 外部 API，网络请求 | < 500ms ~ 数秒 |
+
+- CacheManager 统一入口，调用方无需感知层级
+- L1 使用 LRU 策略，限制最大内存占用
+- 缓存预热：启动时批量加载常用标的 K 线到 L1/L2
+- 缓存失效：基于版本号 + 事件驱动（数据更新时自动失效）
+
 ## 前端性能
 
 - Web Worker 隔离: 粒子计算/实时计算放 `*.worker.ts`
 - 代码分割: 8 领域 FeatureContent + SmartContextPanel 必须 `React.lazy` 懒加载
 - 渲染优化: `React.memo` + `useMemo` 稳定引用
 - 可见性暂停: `document.hidden` 时停 `requestAnimationFrame` / WS 订阅
+
+## 数据基础设施层性能预算
+
+### 时延指标
+
+| 指标 | 阈值 | 测量方式 |
+|---|---|---|
+| K线缓存命中加载 | < 50ms | `time.perf_counter()` |
+| K线回源加载（日线） | < 500ms | `time.perf_counter()` |
+| 因子计算（单因子） | < 100ms | `time.perf_counter()` |
+| DAG 调度延迟 | < 10ms | `time.perf_counter()` |
+
+### 缓存命中率
+
+| 指标 | 阈值 | 说明 |
+|---|---|---|
+| L1 缓存命中率 | ≥ 90% | 内存层热点命中 |
+| 整体缓存命中率 | ≥ 95% | L1+L2+L3 综合命中率 |
+
+### 内存指标
+
+| 指标 | 阈值 | 测量方式 |
+|---|---|---|
+| 内存增长（8小时） | < 10% | `psutil` 监控 |
 
 ## 验证方式（机器可执行 · 2026-06-21 优化版）
 
@@ -73,6 +113,13 @@ def test_factor_compute_p95_under_100ms(benchmark):
 | BacktestEngine p95 | < 5s（K_DAY / 252 行） | 每周 |
 | 因子计算 p95 | < 1s | 每次 release |
 | SQLite 连接泄漏 | 0 | 每次 PR |
+| K线缓存命中加载 | < 50ms | 每次 release |
+| K线回源加载（日线） | < 500ms | 每次 release |
+| 因子计算（单因子） | < 100ms | 每次 release |
+| DAG 调度延迟 | < 10ms | 每次 release |
+| L1 缓存命中率 | ≥ 90% | 每周 |
+| 整体缓存命中率 | ≥ 95% | 每周 |
+| 内存增长（8小时） | < 10% | 每周 |
 
 ### 失败后果
 - 退出码 1 → 阻塞 CI
@@ -90,3 +137,5 @@ def test_factor_compute_p95_under_100ms(benchmark):
 - SQLite 连接不使用 `with`/`finally`
 - 在回测循环内创建 DataFrame
 - 全量重算因子（应只算增量/最新行）
+- 性能预算超标的代码合并
+- 无限制内存缓存（必须 LRU）

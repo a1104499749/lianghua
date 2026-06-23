@@ -47,6 +47,39 @@ def get_prefetch_task_repository():
     return SQLitePrefetchTaskRepository(db_path=db_path)
 
 
+@lru_cache()
+def get_dag_engine():
+    """DAG 引擎单例（Phase 1 — 数据基础设施层核心调度器）。
+
+    注册 KLineProvider、类型依赖，启动调度线程。
+    """
+    from data_infrastructure.dag import create_default_dag_engine
+
+    return create_default_dag_engine(
+        market_data_repo=get_market_data_repository(),
+        prefetch_service=get_tiered_prefetch_service(),
+        auto_start=True,
+    )
+
+
+@lru_cache()
+def get_dag_kline_repo():
+    """DAG K 线仓储单例（Phase 1 — 通过 DAG 引擎获取 K 线）。
+
+    实现 MarketDataRepository Protocol，对领域层透明。
+    与 get_market_data_repository 并存，通过配置切换。
+    """
+    from data_infrastructure.repositories.kline_repository import DAGKLineRepository
+    from data_infrastructure.assets.base import AssetPriority
+
+    return DAGKLineRepository(
+        dag_engine=get_dag_engine(),
+        underlying_repo=get_market_data_repository(),
+        wait_timeout=10.0,
+        priority=AssetPriority.P1,
+    )
+
+
 # ---------- Application Service 单例 ----------
 
 @lru_cache()

@@ -38,6 +38,18 @@ alwaysApply: true
 2. 事务边界
 3. 复杂流程编排（5+ 步）
 
+## 数据基础设施层
+
+位置：`backend/data_infrastructure/`
+
+| 维度 | 说明 |
+|---|---|
+| 职责 | DAG 调度 / 质量引擎 / 缓存管理 / 血缘追踪 / 版本管理 / 可观测中心 |
+| 地位 | 横切基础设施，介于 domains 和 infrastructure 之间 |
+| 事件 | 复用 event_bus 发布数据事件（不直接调用领域服务） |
+
+数据基础设施层是领域层与底层存储之间的中间层，统一管理数据流转、质量、缓存与可观测性，通过 Repository Protocol 与领域层交互。
+
 ## 前端领域
 
 运行 `ls frontend/src/domains/` 查看前端领域列表。前后端映射：
@@ -69,6 +81,7 @@ alwaysApply: true
 3. **业务逻辑必须落 `domains/{x}/`**
 4. **跨领域必须用 application service 编排**，domain service 不可跨领域直接调用
 5. **前端业务必须放 `domains/{x}/`**
+6. **数据基础设施层不包含业务规则，业务规则必须落 domains/**
 
 ## 全局严禁清单（唯一声明处 — 子规则引用此处，不重复）
 
@@ -84,6 +97,7 @@ alwaysApply: true
 - ❌ TA-Lib 已有的指标手写实现
 - ❌ 调用 `strategy.backtest()`（回测由 BacktestEngine 编排）
 - ❌ 领域接口使用 ABC + `I` 前缀（必须 `Protocol`，无 `I` 前缀）
+- ❌ 领域层直接 import data_infrastructure（必须通过 Repository Protocol）
 
 **前端**
 - ❌ 在 `frontend/src/features/` 写业务

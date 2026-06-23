@@ -133,6 +133,14 @@ const config: Config = {
           '0%, 100%': { opacity: '0.6' },
           '50%': { opacity: '1' },
         },
+        'fade-in': {
+          '0%': { opacity: '0', transform: 'translateY(4px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        shimmer: {
+          '0%': { backgroundPosition: '-200% 0' },
+          '100%': { backgroundPosition: '200% 0' },
+        },
       },
       animation: {
         'gradient-shift': 'gradient-shift 3s ease infinite',
@@ -140,6 +148,8 @@ const config: Config = {
         'price-flash-up': 'price-flash-up 0.5s ease-out',
         'price-flash-down': 'price-flash-down 0.5s ease-out',
         'glow-pulse': 'glow-pulse 2s ease-in-out infinite',
+        'fade-in': 'fade-in 200ms ease-out',
+        shimmer: 'shimmer 1.5s ease-in-out infinite',
       },
       spacing: {
         topbar: '56px',

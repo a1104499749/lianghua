@@ -32,6 +32,8 @@ from presentation.dependencies.service_providers import (
     get_futu_client,
     get_market_data_repository,
     get_prefetch_task_repository,
+    get_dag_engine,
+    get_dag_kline_repo,
 )
 
 # ---------- 重新导出应用服务依赖 ----------
@@ -82,6 +84,8 @@ __all__ = [
     "get_market_data_repository",
     "get_prefetch_task_repository",
     "get_sqlite_repository",
+    "get_dag_engine",
+    "get_dag_kline_repo",
     # 应用服务
     "get_factor_app_service",
     "get_factor_async_service",
