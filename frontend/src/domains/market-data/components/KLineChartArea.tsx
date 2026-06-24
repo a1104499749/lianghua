@@ -1,7 +1,15 @@
 /**
  * KLineChartArea — K 线图表区（RIGHT 58%）
  *
- * 业务状态从 useKLineDataStore 获取（symbol/period/adjustment/indicators/chartType/显示样式）。
+ * 动态高度策略：
+ *   - 主图(K线+overlay指标)：480px
+ *   - 成交量(如启用)：140px
+ *   - 每个 independent 副图(MACD/RSI/KDJ等)：150px
+ *   - 工具栏 + OHLCV条 + ResonanceBanner + MarkerLegend：固定高度
+ *   - 总高度 = 固定区域 + 图表区域高度
+ *
+ * 不再依赖父容器 flex-1/h-full，用明确像素高度保证 lightweight-charts 正确渲染。
+ * 副图叠加时总高度自动增长，页面整体可滚动查看。
  */
 
 import type { MarkerProvider } from '@domains/market-data/engine/core';
@@ -14,6 +22,7 @@ import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { getLoadConfig } from '../config/loadStrategy';
+import { IndicatorRegistry } from '../engine/indicators/registry';
 import type { CrosshairDataPoint } from '../engine/types';
 import { useAdaptiveKLineCount, useKLinePrefetchQueue, useTieredKLineFetch } from '../hooks';
 import { useKLineDataStore } from '../store/useKLineDataStore';
@@ -24,6 +33,14 @@ import { KLineToolbar } from './KLineToolbar';
 import { OHLCVBar, type OHLCVSnapshot } from './OHLCVBar';
 import { ResonanceBanner } from './ResonanceBanner';
 
+// ─── 高度常量 ──────────────────────────────────────────────────────────
+const HEIGHT_MAIN_CHART = 480;    // 主图（K线 + overlay 指标）
+const HEIGHT_VOLUME = 140;        // 成交量副图
+const HEIGHT_PER_INDICATOR = 150; // 每个 independent 副图
+const HEIGHT_TOOLBAR = 33;        // 工具栏 (py-1.5=6px + border-b + 内容约27px)
+const HEIGHT_OHLCV = 32;          // OHLCV 条 (py-1=4px + border + 内容约28px)
+const HEIGHT_LEGEND = 36;         // MarkerLegend (p-1.5=6px + 内容约30px)
+
 export interface KLineChartAreaProps {
   symbol?: string;
   className?: string;
@@ -31,6 +48,8 @@ export interface KLineChartAreaProps {
   strategyMarkerProvider?: MarkerProvider;
   /** Provider 内部信号版本（变化时触发 MarkerManager 刷新） */
   strategyMarkerVersion?: number;
+  /** 总高度变化回调（像素） */
+  onHeightChange?: (height: number) => void;
 }
 
 export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
@@ -38,11 +57,11 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
   className,
   strategyMarkerProvider,
   strategyMarkerVersion,
+  onHeightChange,
 }) => {
   const storeSymbol = useKLineDataStore((s) => s.currentSymbol);
   const period = useKLineDataStore((s) => s.currentPeriod);
   const adjustment = useKLineDataStore((s) => s.adjustment);
-  // const count = useKLineDataStore((s) => s.count);  // v3.6 弃用：count 由 loadStrategy.initialCount 决定
   const indicators = useKLineDataStore((s) => s.indicators);
   const chartType = useKLineDataStore((s) => s.chartType);
   const crosshairMagnet = useKLineDataStore((s) => s.crosshairMagnet);
@@ -53,21 +72,15 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
   // 分级加载策略（RFC-0003）：根据 period 动态设置 count
-  // - 周/月/季/年：count=0（一次性全量）
-  // - 日线/分钟线：窗口自适应条数（有上下界），视口扩容兜底
   const loadConfig = getLoadConfig(period);
   const adaptiveCount = useAdaptiveKLineCount(chartContainerRef, period);
   const initialCount = loadConfig.mode === 'full' ? 0 : adaptiveCount;
 
-  // 后台请求队列：跨股票优先级插队 + 主线程外执行
-  // 传入 adaptiveCount 确保预取的缓存键与 useKLineQuery 一致
+  // 后台请求队列
   useKLinePrefetchQueue(effectiveSymbol, period, adjustment, adaptiveCount);
-
-  // 分层异步预取：日线立即加载，分钟数据后台分段拉取
   useTieredKLineFetch(effectiveSymbol);
 
-  // RFC-0004 P0 修复：切股票/切周期时触发因子计算（修复 v3.6 触发链断裂）
-  // 优化：200ms 防抖，快速切换股票/周期时避免提交大量无用的因子计算任务
+  // RFC-0004 P0 修复：切股票/切周期时触发因子计算
   const factorCalcTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (!effectiveSymbol) return;
@@ -90,7 +103,6 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
     };
   }, [effectiveSymbol, period, adjustment]);
 
-  // 日线默认展示最近一年（仅在日线模式使用 dateRange 过滤）
   const dateRange = useMemo(() => (period === 'K_DAY' ? getOneYearRange() : null), [period]);
 
   const { markers, countsBySource } = useKLineMarkers(effectiveSymbol);
@@ -110,14 +122,12 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
 
   const [snapshot, setSnapshot] = useState<OHLCVSnapshot | null>(null);
   const [crosshairData, setCrosshairData] = useState<CrosshairDataPoint | null>(null);
+  const [resonanceHeight, setResonanceHeight] = useState(0);
 
-  // 切换股票时清空 crosshair 数据，避免显示旧股票位置的价格
   useEffect(() => {
     setCrosshairData(null);
   }, [effectiveSymbol]);
 
-  // 数据加载完成时只提取 snapshot（最后一根 K 线 + 前收），不存储全量数据
-  // 避免与 KLineChartContainer 内的 mergedData 重复存储
   const handleDataLoaded = (rows: KLineDataPoint[]) => {
     if (rows.length === 0) {
       setSnapshot(null);
@@ -136,12 +146,37 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
     });
   };
 
+  // ─── 动态计算图表总高度 ────────────────────────────────────────────
+  const chartHeight = useMemo(() => {
+    let h = HEIGHT_MAIN_CHART;
+    if (showVolume) {
+      h += HEIGHT_VOLUME;
+    }
+    // 统计启用的 independent 副图数量
+    const independentCount = indicators.filter((ind) => {
+      if (!ind.enabled) return false;
+      const def = IndicatorRegistry.get(ind.type);
+      return def?.category === 'independent';
+    }).length;
+    h += independentCount * HEIGHT_PER_INDICATOR;
+    return h;
+  }, [showVolume, indicators]);
+
+  // 外层容器总高度 = 工具栏 + OHLCV + ResonanceBanner(动态) + 图表 + 图例
+  const totalHeight = HEIGHT_TOOLBAR + HEIGHT_OHLCV + resonanceHeight + chartHeight + HEIGHT_LEGEND;
+
+  // 通知父组件高度变化
+  useEffect(() => {
+    onHeightChange?.(totalHeight);
+  }, [totalHeight, onHeightChange]);
+
   return (
     <div
       className={cn(
-        'flex h-full w-full min-w-0 flex-col overflow-hidden rounded-md border border-border bg-deep-space-2/40',
+        'flex w-full min-w-0 flex-col overflow-hidden rounded-md border border-border bg-deep-space-2/40',
         className,
       )}
+      style={{ height: totalHeight }}
       data-feature="kline-chart-area"
       data-domain="market-data"
       data-symbol={effectiveSymbol ?? ''}
@@ -159,17 +194,14 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
         <OHLCVBar snapshot={snapshot} crosshairData={crosshairData} />
       </div>
 
-      <ResonanceBanner code={effectiveSymbol} />
+      <ResonanceBanner code={effectiveSymbol} onHeightChange={setResonanceHeight} />
 
-      <div ref={chartContainerRef} className="relative min-h-0 flex-1 overflow-hidden">
+      <div ref={chartContainerRef} className="relative w-full shrink-0" style={{ height: chartHeight }}>
         <KLineChartContainer
           code={effectiveSymbol}
           period={period}
           chartType={chartType}
           adjust={adjustment}
-          // RFC-0003 + 窗口自适应：
-          // - full 模式（周/月/季/年）：count=0 不截断
-          // - viewport 模式（日线/分钟线）：用 adaptiveCount + 视口驱动扩容
           count={initialCount}
           start={period === 'K_DAY' ? dateRange?.start : undefined}
           end={period === 'K_DAY' ? dateRange?.end : undefined}
@@ -178,7 +210,7 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
           indicators={indicators}
           strategyMarkerProvider={strategyMarkerProvider}
           strategyMarkerVersion={strategyMarkerVersion}
-          height={undefined}
+          height={chartHeight}
           onCrosshairUpdate={setCrosshairData}
           onDataLoaded={handleDataLoaded}
           showVolume={showVolume}

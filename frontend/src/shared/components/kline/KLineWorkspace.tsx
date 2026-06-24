@@ -1,18 +1,13 @@
 /**
  * KLineWorkspace — K 线工作区（左右分栏容器）
  *
- * 依据 docs/ui/10_渲染架构设计_SmartWorkspace_v3.md §9.2
- * 依据 docs/ui/10_UI线框设计_SmartWorkspace_v3.md §5.2
- *
- * 左右分栏：
+ * 左右分栏（水平方向可拖拽分隔）：
  *   - LEFT: StrategyMonitorPanel（胜率矩阵+预警+信号，DOM 渲染）
  *   - RIGHT: KLineChartArea（K 线蜡烛图，Canvas 渲染）
  *
- * 自适应尺寸：
- *   - LEFT: w:auto, min:28%, max:55%
- *   - RIGHT: flex:1, min:45%
- *
- * 使用 react-resizable-panels 实现可拖拽分隔。
+ * 高度策略（动态高度模式）：
+ *   - height prop 由父组件传入（KLineChartArea 计算）
+ *   - 水平方向使用 react-resizable-panels 做宽度拖拽
  */
 
 import { useGlobalStore } from '@shared/store/useGlobalStore';
@@ -25,46 +20,58 @@ export interface KLineWorkspaceProps {
   leftPanel: React.ReactNode;
   /** 右侧 K 线图表区 */
   rightPanel: React.ReactNode;
+  /** 容器高度（像素），由右侧内容计算传入 */
+  height?: number;
   /** 自定义类名 */
   className?: string;
 }
 
-export const KLineWorkspace: React.FC<KLineWorkspaceProps> = ({ leftPanel, rightPanel, className }) => {
+const MIN_WORKSPACE_HEIGHT = 620;
+
+export const KLineWorkspace: React.FC<KLineWorkspaceProps> = ({ leftPanel, rightPanel, height, className }) => {
   const klineLeftRightRatio = useGlobalStore((s) => s.klineLeftRightRatio);
   const setKlineLeftRightRatio = useGlobalStore((s) => s.setKlineLeftRightRatio);
 
+  const resolvedHeight = Math.max(height ?? MIN_WORKSPACE_HEIGHT, MIN_WORKSPACE_HEIGHT);
+
   return (
-    <div className={cn('flex h-full w-full min-h-[300px] flex-col', className)}>
+    <div
+      className={cn('relative w-full', className)}
+      style={{ height: resolvedHeight }}
+    >
       <Group
         orientation="horizontal"
         onLayoutChanged={(layout) => {
-          // layout 是 { [panelId]: flexGrow } 映射，取第一个 panel 的值
           const firstValue = Object.values(layout)[0];
           if (typeof firstValue === 'number' && firstValue > 0) {
-            // flexGrow 是相对值，需要归一化为百分比
             const total = Object.values(layout).reduce((sum: number, v) => sum + (typeof v === 'number' ? v : 0), 0);
             if (total > 0) {
               setKlineLeftRightRatio(firstValue / total);
             }
           }
         }}
-        className="flex-1"
+        className="h-full w-full"
+        style={{ height: resolvedHeight }}
       >
-        {/* LEFT: Strategy Monitor Panel (自适应, min:28%, max:55%) */}
+        {/* LEFT: Strategy Monitor Panel */}
         <Panel
           defaultSize={`${klineLeftRightRatio * 100}%`}
           minSize="28%"
           maxSize="55%"
           className="strategy-monitor-panel"
         >
-          {leftPanel}
+          <div className="h-full w-full overflow-hidden pr-1.5">
+            {leftPanel}
+          </div>
         </Panel>
 
         <Separator className="w-1.5 bg-border transition-colors hover:bg-quantum-blue/50 cursor-col-resize" />
 
-        {/* RIGHT: K-Line Chart Area (flex:1, min:45%) */}
+        {/* RIGHT: K-Line Chart Area */}
         <Panel minSize="45%" className="kline-chart-area">
-          {rightPanel}
+          <div className="h-full w-full overflow-hidden">
+            {rightPanel}
+          </div>
         </Panel>
       </Group>
     </div>

@@ -76,9 +76,9 @@ export function AppLayout() {
   }, [location.pathname, setCurrentDomain]);
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <TopBar />
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="flex min-h-0 flex-1 items-start gap-2 p-2">
         <LeftSidebar />
         <CenterPanel />
         <RightPanel />

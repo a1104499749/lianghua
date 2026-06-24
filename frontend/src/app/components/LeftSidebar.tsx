@@ -38,7 +38,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ className }) => {
     return (
       <aside
         className={cn(
-          'flex h-full w-12 flex-col items-center gap-2 overflow-hidden border-r border-border bg-deep-space-2/60 py-2',
+          'sticky top-16 self-start flex w-12 shrink-0 flex-col items-center gap-2 overflow-y-auto overflow-x-hidden rounded-md border border-border bg-deep-space-2/60 py-2',
+          'max-h-[calc(100vh-104px)] scrollbar-thin',
           className,
         )}
       >
@@ -61,7 +62,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ className }) => {
   return (
     <aside
       className={cn(
-        'flex h-full w-auto min-w-[200px] max-w-[280px] flex-col gap-2 overflow-hidden border-r border-border bg-deep-space-2/60 p-2',
+        'sticky top-16 self-start flex h-auto w-auto min-w-[200px] max-w-[280px] shrink-0 flex-col gap-2 overflow-y-auto overflow-x-hidden rounded-md border border-border bg-deep-space-2/60 p-2',
+        'max-h-[calc(100vh-104px)] scrollbar-thin',
         className,
       )}
     >

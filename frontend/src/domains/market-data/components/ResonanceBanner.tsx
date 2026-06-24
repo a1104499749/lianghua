@@ -18,7 +18,7 @@ import { useMultiTFFactorScore } from '@domains/strategy';
 import { cn } from '@shared/utils/cn';
 import { Bell, ChevronDown, ChevronUp, TrendingDown, TrendingUp } from 'lucide-react';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export interface ResonanceBannerProps {
   /** 股票代码 */
@@ -26,11 +26,30 @@ export interface ResonanceBannerProps {
   /** 是否启用（默认 true） */
   enabled?: boolean;
   className?: string;
+  /** 高度变化回调（像素） */
+  onHeightChange?: (height: number) => void;
 }
 
-export const ResonanceBanner: React.FC<ResonanceBannerProps> = ({ code, enabled = true, className }) => {
+export const ResonanceBanner: React.FC<ResonanceBannerProps> = ({ code, enabled = true, className, onHeightChange }) => {
   const { resonance, isLoading } = useMultiTFFactorScore(enabled ? code : null);
   const [expanded, setExpanded] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // 报告自身高度（用于 KLineChartArea 动态高度计算）
+  useEffect(() => {
+    if (!onHeightChange) return;
+    if (isLoading || !resonance || !resonance.type) {
+      onHeightChange(0);
+      return;
+    }
+    // 用 requestAnimationFrame 等待 DOM 更新后测量
+    const raf = requestAnimationFrame(() => {
+      if (containerRef.current) {
+        onHeightChange(containerRef.current.offsetHeight);
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [isLoading, resonance, expanded, onHeightChange]);
 
   // 加载中或无共振时不显示
   if (isLoading || !resonance || !resonance.type) {
@@ -42,7 +61,10 @@ export const ResonanceBanner: React.FC<ResonanceBannerProps> = ({ code, enabled 
   const Icon = isBuy ? TrendingUp : TrendingDown;
 
   return (
-    <div className={cn('shrink-0 border-b border-border', isBuy ? 'bg-orange-500/10' : 'bg-orange-500/10', className)}>
+    <div
+      ref={containerRef}
+      className={cn('shrink-0 border-b border-border', isBuy ? 'bg-orange-500/10' : 'bg-orange-500/10', className)}
+    >
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}

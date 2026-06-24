@@ -30,7 +30,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({ className }) => {
 
   if (!visible) {
     return (
-      <aside className="flex h-full w-12 flex-col items-center justify-center border-l border-border bg-deep-space-2/60">
+      <aside className="sticky top-16 self-start flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-border bg-deep-space-2/60">
         <button
           type="button"
           onClick={() => useGlobalStore.getState().setRightPanelVisible(true)}
@@ -46,7 +46,8 @@ export const RightPanel: React.FC<RightPanelProps> = ({ className }) => {
   return (
     <aside
       className={cn(
-        'flex h-full w-auto min-w-[240px] max-w-[360px] flex-col gap-2 overflow-hidden border-l border-border bg-deep-space-2/60 p-2',
+        'sticky top-16 self-start flex h-auto w-auto min-w-[240px] max-w-[360px] shrink-0 flex-col gap-2 overflow-y-auto overflow-x-hidden rounded-md border border-border bg-deep-space-2/60 p-2',
+        'max-h-[calc(100vh-104px)] scrollbar-thin',
         className,
       )}
     >

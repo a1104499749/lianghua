@@ -186,10 +186,23 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
       };
       chart.timeScale().subscribeVisibleLogicalRangeChange(handleVisibleRangeChange);
 
+      // ResizeObserver：监听容器宽度变化，自动 resize chart
+      // 高度由 props 明确控制（副图数量变化时触发重建），仅响应宽度变化
+      const resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const { width: newWidth } = entry.contentRect;
+          if (newWidth > 0 && Math.abs(newWidth - (width ?? containerRef.current!.clientWidth)) > 2) {
+            chartCoreRef.current.resize(Math.floor(newWidth), height);
+          }
+        }
+      });
+      resizeObserver.observe(containerRef.current);
+
       // 触发下游 Effect 重新初始化（series / markers / indicators）
       setChartGeneration((g) => g + 1);
 
       return () => {
+        resizeObserver.disconnect();
         try {
           chart.timeScale().unsubscribeVisibleLogicalRangeChange(handleVisibleRangeChange);
         } catch {
@@ -524,7 +537,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
     );
   }
   return (
-    <div ref={containerRef} className="h-full w-full relative" style={{ height }}>
+    <div ref={containerRef} className="relative w-full" style={{ height }}>
       <CrosshairLabels ref={labelsRef} />
       <CrosshairTimeLabel ref={timeLabelRef} />
     </div>

@@ -78,8 +78,8 @@ export function StatusBar() {
   return (
     <footer
       className={cn(
-        'relative flex h-statusbar items-center justify-between border-t border-border',
-        'bg-deep-space/80 px-4 text-xs text-text-secondary backdrop-blur',
+        'relative mt-auto flex h-statusbar shrink-0 items-center justify-between border-t border-border',
+        'bg-deep-space/90 px-4 text-xs text-text-secondary backdrop-blur-sm',
       )}
     >
       {/* 左：市场状态 + 时间 + 版本 */}
