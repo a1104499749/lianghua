@@ -2,7 +2,7 @@
  * apiClient - Centralized HTTP client (Migrated from V2 to v2 path).
  *
  * Features:
- *   - Base URL from env (VITE_API_BASE_URL, default http://127.0.0.1:5023)
+ *   - Base URL from env (VITE_API_BASE_URL, default empty = relative path via Vite proxy / same-origin)
  *   - Request interceptor: inject X-Request-ID
  *   - Response interceptor: unwrap {code, data, message} envelope
  *   - Error normalization: throw ApiError with typed code
@@ -10,7 +10,18 @@
  * All domain API clients (market-data, factor, strategy, etc.) consume this.
  * Frontend NEVER talks to multiple base URLs.
  */
-import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios';
+import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse, isCancel } from 'axios';
+
+function generateRequestId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
 
 export const API_ERROR_CODES = {
   NETWORK: 'NETWORK_ERROR',
@@ -47,10 +58,11 @@ interface ApiEnvelope<T> {
 class ApiClient {
   private axios: AxiosInstance;
 
-  constructor(baseURL: string = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:5023') {
+  constructor(baseURL: string = import.meta.env.VITE_API_BASE_URL ?? '') {
     // v2 §2.1 硬约束：所有 API 路径必须是 /api/v1/*。
     // orval 生成的 hook 与手写调用统一使用完整路径（以 /api/v1/ 开头），
-    // baseURL 仅保留协议+host+端口，避免路径前缀重复。
+    // baseURL 默认为空（相对路径），在开发模式通过 Vite proxy 转发到后端，
+    // 在生产模式由 FastAPI 同源提供静态文件和 API，均无需硬编码 host:port。
     const base = baseURL.endsWith('/') ? baseURL.slice(0, -1) : baseURL;
     this.axios = axios.create({
       baseURL: base,
@@ -60,7 +72,7 @@ class ApiClient {
 
     // Request interceptor — inject X-Request-ID
     this.axios.interceptors.request.use((config) => {
-      config.headers['X-Request-ID'] = crypto.randomUUID();
+      config.headers['X-Request-ID'] = generateRequestId();
       return config;
     });
 
@@ -80,6 +92,9 @@ class ApiClient {
         return response;
       },
       (error) => {
+        if (isCancel(error) || error?.code === 'ERR_CANCELED' || error?.name === 'CanceledError') {
+          throw error;
+        }
         if (error.code === 'ECONNABORTED') {
           throw new ApiError('Request timeout', API_ERROR_CODES.TIMEOUT);
         }
