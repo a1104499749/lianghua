@@ -3926,3 +3926,67 @@ K线中枢v3更新 + Markers点击跳转设计文档
 3. skeleton-lint check #7 优化逻辑：从模糊匹配 "data-health" + "fetch" 改为精确匹配 fetch() 调用且 URL 含 data-health 路径
 4. 后端 data-health API 已完整实现（12 个端点），前端仪表盘是对后端能力的完整呈现
 5. 剩余 Mock：StrategyMonitorPanel（需后端 strategy.performance API）+ NEWS_TICKER（需新闻 API），属于 Phase 4 范围
+
+---
+
+### 第68条,2026-06-24-15:28:32: Web端首次加载与快速切换稳定性修复
+
+### 第68条: Web端首次加载与快速切换稳定性修复
+
+**用户原始需求**:
+1. 解决首次进入Web端时K线面板加载异常问题（自选股列表先加载、K线图表后加载，但数据显示不符合代码逻辑）
+2. 解决F5刷新（二次进入）响应速度不达毫秒级标准问题
+3. 确保所有流程打通：第一次进入和后续进入数量加载正常、页面响应正常
+4. 压力测试：能经受住快速切换点击股票、快速切换K线周期、快速切换技术指标
+
+**AI修改的函数**:
+1. [修改: generateRequestId] `frontend/src/shared/services/apiClient.ts` — 添加crypto.randomUUID polyfill，解决旧浏览器兼容问题导致API请求ID生成失败
+2. [修改: apiClient baseURL] `frontend/src/shared/services/apiClient.ts` — 将硬编码baseURL改为相对路径（import.meta.env.VITE_API_BASE_URL ?? ''），通过Vite代理转发请求
+3. [新增: klineQueryKey工具函数] `frontend/src/domains/market-data/utils/klineQueryKey.ts` — 新建共享工具文件，统一useKLineQuery和预取队列的缓存键构建逻辑，包含count离散化、limit参数处理、undefined字段剥离
+4. [修改: useKLineQuery] `frontend/src/domains/market-data/hooks/useKLineQuery.ts` — 使用klineQueryKey共享工具构建查询参数和缓存键，确保与预取队列一致性
+5. [修改: useKLinePrefetchQueue] `frontend/src/domains/market-data/hooks/useKLinePrefetchQueue.ts` — 同样使用共享工具函数，修复Worker API响应路径（response.rows→response.data.rows），统一缓存键
+6. [修改: klineFetchQueue.types.ts] `frontend/src/domains/market-data/workers/klineFetchQueue.types.ts` — 扩展KLineQueueTask增加limit字段
+7. [修改: klineFetchQueue.worker.ts] `frontend/src/domains/market-data/workers/klineFetchQueue.worker.ts` — 修复API响应访问路径错误，请求参数包含limit
+8. [修改: useMarketDataSnapshot] `frontend/src/domains/market-data/hooks/useMarketDataSnapshot.ts` — 切换到snapshot-fallback端点，在Futu OpenD不可用时回退到K线缓存数据
+9. [修改: KLineChartContainer] `frontend/src/domains/market-data/components/KLineChartContainer.tsx` — 修复时间格式切换时图表崩溃问题（日线用BusinessDay、分钟线用UTCTimestamp），通过renderedTimeScaleKey控制图表重建时机；移除错误触发loadLater的useEffect（该effect导致初始加载只返回1行数据）
+10. [修改: KLineChartEngine] `frontend/src/domains/market-data/engine/KLineChartEngine.tsx` — 添加timeScaleKey prop触发图表重建
+11. [修改: engine/types.ts] `frontend/src/domains/market-data/engine/types.ts` — 添加时间格式类型定义
+12. [修改: queryClient] `frontend/src/infrastructure/cache/queryClient.ts` — 添加React Query localStorage持久化，实现F5毫秒级缓存响应；修复TypeScript类型错误
+13. [修改: kline_coalesce中间件] `backend/presentation/middleware/kline_coalesce.py` — 重构_execute_leader方法，修复响应体截断问题（transfer closed with bytes remaining）
+14. [修改: futu.py快照回退] `backend/presentation/api/v1/market_data/futu.py` — 修复snapshot-fallback回退逻辑中prev_close取值错误，从当日close改为前一日close
+
+**修改后的结果总结**:
+1. 首次加载流程打通：自选股列表（含价格/涨跌幅）正常显示 → K线图表正确渲染OHLCV数据 → 技术指标叠加正常
+2. F5刷新毫秒级响应：React Query + localStorage持久化缓存，命中缓存立即显示数据，后台静默刷新
+3. 后端启动时序问题解答：Vite先启动(Phase 4)，uvicorn后启动，后端初始化(data_infra)约14秒。React Query retry:2配置可以容忍此窗口的临时失败，但初始冷启动因localStorage为空，首次请求可能遇到后端未就绪问题——实际测试中因React Query自动重试，最终均能成功加载
+4. 快速切换测试全部通过：
+   - 快速切换股票（7只自选股连续点击）：无崩溃、数据正确切换
+   - 快速切换K线周期（1分/3分/5分/10分/15分/30分/60分/120分/日/周/月/季/年共13个周期）：无崩溃、时间格式正确切换
+   - 快速切换技术指标（MA/EMA/MACD/RSI/KDJ/BOLL等19个指标）：无崩溃、指标正确叠加
+5. 模拟数据完整：生成11只股票×13个周期×3种复权(NONE/QFQ/HFQ)的模拟K线数据，存储在SQLite中，time_key格式与Futu OpenD一致（日线YYYY-MM-DD，分钟线YYYY-MM-DDTHH:MM:SS）
+6. TypeScript编译0 errors，Vite构建成功
+7. 预取队列缓存命中率100%：useKLineQuery与Worker预取使用完全相同的参数变换和缓存键生成逻辑
+
+**修改了哪些文件**:
+1. frontend/src/shared/services/apiClient.ts (修改)
+2. frontend/src/domains/market-data/utils/klineQueryKey.ts (新增)
+3. frontend/src/domains/market-data/hooks/useKLineQuery.ts (修改)
+4. frontend/src/domains/market-data/hooks/useKLinePrefetchQueue.ts (修改)
+5. frontend/src/domains/market-data/hooks/useMarketDataSnapshot.ts (修改)
+6. frontend/src/domains/market-data/workers/klineFetchQueue.types.ts (修改)
+7. frontend/src/domains/market-data/workers/klineFetchQueue.worker.ts (修改)
+8. frontend/src/domains/market-data/components/KLineChartContainer.tsx (修改)
+9. frontend/src/domains/market-data/engine/KLineChartEngine.tsx (修改)
+10. frontend/src/domains/market-data/engine/types.ts (修改)
+11. frontend/src/infrastructure/cache/queryClient.ts (修改)
+12. backend/presentation/middleware/kline_coalesce.py (修改)
+13. backend/presentation/api/v1/market_data/futu.py (修改)
+14. seed_all_kline.py (新增工具脚本)
+
+**备注**:
+1. 模拟数据脚本seed_all_kline.py包含11只主要自选股（京东方A/浦发银行/贵州茅台/平安银行/宁德时代/腾讯控股/三峡能源/工业富联/三花智控/比亚迪/东方财富），13个K线周期，3种复权类型
+2. 分钟线数据已过滤周末日期和午休时段(11:30-13:00/盘前盘后)，符合A股交易规则
+3. K线请求合并中间件(KlineCoalesceMiddleware)重构后不再截断响应体，通过创建新Response对象返回数据
+4. 后端snapshot-fallback端点在无Futu OpenD连接时从SQLite K线缓存计算行情快照，包含prev_close正确计算（取前一交易日收盘价）
+5. localStorage缓存有效期30分钟，缓存K线/快照/自选股数据，过期自动清理
+6. 遗留：当有真实Futu OpenD数据源时，需清空模拟数据并运行真实数据回源（POST /api/v1/market-data/kline/refetch）
