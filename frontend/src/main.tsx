@@ -21,6 +21,7 @@
  */
 
 import { AppLayout } from '@app/AppLayout';
+import { BackendGate } from '@app/BackendGate';
 import { ErrorBoundary } from '@app/ErrorBoundary';
 import { queryClient } from '@infrastructure/cache/queryClient';
 import { QuantumBackground } from '@shared/components/quantum';
@@ -44,33 +45,35 @@ if (rootEl) {
     <StrictMode>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
-          <TooltipProvider delayDuration={200}>
-            <BrowserRouter
-              basename="/react/"
-              future={{
-                v7_startTransition: true,
-                v7_relativeSplatPath: true,
-              }}
-            >
-              <QuantumBackground opacity={0.25} />
-              <ToastContainer />
-              <Routes>
-                {/* 8 领域路由全部指向 AppLayout（URL 作为 currentDomain 单一数据源） */}
-                <Route element={<AppLayout />}>
-                  <Route index element={<Navigate to="/market-data" replace />} />
-                  <Route path="market-data" element={null} />
-                  <Route path="factor" element={null} />
-                  <Route path="strategy" element={null} />
-                  <Route path="backtest" element={null} />
-                  <Route path="portfolio" element={null} />
-                  <Route path="monitor" element={null} />
-                  <Route path="report" element={null} />
-                  <Route path="risk" element={null} />
-                  <Route path="*" element={<Navigate to="/market-data" replace />} />
-                </Route>
-              </Routes>
-            </BrowserRouter>
-          </TooltipProvider>
+          <BackendGate>
+            <TooltipProvider delayDuration={200}>
+              <BrowserRouter
+                basename="/react/"
+                future={{
+                  v7_startTransition: true,
+                  v7_relativeSplatPath: true,
+                }}
+              >
+                <QuantumBackground opacity={0.25} />
+                <ToastContainer />
+                <Routes>
+                  {/* 8 领域路由全部指向 AppLayout（URL 作为 currentDomain 单一数据源） */}
+                  <Route element={<AppLayout />}>
+                    <Route index element={<Navigate to="/market-data" replace />} />
+                    <Route path="market-data" element={null} />
+                    <Route path="factor" element={null} />
+                    <Route path="strategy" element={null} />
+                    <Route path="backtest" element={null} />
+                    <Route path="portfolio" element={null} />
+                    <Route path="monitor" element={null} />
+                    <Route path="report" element={null} />
+                    <Route path="risk" element={null} />
+                    <Route path="*" element={<Navigate to="/market-data" replace />} />
+                  </Route>
+                </Routes>
+              </BrowserRouter>
+            </TooltipProvider>
+          </BackendGate>
         </QueryClientProvider>
       </ErrorBoundary>
     </StrictMode>,

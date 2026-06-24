@@ -1,21 +1,12 @@
-"""
-请求合并中间件（v3.7 L3 防御）
+"""K 线拉线请求合并中间件（纯 ASGI 版本）
 
-背景：
-- UI 布局重构后，前端 ResizeObserver 反复触发 count 抖动
-  → 1 秒内 40+ 次同 key K 线拉线
-- L1（宽度容差）+ L2（count 离散化）已大幅减少 query key 抖动
-- L3 是最后一道兜底防御：同 key 短时间内的重复请求复用同一协程结果
+同 (code, kline_type, start, end, adjust, count) 在 50ms 内的连续请求
+复用第一个请求的 Response 内容，节省后端 SQLite/外部 API 查询开销。
 
-实现：
-- 检测路径：仅 `GET /api/v1/market-data/kline`（端点级合并）
-- 检测 key：(code, kline_type, start, end, adjust, count) 6 元组
-- 窗口：50ms 内的同 key 请求合并
-- 失败/超时不阻塞：异常或超时回退到直接调用
-
-参考：
-- 文档：K 线拉线日志爆炸-根因分析与四层防御方案.md §3 L3
-- 类似模式：golang singleflight、asyncio gather with shared future
+纯 ASGI 实现：
+- 不继承 BaseHTTPMiddleware，避免 body_iterator 被消费后响应体截断
+- 直接缓存 ASGI 消息（http.response.start + http.response.body），follower 重放
+- 消息是不可变字典，重放安全，不破坏响应流
 """
 from __future__ import annotations
 
@@ -23,11 +14,9 @@ import asyncio
 import json
 import logging
 import time
-from typing import Any, Awaitable, Callable, Tuple
+from urllib.parse import parse_qs
 
-from fastapi import Request
-from fastapi.responses import Response
-from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 logger = logging.getLogger(__name__)
 
@@ -44,29 +33,29 @@ class _InflightEntry:
         self.future = future
 
 
-class KlineCoalesceMiddleware(BaseHTTPMiddleware):
-    """K 线拉线请求合并中间件
+class KlineCoalesceMiddleware:
+    """K 线拉线请求合并中间件（纯 ASGI）"""
 
-    同 (code, kline_type, start, end, adjust, count) 在 50ms 内的连续请求
-    复用第一个请求的 Response 内容，节省后端 SQLite/外部 API 查询开销。
-    """
-
-    def __init__(self, app) -> None:
-        super().__init__(app)
-        self._inflight: dict[Tuple, _InflightEntry] = {}
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+        self._inflight: dict[tuple, _InflightEntry] = {}
         self._lock = asyncio.Lock()
 
-    async def dispatch(
-        self,
-        request: Request,
-        call_next: Callable[[Request], Awaitable[Response]],
-    ) -> Response:
-        if request.method != "GET" or not request.url.path.startswith(_KLINE_PATH_PREFIX):
-            return await call_next(request)
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
 
-        key = self._extract_key(request)
+        method = scope.get("method", "")
+        path = scope.get("path", "")
+        if method != "GET" or not path.startswith(_KLINE_PATH_PREFIX):
+            await self.app(scope, receive, send)
+            return
+
+        key = self._extract_key(scope)
         if key is None:
-            return await call_next(request)
+            await self.app(scope, receive, send)
+            return
 
         async with self._lock:
             entry = self._inflight.get(key)
@@ -80,51 +69,46 @@ class KlineCoalesceMiddleware(BaseHTTPMiddleware):
                 self._inflight[key] = _InflightEntry(future)
 
         if follower:
-            return await self._handle_follower(key, future)
+            await self._handle_follower(key, future, send)
+        else:
+            await self._execute_leader(key, future, scope, receive, send)
 
-        return await self._execute_leader(key, future, call_next, request)
-
-    async def _handle_follower(self, key: tuple, future: asyncio.Future) -> Response:
+    async def _handle_follower(self, key: tuple, future: asyncio.Future, send: Send) -> None:
+        """follower：等待 leader 完成后重放缓存的 ASGI 消息"""
         try:
             cached = await asyncio.wait_for(future, timeout=_MAX_WAIT_MS / 1000)
-            return Response(
-                content=cached.body,
-                status_code=cached.status_code,
-                headers=dict(cached.headers),
-                media_type=cached.media_type,
-            )
+            # 重放 start + body 消息（消息是不可变字典，重放安全）
+            await send(cached["start"])
+            for body_msg in cached["bodies"]:
+                await send(body_msg)
         except asyncio.TimeoutError:
             logger.warning("kline.coalesce timeout key=%s waited=%dms", key, _MAX_WAIT_MS)
-            return Response(
-                content=json.dumps({"code": 503, "data": None, "message": "coalesce timeout, please retry"}, ensure_ascii=False),
-                status_code=503,
-                media_type="application/json",
-            )
+            await self._send_error(send, 503, "coalesce timeout, please retry")
         except Exception as e:
             logger.warning("kline.coalesce follower failed key=%s: %s", key, e)
-            return Response(
-                content=json.dumps({"code": 500, "data": None, "message": f"coalesce follower error: {e}"}, ensure_ascii=False),
-                status_code=500,
-                media_type="application/json",
-            )
+            await self._send_error(send, 500, f"coalesce follower error: {e}")
 
     async def _execute_leader(
         self,
         key: tuple,
         future: asyncio.Future,
-        call_next: Callable[[Request], Awaitable[Response]],
-        request: Request,
-    ) -> Response:
-        try:
-            response = await call_next(request)
-            body = await self._read_response_body(response)
-            headers = dict(response.headers)
-            status = response.status_code
-            media_type = response.media_type
+        scope: Scope,
+        receive: Receive,
+        send: Send,
+    ) -> None:
+        """leader：执行实际请求，缓存 ASGI 消息供 follower 重放"""
+        cached: dict = {"start": None, "bodies": []}
 
-            result = Response(content=body, status_code=status, headers=headers, media_type=media_type)
-            future.set_result(result)
-            return result
+        async def send_wrapper(message):
+            if message["type"] == "http.response.start":
+                cached["start"] = message
+            elif message["type"] == "http.response.body":
+                cached["bodies"].append(message)
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_wrapper)
+            future.set_result(cached)
         except Exception as e:
             future.set_exception(e)
             raise
@@ -138,46 +122,37 @@ class KlineCoalesceMiddleware(BaseHTTPMiddleware):
             asyncio.create_task(_cleanup())
 
     @staticmethod
-    async def _read_response_body(response: Response) -> bytes:
-        if hasattr(response, "body") and isinstance(response.body, bytes):
-            return response.body
-
-        chunks: list[bytes] = []
-        body_iter = getattr(response, "body_iterator", None)
-        if body_iter is not None:
-            try:
-                async for chunk in body_iter:
-                    if isinstance(chunk, dict):
-                        continue
-                    if isinstance(chunk, str):
-                        chunks.append(chunk.encode("utf-8"))
-                    else:
-                        chunks.append(chunk)
-            except Exception as e:
-                logger.warning("kline.coalesce read body failed: %s", e)
-            finally:
-                if hasattr(body_iter, "aclose"):
-                    try:
-                        await body_iter.aclose()
-                    except Exception:
-                        pass
-
-        return b"".join(chunks) if chunks else b""
+    async def _send_error(send: Send, status_code: int, message: str) -> None:
+        body = json.dumps(
+            {"code": status_code, "data": None, "message": message},
+            ensure_ascii=False,
+        ).encode("utf-8")
+        await send({
+            "type": "http.response.start",
+            "status": status_code,
+            "headers": [
+                (b"content-type", b"application/json; charset=utf-8"),
+                (b"content-length", str(len(body)).encode("ascii")),
+            ],
+        })
+        await send({"type": "http.response.body", "body": body, "more_body": False})
 
     @staticmethod
-    def _extract_key(request: Request) -> tuple | None:
-        qp = request.query_params
-        code = qp.get("code")
-        period = qp.get("kline_type")
+    def _extract_key(scope: Scope) -> tuple | None:
+        """从 query string 提取合并 key"""
+        qs = scope.get("query_string", b"").decode("latin-1")
+        params = parse_qs(qs)
+        code = params.get("code", [""])[0]
+        period = params.get("kline_type", [""])[0]
         if not code or not period:
             return None
         return (
             code,
             period,
-            qp.get("start") or "",
-            qp.get("end") or "",
-            qp.get("adjust") or "NONE",
-            qp.get("count") or "0",
+            params.get("start", [""])[0],
+            params.get("end", [""])[0],
+            params.get("adjust", ["NONE"])[0],
+            params.get("count", ["0"])[0],
         )
 
 

@@ -71,20 +71,25 @@ async def lifespan(app: FastAPI):
     # broadcast_event_detected 两个 WebSocket 通道在启动时注入
     get_signal_notifier()
 
-    # P0-2: 启动时自动同步对账单，确保持仓表非空（避免订阅额度 0、HoldingsPanel 空白）
-    try:
-        from presentation.deps import get_statement_import_service
-        import_svc = get_statement_import_service()
-        sync_result = import_svc.sync_all()
-        logger.info(
-            "Auto-synced portfolio statements: trades=%d positions=%d",
-            sync_result.get("trades", {}).get("imported", 0),
-            sync_result.get("positions", {}).get("imported", 0),
-        )
-    except FileNotFoundError as e:
-        logger.warning("对账单文件缺失，跳过自动同步: %s", e)
-    except Exception as e:
-        logger.warning("自动同步对账单失败（不阻塞启动）: %s", e)
+    # P0-2: 后台同步对账单（不阻塞 lifespan，启动后异步执行）
+    async def _sync_statements_bg():
+        """后台同步对账单，确保持仓表非空"""
+        try:
+            from presentation.deps import get_statement_import_service
+            import_svc = get_statement_import_service()
+            # sync_all() 是同步阻塞调用，放到线程池执行避免阻塞事件循环
+            sync_result = await asyncio.to_thread(import_svc.sync_all)
+            logger.info(
+                "Auto-synced portfolio statements: trades=%d positions=%d",
+                sync_result.get("trades", {}).get("imported", 0),
+                sync_result.get("positions", {}).get("imported", 0),
+            )
+        except FileNotFoundError as e:
+            logger.warning("对账单文件缺失，跳过自动同步: %s", e)
+        except Exception as e:
+            logger.warning("自动同步对账单失败（不阻塞启动）: %s", e)
+
+    asyncio.create_task(_sync_statements_bg())
     # v3.1: 恢复未完成的 K 线分层预取任务并在后台线程重启分钟数据拉取
     prefetch_svc = get_tiered_prefetch_service()
     recovered = prefetch_svc.recover_running_tasks()

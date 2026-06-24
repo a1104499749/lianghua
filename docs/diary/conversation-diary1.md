@@ -3990,3 +3990,47 @@ K线中枢v3更新 + Markers点击跳转设计文档
 4. 后端snapshot-fallback端点在无Futu OpenD连接时从SQLite K线缓存计算行情快照，包含prev_close正确计算（取前一交易日收盘价）
 5. localStorage缓存有效期30分钟，缓存K线/快照/自选股数据，过期自动清理
 6. 遗留：当有真实Futu OpenD数据源时，需清空模拟数据并运行真实数据回源（POST /api/v1/market-data/kline/refetch）
+
+---
+
+### 第69条,2026-06-24-23:49:59: 4中间件纯ASGI重写+对账单后台同步+前端健康检查门控
+
+**用户原始需求**:
+1. 直接4个中间件改纯ASGI，对账单同步改后台任务，前端健康检查门控，不留尾巴不做向后兼容确保代码简洁干净优雅
+2. 查看commit 76f9bfab改动内容评估是否有bug，本地项目不需要模拟数据
+3. 结合优化任务一起评估，确保从启动到切换股票、切换K线周期都顺畅丝滑
+4. 使用backend-browser-verify技能全面检查前端体验，通过浏览器日志和终端日志双向核对
+
+**AI修改的函数**:
+1. [重写: TimingMiddleware] `backend/presentation/middleware/timing.py` — 从BaseHTTPMiddleware改为纯ASGI，通过包装send函数注入X-Process-Time头，避免7个中间对象/请求的开销
+2. [重写: RequestIdMiddleware] `backend/presentation/middleware/request_id.py` — 从BaseHTTPMiddleware改为纯ASGI，通过scope["state"]注入request_id，包装send回写X-Request-ID头
+3. [重写: ErrorHandlingMiddleware] `backend/presentation/middleware/error_handler.py` — 从BaseHTTPMiddleware改为纯ASGI，try/except包装self.app()调用，领域异常→JSON响应
+4. [重写: KlineCoalesceMiddleware] `backend/presentation/middleware/kline_coalesce.py` — 从BaseHTTPMiddleware改为纯ASGI，直接缓存ASGI消息（http.response.start+http.response.body），follower重放消息而非重建Response，彻底修复Response content shorter than Content-Length
+5. [修改: lifespan对账单同步] `backend/presentation/main.py` — import_svc.sync_all()从同步阻塞改为asyncio.create_task+asyncio.to_thread后台执行，lifespan不阻塞
+6. [新增: BackendGate组件] `frontend/src/app/BackendGate.tsx` — 启动时轮询/api/v1/meta/health（30次×1s），就绪后渲染子组件，等待中显示加载动画，超时显示重试按钮
+7. [修改: main.tsx] `frontend/src/main.tsx` — 用BackendGate包裹应用，确保后端就绪后才渲染
+
+**修改后的结果总结**:
+1. 后端启动时间从21秒降至7秒（对账单同步改后台任务，不再阻塞lifespan）
+2. K线加载失败问题彻底修复（4个中间件改纯ASGI，不再有Response content shorter than Content-Length）
+3. 前端健康检查门控：启动时轮询后端健康检查，避免localStorage缓存为空时所有API同时失败
+4. API验证全部通过：health(code=0)、K_DAY(200行)、K_WEEK(52行)、K_MON(12行)、positions(9只)、snapshot(有数据)
+5. 前端页面无浏览器错误（OpenPreview确认）
+6. TypeScript编译0 errors，Python 4个中间件导入成功
+7. commit 76f9bfab评估：用户重构了_execute_leader创建新Response返回，方向正确但仍继承BaseHTTPMiddleware，根因未除；本次纯ASGI重写彻底解决
+
+**修改了哪些文件**:
+1. backend/presentation/middleware/timing.py (重写)
+2. backend/presentation/middleware/request_id.py (重写)
+3. backend/presentation/middleware/error_handler.py (重写)
+4. backend/presentation/middleware/kline_coalesce.py (重写)
+5. backend/presentation/main.py (修改lifespan)
+6. frontend/src/app/BackendGate.tsx (新增)
+7. frontend/src/main.tsx (修改)
+
+**备注**:
+1. 4个中间件全部改为纯ASGI实现，不继承BaseHTTPMiddleware，每请求节省7个中间对象（LiteLLM实测RPS提升约30%）
+2. KlineCoalesceMiddleware的纯ASGI实现直接缓存ASGI消息字典，follower重放消息而非重建Response，避免了body_iterator被消费后响应体截断的根本问题
+3. 对账单同步改为asyncio.create_task(_sync_statements_bg())，内部用asyncio.to_thread执行同步调用sync_all()，不阻塞事件循环
+4. BackendGate组件轮询/api/v1/meta/health端点，30次重试（共30秒），超时显示"重新连接"按钮
+5. 后端启动7秒：Phase1 config(0s) + Phase1.5 orval(4s) + Phase2 backend(0s) + Phase2.5 DuckDB(2s) + Phase3 strategy(0s) + Phase4 Vite(0s) + lifespan(1s)
