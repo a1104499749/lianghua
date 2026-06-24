@@ -3801,3 +3801,54 @@ K线中枢v3更新 + Markers点击跳转设计文档
 2. alwaysApply: true 规则的保留标准：AI 每次写代码都需要的基本上下文（技术栈/领域/约束），删除非约束内容
 3. 优化后建议开新对话让规则重新加载生效
 4. 本次未修改的规则文件（01/03/04/05/07/10/12/13）和技能文件（arch-audit/conversation-diary/eval-harness/futu-realtime-push-test/skill-metrics）经检查基本合规，无需修改
+
+---
+
+### 第65条,2026-06-24-16:43:28: 核对报告问题修复：3技能创建+4调研文档+TA-Lib/测试数量文档更新
+
+**用户原始需求**:
+1. 分析项目代码与架构文档核对报告，验证问题是否存在并修复
+2. 创建三个技能：data-quality-check / data-lineage-check / skeleton-lint
+3. 写Mock数据接入财联社调研文档
+4. 调查P2测试数量标注不一致的根因
+5. P3 TA-Lib dual 实现，保留 _HAS_TALIB + fallback 双实现，修改文档
+6. P3 Marker onClick 写调研文档，列出所有暂未实现的标记
+7. 分析 _LAST_LOG_TS 线程安全问题（不加锁如何处理/是否过度设计/是否架构问题）
+
+**AI修改的函数**:
+1. [新增: data-quality-check 技能] 创建 SKILL.md + scripts/scan.py，8 项质量校验检查
+2. [新增: data-lineage-check 技能] 创建 SKILL.md + scripts/scan.py，7 项血缘校验检查
+3. [新增: skeleton-lint 技能] 创建 SKILL.md + scripts/scan.py，8 项骨架屏规范检查
+4. [修改: 00-project-overview.md] TA-Lib 严禁清单从"手写实现"改为"仅用手写实现"，明确 dual 实现合规
+5. [修改: 未来还需开发的功能.md] §8.1.2 从"TA-Lib 手写实现清理"改为"TA-Lib dual 实现规范（设计决策）"
+6. [修改: 未来还需开发的功能.md] 测试数量从 190 更新为 538（43 文件），添加动态计数说明
+7. [修改: 未来还需开发的功能.md] §9.1 移除"TA-Lib 手写实现清理"P0 任务
+8. [修改: 功能需求.md] 测试数量从 190 更新为 538（43 文件）
+
+**修改后的结果总结**:
+1. 创建了 3 个新技能（data-quality-check/data-lineage-check/skeleton-lint），每个含 SKILL.md + scan.py 脚本，已验证可运行并发现真实问题（alert/risk 校验器未注册、10 处白屏加载、1 处手写 data-health API）
+2. Mock 数据调研文档完成：3 处 Mock 中 2.5 处可通过富途 OpenD 已有能力消除（零成本），0.5 处新闻快讯需引入新数据源（财联社付费/Tushare 免费）
+3. Marker onClick 调研文档完成：基础设施（ClickManager + MarkerManager）已就绪，仅 3 个 Provider 的 onClick 空实现，每个 ~10 行代码即可完成
+4. 全项目"暂未实现"标记清单：7 处（3 个 onClick 预留 + 4 个 Mock 数据），后端 2 处为误报（业务术语/代码注释）
+5. TA-Lib 文档更新：从"待清理"改为"设计决策保留 dual 实现"，更新 00-project-overview.md 和未来还需开发的功能.md
+6. 测试数量根因：文档在不同 Phase 硬编码了动态数字（76→190→538），无自动同步机制，已更新为 538 并添加动态计数说明
+7. _LAST_LOG_TS 线程安全分析：当前架构（async 路由）下仅单线程访问，即使多线程 GIL 也保证字典不损坏，最坏情况（5s 内多 1 条日志）无害，无需加锁，担心此问题是过度设计
+
+**修改了哪些文件**:
+1. .trae/skills/data-quality-check/SKILL.md（新增）
+2. .trae/skills/data-quality-check/scripts/scan.py（新增）
+3. .trae/skills/data-lineage-check/SKILL.md（新增）
+4. .trae/skills/data-lineage-check/scripts/scan.py（新增）
+5. .trae/skills/skeleton-lint/SKILL.md（新增）
+6. .trae/skills/skeleton-lint/scripts/scan.py（新增）
+7. docs/bug报告/Mock数据接入财联社调研.md（新增）
+8. docs/bug报告/Marker点击跳转与暂未实现标记调研.md（新增）
+9. docs/bug报告/_LAST_LOG_TS线程安全分析.md（新增）
+10. .trae/rules/00-project-overview.md（修改 TA-Lib 严禁清单）
+11. docs/架构/未来还需开发的功能.md（修改 TA-Lib 章节 + 测试数量 + 优先级表）
+12. docs/架构/功能需求.md（修改测试数量）
+
+**备注**:
+1. 三个技能已验证可运行：data-quality-check 7/8 PASS（alert/risk 未注册）、data-lineage-check 7/7 PASS、skeleton-lint 6/8 PASS（10 处白屏 + 1 处手写 data-health）
+2. _LAST_LOG_TS 分析核心结论：async 路由 + GIL + 无害最坏情况 = 无需加锁，不是架构问题
+3. 测试数量不一致根因：硬编码动态数字 + 多 Phase 文档未同步，建议未来用动态计数命令而非硬编码

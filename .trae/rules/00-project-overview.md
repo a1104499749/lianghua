@@ -83,7 +83,7 @@ alwaysApply: true
 - ❌ domain service 跨领域直接调用
 - ❌ Pydantic v1 语法（`@validator` / `.dict()` / `class Config`）
 - ❌ 新增 requirements.txt 之外的依赖
-- ❌ TA-Lib 已有的指标手写实现
+- ❌ TA-Lib 已有指标仅用手写实现（必须 TA-Lib 主实现 + fallback 双实现，见 01-backend §因子算法）
 - ❌ 调用 `strategy.backtest()`（回测由 BacktestEngine 编排）
 - ❌ 领域接口使用 ABC + `I` 前缀（必须 `Protocol`，无 `I` 前缀）
 - ❌ 领域层 `import data_infrastructure`（反向依赖禁止）
