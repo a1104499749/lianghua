@@ -20,6 +20,7 @@ import type {
   KLineQueueMessageToWorker,
   KLineQueueProgressPayload,
   KLineQueueTask,
+  KLineRawRow,
 } from './klineFetchQueue.types';
 
 const queue: KLineQueueTask[] = [];
@@ -50,22 +51,35 @@ function sortInPlace() {
 interface KLineApiResponse {
   code: string;
   kline_type: string;
-  rows: Array<Record<string, unknown>>;
+  rows: KLineRawRow[];
+  totalAvailable?: number;
 }
 
 async function fetchKLine(task: KLineQueueTask): Promise<KLineQueueCompletePayload> {
-  const params = {
+  const params: Record<string, unknown> = {
     code: task.code,
     kline_type: task.klineType,
     adjust: task.adjust,
-    count: task.count > 0 ? task.count : undefined,
-    start: task.start,
-    end: task.end,
   };
+  if (task.count > 0) {
+    params.count = task.count;
+  }
+  if (task.limit !== undefined) {
+    params.limit = task.limit;
+  }
+  if (task.start) {
+    params.start = task.start;
+  }
+  if (task.end) {
+    params.end = task.end;
+  }
 
-  const response = (await getKlineApiV1MarketDataKlineGet(params)) as KLineApiResponse;
-  if (!response?.rows) {
-    throw new Error('API 返回错误');
+  const response = (await getKlineApiV1MarketDataKlineGet(
+    params as Parameters<typeof getKlineApiV1MarketDataKlineGet>[0],
+  )) as KLineApiResponse;
+
+  if (!response || !Array.isArray(response.rows)) {
+    throw new Error('API 返回格式错误');
   }
   return {
     id: task.id,
@@ -75,6 +89,7 @@ async function fetchKLine(task: KLineQueueTask): Promise<KLineQueueCompletePaylo
     count: task.count,
     start: task.start,
     end: task.end,
+    limit: task.limit,
     response,
   };
 }
@@ -119,18 +134,12 @@ async function processQueue() {
       currentTaskId = null;
     }
 
-    // 让出时间片，避免 Worker 独占 CPU
     await new Promise((resolve) => setTimeout(resolve, 0));
   }
 
   running = false;
 }
 
-/**
- * 重新计算队列中所有任务的优先级并重新排序。
- * 当 activeCode 或 activePeriod 变化时调用。
- * 正在执行的任务不受影响。
- */
 function rebalancePriorities() {
   for (const task of queue) {
     if (task.id === currentTaskId) continue;
@@ -144,7 +153,6 @@ ctx.addEventListener('message', (event: MessageEvent<KLineQueueMessageToWorker>)
 
   if (message.type === 'enqueue') {
     for (const task of message.payload) {
-      // 去重：同 code + klineType + adjust 的 pending/running 任务只保留最新
       const idx = queue.findIndex(
         (t) => t.code === task.code && t.klineType === task.klineType && t.adjust === task.adjust,
       );

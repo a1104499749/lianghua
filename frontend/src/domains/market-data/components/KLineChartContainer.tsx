@@ -127,7 +127,6 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   }, [code]);
 
   const query = useKLineQuery({ code, kline_type: period, start, end, adjust, count });
-  const totalAvailable = query.data?.totalAvailable;
 
   // 因子评分数据流（v3.0 §7）：useFactorScore → FactorMarkerProvider
   const factorScoreQuery = useFactorScore(enableFactorScore ? code : null, period);
@@ -157,7 +156,24 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   // 记录初始拉取快照（避免后续被 useKLineQuery 的 keepPreviousData 覆盖）
   const initialDataRef = useRef<KLineDataPoint[] | null>(null);
 
-  // 切换股票/周期时重置合并状态
+  const currentTimeScaleKey = isIntradayPeriod(period) ? 'intraday' : 'daily';
+
+  // 检测数据的时间格式：'daily' (YYYY-MM-DD) | 'intraday' (ISO datetime) | null (no data)
+  const getDataTimeFormat = (rows: KLineDataPoint[] | undefined): 'daily' | 'intraday' | null => {
+    if (!rows || rows.length === 0) return null;
+    const firstKey = rows[0]?.time_key;
+    if (!firstKey || typeof firstKey !== 'string') return null;
+    // daily format: YYYY-MM-DD (length 10, no 'T')
+    if (firstKey.length === 10 && !firstKey.includes('T')) return 'daily';
+    // intraday format: YYYY-MM-DDTHH:MM:SS (contains 'T')
+    if (firstKey.includes('T')) return 'intraday';
+    return null;
+  };
+
+  // 当前query返回数据的实际时间格式
+  const queryDataFormat = getDataTimeFormat(query.data?.rows);
+
+  // 切换股票/周期/复权/时间范围时重置合并状态
   useEffect(() => {
     setMergedData([]);
     initialDataRef.current = null;
@@ -167,15 +183,20 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   const prevCodeRef = useRef(code);
   const prevPeriodRef = useRef(period);
 
-  // 初始拉取完成后，**首次**写入 mergedData
-  // 注意：必须排除 placeholderData（keepPreviousData 保留的旧数据），否则切股票时旧数据会被写入
+  // 加载数据到mergedData（仅当数据格式与当前period匹配时才加载）
   useEffect(() => {
     const rows = query.data?.rows;
-    if (rows && rows.length > 0 && initialDataRef.current === null && !query.isPlaceholderData) {
+    if (!rows || rows.length === 0) return;
+    if (query.isPlaceholderData) return;
+    // 验证数据格式匹配当前period
+    const dataFormat = getDataTimeFormat(rows);
+    if (dataFormat !== currentTimeScaleKey) return;
+    // 格式匹配，加载数据
+    if (initialDataRef.current === null) {
       initialDataRef.current = rows;
       setMergedData(rows);
     }
-  }, [query.data?.rows, query.isPlaceholderData]);
+  }, [query.data?.rows, query.isPlaceholderData, currentTimeScaleKey]);
 
   // 历史数据分页加载（抽离自内联逻辑）
   const { loadEarlier, loadLater } = useHistoryPagination({
@@ -187,19 +208,9 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
     onDataMerged: (merged) => setMergedData(merged),
   });
 
-  // 主动加载：当缓存数据接近上限时，提前拉取新数据
-  useEffect(() => {
-    if (!totalAvailable || !mergedData || mergedData.length === 0) return;
-    if (!loadLater) return;
-
-    const remaining = totalAvailable - mergedData.length;
-    const threshold = loadConfig?.expandThreshold ?? 100;
-
-    if (remaining < threshold) {
-      const latestTime = mergedData[mergedData.length - 1].time_key;
-      loadLater(latestTime);
-    }
-  }, [mergedData?.length, totalAvailable, loadLater, loadConfig?.expandThreshold]);
+  // 注意：视口扩容由 useViewportExpansion 处理（监听 visibleLogicalRangeChange）。
+  // 移除原"主动加载"逻辑，避免初始加载时 remaining=0 错误触发 loadLater 导致重复请求。
+  // useViewportExpansion 会在用户真正滚动到数据边界时才触发加载，更可靠。
 
   // 启用视口扩容（仅 viewport 模式）
   const expansionEnabled = loadConfig?.mode === 'viewport';
@@ -228,12 +239,32 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   }, [mergedData, onDataLoaded]);
 
   // 计算最终展示数据：
+  // - 跨时间格式切换时（旧数据格式不匹配）：返回空数组，避免旧格式数据传给新图表
   // - mergedData 有数据时用 mergedData（分页/扩容后的完整数据）
-  // - 切换股票时（placeholderData）保留旧数据展示，避免骨架屏闪烁
-  // - 注意：mergedData 作为分页数据源保持精确，仅展示层用旧数据过渡
-  const data: KLineDataPoint[] = mergedData.length > 0
-    ? mergedData
-    : (query.data?.rows ?? []);
+  // - 否则用 query.data?.rows（仅当格式匹配时）
+  const data: KLineDataPoint[] = (() => {
+    // 如果mergedData有数据且格式匹配，使用mergedData
+    if (mergedData.length > 0) {
+      const mergedFormat = getDataTimeFormat(mergedData);
+      if (mergedFormat === currentTimeScaleKey) {
+        return mergedData;
+      }
+    }
+    // 如果query数据格式匹配，使用query数据
+    if (queryDataFormat === currentTimeScaleKey) {
+      return query.data?.rows ?? [];
+    }
+    // 格式不匹配或无数据，返回空数组
+    return [];
+  })();
+
+  // 是否正在切换时间格式（日K↔分钟K）：
+  // - query数据格式与当前period不匹配，且没有可用的mergedData
+  const isTimeFormatSwitch = (
+    queryDataFormat !== null &&
+    queryDataFormat !== currentTimeScaleKey &&
+    (mergedData.length === 0 || getDataTimeFormat(mergedData) !== currentTimeScaleKey)
+  );
 
   // 是否处于"切换股票中"状态：有旧数据占位但新数据尚未到达
   // 股票切换：code 变化导致的 placeholder
@@ -301,12 +332,17 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   }, [quotes, data, code, period]);
 
   // 仅首次加载（无任何旧数据）时显示骨架屏；切换股票时保留旧图表 + 加载遮罩
-  const isInitialLoading = query.isLoading && !query.isPlaceholderData && mergedData.length === 0;
+  // 跨时间格式切换时（日K↔分钟K）也显示骨架屏，确保旧格式数据完全清除后再挂载新图表
+  // 数据为空或格式不匹配时也显示骨架屏
+  const hasValidData = data.length > 0;
+  const isInitialLoading = (
+      (query.isLoading && !query.isPlaceholderData && mergedData.length === 0)
+    ) || isTimeFormatSwitch || !hasValidData;
   if (isInitialLoading) {
     return (
       <KLineSkeleton
         style={{ height }}
-        message="加载 K 线数据..."
+        message={isTimeFormatSwitch ? "切换周期中..." : "加载 K 线数据..."}
       />
     );
   }
@@ -325,6 +361,7 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   return (
     <div className="relative h-full w-full">
       <KLineChartEngine
+        key={`${code}_${currentTimeScaleKey}_${adjust}`}
         data={data}
         chartType={chartType}
         marketId={marketId}
@@ -343,6 +380,7 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
         realtimeBar={realtimeBar}
         indicatorCacheKey={`${code}_${period}_${adjust}`}
         symbolKey={`${code}_${period}_${adjust}`}
+        timeScaleKey={currentTimeScaleKey}
       />
       {isSwitchingSymbol && (
         <div className="pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1.5 rounded-md bg-deep-space-2/80 px-2 py-1 text-[10px] text-text-secondary backdrop-blur-sm">

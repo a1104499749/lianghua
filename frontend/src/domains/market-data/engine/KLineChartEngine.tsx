@@ -85,6 +85,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   onChartReady,
   realtimeBar,
   indicatorCacheKey,
+  timeScaleKey,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const labelsRef = useRef<CrosshairLabelsHandle>(null);
@@ -138,6 +139,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   // onCrosshairUpdate / onChartReady 通过 ref 访问，避免引用变化触发重建
   useEffect(() => {
     if (!containerRef.current) return;
+    setError(null);
     try {
       const market = MarketRegistry.getAll().find((m) => m.id === marketId) ?? MarketRegistry.getDefault();
       const chart = chartCoreRef.current.attach(containerRef.current, {
@@ -218,7 +220,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [marketId, height, width, crosshairMagnet]);
+  }, [marketId, height, width, crosshairMagnet, timeScaleKey]);
 
   // Effect #1.5：主图固定高度动态调整（不重建 chart，直接修改 pane 高度）
   useEffect(() => {
@@ -423,7 +425,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [data, overlayLines, markers, markerProviders, chartType]);
+  }, [data, overlayLines, markers, markerProviders, chartType, chartGeneration, showVolume, indicatorCacheKey]);
 
   // Effect #4：指标状态同步（indicators 或 chart 重建时增删 overlay + independent 指标）
   // 优化：independent 指标使用 applyConfig 批量处理，减少多次 layout

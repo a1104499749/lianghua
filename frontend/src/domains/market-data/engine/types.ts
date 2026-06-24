@@ -153,4 +153,10 @@ export interface KLineChartEngineProps {
   onChartReady?: (chart: import('lightweight-charts').IChartApi) => void;
   /** 实时更新最后一根 K 线(v2.1 方式 C) */
   realtimeBar?: KLineDataPoint;
+  /**
+   * 时间轴类型标识，'daily' 或 'intraday'。
+   * 变化时强制重建 chart（LWC 的时间轴类型在首次 setData 后锁定，
+   * BusinessDay 与 UTCTimestamp 互转必须重建 series/chart）。
+   */
+  timeScaleKey?: 'daily' | 'intraday';
 }

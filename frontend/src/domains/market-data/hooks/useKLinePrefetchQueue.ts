@@ -12,6 +12,11 @@
  *   1: 当前股的日线（常用切换目标，次高优先级）
  *   2: 其他常用周期 / 其余所有周期
  *
+ * 缓存键一致性（v3.8）：
+ * - 所有 query key 构建统一委托给 ../utils/klineQueryKey.ts
+ * - 与 useKLineQuery 使用完全相同的 buildKLineQueryParams，确保 count 离散化、limit、
+ *   undefined 字段剥离完全一致，彻底避免预取数据无法命中缓存的问题
+ *
  * 依赖：workers/klineFetchQueue.worker.ts
  */
 
@@ -21,10 +26,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef } from 'react';
 import { getLoadConfig } from '../config/loadStrategy';
 import { COMMON_PERIODS, type KLinePeriod } from '../types/KLinePeriod';
-import {
-  buildKLineQueryKey,
-  type KLineQueueMessageFromWorker,
-  type KLineQueueTask,
+import { buildKLineQueryParams, kLineQueryKey } from '../utils/klineQueryKey';
+import type {
+  KLineQueueMessageFromWorker,
+  KLineQueueTask,
 } from '../workers/klineFetchQueue.types';
 
 const PROGRESS_ID = 'kline-prefetch-queue';
@@ -37,6 +42,26 @@ function createWorker(): Worker {
 
 function makeTaskId(code: string, klineType: string): string {
   return `${code}__${klineType}__${Date.now()}`;
+}
+
+/**
+ * 根据周期和adaptiveCount计算与useKLineQuery完全一致的请求参数
+ */
+function buildTaskParams(
+  code: string,
+  klineType: KLinePeriod,
+  adjust: string,
+  adaptiveCount?: number,
+) {
+  const loadCfg = getLoadConfig(klineType);
+  const rawCount = loadCfg.mode === 'viewport' && adaptiveCount ? adaptiveCount : loadCfg.initialCount;
+  const params = buildKLineQueryParams({
+    code,
+    kline_type: klineType,
+    adjust,
+    count: rawCount || undefined,
+  });
+  return { params, rawCount };
 }
 
 export function useKLinePrefetchQueue(
@@ -54,7 +79,6 @@ export function useKLinePrefetchQueue(
 
   const activeAdjust = adjust || 'NONE';
 
-  // 只在 mount 时初始化一次 Worker，并在 unmount 时 terminate
   useEffect(() => {
     if (!workerRef.current) {
       workerRef.current = createWorker();
@@ -86,30 +110,30 @@ export function useKLinePrefetchQueue(
       }
 
       if (message.type === 'complete') {
-        const { code, klineType, adjust, count, start, end, response } = message.payload;
-        const key = buildKLineQueryKey({
+        const { code, klineType, adjust: taskAdjust, count, start, end, limit, response } = message.payload;
+        const keyParams = buildKLineQueryParams({
           code,
           kline_type: klineType,
-          adjust,
-          count: count > 0 ? count : undefined,
+          adjust: taskAdjust,
+          count: count || undefined,
           start,
           end,
+          limit,
         });
-        // Worker 返回的是 API 原始 shape；写入 cache 供 useKLineQuery 命中
-        qc.setQueryData(key, response);
+        const key = kLineQueryKey(keyParams);
+        const cachedData = qc.getQueryData(key);
+        if (!cachedData) {
+          qc.setQueryData(key, {
+            ...response,
+            totalAvailable: response.totalAvailable ?? response.rows.length,
+          });
+        }
         return;
       }
 
       if (message.type === 'error') {
         const { code, klineType, error } = message.payload;
-        // 失败时不弹大量通知，仅保留日志；由 useKLineQuery 自身重试兜底
-        // eslint-disable-next-line no-console
         console.warn(`[KLinePrefetchQueue] ${code} ${klineType} failed: ${error}`);
-        addNotification({
-          type: 'warning',
-          title: 'K 线预取失败',
-          message: `${code} ${klineType}: ${error}`,
-        });
       }
     };
 
@@ -119,40 +143,25 @@ export function useKLinePrefetchQueue(
     };
   }, [qc, updateProgress, removeProgress, addNotification]);
 
-  // 通知 Worker 当前活跃股票，用于调整队列优先级
-  // 优化：150ms 去抖，快速切换股票时避免频繁重排队列
   const debouncedSymbol = useDebounce(symbol, 150);
   useEffect(() => {
     if (!debouncedSymbol) return;
     workerRef.current?.postMessage({ type: 'setActiveCode', payload: { code: debouncedSymbol } });
   }, [debouncedSymbol]);
 
-  // 通知 Worker 当前活跃周期，用于调整队列优先级
-  // 周期变化时，把新周期的任务移到队首
   useEffect(() => {
     if (!symbol) return;
     workerRef.current?.postMessage({ type: 'setActivePeriod', payload: { klineType: period } });
   }, [period, symbol]);
 
-  // 股票/周期变化时，把需要的 K 线任务加入队列
   useEffect(() => {
     if (!symbol) return;
 
     const tasks: KLineQueueTask[] = [];
 
-    // 1) 当前周期：最高优先级（用户正在看的）
-    //    使用 adaptiveCount 与 useKLineQuery 保持一致，确保缓存键匹配
-    const currentLoadCfg = getLoadConfig(period);
-    const currentCount =
-      currentLoadCfg.mode === 'viewport' && adaptiveCount
-        ? adaptiveCount
-        : currentLoadCfg.initialCount;
-    const currentKey = buildKLineQueryKey({
-      code: symbol,
-      kline_type: period,
-      adjust: activeAdjust,
-      count: currentCount,
-    });
+    // 1) 当前周期：最高优先级
+    const { params: currentParams } = buildTaskParams(symbol, period, activeAdjust, adaptiveCount);
+    const currentKey = kLineQueryKey(currentParams);
     const currentCached = qc.getQueryData(currentKey);
     const currentFetching = qc.isFetching({ queryKey: currentKey });
     if (!currentCached && !currentFetching) {
@@ -161,23 +170,19 @@ export function useKLinePrefetchQueue(
         code: symbol,
         klineType: period,
         adjust: activeAdjust,
-        count: currentCount,
+        count: currentParams.count ?? 0,
+        start: currentParams.start,
+        end: currentParams.end,
+        limit: currentParams.limit,
         priority: 0,
         enqueuedAt: performance.now(),
       });
     }
 
-    // 2) 当前股的日线：次高优先级（常用切换目标）
-    //    跳过：当前周期就是日线的情况（已在上面处理）
+    // 2) 当前股的日线：次高优先级
     if (period !== 'K_DAY') {
-      // 使用 adaptiveCount 与 useKLineQuery 保持一致，确保缓存键匹配
-      const dayCount = adaptiveCount ?? getLoadConfig('K_DAY').initialCount;
-      const dayKey = buildKLineQueryKey({
-        code: symbol,
-        kline_type: 'K_DAY',
-        adjust: activeAdjust,
-        count: dayCount,
-      });
+      const { params: dayParams } = buildTaskParams(symbol, 'K_DAY', activeAdjust, adaptiveCount);
+      const dayKey = kLineQueryKey(dayParams);
       const dayCached = qc.getQueryData(dayKey);
       const dayFetching = qc.isFetching({ queryKey: dayKey });
       if (!dayCached && !dayFetching) {
@@ -186,24 +191,22 @@ export function useKLinePrefetchQueue(
           code: symbol,
           klineType: 'K_DAY',
           adjust: activeAdjust,
-          count: dayCount,
+          count: dayParams.count ?? 0,
+          start: dayParams.start,
+          end: dayParams.end,
+          limit: dayParams.limit,
           priority: 1,
           enqueuedAt: performance.now(),
         });
       }
     }
 
-    // 3) 其他常用周期（周/月等）：中优先级，切换时秒开
-    //    跳过：日线（已在上面处理）和当前周期（已在上面处理）
+    // 3) 其他常用周期（周/月等）
     for (const commonPeriod of COMMON_PERIODS) {
       if (commonPeriod === 'K_DAY' || commonPeriod === period) continue;
 
-      const commonKey = buildKLineQueryKey({
-        code: symbol,
-        kline_type: commonPeriod,
-        adjust: activeAdjust,
-        count: getLoadConfig(commonPeriod).initialCount,
-      });
+      const { params: commonParams } = buildTaskParams(symbol, commonPeriod, activeAdjust);
+      const commonKey = kLineQueryKey(commonParams);
       const commonCached = qc.getQueryData(commonKey);
       const commonFetching = qc.isFetching({ queryKey: commonKey });
       if (!commonCached && !commonFetching) {
@@ -212,7 +215,10 @@ export function useKLinePrefetchQueue(
           code: symbol,
           klineType: commonPeriod,
           adjust: activeAdjust,
-          count: getLoadConfig(commonPeriod).initialCount,
+          count: commonParams.count ?? 0,
+          start: commonParams.start,
+          end: commonParams.end,
+          limit: commonParams.limit,
           priority: 2,
           enqueuedAt: performance.now(),
         });
@@ -221,30 +227,25 @@ export function useKLinePrefetchQueue(
 
     if (tasks.length > 0) {
       workerRef.current?.postMessage({ type: 'enqueue', payload: tasks });
-      // 切股票时给一次进度提示
-      updateProgress(PROGRESS_ID, `${symbol} 加入预取队列…`, 0);
     }
-  }, [symbol, period, activeAdjust, adaptiveCount, updateProgress, qc]);
+  }, [symbol, period, activeAdjust, adaptiveCount, qc]);
 
-  // 暴露给外部使用的控制方法
   return useMemo(
     () => ({
       clearQueue: () => workerRef.current?.postMessage({ type: 'clear' }),
-      /** 手动为任意股票入队（已存在缓存或正在 fetch 则跳过） */
       enqueue: (code: string, klineType: KLinePeriod, count?: number) => {
-        const actualCount = count ?? getLoadConfig(klineType).initialCount;
-        const key = buildKLineQueryKey({
+        const actualRawCount = count ?? getLoadConfig(klineType).initialCount;
+        const params = buildKLineQueryParams({
           code,
           kline_type: klineType,
           adjust: activeAdjust,
-          count: actualCount,
+          count: actualRawCount || undefined,
         });
-        // 入队前检查：已有数据或正在 fetch 则跳过，避免重复请求
+        const key = kLineQueryKey(params);
         const cached = qc.getQueryData(key);
         const isFetching = qc.isFetching({ queryKey: key });
         if (cached || isFetching) return;
 
-        // 优先级：当前股+当前周期 0，当前股日线 1，其他 2
         let priority: 0 | 1 | 2 = 2;
         if (code === symbol && klineType === period) {
           priority = 0;
@@ -257,7 +258,10 @@ export function useKLinePrefetchQueue(
           code,
           klineType,
           adjust: activeAdjust,
-          count: actualCount,
+          count: params.count ?? 0,
+          start: params.start,
+          end: params.end,
+          limit: params.limit,
           priority,
           enqueuedAt: performance.now(),
         };
