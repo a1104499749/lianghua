@@ -100,9 +100,12 @@ async def get_snapshot_fallback(
     missing_codes = [c for c in code_list if c not in fetched_codes]
     for code in missing_codes:
         try:
-            df = repo.get_kline(code=code, kline_type="K_DAY", count=1)
+            df = repo.get_kline(code=code, kline_type="K_DAY", count=2)
             if not df.empty:
                 row = df.iloc[-1]
+                prev_close = float(row.get("close", 0))
+                if len(df) >= 2:
+                    prev_close = float(df.iloc[-2].get("close", prev_close))
                 rows.append({
                     "code": code,
                     "name": "",
@@ -110,7 +113,7 @@ async def get_snapshot_fallback(
                     "open": float(row.get("open", 0)),
                     "high": float(row.get("high", 0)),
                     "low": float(row.get("low", 0)),
-                    "prev_close": float(row.get("close", 0)),
+                    "prev_close": prev_close,
                     "update_time": str(row.get("time_key", "")),
                     "fallback": True,
                 })
