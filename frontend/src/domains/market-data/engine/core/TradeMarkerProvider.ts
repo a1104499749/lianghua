@@ -16,6 +16,7 @@ import type { SeriesMarker, Time } from 'lightweight-charts';
 import { toLwcTime } from '../../utils/toLwcTime';
 import type { TradeMarker } from '../types';
 import type { MarkerProvider } from './MarkerManager';
+import { useGlobalStore } from '@shared/store/useGlobalStore';
 
 /** 交易 marker 颜色（与 portfolio 领域一致） */
 const COLOR_BUY = '#22c55e';
@@ -69,6 +70,16 @@ export class TradeMarkerProvider implements MarkerProvider {
     return this.tradeMarkers.map(tradeMarkerToLwc);
   }
 
-  /** 点击 marker 回调（暂未实现，预留接口，Phase 2 实现跳转逻辑） */
-  onClick?(_time: Time, _providerId: string, _originalData: unknown): void;
+  /**
+   * 点击 marker 回调：切换到持仓领域 + 通过 URL hash 传递交易方向和时间上下文
+   *
+   * 设计依据：docs/K线Markers点击跳转与数据追溯.md §1.1
+   * - 领域切换通过 useGlobalStore.setCurrentDomain（状态驱动）
+   * - 交易方向 + 时间通过 URL hash 传递（目标页面可读取高亮）
+   */
+  onClick?(time: Time, _providerId: string, originalData: unknown): void {
+    const raw = originalData as { side: string; price: number; quantity: number; note?: string };
+    useGlobalStore.getState().setCurrentDomain('portfolio');
+    window.location.hash = `marker=time:${time};side:${raw.side}`;
+  }
 }

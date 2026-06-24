@@ -19,6 +19,7 @@
 import type { MarkerProvider } from '@domains/market-data';
 import { toLwcTime } from '@domains/market-data/utils/toLwcTime';
 import type { SeriesMarker, Time } from 'lightweight-charts';
+import { useGlobalStore } from '@shared/store/useGlobalStore';
 import type { FactorScorePoint } from '../types';
 
 /** 显示阈值：|score| >= 阈值才显示 marker */
@@ -87,6 +88,18 @@ export class FactorMarkerProvider implements MarkerProvider {
     return markers;
   }
 
-  /** 点击 marker 回调（暂未实现，预留接口，Phase 2 实现跳转逻辑） */
-  onClick?(_time: Time, _providerId: string, _originalData: unknown): void;
+  /**
+   * 点击 marker 回调：切换到因子研究领域 + 通过 URL hash 传递时间上下文
+   *
+   * 设计依据：docs/K线Markers点击跳转与数据追溯.md §1.1
+   * - 领域切换通过 useGlobalStore.setCurrentDomain（状态驱动，非 URL 路由）
+   * - 时间上下文通过 URL hash 传递（不影响路由，目标页面可读取高亮）
+   * - 不在 useGlobalStore 塞业务状态（合规）
+   */
+  onClick?(_time: Time, _providerId: string, originalData: unknown): void {
+    const raw = originalData as FactorScorePoint;
+    useGlobalStore.getState().setCurrentDomain('factor');
+    // URL hash 传递上下文：目标页面读取后高亮对应时间点
+    window.location.hash = `marker=time:${raw.time_key}`;
+  }
 }

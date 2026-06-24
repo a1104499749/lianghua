@@ -11,24 +11,31 @@
  * 自适应尺寸：h:auto, max:200px, overflow-y:auto
  */
 
+import { useGetSnapshotFallbackApiV1MarketDataSnapshotFallbackGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
 import { useGlobalStore } from '@shared/store/useGlobalStore';
 import { cn } from '@shared/utils/cn';
 import { Bell, ChevronDown, ChevronUp, Plus, TrendingDown, TrendingUp } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
 
-/**
- * 模拟市场摘要数据（待后端 quote.marketSummary 接入后替换）
- */
-const MARKET_SUMMARY = [
-  { name: '上证指数', value: 3245.78, change: 0.42 },
-  { name: '深证成指', value: 10256.34, change: 0.15 },
-  { name: '创业板指', value: 2089.45, change: 0.68 },
-  { name: '北向资金', value: 12.3, change: 1.2, unit: '亿' },
+/** 指数代码 → 显示名映射 */
+const INDEX_CODES: { code: string; name: string }[] = [
+  { code: 'SH.000001', name: '上证指数' },
+  { code: 'SZ.399001', name: '深证成指' },
+  { code: 'SZ.399006', name: '创业板指' },
 ];
+const INDEX_CODE_STR = INDEX_CODES.map((i) => i.code).join(',');
+
+/** 快照行数据 */
+interface SnapshotRow {
+  code?: string;
+  name?: string;
+  last_price?: number;
+  change_rate?: number;
+}
 
 /**
- * 模拟快讯数据（待后端 news.feed 接入后替换）
+ * 快讯数据（Mock，待后端 news.feed 接入后替换）
  */
 const NEWS_TICKER = [
   { time: '14:32', text: '央行：保持流动性合理充裕，加大金融对实体经济支持力度' },
@@ -44,6 +51,22 @@ export const MarketInsight: React.FC<MarketInsightProps> = ({ className }) => {
   const expanded = useGlobalStore((s) => s.marketInsightExpanded);
   const toggle = useGlobalStore((s) => s.toggleMarketInsight);
   const [showPreferences, setShowPreferences] = useState(false);
+
+  // 实时指数快照（futu 不可用时回退到 K 线缓存）
+  const snapshotQuery = useGetSnapshotFallbackApiV1MarketDataSnapshotFallbackGet(
+    { codes: INDEX_CODE_STR },
+    { query: { refetchInterval: 10000, retry: 1 } },
+  );
+  const rows = (snapshotQuery.data as { rows?: SnapshotRow[] } | undefined)?.rows ?? [];
+  // 按 INDEX_CODES 顺序对齐快照数据
+  const marketSummary = INDEX_CODES.map((idx) => {
+    const row = rows.find((r) => r.code === idx.code);
+    return {
+      name: idx.name,
+      value: row?.last_price ?? 0,
+      change: row?.change_rate ?? 0,
+    };
+  });
 
   return (
     <div
@@ -90,19 +113,17 @@ export const MarketInsight: React.FC<MarketInsightProps> = ({ className }) => {
         <>
           {/* 市场摘要 */}
           <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border px-3 py-1.5 font-mono text-xs">
-            {MARKET_SUMMARY.map((item) => {
+            {marketSummary.map((item) => {
               const isUp = item.change >= 0;
               return (
                 <div key={item.name} className="flex items-center gap-1.5">
                   <span className="text-text-secondary">{item.name}</span>
                   <span className="tabular-nums text-text-primary">
-                    {item.value.toFixed(2)}
-                    {item.unit ?? ''}
+                    {item.value > 0 ? item.value.toFixed(2) : '--'}
                   </span>
                   <span className={cn('flex items-center gap-0.5 tabular-nums', isUp ? 'color-up' : 'color-down')}>
                     {isUp ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                    {isUp ? '+' : ''}
-                    {item.change.toFixed(2)}%
+                    {item.value > 0 ? `${isUp ? '+' : ''}${item.change.toFixed(2)}%` : ''}
                   </span>
                 </div>
               );

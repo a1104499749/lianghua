@@ -13,9 +13,10 @@
 
 import { useGetAlertsApiV1DataHealthAlertsGet, useGetHealthSnapshotApiV1DataHealthHealthGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
 import { fetchActiveFactorTasks, useFactorCalcWs } from '@shared/hooks/useFactorCalcWs';
+import { DataHealthDashboard } from '@shared/components/data-health';
 import { type SystemProgressItem, useAppStore } from '@shared/store/useAppStore';
 import { cn } from '@shared/utils/cn';
-import { Activity, Bell, CheckCheck, CircleDot, HeartPulse, Loader2, TrendingUp, X } from 'lucide-react';
+import { Activity, Bell, CheckCheck, CircleDot, HeartPulse, Loader2, Maximize2, TrendingUp, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 /** 健康度快照类型 */
@@ -35,6 +36,7 @@ export function StatusBar() {
   const [now, setNow] = useState(() => new Date());
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelTab, setPanelTab] = useState<'progress' | 'notifications' | 'health'>('progress');
+  const [dashboardOpen, setDashboardOpen] = useState(false);
 
   // 启动 WebSocket 订阅
   useFactorCalcWs();
@@ -335,11 +337,21 @@ export function StatusBar() {
             )}
 
             {panelTab === 'health' && (
-              <HealthPanel snapshot={healthSnapshot} alerts={healthAlerts} />
+              <HealthPanel
+                snapshot={healthSnapshot}
+                alerts={healthAlerts}
+                onOpenDashboard={() => {
+                  setPanelOpen(false);
+                  setDashboardOpen(true);
+                }}
+              />
             )}
           </div>
         )}
       </div>
+
+      {/* 数据健康度综合仪表盘 */}
+      <DataHealthDashboard open={dashboardOpen} onOpenChange={setDashboardOpen} />
     </footer>
   );
 }
@@ -437,9 +449,11 @@ export default StatusBar;
 function HealthPanel({
   snapshot,
   alerts,
+  onOpenDashboard,
 }: {
   snapshot?: { health_score?: number; metrics?: Record<string, { value?: number; threshold?: number; healthy?: boolean }> };
   alerts?: { alerts?: Array<{ level?: string; message?: string; timestamp?: string }>; count?: number };
+  onOpenDashboard?: () => void;
 }) {
   const score = snapshot?.health_score;
   const metrics = snapshot?.metrics ?? {};
@@ -534,6 +548,18 @@ function HealthPanel({
           <div className="py-2 text-center text-[9px] text-text-tertiary">无告警</div>
         )}
       </div>
+
+      {/* 查看完整仪表盘 */}
+      {onOpenDashboard && (
+        <button
+          type="button"
+          onClick={onOpenDashboard}
+          className="flex w-full items-center justify-center gap-1 border-t border-border/40 px-3 py-2 text-[10px] text-quantum-blue-light transition-colors hover:bg-white/5"
+        >
+          <Maximize2 className="h-3 w-3" />
+          查看完整仪表盘
+        </button>
+      )}
     </div>
   );
 }

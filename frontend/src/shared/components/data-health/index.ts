@@ -5,3 +5,4 @@
  */
 
 export { DataLineageDialog, type DataLineageDialogProps } from './DataLineageDialog';
+export { DataHealthDashboard, type DataHealthDashboardProps } from './DataHealthDashboard';

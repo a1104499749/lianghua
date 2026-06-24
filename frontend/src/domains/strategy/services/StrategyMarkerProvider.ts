@@ -16,6 +16,7 @@
 import type { MarkerProvider } from '@domains/market-data';
 import { toLwcTime } from '@domains/market-data/utils/toLwcTime';
 import type { SeriesMarker, Time } from 'lightweight-charts';
+import { useGlobalStore } from '@shared/store/useGlobalStore';
 
 /** 买入 marker 颜色（绿色） */
 const COLOR_BUY = '#22c55e';
@@ -89,6 +90,16 @@ export class StrategyMarkerProvider implements MarkerProvider {
     return markers;
   }
 
-  /** 点击 marker 回调（暂未实现，预留接口，Phase 2 实现跳转逻辑） */
-  onClick?(_time: Time, _providerId: string, _originalData: unknown): void;
+  /**
+   * 点击 marker 回调：切换到策略领域 + 通过 URL hash 传递策略名和时间上下文
+   *
+   * 设计依据：docs/K线Markers点击跳转与数据追溯.md §1.1
+   * - 领域切换通过 useGlobalStore.setCurrentDomain（状态驱动）
+   * - 策略名 + 时间通过 URL hash 传递（目标页面可读取高亮）
+   */
+  onClick?(_time: Time, _providerId: string, originalData: unknown): void {
+    const raw = originalData as StrategySignalRaw;
+    useGlobalStore.getState().setCurrentDomain('strategy');
+    window.location.hash = `marker=time:${raw.date};name:${raw.strategyName}`;
+  }
 }

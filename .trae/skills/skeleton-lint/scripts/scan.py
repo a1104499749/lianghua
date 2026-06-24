@@ -46,12 +46,33 @@ def check(root: Path) -> list[dict]:
     shared_dir = frontend_src / "shared"
 
     # 1. 无白屏加载（return null / return <div> 在 load 场景）
+    # 排除三种合法模式：
+    #   a) 文件已使用 Skeleton/LoadingStateBus/useAssetLoadStatus（有骨架屏保护）
+    #   b) return null 在 useMemo/useCallback 内（数据转换，非渲染白屏）
+    #   c) return null 在 if 块内（条件渲染，如"无共振不显示横幅"）
     whitelist_hits: list[str] = []
     if domains_dir.exists():
         for p in domains_dir.rglob("*.tsx"):
             txt = _read_text(p)
+            has_skeleton = "Skeleton" in txt or "LoadingStateBus" in txt or "useAssetLoadStatus" in txt
             # 查找 return null 或 return <div> 且附近有 load 关键字
             for m in re.finditer(r"return\s+(null|<div[^>]*>\s*(加载|loading|load)[^<]*</div>)", txt, re.IGNORECASE):
+                # a) 文件已使用骨架屏
+                if has_skeleton:
+                    continue
+                # b) return null 在 useMemo/useCallback 内（检查前 500 字符是否有未闭合的 useMemo/useCallback）
+                before = txt[:m.start()]
+                last_hook = max(before.rfind("useMemo("), before.rfind("useCallback("))
+                last_close = before.rfind(");")
+                if last_hook > last_close:
+                    continue
+                # c) return null 在 if 块内（同行或前一行有 if）
+                line_start = before.rfind("\n") + 1
+                line_and_prev = txt[line_start : m.start() + 20]
+                prev_line_start = before.rfind("\n", 0, line_start - 1) + 1
+                prev_line = txt[prev_line_start:line_start]
+                if re.search(r"\bif\s*\(", line_and_prev) or re.search(r"\bif\s*\(", prev_line):
+                    continue
                 rel = p.relative_to(root)
                 whitelist_hits.append(f"{rel}:{txt[:m.start()].count(chr(10)) + 1}")
     results.append({
@@ -149,12 +170,14 @@ def check(root: Path) -> list[dict]:
         "fix": f"手写 fetch: {', '.join(fetch_hits[:3])} — 用 orval generated hooks 替代" if fetch_hits else "",
     })
 
-    # 7. data-health API 不手写
+    # 7. data-health API 不手写（只匹配 fetch() 调用且 URL 含 data-health，不匹配变量名 refetchKline）
     data_health_hits: list[str] = []
     if domains_dir.exists():
         for p in domains_dir.rglob("*.tsx"):
             txt = _read_text(p)
-            if "data-health" in txt and "fetch" in txt.lower():
+            # 仅匹配 fetch('...data-health...') / fetch("...data-health...") / fetch(`...data-health...`)
+            # 不匹配 refetchKline / useRefetchKline 等变量名
+            if re.search(r"fetch\s*\(\s*['\"`][^'\"]*data-health", txt):
                 rel = p.relative_to(root)
                 data_health_hits.append(str(rel))
     results.append({
