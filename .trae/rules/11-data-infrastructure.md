@@ -90,17 +90,17 @@ class FactorProvider:
         # 7. 记录血缘
 ```
 
-## 声明式因子定义规范（Phase 3a，借鉴 Qlib）
+## 声明式因子定义规范（借鉴 Qlib）
 
 借鉴 Qlib 表达式引擎思想，因子定义从硬编码转为声明式配置：
 
 ```python
-# ✅ 声明式定义（Phase 3a 目标）
+# ✅ 声明式定义
 @factor(name="rsi_14", category="技术指标", depends_on=["close"])
 def rsi_14(close: pd.Series, period: int = 14) -> pd.Series:
     ...
 
-# ❌ 硬编码（逐步迁移）
+# ❌ 硬编码（禁止）
 class FactorCalculator:
     def _compute_rsi_14(self, df: pd.DataFrame) -> pd.Series: ...
 ```
@@ -110,7 +110,7 @@ class FactorCalculator:
 - 因子逻辑保留在领域层（`domains/factor/`），声明式注册在数据基础设施层
 - 公共子表达式（如 EMA12）自动复用，借鉴 QuantFlow 编译器优化思想
 
-## 流批一体计算规范（Phase 3a，借鉴 QuantFlow）
+## 流批一体计算规范（借鉴 QuantFlow）
 
 借鉴 QuantFlow 流批一体思想，离线全量与实时增量复用同一套因子逻辑：
 

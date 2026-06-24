@@ -3742,3 +3742,62 @@ K线中枢v3更新 + Markers点击跳转设计文档
 2. 文档基于当前实际架构基线（Phase 0-3a 已完成，190 后端测试通过，arch-audit 14/14 PASS）
 3. 不带历史包袱，只描述当前架构和未来演进
 4. 前端架构信息通过 search subagent 收集，确保 9 个 Manager、19 个技术指标、6 个全局 store、9 个领域 store 等数据准确
+
+---
+
+### 第64条,2026-06-24-15:48:31: .trae 规则与技能优化：14 文件瘦身修复清理
+
+**用户原始需求**:
+1. 回忆历史对话和日记记录，以及修改的文件，检查 .trae 的规则和技能是否需要调整和优化
+2. 制定计划完成 trae 的规则和技能优化，让后续开发能统一标准、保障质量
+3. 规则的本质是约束——告诉 AI "必须做什么"、"禁止做什么"、"推荐怎么做"
+4. 参考官方文档 https://docs.trae.cn/ide_rules 和日志.txt 总结
+5. 在 docs/架构 已写好项目架构和功能需求文档
+6. 用户确认全部执行，并特别要求仔细研究 alwaysApply: true 的规则应该保留什么内容
+
+**AI修改的函数**:
+1. [修改: 00-project-overview.md] 删除数据基础设施层进度表状态列（Phase 1/2/3b 状态）、删除 V3 SmartWorkspace 视觉栈详细介绍章节（5 行）、删除文档路径列表章节（10+ 行），新增文档索引章节指向 docs/架构/README.md。从 142 行瘦身到 118 行，保留技术栈表/领域职责表/硬约束/严禁清单/速查命令
+2. [修改: 02-frontend.md] 删除 V3 SmartWorkspace 架构图章节（ASCII 图 + 核心数据流行），保留技术栈版本锁定/目录布局/命名规范等约束
+3. [修改: 11-data-infrastructure.md] 删除"声明式因子定义规范"和"流批一体计算规范"章节中的"Phase 3a"标注，将"逐步迁移"改为"禁止"，反映当前已实现状态
+4. [修改: 06-logging.md] 将 4 处对不存在的 log-analyzer skill 的引用改为 ci-trigger skill
+5. [修改: 08-performance.md] globs 添加 frontend/src/**/*.{ts,tsx}，因为规则包含前端性能章节
+6. [修改: 09-rule-evolution.md] 将"全部 10 个 rule"更新为"全部 14 个 rule"（2 处），反映实际规则数量
+7. [修改: openapi-sync/SKILL.md] 删除"当前项目实际状态"快照章节（已过时）
+8. [修改: consistency-check/SKILL.md] 删除"当前实际运行结果(2026-06-18)"注释块（已过时）
+9. [修改: ci-trigger/SKILL.md] 删除重复的"何时触发"章节（重复 2 次，保留 1 个）
+10. [修改: code-review/SKILL.md] 删除与"使用场景"重复的"何时触发"章节
+11. [修改: factor-validation/SKILL.md] 删除与"使用场景"重复的"何时触发"章节
+12. [修改: futuapi-copylint/SKILL.md] 删除"当前状态(2026-06-18)"快照章节（已过时）
+13. [修改: gitignore-check/SKILL.md] 删除"已知问题"快照章节（已过时）
+14. [新增: docs/架构/README.md] 创建架构与功能文档统一索引，包含四大核心文档索引、文档关系图、与 .trae 规则的关联、历史文档迁移说明
+
+**修改后的结果总结**:
+1. 完成了 .trae 规则与技能的全面优化，遵循"规则=约束、技能=程序、文档=描述、日记=记录"的本质区分
+2. alwaysApply: true 的 00-project-overview.md 精准瘦身：保留 AI 每次写代码都需要的基本上下文（技术栈/领域/约束），删除非约束内容（视觉栈详细介绍/Phase 进度表/文档路径列表），从 142 行降到 118 行
+3. 修复了 3 个规则文件的错误：06 引用不存在的 skill、08 globs 范围不匹配、09 规则数量写死过期
+4. 清理了 7 个技能文件的过时快照和重复章节，消除"信息漂移"问题
+5. 创建了 docs/架构/README.md 作为架构文档统一入口，取代历史散落的 docs/project-*.md
+6. 优化原则：规则只保留约束性内容（必须/禁止/推荐），描述性内容移到架构文档；技能只保留程序性内容（何时触发/如何执行），快照性内容删除
+7. 所有修改均为 Markdown 文档，不涉及代码，frontmatter 完整性已验证
+
+**修改了哪些文件**:
+1. i:\Project\lianghua\.trae\rules\00-project-overview.md
+2. i:\Project\lianghua\.trae\rules\02-frontend.md
+3. i:\Project\lianghua\.trae\rules\06-logging.md
+4. i:\Project\lianghua\.trae\rules\08-performance.md
+5. i:\Project\lianghua\.trae\rules\09-rule-evolution.md
+6. i:\Project\lianghua\.trae\rules\11-data-infrastructure.md
+7. i:\Project\lianghua\.trae\skills\openapi-sync\SKILL.md
+8. i:\Project\lianghua\.trae\skills\consistency-check\SKILL.md
+9. i:\Project\lianghua\.trae\skills\ci-trigger\SKILL.md
+10. i:\Project\lianghua\.trae\skills\code-review\SKILL.md
+11. i:\Project\lianghua\.trae\skills\factor-validation\SKILL.md
+12. i:\Project\lianghua\.trae\skills\futuapi-copylint\SKILL.md
+13. i:\Project\lianghua\.trae\skills\gitignore-check\SKILL.md
+14. i:\Project\lianghua\docs\架构\README.md（新增）
+
+**备注**:
+1. 本次优化基于官方文档 https://docs.trae.cn/ide_rules 的最佳实践：控制粒度、不冲突、相对路径、修改后开新对话
+2. alwaysApply: true 规则的保留标准：AI 每次写代码都需要的基本上下文（技术栈/领域/约束），删除非约束内容
+3. 优化后建议开新对话让规则重新加载生效
+4. 本次未修改的规则文件（01/03/04/05/07/10/12/13）和技能文件（arch-audit/conversation-diary/eval-harness/futu-realtime-push-test/skill-metrics）经检查基本合规，无需修改

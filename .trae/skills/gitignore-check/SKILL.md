@@ -102,13 +102,6 @@ python .trae/skills/gitignore-check/scripts/check.py --json
 # Exit code: 0=PASS, 1=FAIL(有 LEAK_RISK), 2=WARN
 ```
 
-## 已知问题（来自 docs/gitignore_review_report.md）
-- P0 路径错误: 已修复（backend/web/static/react/ → backend/presentation/static/react/）
-- P1 *.txt 过于激进: 需改为 /*.txt（只忽略根目录）
-- P2 缺少 frontend/dist/: 需新增
-- P3 缺少 .pdm-cache/.poetry/: 需新增
-- P4 缺少 macOS 规则: 需新增 .localized/._*
-
 ## 约束
 
 - **禁止** 自动修改 .gitignore（只报告问题）。

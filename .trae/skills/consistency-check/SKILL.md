@@ -67,12 +67,6 @@ D. WS channel align   [OK]
 STATUS: INCONSISTENT  (exit 1)
 ```
 
-> 当前实际运行结果(2026-06-18):
-> - **A 不一致**:KLineType 缺 `K_QUARTER` / `K_YEAR`(后端支持,前端未暴露给用户)
-> - **B 一致**:ApiErrorCode 35 个码值完全对齐
-> - **C 部分不一致**:signal 域 9 个 endpoint + 2 个模板字符串差异
-> - **D 一致**:WebSocket 通道 3/3 对齐
-
 ## 自动化
 
 ```bash

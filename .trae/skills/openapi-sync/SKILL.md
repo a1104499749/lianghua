@@ -53,13 +53,6 @@ BLOCK: 1  WARN: 1
 
 退出码：**0 = 无 BLOCK**，**1 = 有 BLOCK**。
 
-## 当前项目实际状态
-
-| repo | OpenAPI | generated/ | 状态 |
-|---|---|---|---|
-| lianghuaV2 | 后端还在 v1 验证 | 已手写 `klineApi.ts` 兼容 | 暂时忽略 D |
-| lianghua | `backend/presentation/api/v1/` 已就位 | generated/ 还没生成 | 必须先跑 `pnpm run orval` |
-
 ## 不做什么
 
 - ❌ 不自动跑 orval（怕误生成）

@@ -33,13 +33,6 @@ python .trae/skills/ci-trigger/scripts/run.py --json
 - 排查"远端红本地绿"问题
 - `@scene#18:"Skill 开发"` 主动调用
 
-## 何时触发
-
-- 改完代码准备 commit
-- PR 之前自查
-- 排查"远端红本地绿"问题
-- `@scene#18:"Skill 开发"` 主动调用
-
 ## 5 个本地命令（与 CI 1:1 对应）
 
 | # | CI job | 本地命令 | 用途 |

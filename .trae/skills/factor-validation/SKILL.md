@@ -31,12 +31,6 @@ python .trae/skills/factor-validation/scripts/validate.py --step 1
 python .trae/skills/factor-validation/scripts/validate.py --json
 ```
 
-## 何时触发
-- 用户说"验证因子" / "因子校准" / "validate factor"
-- 新增/修改因子算法后
-- TA-Lib 版本升级后
-- 因子相关测试失败时
-
 ## 验证流程（4 步）
 
 ### Step 1: 运行 TA-Lib 校准测试

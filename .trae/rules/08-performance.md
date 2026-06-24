@@ -3,6 +3,7 @@ alwaysApply: false
 globs:
   - "backend/domains/**/*.py"
   - "backend/applications/**/*.py"
+  - "frontend/src/**/*.{ts,tsx}"
 ---
 
 # 性能优化规范

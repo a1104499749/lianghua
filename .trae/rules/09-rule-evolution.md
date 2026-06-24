@@ -35,7 +35,7 @@ description: 当发生重大变更（技术栈升级 / 新依赖 / 上下文调�
 | T2 | 01-backend / 07-security |
 | T3 | 00-project-overview / 03-api-contract |
 | T4 | 01-backend / 02-frontend |
-| T5 | 全部 10 个 rule:00 / 01 / 02 / 03 / 04 / 05 / 06 / 07 / 08 / 09(00 也会因 docs 路径变化而更新) |
+| T5 | 全部 14 个 rule:00 / 01 / 02 / 03 / 04 / 05 / 06 / 07 / 08 / 09 / 10 / 11 / 12 / 13(00 也会因 docs 路径变化而更新) |
 | T6 | 00-project-overview / 03-api-contract |
 | T7 | 00-project-overview / 02-frontend |
 | T8 | 02-frontend / 03-api-contract |
@@ -52,5 +52,5 @@ find backend/ frontend/src/ -name "*.py" -o -name "*.ts" -o -name "*.tsx" | xarg
 
 ## 关联
 
-- 上游: 本 rule 监督全部 10 个 rule
+- 上游: 本 rule 监督全部 14 个 rule
 - 配套 skill: arch-audit（规则演化的代码侧检查）

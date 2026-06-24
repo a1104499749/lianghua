@@ -31,12 +31,6 @@ python .trae/skills/code-review/scripts/review.py --category A
 python .trae/skills/code-review/scripts/review.py --json
 ```
 
-## 何时触发
-- 用户说"代码审查" / "review" / "帮我看看这个 PR"
-- 完成一次重大重构后
-- PR 合并前的最后一道关卡
-- 配合 ci-trigger 使用（ci-trigger 跑自动化检查，本 skill 做逻辑审查）
-
 ## 审查清单（6 大类）
 
 ### A. 依赖注入合规性

@@ -44,15 +44,6 @@ alwaysApply: true
 
 六大引擎：DAG 调度 / 数据质量 / 缓存管理 / 血缘追踪 / 版本管理 / 可观测中心。
 
-| 引擎 | 职责 | 状态 |
-|---|---|---|
-| DAG 引擎 | 数据依赖图 + 优先级调度 + 失效传播 | ✅ Phase 1 |
-| 质量引擎 | 6 层校验（完整性/格式/逻辑/时序/异常值/分布） | ✅ Phase 1-2 |
-| 缓存管理器 | 三级缓存（L1 内存/L2 diskcache/L3 SQLite） | ✅ Phase 1 |
-| 血缘追踪器 | 上游依赖 + 计算引擎 + 质量评分 | ✅ Phase 2 |
-| 版本管理器 | SQLite 加列方案 + 版本递增/回滚 | ✅ Phase 2 |
-| 可观测中心 | 健康度指标 + 告警规则 | ⏳ Phase 3b |
-
 设计原则：借鉴 Qlib（表达式引擎/数据不可变）与 QuantFlow（流批一体/编译器优化），但不引入依赖，用 SQLite + Python 轻量化实现。详见 [11-data-infrastructure.md](./11-data-infrastructure.md)。
 
 ## 前端领域
@@ -69,15 +60,6 @@ alwaysApply: true
 | monitor | alert | UX 命名差异 |
 | report | report | 1:1 |
 | risk | risk | 1:1 |
-
-## V3 SmartWorkspace 视觉栈
-
-- 组件：shadcn/ui (Radix UI) + Tailwind CSS + 量子渐变/光晕/玻璃态
-- K线渲染：Lightweight Charts v5（`createChart` + `addSeries`）
-- 面板分栏：react-resizable-panels v4（`Group` / `Panel` / `Separator` / `orientation`）
-- URL 驱动 `currentDomain`（AppLayout 通过 `useLocation` 解析，无 Page 协调器）
-- 注册表：`featureContentRegistry.ts` + `smartContextRegistry.ts`（8 领域 lazy 加载）
-- 兼容策略：MUI 5 已完全废除，禁止再引入
 
 ## 全局硬约束（唯一声明处）
 
@@ -130,13 +112,7 @@ grep -rn "features/.*/" frontend/src/ --include="*.tsx" 2>/dev/null
 grep -rn "from data_infrastructure" backend/domains/ --include="*.py" 2>/dev/null
 grep -rn "import qlib\|import quantflow\|import dolphindb\|import polars" backend/ --include="*.py" 2>/dev/null
 ```
-## 文档
-- 项目总览：`docs/project-overview.md`
-- 项目架构：`docs/project-architecture.md`
-- 项目代码规范：`docs/project-code-style.md`
-- 项目数据库设计：`docs/project-database.md`
-- 项目前端设计：`docs/project-frontend.md`
-- 项目后端设计：`docs/project-backend.md`
-- 数据基础设施层总体设计方案：`docs/重构方案/数据基础设施层总体设计方案-v3.0.md`（v4.0）
-- 数据基础设施层执行与验收：`docs/重构方案/数据基础设施层执行与验收文档-v2.0.md`（v3.0）
-- 功能需求与架构演进路线图：`docs/重构方案/功能需求与架构演进路线图-v2.0.md`（v3.0）
+
+## 文档索引
+
+架构与功能文档统一入口：[`docs/架构/README.md`](../../docs/架构/README.md)（后端架构 / 前端架构 / 功能需求 / 未来还需开发的功能）。

@@ -59,7 +59,7 @@ else:
 
 ## 验证方式（机器可执行 · 2026-06-21 优化版）
 
-### 静态扫描（log-analyzer 自动执行）
+### 静态扫描（ci-trigger 自动执行）
 ```bash
 # 退出码 0 = 通过
 grep -rn "print(" backend/ --include="*.py" | grep -v "# noqa"   # 期望 0 行
@@ -72,7 +72,7 @@ grep -rn "logger.*host.*port" backend/ --include="*.py"           # 期望 0 行
 ```python
 # 因子计算必须有 factor_name / code / row_count
 # 订单必须有 order_id / code / side / quantity / price
-# （用 log-analyzer skill 扫描 traceback）
+# （用 ci-trigger skill 扫描 traceback）
 ```
 
 ### KPI 阈值
@@ -84,10 +84,10 @@ grep -rn "logger.*host.*port" backend/ --include="*.py"           # 期望 0 行
 
 ### 失败后果
 - 退出码 1 → 阻塞 CI
-- 触发 `log-analyzer` skill（v1.0）自动扫描
+- 触发 `ci-trigger` skill 自动扫描
 
 ### 对应 skill
-- 强制执行：[`log-analyzer`](../skills/log-analyzer/scripts/)（v1.0，2026-06-21）
+- 强制执行：[`ci-trigger`](../skills/ci-trigger/SKILL.md)
 
 ## 日志严禁清单
 

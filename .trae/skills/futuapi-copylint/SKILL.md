@@ -77,21 +77,6 @@ python .trae/skills/futuapi-copylint/scripts/check.py --strict
 - `1` = DRIFT(需人工评审)
 - `2` = 路径异常
 
-## 当前状态(2026-06-18)
-```
-A. 命名对齐      [DRIFT]
-   ✅ SAFE      0 个
-   ⚠️  DRIFT   10 个
-   ❌ BLOCK     5 个
-   🆕 NEW      68 个
-B. 签名差异     10 处
-C. 返回类型     后端→DataFrame: 12 个;opend 有注解: 0 个
-D. 依赖图       后端内部 import: 3 个;opend 内部 import: 55 个
-E. 覆盖率       66.7% (10/15)
-
-结论: 不能直接拷贝 opend-skills 到后端
-```
-
 ## 5 维差异根因
 
 | 维度 | 后端 | opend | 根因 |
