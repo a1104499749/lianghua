@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quant Terminal Pro - UI Kit</title>
+  <link rel="stylesheet" href="../../colors_and_type.css">
+  <link rel="stylesheet" href="../../components.css">
+  <style>
+    /* ============================================================
+       UI Kit Showcase Page Styles
+       ============================================================ */
+
+    /* ---- UIKit Layout Guards ---- */
+    .uikit-shell { width: 100%; max-width: 1184px; margin: 0 auto; overflow: hidden; min-height: 100vh; display: flex; flex-direction: column; }
+    .uikit-truncate { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; max-width: 100%; }
+    .uikit-nowrap { white-space: nowrap; flex-shrink: 0; overflow: hidden; }
+    .uikit-table-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+    .uikit-responsive-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 32px; }
+    .uikit-main { min-width: 0; flex: 1; }
+    .uikit-toolbar { min-width: 0; display: flex; align-items: center; gap: 8px; }
+    .uikit-action-cell { max-width: 160px; overflow: hidden; }
+    .uikit-action { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+
+    @media (max-width: 640px) {
+      .uikit-responsive-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ---- Reset ---- */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ---- Body & Background ---- */
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--background);
+      color: var(--foreground);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle grid pattern overlay */
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 102, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 102, 255, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Ambient glow orbs */
+    body::after {
+      content: '';
+      position: absolute;
+      top: -200px;
+      right: -200px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ---- Page Container ---- */
+    .uikit-page {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 64px 40px 96px;
+    }
+
+    /* ---- Hero Header ---- */
+    .uikit-hero {
+      text-align: center;
+      margin-bottom: 72px;
+    }
+
+    .uikit-hero-title {
+      font-family: var(--font-display);
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: var(--gradient-quantum);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .uikit-hero-subtitle {
+      font-size: 16px;
+      color: var(--muted-foreground);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+
+    /* ---- Component Grid ---- */
+    .uikit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px;
+    }
+
+    @media (max-width: 900px) {
+      .uikit-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ---- Section Panel ---- */
+    .uikit-section {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 36px 32px;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .uikit-section:hover {
+      box-shadow: var(--shadow-hover);
+      border-color: rgba(0, 102, 255, 0.25);
+    }
+
+    /* ---- Section Header ---- */
+    .uikit-section-header {
+      margin-bottom: 28px;
+    }
+
+    .uikit-section-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+
+    .uikit-section-subtitle {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      font-family: var(--font-mono);
+      letter-spacing: 0.02em;
+    }
+
+    /* ---- Variant Sub-label ---- */
+    .uikit-sublabel {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+      margin-top: 24px;
+    }
+
+    .uikit-sublabel:first-of-type {
+      margin-top: 0;
+    }
+
+    /* ---- Showcase Button Overrides (scoped) ---- */
+    .uikit-section .btn-row {
+      gap: 12px;
+    }
+
+    .uikit-section .size-group {
+      margin-bottom: 8px;
+    }
+
+    /* ---- Showcase Card Overrides ---- */
+    .uikit-section .card-grid {
+      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    /* ---- Showcase Input Overrides ---- */
+    .uikit-section .showcase-grid {
+      gap: 20px;
+    }
+
+    .uikit-section .showcase-item .input-wrapper {
+      max-width: 100%;
+    }
+
+    /* ---- Showcase Glass Panel Overrides ---- */
+    .uikit-section .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .uikit-section .showcase-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .uikit-section .glass-panel {
+      padding: 20px;
+      margin-bottom: 0;
+      max-width: 100%;
+    }
+
+    .uikit-section .glass-panel .panel-title {
+      font-size: 14px;
+    }
+
+    .uikit-section .glass-panel .panel-row .label {
+      font-size: 11px;
+    }
+
+    .uikit-section .glass-panel .panel-row .value {
+      font-size: 12px;
+    }
+
+    /* ---- Showcase Tabs ---- */
+    .uikit-section .tabs-list {
+      width: 100%;
+    }
+
+    .uikit-section .tabs-trigger {
+      flex: 1;
+    }
+
+    /* ---- Showcase Badge ---- */
+    .uikit-section .variant-row {
+      gap: 10px;
+    }
+
+    /* ---- Footer ---- */
+    .uikit-footer {
+      text-align: center;
+      margin-top: 72px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .uikit-footer-text {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+    }
+
+    /* ---- Ambient bottom-left glow ---- */
+    .ambient-glow-bottom {
+      position: absolute;
+      bottom: -300px;
+      left: -200px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(107, 0, 255, 0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body data-layout-guard="uikit-v1" class="uikit-shell">
+
+  <!-- Ambient glow decoration -->
+  <div class="ambient-glow-bottom"></div>
+
+  <div class="uikit-page">
+
+    <!-- ===== Hero Header ===== -->
+    <header class="uikit-hero">
+      <h1 class="uikit-hero-title">Quant Terminal Pro</h1>
+      <p class="uikit-hero-subtitle">设计系统组件库</p>
+    </header>
+
+    <!-- ===== Component Grid ===== -->
+    <div class="uikit-grid">
+
+      <!-- ──────────────────────────────────────────────
+           1. Button
+           ────────────────────────────────────────────── -->
+      <section class="uikit-section">
+        <div class="uikit-section-header">
+          <h2 class="uikit-section-title">按钮 Button</h2>
+          <p class="uikit-section-subtitle">7 variants &middot; 4 sizes</p>
+        </div>
+
+        <!-- Variants -->
+        <p class="uikit-sublabel">Variants</p>
+        <div class="btn-row">
+          <button class="btn btn-default-size btn-default">Default</button>
+          <button class="btn btn-default-size btn-secondary">Secondary</button>
+          <button class="btn btn-default-size btn-outline">Outline</button>
+          <button class="btn btn-default-size btn-ghost">Ghost</button>
+          <button class="btn btn-default-size btn-destructive">Destructive</button>
+          <button class="btn btn-default-size btn-quantum">Quantum</button>
+          <button class="btn btn-link">Link</button>
+        </div>
+
+        <!-- Sizes -->
+        <p class="uikit-sublabel">Sizes</p>
+        <div class="btn-row" style="align-items: flex-end;">
+          <div class="size-group">
+            <button class="btn btn-sm btn-default">Small</button>
+            <span class="size-label">sm</span>
+          </div>
+          <div class="size-group">
+            <button class="btn btn-default-size btn-default">Default</button>
+            <span class="size-label">default</span>
+          </div>
+          <div class="size-group">
+            <button class="btn btn-lg btn-default">Large</button>
+            <span class="size-label">lg</span>
+          </div>
+          <div class="size-group">
+            <button class="btn btn-icon btn-outline">
+              <svg class="icon-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <span class="size-label">icon</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ──────────────────────────────────────────────
+           2. Card
+           ────────────────────────────────────────────── -->
+      <section class="uikit-section">
+        <div class="uikit-section-header">
+          <h2 class="uikit-section-title">卡片 Card</h2>
+          <p class="uikit-section-subtitle">default &middot; glow-blue</p>
+        </div>
+
+        <div class="card-grid">
+          <!-- Default Card -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">PORTFOLIO</h3>
+              <p class="card-description">投资组合概览</p>
+            </div>
+            <div class="card-content">
+              <div class="data-table">
+                <div class="row">
+                  <span class="label">总市值</span>
+                  <span class="value">¥ 1,284,530.00</span>
+                </div>
+                <div class="row">
+                  <span class="label">今日盈亏</span>
+                  <span class="value up">+12,340.50</span>
+                </div>
+                <div class="row">
+                  <span class="label">持仓数量</span>
+                  <span class="value">8</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Glow-Blue Card -->
+          <div class="card glow-blue">
+            <div class="card-header">
+              <h3 class="card-title">SIGNAL</h3>
+              <p class="card-description">实时信号监控</p>
+            </div>
+            <div class="card-content">
+              <div class="ticker">
+                <span class="price">328.45</span>
+                <span class="change up">+2.34%</span>
+              </div>
+              <div class="mini-bars">
+                <div class="bar" style="height:40%"></div>
+                <div class="bar" style="height:65%"></div>
+                <div class="bar" style="height:45%"></div>
+                <div class="bar" style="height:80%"></div>
+                <div class="bar" style="height:55%"></div>
+                <div class="bar" style="height:90%"></div>
+                <div class="bar" style="height:70%"></div>
+                <div class="bar" style="height:60%"></div>
+                <div class="bar" style="height:85%"></div>
+                <div class="bar" style="height:50%"></div>
+                <div class="bar" style="height:75%"></div>
+                <div class="bar" style="height:95%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ──────────────────────────────────────────────
+           3. Input
+           ────────────────────────────────────────────── -->
+      <section class="uikit-section">
+        <div class="uikit-section-header">
+          <h2 class="uikit-section-title">输入框 Input</h2>
+          <p class="uikit-section-subtitle">default &middot; focused</p>
+        </div>
+
+        <div class="showcase-grid">
+          <div class="showcase-item">
+            <span class="label">Default</span>
+            <div class="input-wrapper">
+              <input type="text" class="qt-input" placeholder="SH.600519 — 输入股票代码">
+            </div>
+          </div>
+          <div class="showcase-item">
+            <span class="label">Focused (模拟)</span>
+            <div class="input-wrapper">
+              <input type="text" class="qt-input" value="SH.600519" style="border-color: var(--quantum-blue); box-shadow: 0 0 10px rgba(0, 102, 255, 0.3);">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ──────────────────────────────────────────────
+           4. Glass Panel
+           ────────────────────────────────────────────── -->
+      <section class="uikit-section">
+        <div class="uikit-section-header">
+          <h2 class="uikit-section-title">玻璃面板 Glass Panel</h2>
+          <p class="uikit-section-subtitle">subtle &middot; strong &middot; glow-blue</p>
+        </div>
+
+        <div class="showcase-grid">
+          <!-- Subtle + Glow Blue -->
+          <div class="glass-panel glass-panel--subtle glass-panel--glow-blue">
+            <span class="variant-tag">subtle / glow-blue</span>
+            <div class="panel-title">
+              <span class="dot dot--blue"></span>
+              系统状态
+            </div>
+            <div class="panel-row">
+              <span class="label">CPU 使用率</span>
+              <span class="value">23.4%</span>
+            </div>
+            <div class="panel-row">
+              <span class="label">内存占用</span>
+              <span class="value">1.2 GB</span>
+            </div>
+            <div class="panel-row">
+              <span class="label">延迟</span>
+              <span class="value up">12 ms</span>
+            </div>
+          </div>
+
+          <!-- Strong + Glow Blue -->
+          <div class="glass-panel glass-panel--strong glass-panel--glow-blue">
+            <span class="variant-tag">strong / glow-blue</span>
+            <div class="panel-title">
+              <span class="dot dot--blue"></span>
+              市场数据
+            </div>
+            <div class="panel-row">
+              <span class="label">上证指数</span>
+              <span class="value up">3,284.52</span>
+            </div>
+            <div class="panel-row">
+              <span class="label">深证成指</span>
+              <span class="value down">10,812.30</span>
+            </div>
+            <div class="panel-row">
+              <span class="label">成交量</span>
+              <span class="value">4,521 亿</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ──────────────────────────────────────────────
+           5. Tabs
+           ────────────────────────────────────────────── -->
+      <section class="uikit-section">
+        <div class="uikit-section-header">
+          <h2 class="uikit-section-title">选项卡 Tabs</h2>
+          <p class="uikit-section-subtitle">5 tabs &middot; first active</p>
+        </div>
+
+        <div class="tabs-list">
+          <button class="tabs-trigger active">行情</button>
+          <button class="tabs-trigger">策略</button>
+          <button class="tabs-trigger">回测</button>
+          <button class="tabs-trigger">持仓</button>
+          <button class="tabs-trigger">风控</button>
+        </div>
+
+        <!-- Tab content preview -->
+        <div class="tabs-content" style="margin-top: 20px;">
+          <div class="data-table">
+            <div class="row">
+              <span class="label">策略名称</span>
+              <span class="value">双均线交叉</span>
+            </div>
+            <div class="row">
+              <span class="label">夏普比率</span>
+              <span class="value up">1.87</span>
+            </div>
+            <div class="row">
+              <span class="label">最大回撤</span>
+              <span class="value down">-8.32%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ──────────────────────────────────────────────
+           6. Badge
+           ────────────────────────────────────────────── -->
+      <section class="uikit-section">
+        <div class="uikit-section-header">
+          <h2 class="uikit-section-title">徽章 Badge</h2>
+          <p class="uikit-section-subtitle">6 variants</p>
+        </div>
+
+        <p class="uikit-sublabel">All Variants</p>
+        <div class="variant-row">
+          <span class="badge badge--default">Default</span>
+          <span class="badge badge--secondary">Secondary</span>
+          <span class="badge badge--destructive">Destructive</span>
+          <span class="badge badge--outline">Outline</span>
+          <span class="badge badge--success">Success</span>
+          <span class="badge badge--warning">Warning</span>
+        </div>
+
+        <p class="uikit-sublabel">Usage Examples</p>
+        <div class="usage-list">
+          <div class="usage-item">
+            <span class="badge badge--success">运行中</span>
+            <span class="usage-label">策略状态</span>
+          </div>
+          <div class="usage-item">
+            <span class="badge badge--destructive">止损触发</span>
+            <span class="usage-label">风控警报</span>
+          </div>
+          <div class="usage-item">
+            <span class="badge badge--warning">待确认</span>
+            <span class="usage-label">信号状态</span>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /uikit-grid -->
+
+    <!-- ===== Footer ===== -->
+    <footer class="uikit-footer">
+      <p class="uikit-footer-text">Quant Terminal Pro &middot; Design System v1.0 &middot; UI Kit Dashboard</p>
+    </footer>
+
+  </div><!-- /uikit-page -->
+
+</body>
+</html>

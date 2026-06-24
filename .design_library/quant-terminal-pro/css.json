@@ -1,0 +1,469 @@
+{
+  "color": {
+    "deep-space": {
+      "color-deep-space": {
+        "hex": "#0a0e27",
+        "opacity": "1",
+        "isPrimary": true
+      },
+      "color-deep-space-2": {
+        "hex": "#1a1f3a",
+        "opacity": "1"
+      }
+    },
+    "bg-base": {
+      "color-bg-base": {
+        "hex": "#0c1030",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "bg-surface": {
+      "color-bg-surface": {
+        "hex": "#1e2340",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "bg-popover": {
+      "color-bg-popover": {
+        "hex": "#1e2340",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "bg-muted": {
+      "color-bg-muted": {
+        "hex": "#222840",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "bg-secondary": {
+      "color-bg-secondary": {
+        "hex": "#2a2f4a",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "text-primary": {
+      "color-text-primary": {
+        "hex": "#e8eaff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "text-secondary": {
+      "color-text-secondary": {
+        "hex": "#8b92b0",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "text-on-primary": {
+      "color-text-on-primary": {
+        "hex": "#ffffff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "text-on-accent": {
+      "color-text-on-accent": {
+        "hex": "#ffffff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "text-on-destructive": {
+      "color-text-on-destructive": {
+        "hex": "#ffffff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "text-on-success": {
+      "color-text-on-success": {
+        "hex": "#ffffff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "text-on-surface": {
+      "color-text-on-surface": {
+        "hex": "#e8eaff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "text-on-popover": {
+      "color-text-on-popover": {
+        "hex": "#e8eaff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "text-on-secondary": {
+      "color-text-on-secondary": {
+        "hex": "#e8eaff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "accent-primary": {
+      "color-accent-primary": {
+        "hex": "#0066ff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "accent-secondary": {
+      "color-accent-secondary": {
+        "hex": "#6b00ff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "accent-ring": {
+      "color-accent-ring": {
+        "hex": "#0066ff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "border-default": {
+      "color-border-default": {
+        "hex": "#2a2f4a",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "border-input": {
+      "color-border-input": {
+        "hex": "#2a2f4a",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "status-error": {
+      "color-status-error": {
+        "hex": "#ff3333",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "status-success": {
+      "color-status-success": {
+        "hex": "#00c853",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "quant-blue": {
+      "color-quant-blue": {
+        "hex": "#0066ff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "quant-blue-light": {
+      "color-quant-blue-light": {
+        "hex": "#00d4ff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "quant-cyan": {
+      "color-quant-cyan": {
+        "hex": "#00d4ff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "quant-purple": {
+      "color-quant-purple": {
+        "hex": "#6b00ff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "quant-purple-light": {
+      "color-quant-purple-light": {
+        "hex": "#d400ff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "quant-pink": {
+      "color-quant-pink": {
+        "hex": "#d400ff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "quant-orange": {
+      "color-quant-orange": {
+        "hex": "#ff8c00",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "quant-green": {
+      "color-quant-green": {
+        "hex": "#00c853",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "quant-growth": {
+      "color-quant-growth": {
+        "hex": "#00c853",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "quant-loss": {
+      "color-quant-loss": {
+        "hex": "#ff5252",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "deep-surface": {
+      "color-deep-surface": {
+        "hex": "#1e2340",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "deep-border": {
+      "color-deep-border": {
+        "hex": "#2a2f4a",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "market-up": {
+      "color-market-up": {
+        "hex": "#f85149",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "market-down": {
+      "color-market-down": {
+        "hex": "#3fb950",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "text-hierarchy-primary": {
+      "color-text-hierarchy-primary": {
+        "hex": "#e8eaff",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "text-hierarchy-secondary": {
+      "color-text-hierarchy-secondary": {
+        "hex": "#8b92b0",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    },
+    "text-hierarchy-tertiary": {
+      "color-text-hierarchy-tertiary": {
+        "hex": "#6b7299",
+        "opacity": "1",
+        "isPrimary": true
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "font-sans": "\"Inter Variable\", Inter, system-ui, sans-serif",
+      "font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "font-display": "Orbitron, monospace"
+    },
+    "size": {
+      "type-sans": "\"Inter Variable\", Inter, system-ui, sans-serif"
+    },
+    "weight": {},
+    "lineHeight": {}
+  },
+  "shadow": {
+    "shadow-glow-blue": {
+      "layers": [
+        {
+          "xOffset": "0px",
+          "yOffset": "0px",
+          "blur": "20px",
+          "spread": "0px",
+          "color": {
+            "hex": "#0066ff",
+            "opacity": "0.3"
+          }
+        },
+        {
+          "xOffset": "0px",
+          "yOffset": "0px",
+          "blur": "40px",
+          "spread": "0px",
+          "color": {
+            "hex": "#0066ff",
+            "opacity": "0.1"
+          }
+        }
+      ]
+    },
+    "shadow-glow-purple": {
+      "layers": [
+        {
+          "xOffset": "0px",
+          "yOffset": "0px",
+          "blur": "20px",
+          "spread": "0px",
+          "color": {
+            "hex": "#6b00ff",
+            "opacity": "0.3"
+          }
+        },
+        {
+          "xOffset": "0px",
+          "yOffset": "0px",
+          "blur": "40px",
+          "spread": "0px",
+          "color": {
+            "hex": "#6b00ff",
+            "opacity": "0.1"
+          }
+        }
+      ]
+    },
+    "shadow-glow-green": {
+      "layers": [
+        {
+          "xOffset": "0px",
+          "yOffset": "0px",
+          "blur": "20px",
+          "spread": "0px",
+          "color": {
+            "hex": "#00c853",
+            "opacity": "0.3"
+          }
+        },
+        {
+          "xOffset": "0px",
+          "yOffset": "0px",
+          "blur": "40px",
+          "spread": "0px",
+          "color": {
+            "hex": "#00c853",
+            "opacity": "0.1"
+          }
+        }
+      ]
+    },
+    "shadow-glow-red": {
+      "layers": [
+        {
+          "xOffset": "0px",
+          "yOffset": "0px",
+          "blur": "20px",
+          "spread": "0px",
+          "color": {
+            "hex": "#ff5252",
+            "opacity": "0.3"
+          }
+        },
+        {
+          "xOffset": "0px",
+          "yOffset": "0px",
+          "blur": "40px",
+          "spread": "0px",
+          "color": {
+            "hex": "#ff5252",
+            "opacity": "0.1"
+          }
+        }
+      ]
+    },
+    "shadow-card": {
+      "xOffset": "0px",
+      "yOffset": "4px",
+      "blur": "24px",
+      "spread": "0px",
+      "color": {
+        "hex": "#0066ff",
+        "opacity": "0.08"
+      }
+    },
+    "shadow-hover": {
+      "layers": [
+        {
+          "xOffset": "0px",
+          "yOffset": "8px",
+          "blur": "32px",
+          "spread": "0px",
+          "color": {
+            "hex": "#0066ff",
+            "opacity": "0.15"
+          }
+        },
+        {
+          "xOffset": "0px",
+          "yOffset": "0px",
+          "blur": "20px",
+          "spread": "0px",
+          "color": {
+            "hex": "#0066ff",
+            "opacity": "0.1"
+          }
+        }
+      ]
+    },
+    "shadow-modal": {
+      "layers": [
+        {
+          "xOffset": "0px",
+          "yOffset": "16px",
+          "blur": "48px",
+          "spread": "0px",
+          "color": {
+            "hex": "#0066ff",
+            "opacity": "0.2"
+          }
+        },
+        {
+          "xOffset": "0px",
+          "yOffset": "0px",
+          "blur": "40px",
+          "spread": "0px",
+          "color": {
+            "hex": "#0066ff",
+            "opacity": "0.15"
+          }
+        }
+      ]
+    }
+  },
+  "radius": {
+    "radius": "8px",
+    "radius-sm": "4px",
+    "radius-md": "8px",
+    "radius-lg": "12px",
+    "radius-xl": "16px",
+    "radius-default": "8px",
+    "radius-small": "4px",
+    "radius-medium": "8px",
+    "radius-large": "12px",
+    "radius-extra-large": "16px"
+  },
+  "spacing": {
+    "spacing-topbar": "56px",
+    "spacing-statusbar": "32px",
+    "spacing-sidebar": "64px",
+    "spacing-sidebar-expanded": "240px",
+    "spacing-rightpanel": "320px"
+  },
+  "size": {}
+}

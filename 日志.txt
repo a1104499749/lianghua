@@ -2,8 +2,8 @@ client:789 [vite] connecting...
 client:912 [vite] connected.
 react-dom.development.js:29895 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
 clickLogger.ts:176 [clickLogger] 已启用 — 所有 button/link 点击都会打印到 console
-clickLogger.ts:134 [17:33:49.380] [CLICK] kline-context-change symbol=SZ.002050 period=K_DAY adjust=QFQ status=ok
-clickLogger.ts:134 [17:33:49.384] [CLICK] kline-context-change symbol=SZ.002050 period=K_DAY adjust=QFQ status=ok
+clickLogger.ts:134 [22:47:29.139] [CLICK] kline-context-change symbol=SZ.300750 period=K_DAY adjust=QFQ status=ok
+clickLogger.ts:134 [22:47:29.144] [CLICK] kline-context-change symbol=SZ.300750 period=K_DAY adjust=QFQ status=ok
 wsService.ts:75 WebSocket connection to 'ws://localhost:3000/ws' failed: 
 connect @ wsService.ts:75
 wsService.ts:166 [WS] error event (likely transient): Event
@@ -15,105 +15,238 @@ wsService.ts:166 [WS] error event (likely transient): Event
 handleError @ wsService.ts:166
 127.0.0.1:5023/api/v1/portfolio/positions:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
 127.0.0.1:5023/api/v1/market-data/snapshot?codes=SZ.000725,SZ.300750:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-127.0.0.1:5023/api/v1/signal/score/SZ.002050?period=K_1M:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-127.0.0.1:5023/api/v1/signal/score/SZ.002050?period=K_5M:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/signal/score/SZ.300750?period=K_1M:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/signal/score/SZ.300750?period=K_5M:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
 127.0.0.1:5023/api/v1/market-data/realtime/subscribe:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-127.0.0.1:5023/api/v1/signal/score/SZ.002050?period=K_30M:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/signal/score/SZ.300750?period=K_30M:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
 wsService.ts:75 WebSocket connection to 'ws://localhost:3000/ws' failed: 
 connect @ wsService.ts:75
 wsService.ts:166 [WS] error event (likely transient): Event
 handleError @ wsService.ts:166
-127.0.0.1:5023/api/v1/signal/score/SZ.002050?period=K_DAY:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-127.0.0.1:5023/api/v1/market-data/kline/fetch-tasks/SZ.002050:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/signal/score/SZ.300750?period=K_DAY:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/market-data/kline/fetch-tasks/SZ.300750:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/market-data/kline/SZ.300750/markers?sources=factor,strategy,portfolio,risk,backtest,monitor&time_range=1Y:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
 127.0.0.1:5023/api/v1/market-data/realtime/unsubscribe:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-127.0.0.1:5023/api/v1/market-data/kline/SZ.002050/markers?sources=factor,strategy,portfolio,risk,backtest,monitor&time_range=1Y:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
 127.0.0.1:5023/api/v1/market-data/snapshot-fallback?codes=SH.000001,SZ.399001,SZ.399006:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-127.0.0.1:5023/api/v1/market-data/kline?code=SZ.002050&kline_type=K_DAY&adjust=QFQ&count=200&limit=1000:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-clickLogger.ts:171 [17:33:54.014] [CLICK] group text=京东方ASZ.000725-- tag=button
-clickLogger.ts:134 [17:33:54.024] [CLICK] kline-context-change symbol=SZ.000725 period=K_DAY adjust=QFQ status=ok
-wsService.ts:75 WebSocket connection to 'ws://localhost:3000/ws' failed: 
-connect @ wsService.ts:75
-wsService.ts:166 [WS] error event (likely transient): Event
-handleError @ wsService.ts:166
-api/v1/factor/calc-async:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)
-clickLogger.ts:171 [17:33:54.806] [CLICK] group text=宁德时代SZ.300750-- tag=button
-clickLogger.ts:134 [17:33:54.815] [CLICK] kline-context-change symbol=SZ.300750 period=K_DAY adjust=QFQ status=ok
-wsService.ts:75 WebSocket connection to 'ws://localhost:3000/ws' failed: 
-connect @ wsService.ts:75
-wsService.ts:166 [WS] error event (likely transient): Event
-handleError @ wsService.ts:166
-api/v1/factor/calc-async:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)
-127.0.0.1:5023/api/v1/market-data/kline/fetch-tasks/SZ.002050:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/market-data/kline?code=SZ.300750&kline_type=K_DAY&adjust=QFQ&count=200&limit=1000:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
 127.0.0.1:5023/api/v1/data-health/health:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
 127.0.0.1:5023/api/v1/data-health/alerts?limit=10:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+KLineChartContainer.tsx:263 [KLineChartContainer] realtime subscribe failed: ApiError: Network Error
+    at apiClient.ts:87:17
+    at async Axios.request (Axios.js:41:14)
+    at async ApiClient.post (apiClient.ts:111:18)
+    at async dispatch (customInstance.ts:39:15)
+(匿名) @ KLineChartContainer.tsx:263
 127.0.0.1:5023/api/v1/market-data/realtime/subscribe:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-clickLogger.ts:171 [17:33:56.424] [CLICK] group text=京东方ASZ.000725-- tag=button
-clickLogger.ts:134 [17:33:56.433] [CLICK] kline-context-change symbol=SZ.000725 period=K_DAY adjust=QFQ status=ok
+127.0.0.1:5023/api/v1/market-data/snapshot-fallback?codes=SZ.300750:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/market-data/realtime/orderbook/SZ.300750:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.300750 K_WEEK failed: Network Error
+(匿名) @ useKLinePrefetchQueue.ts:107
 wsService.ts:75 WebSocket connection to 'ws://localhost:3000/ws' failed: 
 connect @ wsService.ts:75
 wsService.ts:166 [WS] error event (likely transient): Event
 handleError @ wsService.ts:166
-api/v1/factor/calc-async:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)
-useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.002050 K_WEEK failed: Network Error
-(匿名) @ useKLinePrefetchQueue.ts:107
-127.0.0.1:5023/api/v1/portfolio/positions:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-127.0.0.1:5023/api/v1/market-data/snapshot?codes=SZ.000725,SZ.300750:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-127.0.0.1:5023/api/v1/signal/score/SZ.002050?period=K_1M:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-127.0.0.1:5023/api/v1/signal/score/SZ.002050?period=K_5M:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-127.0.0.1:5023/api/v1/signal/score/SZ.002050?period=K_30M:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-127.0.0.1:5023/api/v1/signal/score/SZ.000725?period=K_1M:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-127.0.0.1:5023/api/v1/signal/score/SZ.000725?period=K_5M:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-127.0.0.1:5023/api/v1/signal/score/SZ.000725?period=K_30M:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-127.0.0.1:5023/api/v1/signal/score/SZ.000725?period=K_DAY:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
-127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&adjust=QFQ&count=200&limit=1000:1  Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH
-127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&count=200&limit=1000:1  Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH
-useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.000725 K_DAY failed: Network Error
-(匿名) @ useKLinePrefetchQueue.ts:107
-useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.002050 K_DAY failed: Network Error
-(匿名) @ useKLinePrefetchQueue.ts:107
-useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.002050 K_WEEK failed: Network Error
-(匿名) @ useKLinePrefetchQueue.ts:107
-useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.002050 K_MON failed: Network Error
-(匿名) @ useKLinePrefetchQueue.ts:107
+127.0.0.1:5023/api/v1/market-data/kline?code=SZ.300750&kline_type=K_DAY&count=200&limit=1000:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/market-data/kline/fetch-tasks/SZ.300750:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
 useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.300750 K_DAY failed: Network Error
 (匿名) @ useKLinePrefetchQueue.ts:107
 useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.300750 K_WEEK failed: Network Error
 (匿名) @ useKLinePrefetchQueue.ts:107
 useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.300750 K_MON failed: Network Error
 (匿名) @ useKLinePrefetchQueue.ts:107
+127.0.0.1:5023/api/v1/portfolio/positions:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/market-data/snapshot?codes=SZ.000725,SZ.300750:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/market-data/snapshot-fallback?codes=SH.000001,SZ.399001,SZ.399006:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/market-data/kline/SZ.300750/markers?sources=factor,strategy,portfolio,risk,backtest,monitor&time_range=1Y:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/signal/score/SZ.300750?period=K_1M:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/signal/score/SZ.300750?period=K_5M:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/signal/score/SZ.300750?period=K_30M:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/signal/score/SZ.300750?period=K_DAY:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/market-data/kline?code=SZ.300750&kline_type=K_DAY&adjust=QFQ&count=200&limit=1000:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/market-data/snapshot-fallback?codes=SZ.300750:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/market-data/realtime/orderbook/SZ.300750:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+127.0.0.1:5023/api/v1/market-data/kline?code=SZ.300750&kline_type=K_DAY&count=200&limit=1000:1  Failed to load resource: net::ERR_CONNECTION_REFUSED
+useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.300750 K_DAY failed: Network Error
+(匿名) @ useKLinePrefetchQueue.ts:107
+postMessage
+post @ klineFetchQueue.worker.ts:39
+processQueue @ klineFetchQueue.worker.ts:114
+useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.300750 K_WEEK failed: Network Error
+(匿名) @ useKLinePrefetchQueue.ts:107
+postMessage
+post @ klineFetchQueue.worker.ts:39
+processQueue @ klineFetchQueue.worker.ts:114
+useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.300750 K_MON failed: Network Error
+(匿名) @ useKLinePrefetchQueue.ts:107
+postMessage
+post @ klineFetchQueue.worker.ts:39
+processQueue @ klineFetchQueue.worker.ts:114
+apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.300750&kline_type=K_DAY&adjust=QFQ&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
+dispatchXhrRequest @ xhr.js:225
+anonymousFunction @ xhr.js:17
+dispatchRequest @ dispatchRequest.js:48
+Promise.then
+Axios._request @ Axios.js:198
+Axios.request @ Axios.js:41
+Axios.prototype[[object Object]] @ Axios.js:246
+wrap @ bind.js:12
+get @ apiClient.ts:106
+dispatch @ customInstance.ts:37
+(匿名) @ customInstance.ts:83
+(匿名) @ lianghuaQuantAPI.ts:116
+(匿名) @ lianghuaQuantAPI.ts:138
+(匿名) @ query.ts:488
+(匿名) @ retryer.ts:156
+(匿名) @ retryer.ts:202
+Promise.then
+(匿名) @ retryer.ts:198
+apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.300750&kline_type=K_DAY&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
+dispatchXhrRequest @ xhr.js:225
+anonymousFunction @ xhr.js:17
+dispatchRequest @ dispatchRequest.js:48
+Promise.then
+Axios._request @ Axios.js:198
+Axios.request @ Axios.js:41
+Axios.prototype[[object Object]] @ Axios.js:246
+wrap @ bind.js:12
+get @ apiClient.ts:106
+dispatch @ customInstance.ts:37
+(匿名) @ customInstance.ts:83
+(匿名) @ lianghuaQuantAPI.ts:116
+(匿名) @ lianghuaQuantAPI.ts:138
+(匿名) @ query.ts:488
+(匿名) @ retryer.ts:156
+(匿名) @ retryer.ts:202
+Promise.then
+(匿名) @ retryer.ts:198
+clickLogger.ts:171 [22:47:50.990] [CLICK] flex text=持仓 tag=button
+clickLogger.ts:171 [22:47:51.993] [CLICK] flex text=自选 tag=button
+apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.300750&kline_type=K_1M&adjust=NONE&count=240 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
+dispatchXhrRequest @ xhr.js:225
+anonymousFunction @ xhr.js:17
+dispatchRequest @ dispatchRequest.js:48
+Promise.then
+Axios._request @ Axios.js:198
+Axios.request @ Axios.js:41
+Axios.prototype[[object Object]] @ Axios.js:246
+wrap @ bind.js:12
+get @ apiClient.ts:106
+dispatch @ customInstance.ts:37
+(匿名) @ customInstance.ts:83
+(匿名) @ lianghuaQuantAPI.ts:116
+(匿名) @ TimeShareSparkline.tsx:31
+(匿名) @ query.ts:488
+(匿名) @ retryer.ts:156
+(匿名) @ retryer.ts:222
+fetch @ query.ts:566
+(匿名) @ queryObserver.ts:342
+onSubscribe @ queryObserver.ts:100
+subscribe @ subscribable.ts:11
+(匿名) @ useBaseQuery.ts:111
+subscribeToStore @ react-dom.development.js:16139
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+commitRootImpl @ react-dom.development.js:26974
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+anonymousCallbackTo: scheduleMicrotask @ react-dom.development.js:25690
+setTimeout
+systemSetTimeoutZero @ timeoutManager.ts:137
+(匿名) @ notifyManager.ts:41
+(匿名) @ notifyManager.ts:60
+(匿名) @ query.ts:700
+setData @ query.ts:239
+fetch @ query.ts:578
+await in fetch
+(匿名) @ queryObserver.ts:342
+onSubscribe @ queryObserver.ts:100
+subscribe @ subscribable.ts:11
+(匿名) @ useBaseQuery.ts:111
+subscribeToStore @ react-dom.development.js:16139
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+commitRootImpl @ react-dom.development.js:26974
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+anonymousCallbackTo: scheduleMicrotask @ react-dom.development.js:25690
+clickLogger.ts:171 [22:47:55.087] [CLICK] group text=京东方ＡSZ.0007257.07+0.30·+4.43% tag=button
+clickLogger.ts:134 [22:47:55.101] [CLICK] kline-context-change symbol=SZ.000725 period=K_DAY adjust=QFQ status=ok
 useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.000725 K_WEEK failed: Network Error
 (匿名) @ useKLinePrefetchQueue.ts:107
-useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.000725 K_MON failed: Network Error
-(匿名) @ useKLinePrefetchQueue.ts:107
-127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&adjust=QFQ&count=200&limit=1000:1  Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH
-127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&count=200&limit=1000:1  Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH
-127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&adjust=QFQ&count=200&limit=1000:1  Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH
-127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&count=200&limit=1000:1  Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH
-useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.000725 K_DAY failed: Network Error
-(匿名) @ useKLinePrefetchQueue.ts:107
-useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.000725 K_DAY failed: Network Error
-(匿名) @ useKLinePrefetchQueue.ts:107
-useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.000725 K_WEEK failed: Network Error
-(匿名) @ useKLinePrefetchQueue.ts:107
-useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.000725 K_MON failed: Network Error
-(匿名) @ useKLinePrefetchQueue.ts:107
-
-
-二次打开时web端控制台日志：
-client:789 [vite] connecting...
-client:912 [vite] connected.
-react-dom.development.js:29895 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
-clickLogger.ts:176 [clickLogger] 已启用 — 所有 button/link 点击都会打印到 console
-clickLogger.ts:134 [17:36:12.685] [CLICK] kline-context-change symbol=SZ.000725 period=K_DAY adjust=QFQ status=ok
-clickLogger.ts:134 [17:36:12.693] [CLICK] kline-context-change symbol=SZ.000725 period=K_DAY adjust=QFQ status=ok
+postMessage
+post @ klineFetchQueue.worker.ts:39
+processQueue @ klineFetchQueue.worker.ts:114
+await in processQueue
+(匿名) @ klineFetchQueue.worker.ts:157
+Worker.postMessage
+(匿名) @ useKLinePrefetchQueue.ts:223
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+commitRootImpl @ react-dom.development.js:26974
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+anonymousCallbackTo: scheduleMicrotask @ react-dom.development.js:25690
+apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_1M&adjust=NONE&count=240 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
+dispatchXhrRequest @ xhr.js:225
+anonymousFunction @ xhr.js:17
+dispatchRequest @ dispatchRequest.js:48
+Promise.then
+Axios._request @ Axios.js:198
+Axios.request @ Axios.js:41
+Axios.prototype[[object Object]] @ Axios.js:246
+wrap @ bind.js:12
+get @ apiClient.ts:106
+dispatch @ customInstance.ts:37
+(匿名) @ customInstance.ts:83
+(匿名) @ lianghuaQuantAPI.ts:116
+(匿名) @ TimeShareSparkline.tsx:31
+(匿名) @ query.ts:488
+(匿名) @ retryer.ts:156
+(匿名) @ retryer.ts:222
+fetch @ query.ts:566
+(匿名) @ queryObserver.ts:342
+onSubscribe @ queryObserver.ts:100
+subscribe @ subscribable.ts:11
+(匿名) @ useBaseQuery.ts:111
+subscribeToStore @ react-dom.development.js:16139
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+commitRootImpl @ react-dom.development.js:26974
+commitRoot @ react-dom.development.js:26721
+performSyncWorkOnRoot @ react-dom.development.js:26156
+flushSyncCallbacks @ react-dom.development.js:12042
+anonymousCallbackTo: scheduleMicrotask @ react-dom.development.js:25690
 apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&adjust=QFQ&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
 dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
+anonymousFunction @ xhr.js:17
 dispatchRequest @ dispatchRequest.js:48
 Promise.then
-_request @ Axios.js:198
-request @ Axios.js:41
-(匿名) @ Axios.js:246
+Axios._request @ Axios.js:198
+Axios.request @ Axios.js:41
+Axios.prototype[[object Object]] @ Axios.js:246
 wrap @ bind.js:12
 get @ apiClient.ts:106
 dispatch @ customInstance.ts:37
@@ -124,340 +257,6 @@ dispatch @ customInstance.ts:37
 (匿名) @ retryer.ts:156
 (匿名) @ retryer.ts:222
 fetch @ query.ts:566
-(匿名) @ queryObserver.ts:342
-onSubscribe @ queryObserver.ts:100
-subscribe @ subscribable.ts:11
-(匿名) @ useBaseQuery.ts:111
-subscribeToStore @ react-dom.development.js:16139
-commitHookEffectListMount @ react-dom.development.js:23189
-invokePassiveEffectMountInDEV @ react-dom.development.js:25193
-invokeEffectsInDev @ react-dom.development.js:27390
-commitDoubleInvokeEffectsInDEV @ react-dom.development.js:27369
-flushPassiveEffectsImpl @ react-dom.development.js:27095
-flushPassiveEffects @ react-dom.development.js:27023
-performSyncWorkOnRoot @ react-dom.development.js:26115
-flushSyncCallbacks @ react-dom.development.js:12042
-commitRootImpl @ react-dom.development.js:26998
-commitRoot @ react-dom.development.js:26721
-finishConcurrentRender @ react-dom.development.js:25975
-performConcurrentWorkOnRoot @ react-dom.development.js:25848
-workLoop @ scheduler.development.js:266
-flushWork @ scheduler.development.js:239
-(匿名) @ scheduler.development.js:533
-postMessage
-(匿名) @ scheduler.development.js:574
-requestHostCallback @ scheduler.development.js:588
-unstable_scheduleCallback @ scheduler.development.js:441
-scheduleCallback$1 @ react-dom.development.js:27576
-ensureRootIsScheduled @ react-dom.development.js:25722
-scheduleUpdateOnFiber @ react-dom.development.js:25570
-updateContainer @ react-dom.development.js:28897
-(匿名) @ react-dom.development.js:29353
-(匿名) @ main.tsx:43
-apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
-dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
-dispatchRequest @ dispatchRequest.js:48
-Promise.then
-_request @ Axios.js:198
-request @ Axios.js:41
-(匿名) @ Axios.js:246
-wrap @ bind.js:12
-get @ apiClient.ts:106
-dispatch @ customInstance.ts:37
-(匿名) @ customInstance.ts:83
-(匿名) @ lianghuaQuantAPI.ts:116
-(匿名) @ lianghuaQuantAPI.ts:138
-(匿名) @ query.ts:488
-(匿名) @ retryer.ts:156
-(匿名) @ retryer.ts:222
-fetch @ query.ts:566
-(匿名) @ queryObserver.ts:342
-onSubscribe @ queryObserver.ts:100
-subscribe @ subscribable.ts:11
-(匿名) @ useBaseQuery.ts:111
-subscribeToStore @ react-dom.development.js:16139
-commitHookEffectListMount @ react-dom.development.js:23189
-invokePassiveEffectMountInDEV @ react-dom.development.js:25193
-invokeEffectsInDev @ react-dom.development.js:27390
-commitDoubleInvokeEffectsInDEV @ react-dom.development.js:27369
-flushPassiveEffectsImpl @ react-dom.development.js:27095
-flushPassiveEffects @ react-dom.development.js:27023
-performSyncWorkOnRoot @ react-dom.development.js:26115
-flushSyncCallbacks @ react-dom.development.js:12042
-commitRootImpl @ react-dom.development.js:26998
-commitRoot @ react-dom.development.js:26721
-finishConcurrentRender @ react-dom.development.js:26020
-performConcurrentWorkOnRoot @ react-dom.development.js:25848
-workLoop @ scheduler.development.js:266
-flushWork @ scheduler.development.js:239
-(匿名) @ scheduler.development.js:533
-postMessage
-(匿名) @ scheduler.development.js:574
-(匿名) @ scheduler.development.js:538
-postMessage
-(匿名) @ scheduler.development.js:574
-requestHostCallback @ scheduler.development.js:588
-unstable_scheduleCallback @ scheduler.development.js:441
-scheduleCallback$1 @ react-dom.development.js:27576
-ensureRootIsScheduled @ react-dom.development.js:25722
-retryTimedOutBoundary @ react-dom.development.js:27268
-resolveRetryWakeable @ react-dom.development.js:27312
-Promise.then
-(匿名) @ react-dom.development.js:24273
-attachSuspenseRetryListeners @ react-dom.development.js:24255
-commitMutationEffectsOnFiber @ react-dom.development.js:24532
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24371
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24471
-commitMutationEffects @ react-dom.development.js:24282
-commitRootImpl @ react-dom.development.js:26849
-commitRoot @ react-dom.development.js:26721
-finishConcurrentRender @ react-dom.development.js:25975
-performConcurrentWorkOnRoot @ react-dom.development.js:25848
-workLoop @ scheduler.development.js:266
-flushWork @ scheduler.development.js:239
-(匿名) @ scheduler.development.js:533
-postMessage
-(匿名) @ scheduler.development.js:574
-requestHostCallback @ scheduler.development.js:588
-unstable_scheduleCallback @ scheduler.development.js:441
-scheduleCallback$1 @ react-dom.development.js:27576
-ensureRootIsScheduled @ react-dom.development.js:25722
-scheduleUpdateOnFiber @ react-dom.development.js:25570
-updateContainer @ react-dom.development.js:28897
-(匿名) @ react-dom.development.js:29353
-(匿名) @ main.tsx:43
-useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.000725 K_WEEK failed: Network Error
-(匿名) @ useKLinePrefetchQueue.ts:107
-postMessage
-post @ react/src/domains/market-data/workers/klineFetchQueue.worker.ts?worker_file&type=module:12
-processQueue @ react/src/domains/market-data/workers/klineFetchQueue.worker.ts?worker_file&type=module:72
-await in processQueue
-(匿名) @ react/src/domains/market-data/workers/klineFetchQueue.worker.ts?worker_file&type=module:103
-Worker.postMessage
-(匿名) @ useKLinePrefetchQueue.ts:223
-commitHookEffectListMount @ react-dom.development.js:23189
-invokePassiveEffectMountInDEV @ react-dom.development.js:25193
-invokeEffectsInDev @ react-dom.development.js:27390
-commitDoubleInvokeEffectsInDEV @ react-dom.development.js:27369
-flushPassiveEffectsImpl @ react-dom.development.js:27095
-flushPassiveEffects @ react-dom.development.js:27023
-performSyncWorkOnRoot @ react-dom.development.js:26115
-flushSyncCallbacks @ react-dom.development.js:12042
-commitRootImpl @ react-dom.development.js:26998
-commitRoot @ react-dom.development.js:26721
-finishConcurrentRender @ react-dom.development.js:25975
-(匿名) @ react-dom.development.js:25848
-workLoop @ scheduler.development.js:266
-flushWork @ scheduler.development.js:239
-performWorkUntilDeadline @ scheduler.development.js:533
-postMessage
-(匿名) @ scheduler.development.js:574
-requestHostCallback @ scheduler.development.js:588
-unstable_scheduleCallback @ scheduler.development.js:441
-scheduleCallback$1 @ react-dom.development.js:27576
-ensureRootIsScheduled @ react-dom.development.js:25722
-scheduleUpdateOnFiber @ react-dom.development.js:25570
-updateContainer @ react-dom.development.js:28897
-(匿名) @ react-dom.development.js:29353
-(匿名) @ main.tsx:43
-apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_1M&adjust=NONE&count=240 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
-dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
-dispatchRequest @ dispatchRequest.js:48
-Promise.then
-_request @ Axios.js:198
-request @ Axios.js:41
-(匿名) @ Axios.js:246
-wrap @ bind.js:12
-get @ apiClient.ts:106
-dispatch @ customInstance.ts:37
-(匿名) @ customInstance.ts:83
-(匿名) @ lianghuaQuantAPI.ts:116
-(匿名) @ TimeShareSparkline.tsx:31
-(匿名) @ query.ts:488
-(匿名) @ retryer.ts:156
-(匿名) @ retryer.ts:222
-fetch @ query.ts:566
-(匿名) @ queryObserver.ts:342
-onSubscribe @ queryObserver.ts:100
-subscribe @ subscribable.ts:11
-(匿名) @ useBaseQuery.ts:111
-subscribeToStore @ react-dom.development.js:16139
-commitHookEffectListMount @ react-dom.development.js:23189
-commitPassiveMountOnFiber @ react-dom.development.js:24965
-commitPassiveMountEffects_complete @ react-dom.development.js:24930
-commitPassiveMountEffects_begin @ react-dom.development.js:24917
-commitPassiveMountEffects @ react-dom.development.js:24905
-flushPassiveEffectsImpl @ react-dom.development.js:27078
-flushPassiveEffects @ react-dom.development.js:27023
-commitRootImpl @ react-dom.development.js:26974
-commitRoot @ react-dom.development.js:26721
-performSyncWorkOnRoot @ react-dom.development.js:26156
-flushSyncCallbacks @ react-dom.development.js:12042
-(匿名) @ react-dom.development.js:25690
-setTimeout
-systemSetTimeoutZero @ timeoutManager.ts:137
-(匿名) @ notifyManager.ts:41
-(匿名) @ notifyManager.ts:60
-(匿名) @ query.ts:700
-setData @ query.ts:239
-fetch @ query.ts:578
-await in fetch
-(匿名) @ queryObserver.ts:342
-onSubscribe @ queryObserver.ts:100
-subscribe @ subscribable.ts:11
-(匿名) @ useBaseQuery.ts:111
-subscribeToStore @ react-dom.development.js:16139
-commitHookEffectListMount @ react-dom.development.js:23189
-commitPassiveMountOnFiber @ react-dom.development.js:24965
-commitPassiveMountEffects_complete @ react-dom.development.js:24930
-commitPassiveMountEffects_begin @ react-dom.development.js:24917
-commitPassiveMountEffects @ react-dom.development.js:24905
-flushPassiveEffectsImpl @ react-dom.development.js:27078
-flushPassiveEffects @ react-dom.development.js:27023
-performSyncWorkOnRoot @ react-dom.development.js:26115
-flushSyncCallbacks @ react-dom.development.js:12042
-commitRootImpl @ react-dom.development.js:26998
-commitRoot @ react-dom.development.js:26721
-finishConcurrentRender @ react-dom.development.js:25975
-performConcurrentWorkOnRoot @ react-dom.development.js:25848
-workLoop @ scheduler.development.js:266
-flushWork @ scheduler.development.js:239
-(匿名) @ scheduler.development.js:533
-postMessage
-(匿名) @ scheduler.development.js:574
-requestHostCallback @ scheduler.development.js:588
-unstable_scheduleCallback @ scheduler.development.js:441
-scheduleCallback$1 @ react-dom.development.js:27576
-ensureRootIsScheduled @ react-dom.development.js:25722
-scheduleUpdateOnFiber @ react-dom.development.js:25570
-updateContainer @ react-dom.development.js:28897
-(匿名) @ react-dom.development.js:29353
-(匿名) @ main.tsx:43
-useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.000725 K_MON failed: Network Error
-(匿名) @ useKLinePrefetchQueue.ts:107
-postMessage
-post @ react/src/domains/market-data/workers/klineFetchQueue.worker.ts?worker_file&type=module:12
-processQueue @ react/src/domains/market-data/workers/klineFetchQueue.worker.ts?worker_file&type=module:72
-await in processQueue
-(匿名) @ react/src/domains/market-data/workers/klineFetchQueue.worker.ts?worker_file&type=module:103
-Worker.postMessage
-(匿名) @ useKLinePrefetchQueue.ts:223
-commitHookEffectListMount @ react-dom.development.js:23189
-invokePassiveEffectMountInDEV @ react-dom.development.js:25193
-invokeEffectsInDev @ react-dom.development.js:27390
-commitDoubleInvokeEffectsInDEV @ react-dom.development.js:27369
-flushPassiveEffectsImpl @ react-dom.development.js:27095
-flushPassiveEffects @ react-dom.development.js:27023
-performSyncWorkOnRoot @ react-dom.development.js:26115
-flushSyncCallbacks @ react-dom.development.js:12042
-commitRootImpl @ react-dom.development.js:26998
-commitRoot @ react-dom.development.js:26721
-finishConcurrentRender @ react-dom.development.js:25975
-(匿名) @ react-dom.development.js:25848
-workLoop @ scheduler.development.js:266
-flushWork @ scheduler.development.js:239
-performWorkUntilDeadline @ scheduler.development.js:533
-postMessage
-(匿名) @ scheduler.development.js:574
-requestHostCallback @ scheduler.development.js:588
-unstable_scheduleCallback @ scheduler.development.js:441
-scheduleCallback$1 @ react-dom.development.js:27576
-ensureRootIsScheduled @ react-dom.development.js:25722
-scheduleUpdateOnFiber @ react-dom.development.js:25570
-updateContainer @ react-dom.development.js:28897
-(匿名) @ react-dom.development.js:29353
-(匿名) @ main.tsx:43
-apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_1M&adjust=NONE&count=240 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
-dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
-dispatchRequest @ dispatchRequest.js:48
-Promise.then
-_request @ Axios.js:198
-request @ Axios.js:41
-(匿名) @ Axios.js:246
-wrap @ bind.js:12
-get @ apiClient.ts:106
-dispatch @ customInstance.ts:37
-(匿名) @ customInstance.ts:83
-(匿名) @ lianghuaQuantAPI.ts:116
-(匿名) @ TimeShareSparkline.tsx:31
-(匿名) @ query.ts:488
-(匿名) @ retryer.ts:156
-(匿名) @ retryer.ts:222
-fetch @ query.ts:566
-(匿名) @ queryObserver.ts:342
-onSubscribe @ queryObserver.ts:100
-subscribe @ subscribable.ts:11
-(匿名) @ useBaseQuery.ts:111
-subscribeToStore @ react-dom.development.js:16139
-commitHookEffectListMount @ react-dom.development.js:23189
-commitPassiveMountOnFiber @ react-dom.development.js:24965
-commitPassiveMountEffects_complete @ react-dom.development.js:24930
-commitPassiveMountEffects_begin @ react-dom.development.js:24917
-commitPassiveMountEffects @ react-dom.development.js:24905
-flushPassiveEffectsImpl @ react-dom.development.js:27078
-flushPassiveEffects @ react-dom.development.js:27023
-commitRootImpl @ react-dom.development.js:26974
-commitRoot @ react-dom.development.js:26721
-performSyncWorkOnRoot @ react-dom.development.js:26156
-flushSyncCallbacks @ react-dom.development.js:12042
-(匿名) @ react-dom.development.js:25690
-setTimeout
-systemSetTimeoutZero @ timeoutManager.ts:137
-(匿名) @ notifyManager.ts:41
-(匿名) @ notifyManager.ts:60
-(匿名) @ query.ts:700
-setData @ query.ts:239
-fetch @ query.ts:578
-await in fetch
 (匿名) @ queryObserver.ts:342
 setOptions @ queryObserver.ts:190
 (匿名) @ useBaseQuery.ts:127
@@ -472,552 +271,28 @@ commitRootImpl @ react-dom.development.js:26974
 commitRoot @ react-dom.development.js:26721
 performSyncWorkOnRoot @ react-dom.development.js:26156
 flushSyncCallbacks @ react-dom.development.js:12042
-(匿名) @ react-dom.development.js:25690
-setTimeout
-systemSetTimeoutZero @ timeoutManager.ts:137
-(匿名) @ notifyManager.ts:41
-(匿名) @ notifyManager.ts:60
-(匿名) @ query.ts:700
-setData @ query.ts:239
-fetch @ query.ts:578
-await in fetch
-(匿名) @ queryObserver.ts:342
-onSubscribe @ queryObserver.ts:100
-subscribe @ subscribable.ts:11
-(匿名) @ useBaseQuery.ts:111
-subscribeToStore @ react-dom.development.js:16139
-commitHookEffectListMount @ react-dom.development.js:23189
-commitPassiveMountOnFiber @ react-dom.development.js:24965
-commitPassiveMountEffects_complete @ react-dom.development.js:24930
-commitPassiveMountEffects_begin @ react-dom.development.js:24917
-commitPassiveMountEffects @ react-dom.development.js:24905
-flushPassiveEffectsImpl @ react-dom.development.js:27078
-flushPassiveEffects @ react-dom.development.js:27023
-performSyncWorkOnRoot @ react-dom.development.js:26115
-flushSyncCallbacks @ react-dom.development.js:12042
-commitRootImpl @ react-dom.development.js:26998
-commitRoot @ react-dom.development.js:26721
-finishConcurrentRender @ react-dom.development.js:25975
-performConcurrentWorkOnRoot @ react-dom.development.js:25848
-workLoop @ scheduler.development.js:266
-flushWork @ scheduler.development.js:239
-(匿名) @ scheduler.development.js:533
-postMessage
-(匿名) @ scheduler.development.js:574
-requestHostCallback @ scheduler.development.js:588
-unstable_scheduleCallback @ scheduler.development.js:441
-scheduleCallback$1 @ react-dom.development.js:27576
-ensureRootIsScheduled @ react-dom.development.js:25722
-scheduleUpdateOnFiber @ react-dom.development.js:25570
-updateContainer @ react-dom.development.js:28897
-(匿名) @ react-dom.development.js:29353
-(匿名) @ main.tsx:43
-apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&adjust=QFQ&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
-dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
-dispatchRequest @ dispatchRequest.js:48
-Promise.then
-_request @ Axios.js:198
-request @ Axios.js:41
-(匿名) @ Axios.js:246
-wrap @ bind.js:12
-ApiClient.get @ apiClient.ts:106
-dispatch @ customInstance.ts:37
-customInstance @ customInstance.ts:83
-getKlineApiV1MarketDataKlineGet @ lianghuaQuantAPI.ts:116
-queryFn @ lianghuaQuantAPI.ts:138
-fetchFn @ query.ts:488
-run @ retryer.ts:156
-anonymousCallbackTo: sleep(delay)
-          // Pause if the document is not visible or when the device is offline
-          .then(() => {
-            return canContinue() ? undefined : pause()
-          }).then @ retryer.ts:202
-Promise.then
-anonymousCallbackTo: Promise.resolve(promiseOrValue)
-      .then(resolve).catch @ retryer.ts:198
-Promise.catch
-run @ retryer.ts:163
-start @ retryer.ts:222
-Query.fetch @ query.ts:566
-QueryObserver.#executeFetch @ queryObserver.ts:342
-QueryObserver.onSubscribe @ queryObserver.ts:100
-Subscribable.subscribe @ subscribable.ts:11
-anonymousCallbackTo: React.useCallback @ useBaseQuery.ts:111
-subscribeToStore @ react-dom.development.js:16139
-commitHookEffectListMount @ react-dom.development.js:23189
-invokePassiveEffectMountInDEV @ react-dom.development.js:25193
-invokeEffectsInDev @ react-dom.development.js:27390
-commitDoubleInvokeEffectsInDEV @ react-dom.development.js:27369
-flushPassiveEffectsImpl @ react-dom.development.js:27095
-flushPassiveEffects @ react-dom.development.js:27023
-performSyncWorkOnRoot @ react-dom.development.js:26115
-flushSyncCallbacks @ react-dom.development.js:12042
-commitRootImpl @ react-dom.development.js:26998
-commitRoot @ react-dom.development.js:26721
-finishConcurrentRender @ react-dom.development.js:25975
-performConcurrentWorkOnRoot @ react-dom.development.js:25848
-workLoop @ scheduler.development.js:266
-flushWork @ scheduler.development.js:239
-(匿名) @ scheduler.development.js:533
-postMessage
-(匿名) @ scheduler.development.js:574
-requestHostCallback @ scheduler.development.js:588
-unstable_scheduleCallback @ scheduler.development.js:441
-scheduleCallback$1 @ react-dom.development.js:27576
-ensureRootIsScheduled @ react-dom.development.js:25722
-scheduleUpdateOnFiber @ react-dom.development.js:25570
-updateContainer @ react-dom.development.js:28897
-(匿名) @ react-dom.development.js:29353
-(匿名) @ main.tsx:43
-apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
-dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
-dispatchRequest @ dispatchRequest.js:48
-Promise.then
-_request @ Axios.js:198
-request @ Axios.js:41
-(匿名) @ Axios.js:246
-wrap @ bind.js:12
-ApiClient.get @ apiClient.ts:106
-dispatch @ customInstance.ts:37
-customInstance @ customInstance.ts:83
-getKlineApiV1MarketDataKlineGet @ lianghuaQuantAPI.ts:116
-queryFn @ lianghuaQuantAPI.ts:138
-fetchFn @ query.ts:488
-run @ retryer.ts:156
-anonymousCallbackTo: sleep(delay)
-          // Pause if the document is not visible or when the device is offline
-          .then(() => {
-            return canContinue() ? undefined : pause()
-          }).then @ retryer.ts:202
-Promise.then
-anonymousCallbackTo: Promise.resolve(promiseOrValue)
-      .then(resolve).catch @ retryer.ts:198
-Promise.catch
-run @ retryer.ts:163
-start @ retryer.ts:222
-Query.fetch @ query.ts:566
-QueryObserver.#executeFetch @ queryObserver.ts:342
-QueryObserver.onSubscribe @ queryObserver.ts:100
-Subscribable.subscribe @ subscribable.ts:11
-anonymousCallbackTo: React.useCallback @ useBaseQuery.ts:111
-(匿名) @ react-dom.development.js:16139
-(匿名) @ react-dom.development.js:23189
-(匿名) @ react-dom.development.js:25193
-(匿名) @ react-dom.development.js:27390
-(匿名) @ react-dom.development.js:27369
-(匿名) @ react-dom.development.js:27095
-(匿名) @ react-dom.development.js:27023
-(匿名) @ react-dom.development.js:26115
-(匿名) @ react-dom.development.js:12042
-(匿名) @ react-dom.development.js:26998
-(匿名) @ react-dom.development.js:26721
-(匿名) @ react-dom.development.js:26020
-(匿名) @ react-dom.development.js:25848
-workLoop @ scheduler.development.js:266
-flushWork @ scheduler.development.js:239
-performWorkUntilDeadline @ scheduler.development.js:533
-postMessage
-(匿名) @ scheduler.development.js:574
-(匿名) @ scheduler.development.js:538
-postMessage
-(匿名) @ scheduler.development.js:574
-requestHostCallback @ scheduler.development.js:588
-unstable_scheduleCallback @ scheduler.development.js:441
-scheduleCallback$1 @ react-dom.development.js:27576
-ensureRootIsScheduled @ react-dom.development.js:25722
-retryTimedOutBoundary @ react-dom.development.js:27268
-resolveRetryWakeable @ react-dom.development.js:27312
-Promise.then
-(匿名) @ react-dom.development.js:24273
-attachSuspenseRetryListeners @ react-dom.development.js:24255
-commitMutationEffectsOnFiber @ react-dom.development.js:24532
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24371
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24471
-commitMutationEffects @ react-dom.development.js:24282
-commitRootImpl @ react-dom.development.js:26849
-commitRoot @ react-dom.development.js:26721
-finishConcurrentRender @ react-dom.development.js:25975
-(匿名) @ react-dom.development.js:25848
-workLoop @ scheduler.development.js:266
-flushWork @ scheduler.development.js:239
-performWorkUntilDeadline @ scheduler.development.js:533
-postMessage
-(匿名) @ scheduler.development.js:574
-requestHostCallback @ scheduler.development.js:588
-unstable_scheduleCallback @ scheduler.development.js:441
-scheduleCallback$1 @ react-dom.development.js:27576
-ensureRootIsScheduled @ react-dom.development.js:25722
-scheduleUpdateOnFiber @ react-dom.development.js:25570
-updateContainer @ react-dom.development.js:28897
-(匿名) @ react-dom.development.js:29353
-(匿名) @ main.tsx:43
-apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&adjust=QFQ&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
-dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
-dispatchRequest @ dispatchRequest.js:48
-Promise.then
-_request @ Axios.js:198
-request @ Axios.js:41
-(匿名) @ Axios.js:246
-wrap @ bind.js:12
-ApiClient.get @ apiClient.ts:106
-dispatch @ customInstance.ts:37
-customInstance @ customInstance.ts:83
-getKlineApiV1MarketDataKlineGet @ lianghuaQuantAPI.ts:116
-queryFn @ lianghuaQuantAPI.ts:138
-fetchFn @ query.ts:488
-run @ retryer.ts:156
-anonymousCallbackTo: sleep(delay)
-          // Pause if the document is not visible or when the device is offline
-          .then(() => {
-            return canContinue() ? undefined : pause()
-          }).then @ retryer.ts:202
-Promise.then
-anonymousCallbackTo: Promise.resolve(promiseOrValue)
-      .then(resolve).catch @ retryer.ts:198
-Promise.catch
-run @ retryer.ts:163
-anonymousCallbackTo: sleep(delay)
-          // Pause if the document is not visible or when the device is offline
-          .then(() => {
-            return canContinue() ? undefined : pause()
-          }).then @ retryer.ts:202
-Promise.then
-anonymousCallbackTo: Promise.resolve(promiseOrValue)
-      .then(resolve).catch @ retryer.ts:198
-Promise.catch
-run @ retryer.ts:163
-start @ retryer.ts:222
-Query.fetch @ query.ts:566
-QueryObserver.#executeFetch @ queryObserver.ts:342
-QueryObserver.onSubscribe @ queryObserver.ts:100
-Subscribable.subscribe @ subscribable.ts:11
-anonymousCallbackTo: React.useCallback @ useBaseQuery.ts:111
-subscribeToStore @ react-dom.development.js:16139
-commitHookEffectListMount @ react-dom.development.js:23189
-invokePassiveEffectMountInDEV @ react-dom.development.js:25193
-invokeEffectsInDev @ react-dom.development.js:27390
-commitDoubleInvokeEffectsInDEV @ react-dom.development.js:27369
-flushPassiveEffectsImpl @ react-dom.development.js:27095
-flushPassiveEffects @ react-dom.development.js:27023
-performSyncWorkOnRoot @ react-dom.development.js:26115
-flushSyncCallbacks @ react-dom.development.js:12042
-commitRootImpl @ react-dom.development.js:26998
-commitRoot @ react-dom.development.js:26721
-finishConcurrentRender @ react-dom.development.js:25975
-(匿名) @ react-dom.development.js:25848
-workLoop @ scheduler.development.js:266
-flushWork @ scheduler.development.js:239
-performWorkUntilDeadline @ scheduler.development.js:533
-postMessage
-(匿名) @ scheduler.development.js:574
-requestHostCallback @ scheduler.development.js:588
-unstable_scheduleCallback @ scheduler.development.js:441
-scheduleCallback$1 @ react-dom.development.js:27576
-ensureRootIsScheduled @ react-dom.development.js:25722
-scheduleUpdateOnFiber @ react-dom.development.js:25570
-updateContainer @ react-dom.development.js:28897
-(匿名) @ react-dom.development.js:29353
-(匿名) @ main.tsx:43
-apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
-dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
-dispatchRequest @ dispatchRequest.js:48
-Promise.then
-_request @ Axios.js:198
-request @ Axios.js:41
-(匿名) @ Axios.js:246
-wrap @ bind.js:12
-ApiClient.get @ apiClient.ts:106
-dispatch @ customInstance.ts:37
-customInstance @ customInstance.ts:83
-getKlineApiV1MarketDataKlineGet @ lianghuaQuantAPI.ts:116
-queryFn @ lianghuaQuantAPI.ts:138
-fetchFn @ query.ts:488
-run @ retryer.ts:156
-anonymousCallbackTo: sleep(delay)
-          // Pause if the document is not visible or when the device is offline
-          .then(() => {
-            return canContinue() ? undefined : pause()
-          }).then @ retryer.ts:202
-Promise.then
-anonymousCallbackTo: Promise.resolve(promiseOrValue)
-      .then(resolve).catch @ retryer.ts:198
-Promise.catch
-run @ retryer.ts:163
-anonymousCallbackTo: sleep(delay)
-          // Pause if the document is not visible or when the device is offline
-          .then(() => {
-            return canContinue() ? undefined : pause()
-          }).then @ retryer.ts:202
-Promise.then
-anonymousCallbackTo: Promise.resolve(promiseOrValue)
-      .then(resolve).catch @ retryer.ts:198
-Promise.catch
-run @ retryer.ts:163
-start @ retryer.ts:222
-Query.fetch @ query.ts:566
-QueryObserver.#executeFetch @ queryObserver.ts:342
-QueryObserver.onSubscribe @ queryObserver.ts:100
-Subscribable.subscribe @ subscribable.ts:11
-anonymousCallbackTo: React.useCallback @ useBaseQuery.ts:111
-(匿名) @ react-dom.development.js:16139
-(匿名) @ react-dom.development.js:23189
-(匿名) @ react-dom.development.js:25193
-(匿名) @ react-dom.development.js:27390
-(匿名) @ react-dom.development.js:27369
-(匿名) @ react-dom.development.js:27095
-(匿名) @ react-dom.development.js:27023
-(匿名) @ react-dom.development.js:26115
-(匿名) @ react-dom.development.js:12042
-(匿名) @ react-dom.development.js:26998
-(匿名) @ react-dom.development.js:26721
-(匿名) @ react-dom.development.js:26020
-(匿名) @ react-dom.development.js:25848
-workLoop @ scheduler.development.js:266
-flushWork @ scheduler.development.js:239
-performWorkUntilDeadline @ scheduler.development.js:533
-postMessage
-(匿名) @ scheduler.development.js:574
-(匿名) @ scheduler.development.js:538
-postMessage
-(匿名) @ scheduler.development.js:574
-requestHostCallback @ scheduler.development.js:588
-unstable_scheduleCallback @ scheduler.development.js:441
-scheduleCallback$1 @ react-dom.development.js:27576
-ensureRootIsScheduled @ react-dom.development.js:25722
-retryTimedOutBoundary @ react-dom.development.js:27268
-resolveRetryWakeable @ react-dom.development.js:27312
-Promise.then
-(匿名) @ react-dom.development.js:24273
-attachSuspenseRetryListeners @ react-dom.development.js:24255
-commitMutationEffectsOnFiber @ react-dom.development.js:24532
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24385
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24332
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24371
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24615
-recursivelyTraverseMutationEffects @ react-dom.development.js:24312
-commitMutationEffectsOnFiber @ react-dom.development.js:24471
-commitMutationEffects @ react-dom.development.js:24282
-commitRootImpl @ react-dom.development.js:26849
-commitRoot @ react-dom.development.js:26721
-finishConcurrentRender @ react-dom.development.js:25975
-(匿名) @ react-dom.development.js:25848
-workLoop @ scheduler.development.js:266
-flushWork @ scheduler.development.js:239
-performWorkUntilDeadline @ scheduler.development.js:533
-postMessage
-(匿名) @ scheduler.development.js:574
-requestHostCallback @ scheduler.development.js:588
-unstable_scheduleCallback @ scheduler.development.js:441
-scheduleCallback$1 @ react-dom.development.js:27576
-ensureRootIsScheduled @ react-dom.development.js:25722
-scheduleUpdateOnFiber @ react-dom.development.js:25570
-updateContainer @ react-dom.development.js:28897
-(匿名) @ react-dom.development.js:29353
-(匿名) @ main.tsx:43
-clickLogger.ts:171 [17:36:18.863] [CLICK] group text=宁德时代SZ.300750395.36+2.85·+0.73 tag=button
-clickLogger.ts:134 [17:36:18.876] [CLICK] kline-context-change symbol=SZ.300750 period=K_DAY adjust=QFQ status=ok
-useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.300750 K_WEEK failed: Network Error
-(匿名) @ useKLinePrefetchQueue.ts:107
-postMessage
-post @ react/src/domains/market-data/workers/klineFetchQueue.worker.ts?worker_file&type=module:12
-processQueue @ react/src/domains/market-data/workers/klineFetchQueue.worker.ts?worker_file&type=module:72
-await in processQueue
-(匿名) @ react/src/domains/market-data/workers/klineFetchQueue.worker.ts?worker_file&type=module:103
-Worker.postMessage
-anonymousCallbackTo: useEffect @ useKLinePrefetchQueue.ts:223
-commitHookEffectListMount @ react-dom.development.js:23189
-commitPassiveMountOnFiber @ react-dom.development.js:24965
-commitPassiveMountEffects_complete @ react-dom.development.js:24930
-commitPassiveMountEffects_begin @ react-dom.development.js:24917
-commitPassiveMountEffects @ react-dom.development.js:24905
-flushPassiveEffectsImpl @ react-dom.development.js:27078
-flushPassiveEffects @ react-dom.development.js:27023
-commitRootImpl @ react-dom.development.js:26974
-commitRoot @ react-dom.development.js:26721
-performSyncWorkOnRoot @ react-dom.development.js:26156
-flushSyncCallbacks @ react-dom.development.js:12042
 anonymousCallbackTo: scheduleMicrotask @ react-dom.development.js:25690
-apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.300750&kline_type=K_DAY&adjust=QFQ&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
+apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
 dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
+anonymousFunction @ xhr.js:17
 dispatchRequest @ dispatchRequest.js:48
 Promise.then
 Axios._request @ Axios.js:198
 Axios.request @ Axios.js:41
 Axios.prototype[[object Object]] @ Axios.js:246
-wrap @ bind.js:12
-ApiClient.get @ apiClient.ts:106
-dispatch @ customInstance.ts:37
-customInstance @ customInstance.ts:83
-getKlineApiV1MarketDataKlineGet @ lianghuaQuantAPI.ts:116
-queryFn @ lianghuaQuantAPI.ts:138
-fetchFn @ query.ts:488
-run @ retryer.ts:156
-start @ retryer.ts:222
-Query.fetch @ query.ts:566
-QueryObserver.#executeFetch @ queryObserver.ts:342
-QueryObserver.setOptions @ queryObserver.ts:190
-anonymousCallbackTo: React.useEffect @ useBaseQuery.ts:127
-commitHookEffectListMount @ react-dom.development.js:23189
-commitPassiveMountOnFiber @ react-dom.development.js:24965
-commitPassiveMountEffects_complete @ react-dom.development.js:24930
-commitPassiveMountEffects_begin @ react-dom.development.js:24917
-commitPassiveMountEffects @ react-dom.development.js:24905
-flushPassiveEffectsImpl @ react-dom.development.js:27078
-flushPassiveEffects @ react-dom.development.js:27023
-commitRootImpl @ react-dom.development.js:26974
-commitRoot @ react-dom.development.js:26721
-performSyncWorkOnRoot @ react-dom.development.js:26156
-flushSyncCallbacks @ react-dom.development.js:12042
-anonymousCallbackTo: scheduleMicrotask @ react-dom.development.js:25690
-apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.300750&kline_type=K_DAY&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
-dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
-dispatchRequest @ dispatchRequest.js:48
-Promise.then
-Axios._request @ Axios.js:198
-Axios.request @ Axios.js:41
-Axios.prototype[[object Object]] @ Axios.js:246
-wrap @ bind.js:12
-ApiClient.get @ apiClient.ts:106
-dispatch @ customInstance.ts:37
-customInstance @ customInstance.ts:83
-getKlineApiV1MarketDataKlineGet @ lianghuaQuantAPI.ts:116
-queryFn @ lianghuaQuantAPI.ts:138
-fetchFn @ query.ts:488
-run @ retryer.ts:156
-start @ retryer.ts:222
-Query.fetch @ query.ts:566
-QueryObserver.#executeFetch @ queryObserver.ts:342
-QueryObserver.setOptions @ queryObserver.ts:190
-anonymousCallbackTo: React.useEffect @ useBaseQuery.ts:127
-commitHookEffectListMount @ react-dom.development.js:23189
-commitPassiveMountOnFiber @ react-dom.development.js:24965
-commitPassiveMountEffects_complete @ react-dom.development.js:24930
-commitPassiveMountEffects_begin @ react-dom.development.js:24917
-commitPassiveMountEffects @ react-dom.development.js:24905
-flushPassiveEffectsImpl @ react-dom.development.js:27078
-flushPassiveEffects @ react-dom.development.js:27023
-commitRootImpl @ react-dom.development.js:26974
-commitRoot @ react-dom.development.js:26721
-performSyncWorkOnRoot @ react-dom.development.js:26156
-flushSyncCallbacks @ react-dom.development.js:12042
-anonymousCallbackTo: scheduleMicrotask @ react-dom.development.js:25690
-apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.300750&kline_type=K_1M&adjust=NONE&count=240 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
-dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
-dispatchRequest @ dispatchRequest.js:48
-Promise.then
-_request @ Axios.js:198
-request @ Axios.js:41
-(匿名) @ Axios.js:246
 wrap @ bind.js:12
 get @ apiClient.ts:106
 dispatch @ customInstance.ts:37
 (匿名) @ customInstance.ts:83
 (匿名) @ lianghuaQuantAPI.ts:116
-(匿名) @ TimeShareSparkline.tsx:31
+(匿名) @ lianghuaQuantAPI.ts:138
 (匿名) @ query.ts:488
 (匿名) @ retryer.ts:156
 (匿名) @ retryer.ts:222
 fetch @ query.ts:566
 (匿名) @ queryObserver.ts:342
-onSubscribe @ queryObserver.ts:100
-subscribe @ subscribable.ts:11
-(匿名) @ useBaseQuery.ts:111
-subscribeToStore @ react-dom.development.js:16139
+setOptions @ queryObserver.ts:190
+(匿名) @ useBaseQuery.ts:127
 commitHookEffectListMount @ react-dom.development.js:23189
 commitPassiveMountOnFiber @ react-dom.development.js:24965
 commitPassiveMountEffects_complete @ react-dom.development.js:24930
@@ -1030,15 +305,15 @@ commitRoot @ react-dom.development.js:26721
 performSyncWorkOnRoot @ react-dom.development.js:26156
 flushSyncCallbacks @ react-dom.development.js:12042
 anonymousCallbackTo: scheduleMicrotask @ react-dom.development.js:25690
-useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.300750 K_MON failed: Network Error
+useKLinePrefetchQueue.ts:107 [KLinePrefetchQueue] SZ.000725 K_MON failed: Network Error
 (匿名) @ useKLinePrefetchQueue.ts:107
 postMessage
-post @ react/src/domains/market-data/workers/klineFetchQueue.worker.ts?worker_file&type=module:12
-processQueue @ react/src/domains/market-data/workers/klineFetchQueue.worker.ts?worker_file&type=module:72
+post @ klineFetchQueue.worker.ts:39
+processQueue @ klineFetchQueue.worker.ts:114
 await in processQueue
-(匿名) @ react/src/domains/market-data/workers/klineFetchQueue.worker.ts?worker_file&type=module:103
+(匿名) @ klineFetchQueue.worker.ts:157
 Worker.postMessage
-anonymousCallbackTo: useEffect @ useKLinePrefetchQueue.ts:223
+(匿名) @ useKLinePrefetchQueue.ts:223
 commitHookEffectListMount @ react-dom.development.js:23189
 commitPassiveMountOnFiber @ react-dom.development.js:24965
 commitPassiveMountEffects_complete @ react-dom.development.js:24930
@@ -1051,37 +326,32 @@ commitRoot @ react-dom.development.js:26721
 performSyncWorkOnRoot @ react-dom.development.js:26156
 flushSyncCallbacks @ react-dom.development.js:12042
 anonymousCallbackTo: scheduleMicrotask @ react-dom.development.js:25690
-apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.300750&kline_type=K_DAY&adjust=QFQ&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
+apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&adjust=QFQ&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
 dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
+anonymousFunction @ xhr.js:17
 dispatchRequest @ dispatchRequest.js:48
 Promise.then
-_request @ Axios.js:198
-request @ Axios.js:41
-(匿名) @ Axios.js:246
+Axios._request @ Axios.js:198
+Axios.request @ Axios.js:41
+Axios.prototype[[object Object]] @ Axios.js:246
 wrap @ bind.js:12
-ApiClient.get @ apiClient.ts:106
+get @ apiClient.ts:106
 dispatch @ customInstance.ts:37
-customInstance @ customInstance.ts:83
-getKlineApiV1MarketDataKlineGet @ lianghuaQuantAPI.ts:116
-queryFn @ lianghuaQuantAPI.ts:138
-fetchFn @ query.ts:488
-run @ retryer.ts:156
-anonymousCallbackTo: sleep(delay)
-          // Pause if the document is not visible or when the device is offline
-          .then(() => {
-            return canContinue() ? undefined : pause()
-          }).then @ retryer.ts:202
+(匿名) @ customInstance.ts:83
+(匿名) @ lianghuaQuantAPI.ts:116
+(匿名) @ lianghuaQuantAPI.ts:138
+(匿名) @ query.ts:488
+(匿名) @ retryer.ts:156
+(匿名) @ retryer.ts:202
 Promise.then
-anonymousCallbackTo: Promise.resolve(promiseOrValue)
-      .then(resolve).catch @ retryer.ts:198
+(匿名) @ retryer.ts:198
 Promise.catch
-run @ retryer.ts:163
-start @ retryer.ts:222
-Query.fetch @ query.ts:566
-QueryObserver.#executeFetch @ queryObserver.ts:342
-QueryObserver.setOptions @ queryObserver.ts:190
-anonymousCallbackTo: React.useEffect @ useBaseQuery.ts:127
+(匿名) @ retryer.ts:163
+(匿名) @ retryer.ts:222
+fetch @ query.ts:566
+(匿名) @ queryObserver.ts:342
+setOptions @ queryObserver.ts:190
+(匿名) @ useBaseQuery.ts:127
 commitHookEffectListMount @ react-dom.development.js:23189
 commitPassiveMountOnFiber @ react-dom.development.js:24965
 commitPassiveMountEffects_complete @ react-dom.development.js:24930
@@ -1094,37 +364,32 @@ commitRoot @ react-dom.development.js:26721
 performSyncWorkOnRoot @ react-dom.development.js:26156
 flushSyncCallbacks @ react-dom.development.js:12042
 anonymousCallbackTo: scheduleMicrotask @ react-dom.development.js:25690
-apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.300750&kline_type=K_DAY&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
+apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
 dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
+anonymousFunction @ xhr.js:17
 dispatchRequest @ dispatchRequest.js:48
 Promise.then
-_request @ Axios.js:198
-request @ Axios.js:41
-(匿名) @ Axios.js:246
+Axios._request @ Axios.js:198
+Axios.request @ Axios.js:41
+Axios.prototype[[object Object]] @ Axios.js:246
 wrap @ bind.js:12
-ApiClient.get @ apiClient.ts:106
+get @ apiClient.ts:106
 dispatch @ customInstance.ts:37
-customInstance @ customInstance.ts:83
-getKlineApiV1MarketDataKlineGet @ lianghuaQuantAPI.ts:116
-queryFn @ lianghuaQuantAPI.ts:138
-fetchFn @ query.ts:488
-run @ retryer.ts:156
-anonymousCallbackTo: sleep(delay)
-          // Pause if the document is not visible or when the device is offline
-          .then(() => {
-            return canContinue() ? undefined : pause()
-          }).then @ retryer.ts:202
+(匿名) @ customInstance.ts:83
+(匿名) @ lianghuaQuantAPI.ts:116
+(匿名) @ lianghuaQuantAPI.ts:138
+(匿名) @ query.ts:488
+(匿名) @ retryer.ts:156
+(匿名) @ retryer.ts:202
 Promise.then
-anonymousCallbackTo: Promise.resolve(promiseOrValue)
-      .then(resolve).catch @ retryer.ts:198
+(匿名) @ retryer.ts:198
 Promise.catch
-run @ retryer.ts:163
-start @ retryer.ts:222
-Query.fetch @ query.ts:566
-QueryObserver.#executeFetch @ queryObserver.ts:342
-QueryObserver.setOptions @ queryObserver.ts:190
-anonymousCallbackTo: React.useEffect @ useBaseQuery.ts:127
+(匿名) @ retryer.ts:163
+(匿名) @ retryer.ts:222
+fetch @ query.ts:566
+(匿名) @ queryObserver.ts:342
+setOptions @ queryObserver.ts:190
+(匿名) @ useBaseQuery.ts:127
 commitHookEffectListMount @ react-dom.development.js:23189
 commitPassiveMountOnFiber @ react-dom.development.js:24965
 commitPassiveMountEffects_complete @ react-dom.development.js:24930
@@ -1137,47 +402,37 @@ commitRoot @ react-dom.development.js:26721
 performSyncWorkOnRoot @ react-dom.development.js:26156
 flushSyncCallbacks @ react-dom.development.js:12042
 anonymousCallbackTo: scheduleMicrotask @ react-dom.development.js:25690
-apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.300750&kline_type=K_DAY&adjust=QFQ&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
+apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&adjust=QFQ&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
 dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
+anonymousFunction @ xhr.js:17
 dispatchRequest @ dispatchRequest.js:48
 Promise.then
-_request @ Axios.js:198
-request @ Axios.js:41
-(匿名) @ Axios.js:246
+Axios._request @ Axios.js:198
+Axios.request @ Axios.js:41
+Axios.prototype[[object Object]] @ Axios.js:246
 wrap @ bind.js:12
-ApiClient.get @ apiClient.ts:106
+get @ apiClient.ts:106
 dispatch @ customInstance.ts:37
-customInstance @ customInstance.ts:83
-getKlineApiV1MarketDataKlineGet @ lianghuaQuantAPI.ts:116
-queryFn @ lianghuaQuantAPI.ts:138
-fetchFn @ query.ts:488
-run @ retryer.ts:156
-anonymousCallbackTo: sleep(delay)
-          // Pause if the document is not visible or when the device is offline
-          .then(() => {
-            return canContinue() ? undefined : pause()
-          }).then @ retryer.ts:202
+(匿名) @ customInstance.ts:83
+(匿名) @ lianghuaQuantAPI.ts:116
+(匿名) @ lianghuaQuantAPI.ts:138
+(匿名) @ query.ts:488
+(匿名) @ retryer.ts:156
+(匿名) @ retryer.ts:202
 Promise.then
-anonymousCallbackTo: Promise.resolve(promiseOrValue)
-      .then(resolve).catch @ retryer.ts:198
+(匿名) @ retryer.ts:198
 Promise.catch
-run @ retryer.ts:163
-anonymousCallbackTo: sleep(delay)
-          // Pause if the document is not visible or when the device is offline
-          .then(() => {
-            return canContinue() ? undefined : pause()
-          }).then @ retryer.ts:202
+(匿名) @ retryer.ts:163
+(匿名) @ retryer.ts:202
 Promise.then
-anonymousCallbackTo: Promise.resolve(promiseOrValue)
-      .then(resolve).catch @ retryer.ts:198
+(匿名) @ retryer.ts:198
 Promise.catch
-run @ retryer.ts:163
-start @ retryer.ts:222
-Query.fetch @ query.ts:566
-QueryObserver.#executeFetch @ queryObserver.ts:342
-QueryObserver.setOptions @ queryObserver.ts:190
-anonymousCallbackTo: React.useEffect @ useBaseQuery.ts:127
+(匿名) @ retryer.ts:163
+(匿名) @ retryer.ts:222
+fetch @ query.ts:566
+(匿名) @ queryObserver.ts:342
+setOptions @ queryObserver.ts:190
+(匿名) @ useBaseQuery.ts:127
 commitHookEffectListMount @ react-dom.development.js:23189
 commitPassiveMountOnFiber @ react-dom.development.js:24965
 commitPassiveMountEffects_complete @ react-dom.development.js:24930
@@ -1190,47 +445,37 @@ commitRoot @ react-dom.development.js:26721
 performSyncWorkOnRoot @ react-dom.development.js:26156
 flushSyncCallbacks @ react-dom.development.js:12042
 anonymousCallbackTo: scheduleMicrotask @ react-dom.development.js:25690
-apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.300750&kline_type=K_DAY&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
+apiClient.ts:106  GET http://127.0.0.1:5023/api/v1/market-data/kline?code=SZ.000725&kline_type=K_DAY&count=200&limit=1000 net::ERR_CONTENT_LENGTH_MISMATCH 200 (OK)
 dispatchXhrRequest @ xhr.js:225
-(匿名) @ xhr.js:17
+anonymousFunction @ xhr.js:17
 dispatchRequest @ dispatchRequest.js:48
 Promise.then
-_request @ Axios.js:198
-request @ Axios.js:41
-(匿名) @ Axios.js:246
+Axios._request @ Axios.js:198
+Axios.request @ Axios.js:41
+Axios.prototype[[object Object]] @ Axios.js:246
 wrap @ bind.js:12
-ApiClient.get @ apiClient.ts:106
+get @ apiClient.ts:106
 dispatch @ customInstance.ts:37
-customInstance @ customInstance.ts:83
-getKlineApiV1MarketDataKlineGet @ lianghuaQuantAPI.ts:116
-queryFn @ lianghuaQuantAPI.ts:138
-fetchFn @ query.ts:488
-run @ retryer.ts:156
-anonymousCallbackTo: sleep(delay)
-          // Pause if the document is not visible or when the device is offline
-          .then(() => {
-            return canContinue() ? undefined : pause()
-          }).then @ retryer.ts:202
+(匿名) @ customInstance.ts:83
+(匿名) @ lianghuaQuantAPI.ts:116
+(匿名) @ lianghuaQuantAPI.ts:138
+(匿名) @ query.ts:488
+(匿名) @ retryer.ts:156
+(匿名) @ retryer.ts:202
 Promise.then
-anonymousCallbackTo: Promise.resolve(promiseOrValue)
-      .then(resolve).catch @ retryer.ts:198
+(匿名) @ retryer.ts:198
 Promise.catch
-run @ retryer.ts:163
-anonymousCallbackTo: sleep(delay)
-          // Pause if the document is not visible or when the device is offline
-          .then(() => {
-            return canContinue() ? undefined : pause()
-          }).then @ retryer.ts:202
+(匿名) @ retryer.ts:163
+(匿名) @ retryer.ts:202
 Promise.then
-anonymousCallbackTo: Promise.resolve(promiseOrValue)
-      .then(resolve).catch @ retryer.ts:198
+(匿名) @ retryer.ts:198
 Promise.catch
-run @ retryer.ts:163
-start @ retryer.ts:222
-Query.fetch @ query.ts:566
-QueryObserver.#executeFetch @ queryObserver.ts:342
-QueryObserver.setOptions @ queryObserver.ts:190
-anonymousCallbackTo: React.useEffect @ useBaseQuery.ts:127
+(匿名) @ retryer.ts:163
+(匿名) @ retryer.ts:222
+fetch @ query.ts:566
+(匿名) @ queryObserver.ts:342
+setOptions @ queryObserver.ts:190
+(匿名) @ useBaseQuery.ts:127
 commitHookEffectListMount @ react-dom.development.js:23189
 commitPassiveMountOnFiber @ react-dom.development.js:24965
 commitPassiveMountEffects_complete @ react-dom.development.js:24930
@@ -1243,33 +488,39 @@ commitRoot @ react-dom.development.js:26721
 performSyncWorkOnRoot @ react-dom.development.js:26156
 flushSyncCallbacks @ react-dom.development.js:12042
 anonymousCallbackTo: scheduleMicrotask @ react-dom.development.js:25690
-clickLogger.ts:171 [17:36:29.038] [CLICK] flex text=市场数据 tag=button
-clickLogger.ts:171 [17:36:30.229] [CLICK] flex text=因子研究 tag=button
-clickLogger.ts:171 [17:36:31.317] [CLICK] flex text=回测 tag=button
-clickLogger.ts:171 [17:36:32.341] [CLICK] flex text=监控 tag=button
-clickLogger.ts:171 [17:36:34.333] [CLICK] flex text=因子研究 tag=button
-clickLogger.ts:171 [17:36:39.264] [CLICK] flex text=策略 tag=button
-clickLogger.ts:171 [17:36:41.325] [CLICK] flex text=组合 tag=button
-clickLogger.ts:171 [17:36:48.254] [CLICK] flex text=交易记录 tag=button
-react-dom.development.js:25682 [Violation]
-    'setTimeout' handler took 118ms
-clickLogger.ts:171 [17:36:54.837] [CLICK] flex text=监控 tag=button
-clickLogger.ts:171 [17:36:58.478] [CLICK] flex text=风控 tag=button
-clickLogger.ts:171 [17:37:00.349] [CLICK] flex text=报告 tag=button
+
 
 
 终端日志：
-[17:33:35] Phase 2.5/4: Initializing analytics toolchain...
-17:33:35 | INFO     | shared.infrastructure.database:__init__:76 - DuckDB analytics engine ready (attached data\quant_cache.db)
-17:33:35 | INFO     | __main__:_init_analytics_toolchain:715 - DuckDB analytics: ready (v1.5.3, 295890 rows accessible)
+PS I:\Project\lianghua> python start.py --dev
+[auto] Current Python 3.11 is too old, switching to .venv (Python 3.13) ...
+PS I:\Project\lianghua> [setup] Environment ready (use --setup to force refresh).
+[22:47:15] Phase 1/4: Loading config...
+[22:47:15] Phase 1.5/4: Exporting OpenAPI spec & running orval...
+============================================================
+OpenAPI 规范已导出
+============================================================
+  路径:     I:\Project\lianghua\frontend\openapi-spec.json
+  OpenAPI:  3.1.0
+  Title:    lianghua Quant API
+  Version:  2.7.0
+  路径数:   98
+  端点数:   103
+  Schemas:  4
+============================================================
+22:47:20 | INFO     | __main__:main:813 - orval: TypeScript types + React Query hooks generated
+[22:47:20] Phase 2/4: Preparing FastAPI backend (may take 1-2s)...
+[22:47:20] Phase 2.5/4: Initializing analytics toolchain...
+22:47:20 | INFO     | shared.infrastructure.database:__init__:76 - DuckDB analytics engine ready (attached data\quant_cache.db)
+22:47:20 | INFO     | __main__:_init_analytics_toolchain:715 - DuckDB analytics: ready (v1.5.3, 295890 rows accessible)
   [OK] DuckDB analytics engine v1.5.3 (295890 rows)
-17:33:39 | INFO     | __main__:_init_analytics_toolchain:733 - vectorbt screener: dependency present, v2 VectorBTScreener not implemented yet
+22:47:22 | INFO     | __main__:_init_analytics_toolchain:733 - vectorbt screener: dependency present, v2 VectorBTScreener not implemented yet
   [SKIP] vectorbt screener: v2 not implemented yet
-[17:33:39] Phase 3/4: Loading strategy registry...
-17:33:39 | INFO     | __main__:main:844 - Strategy registry already discovered: <domains.strategy.registry.StrategyRegistry object at 0x0000025FCC9BF620>
-[17:33:39] Phase 4/4: Starting Vite (if needed)...
-17:33:39 | INFO     | __main__:main:853 - Vite frontend detected at I:\Project\lianghua\frontend
-17:33:39 | INFO     | __main__:main:867 - Starting Vite dev server on port 3000 ...
+[22:47:22] Phase 3/4: Loading strategy registry...
+22:47:22 | INFO     | __main__:main:844 - Strategy registry already discovered: <domains.strategy.registry.StrategyRegistry object at 0x000001E6F770B620>
+[22:47:22] Phase 4/4: Starting Vite (if needed)...
+22:47:22 | INFO     | __main__:main:853 - Vite frontend detected at I:\Project\lianghua\frontend
+22:47:22 | INFO     | __main__:main:867 - Starting Vite dev server on port 3000 ...
 
 ============================================================
   FastAPI backend : http://127.0.0.1:5023
@@ -1282,89 +533,66 @@ clickLogger.ts:171 [17:37:00.349] [CLICK] flex text=报告 tag=button
   [HINT]  Swagger UI: http://127.0.0.1:5023/docs
   [HINT]  OpenAPI spec: http://127.0.0.1:5023/openapi.json
 
-INFO:     Started server process [31796]
+INFO:     Started server process [38396]
 INFO:     Waiting for application startup.
-17:33:39 | INFO     | event_bus.handlers:attach:86 - RiskAlertHandler attached to event bus
+22:47:22 | INFO     | event_bus.handlers:attach:86 - RiskAlertHandler attached to event bus
 
 > lianghua-frontend@0.1.0 dev I:\Project\lianghua\frontend
 > vite
 
 
-  VITE v6.4.3  ready in 292 ms
+  VITE v6.4.3  ready in 274 ms
 
   ➜  Local:   http://localhost:3000/react/
   ➜  Network: use --host to expose
   ➜  press h + enter to show help
-17:33:49 [vite] ws proxy error:
+22:47:29 [vite] ws proxy error:
 Error: connect ECONNREFUSED 127.0.0.1:5023
     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
-17:33:49 [vite] http proxy error: /api/v1/factor/calc-async
+22:47:29 [vite] http proxy error: /api/v1/factor/calc-async
 Error: connect ECONNREFUSED 127.0.0.1:5023
     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
-17:33:50 [vite] ws proxy error:
+22:47:30 [vite] ws proxy error:
 Error: connect ECONNREFUSED 127.0.0.1:5023
     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
-17:33:52 [vite] ws proxy error:
+22:47:32 [vite] ws proxy error:
 Error: connect ECONNREFUSED 127.0.0.1:5023
     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16) (x2)
-17:33:54 [vite] ws proxy error:
+22:47:37 [vite] ws proxy error:
 Error: connect ECONNREFUSED 127.0.0.1:5023
     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16) (x3)
-17:33:54 [vite] http proxy error: /api/v1/factor/calc-async
-Error: connect ECONNREFUSED 127.0.0.1:5023
-    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
-17:33:54 [vite] ws proxy error:
-Error: connect ECONNREFUSED 127.0.0.1:5023
-    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
-17:33:55 [vite] http proxy error: /api/v1/factor/calc-async
-Error: connect ECONNREFUSED 127.0.0.1:5023
-    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
-17:33:56 [vite] ws proxy error:
-Error: connect ECONNREFUSED 127.0.0.1:5023
-    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
-17:33:56 [vite] http proxy error: /api/v1/factor/calc-async
-Error: connect ECONNREFUSED 127.0.0.1:5023
-    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
-17:33:59 | INFO     | backend.presentation.main:lifespan:79 - Auto-synced portfolio statements: trades=2175 positions=10
-17:33:59 | INFO     | backend.presentation.main:lifespan:98 - DDD application services initialized (3 WebSocket channels: alert / signal_alert / event_detected)
-17:34:00 | INFO     | infrastructure.market_data.realtime.handler_registry:register:57 - Handler registered: subtype=QUOTE, version=0
-17:34:00 | INFO     | infrastructure.market_data.realtime.handler_registry:register:57 - Handler registered: subtype=ORDER_BOOK, version=0
-17:34:00 | INFO     | backend.presentation.main:lifespan:104 - Realtime subscriber initialized (way C + HandlerRegistry)
-17:34:00 | INFO     | backend.presentation.main:lifespan:174 - DuckDB ready: v1.5.3, 295890 rows accessible
-17:34:00 | INFO     | infrastructure.market_data.realtime.subscriber:start:85 - Realtime subscriber started
+22:47:43 | INFO     | backend.presentation.main:lifespan:79 - Auto-synced portfolio statements: trades=2175 positions=10
+22:47:43 | INFO     | backend.presentation.main:lifespan:98 - DDD application services initialized (3 WebSocket channels: alert / signal_alert / event_detected)
+22:47:43 | INFO     | infrastructure.market_data.realtime.handler_registry:register:57 - Handler registered: subtype=QUOTE, version=0
+22:47:43 | INFO     | infrastructure.market_data.realtime.handler_registry:register:57 - Handler registered: subtype=ORDER_BOOK, version=0
+22:47:43 | INFO     | backend.presentation.main:lifespan:104 - Realtime subscriber initialized (way C + HandlerRegistry)
+22:47:43 | INFO     | backend.presentation.main:lifespan:174 - DuckDB ready: v1.5.3, 295890 rows accessible
+22:47:43 | INFO     | infrastructure.market_data.realtime.subscriber:start:85 - Realtime subscriber started
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://127.0.0.1:5023 (Press CTRL+C to quit)
-2026-06-24 17:34:00,140 | 31796 | 39884 | [open_context_base.py:410] _init_connect_sync: New connect ready: conn=7475481344008925794(1) context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x0000025FD6E206E0>
-17:34:00 | INFO     | infrastructure.market_data.realtime.futu_push_client:_get_ctx:37 - Futu push client connected
-17:34:00 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SH.600905'] subtypes ['ORDER_BOOK', 'QUOTE']
-17:34:00 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SH.600905', 'ORDER_BOOK'), ('SH.600905', 'QUOTE')} ret=0 data=None
-17:34:00 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SH.601138'] subtypes ['ORDER_BOOK', 'QUOTE']
-17:34:00 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SH.601138', 'ORDER_BOOK'), ('SH.601138', 'QUOTE')} ret=0 data=None
-17:34:00 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.000725'] subtypes ['ORDER_BOOK', 'QUOTE']
-17:34:00 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.000725', 'ORDER_BOOK'), ('SZ.000725', 'QUOTE')} ret=0 data=None
-17:34:00 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.002050'] subtypes ['ORDER_BOOK', 'QUOTE']
-17:34:00 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.002050', 'ORDER_BOOK'), ('SZ.002050', 'QUOTE')} ret=0 data=None
-17:34:00 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.002594'] subtypes ['ORDER_BOOK', 'QUOTE']
-17:34:00 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.002594', 'ORDER_BOOK'), ('SZ.002594', 'QUOTE')} ret=0 data=None
-17:34:00 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.159755'] subtypes ['ORDER_BOOK', 'QUOTE']
-17:34:00 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.159755', 'ORDER_BOOK'), ('SZ.159755', 'QUOTE')} ret=0 data=None
-17:34:00 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.300059'] subtypes ['QUOTE', 'ORDER_BOOK']
-17:34:00 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.300059', 'QUOTE'), ('SZ.300059', 'ORDER_BOOK')} ret=0 data=None
-17:34:00 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.300450'] subtypes ['ORDER_BOOK', 'QUOTE']
-17:34:00 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.300450', 'ORDER_BOOK'), ('SZ.300450', 'QUOTE')} ret=0 data=None
-17:34:00 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.300660'] subtypes ['ORDER_BOOK', 'QUOTE']
-17:34:00 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.300660', 'ORDER_BOOK'), ('SZ.300660', 'QUOTE')} ret=0 data=None
-17:34:00 | INFO     | applications.market_data.realtime_subscription:auto_subscribe_portfolio_stocks:109 - Auto-subscribed 9 portfolio stocks: ['SH.600905', 'SH.601138', 'SZ.000725', 'SZ.002050', 'SZ.002594', 'SZ.159755', 'SZ.300059', 'SZ.300450', 'SZ.300660']
-17:34:00 | INFO     | backend.presentation.main:_auto_subscribe_portfolio:124 - Auto-subscribed 9 portfolio stocks: ['SH.600905', 'SH.601138', 'SZ.000725', 'SZ.002050', 'SZ.002594', 'SZ.159755', 'SZ.300059', 'SZ.300450', 'SZ.300660']
-2026-06-24 17:34:00,868 | 31796 | 34944 | [open_context_base.py:410] _init_connect_sync: New connect ready: conn=7475481347063503244(2) context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x0000025FD738B4D0>
-17:34:00 | INFO     | infrastructure.market_data.futu_client:_get_ctx:82 - Connected to Futu OpenD at 127.0.0.1:11111
-17:34:00 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 3 stocks
-17:34:00 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.002050', 'QUOTE')}
-17:34:01 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.000725 period=K_DAY count=200 returned=200 truncated=True elapsed_ms=11.2 has_conflict=False
-17:34:01 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.000725', 'QUOTE')}
-17:34:01 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
-17:34:01 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.300750'] subtypes ['QUOTE']
-17:34:01 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.300750', 'QUOTE')} ret=0 data=None
+2026-06-24 22:47:43,882 | 38396 | 36596 | [open_context_base.py:410] _init_connect_sync: New connect ready: conn=7475560296504893582(1) context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x000001E6823406E0>
+22:47:43 | INFO     | infrastructure.market_data.realtime.futu_push_client:_get_ctx:37 - Futu push client connected
+22:47:43 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SH.600905'] subtypes ['QUOTE', 'ORDER_BOOK']
+22:47:43 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SH.600905', 'ORDER_BOOK'), ('SH.600905', 'QUOTE')} ret=0 data=None
+22:47:43 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SH.601138'] subtypes ['QUOTE', 'ORDER_BOOK']
+22:47:43 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SH.601138', 'QUOTE'), ('SH.601138', 'ORDER_BOOK')} ret=0 data=None
+22:47:43 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.000725'] subtypes ['QUOTE', 'ORDER_BOOK']
+22:47:43 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.000725', 'QUOTE'), ('SZ.000725', 'ORDER_BOOK')} ret=0 data=None
+22:47:43 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.002050'] subtypes ['QUOTE', 'ORDER_BOOK']
+22:47:43 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.002050', 'QUOTE'), ('SZ.002050', 'ORDER_BOOK')} ret=0 data=None
+22:47:44 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.002594'] subtypes ['QUOTE', 'ORDER_BOOK']
+22:47:44 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.002594', 'QUOTE'), ('SZ.002594', 'ORDER_BOOK')} ret=0 data=None
+22:47:44 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.159755'] subtypes ['QUOTE', 'ORDER_BOOK']
+22:47:44 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.159755', 'QUOTE'), ('SZ.159755', 'ORDER_BOOK')} ret=0 data=None
+22:47:44 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.300059'] subtypes ['QUOTE', 'ORDER_BOOK']
+22:47:44 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.300059', 'QUOTE'), ('SZ.300059', 'ORDER_BOOK')} ret=0 data=None
+22:47:44 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.300450'] subtypes ['QUOTE', 'ORDER_BOOK']
+22:47:44 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.300450', 'ORDER_BOOK'), ('SZ.300450', 'QUOTE')} ret=0 data=None
+22:47:44 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.300660'] subtypes ['QUOTE', 'ORDER_BOOK']
+22:47:44 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.300660', 'QUOTE'), ('SZ.300660', 'ORDER_BOOK')} ret=0 data=None
+22:47:44 | INFO     | applications.market_data.realtime_subscription:auto_subscribe_portfolio_stocks:109 - Auto-subscribed 9 portfolio stocks: ['SH.600905', 'SH.601138', 'SZ.000725', 'SZ.002050', 'SZ.002594', 'SZ.159755', 'SZ.300059', 'SZ.300450', 'SZ.300660']
+22:47:44 | INFO     | backend.presentation.main:_auto_subscribe_portfolio:124 - Auto-subscribed 9 portfolio stocks: ['SH.600905', 'SH.601138', 'SZ.000725', 'SZ.002050', 'SZ.002594', 'SZ.159755', 'SZ.300059', 'SZ.300450', 'SZ.300660']
+22:47:44 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.300750 period=K_WEEK count=1000 returned=52 truncated=False elapsed_ms=11.7 has_conflict=False
 ERROR:    Exception in ASGI application
 Traceback (most recent call last):
   File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
@@ -1400,7 +628,7 @@ Traceback (most recent call last):
   File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
     raise RuntimeError("Response content shorter than Content-Length")
 RuntimeError: Response content shorter than Content-Length
-17:34:01 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.000725 period=K_DAY count=216 returned=216 truncated=True elapsed_ms=10.5 has_conflict=False
+22:47:44 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.300750 period=K_MON count=1000 returned=12 truncated=False elapsed_ms=3.8 has_conflict=False
 ERROR:    Exception in ASGI application
 Traceback (most recent call last):
   File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
@@ -1436,662 +664,464 @@ Traceback (most recent call last):
   File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
     raise RuntimeError("Response content shorter than Content-Length")
 RuntimeError: Response content shorter than Content-Length
-17:34:01 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.300750', 'QUOTE')}
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-17:34:01 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.002050 period=K_DAY count=216 returned=216 truncated=True elapsed_ms=45.4 has_conflict=False
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-17:34:01 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.002050 period=K_WEEK count=1000 returned=52 truncated=False elapsed_ms=5.0 has_conflict=False
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-17:34:01 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.002050 period=K_MON count=1000 returned=12 truncated=False elapsed_ms=4.5 has_conflict=False
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-17:34:01 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.300750 period=K_DAY count=216 returned=216 truncated=True elapsed_ms=12.8 has_conflict=False
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-17:34:01 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.300750 period=K_WEEK count=1000 returned=52 truncated=False elapsed_ms=6.1 has_conflict=False
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-17:34:01 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.300750 period=K_MON count=1000 returned=12 truncated=False elapsed_ms=3.9 has_conflict=False
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-17:34:01 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.000725 period=K_WEEK count=1000 returned=52 truncated=False elapsed_ms=5.5 has_conflict=False
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-17:34:01 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.000725 period=K_MON count=1000 returned=12 truncated=False elapsed_ms=3.1 has_conflict=False
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-17:34:05 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: kline -> KLineProvider
-17:34:05 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: factor -> FactorProvider
-17:34:05 | INFO     | data_infrastructure.container:initialize:145 - [data_infra] 因子 Provider 已注册      
-17:34:05 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: signal -> SignalProvider
-17:34:05 | INFO     | data_infrastructure.container:initialize:158 - [data_infra] 信号 Provider 已注册      
-17:34:05 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: position -> PortfolioProvider
-17:34:05 | INFO     | data_infrastructure.container:initialize:169 - [data_infra] 持仓 Provider 已注册      
-17:34:05 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: risk -> RiskProvider
-17:34:05 | INFO     | data_infrastructure.container:initialize:181 - [data_infra] 风控 Provider 已注册      
-17:34:05 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: alert -> AlertProvider
-17:34:05 | INFO     | data_infrastructure.container:initialize:192 - [data_infra] 预警 Provider 已注册      
-17:34:05 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: backtest -> BacktestProvider
-17:34:05 | INFO     | data_infrastructure.container:initialize:204 - [data_infra] 回测 Provider 已注册      
-17:34:05 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: realtime_quote -> RealtimeProvider
-17:34:05 | INFO     | data_infrastructure.container:initialize:215 - [data_infra] 实时行情 Provider 已注册  
-17:34:05 | INFO     | data_infrastructure.dag.engine:start:398 - [dag] 启动 2 个工作线程
-17:34:05 | INFO     | data_infrastructure.container:initialize:233 - [data_infra] 可观测中心指标收集器与告警规则引擎已初始化
-17:34:05 | INFO     | data_infrastructure.container:initialize:247 - [data_infra] 初始化完成 (workers=2, providers=['KLINE', 'FACTOR', 'SIGNAL', 'POSITION', 'RISK', 'ALERT', 'BACKTEST', 'REALTIME_QUOTE'])
-17:34:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
-17:34:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
-17:34:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
-17:34:06 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
-17:34:07 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.000725 period=K_DAY count=218 returned=218 truncated=True elapsed_ms=18.6 has_conflict=False
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-17:34:07 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.000725 period=K_DAY count=200 returned=200 truncated=True elapsed_ms=14.2 has_conflict=False
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-17:34:07 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.000725 period=K_WEEK count=1000 returned=52 truncated=False elapsed_ms=3.9 has_conflict=False
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-17:34:07 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.000725 period=K_MON count=1000 returned=12 truncated=False elapsed_ms=4.0 has_conflict=False
-ERROR:    Exception in ASGI application
-Traceback (most recent call last):
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
-    result = await app(  # type: ignore[func-returns-value]
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        self.scope, self.receive, self.send
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
-    return await self.app(scope, receive, send)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
-    await super().__call__(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
-    await self.middleware_stack(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
-    raise exc
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
-    await self.app(scope, receive, _send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
-    await self.simple_response(scope, receive, send, request_headers=headers)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
-    await self.app(scope, receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
-    await response(scope, wrapped_receive, send)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
-    await send({"type": "http.response.body", "body": b"", "more_body": False})
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
-    await send(message)
-  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
-    raise RuntimeError("Response content shorter than Content-Length")
-RuntimeError: Response content shorter than Content-Length
-17:34:10 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 3 stocks
-17:34:11 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
-17:34:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
-17:34:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
-17:34:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
-17:34:16 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
-17:34:21 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 3 stocks
-17:34:21 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
-17:34:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
-17:34:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
-17:34:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
-17:34:26 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
-INFO:     127.0.0.1:59582 - "WebSocket /ws" [accepted]
-17:34:26 | INFO     | infrastructure.realtime.ws_hub:register:70 - WebSocket client connected. Total: 1     
+INFO:     127.0.0.1:64630 - "WebSocket /ws" [accepted]
+22:47:45 | INFO     | infrastructure.realtime.ws_hub:register:70 - WebSocket client connected. Total: 1
 INFO:     connection open
-17:34:31 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 3 stocks
-17:34:31 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
-17:34:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
-17:34:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
-17:34:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
-17:34:36 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
-17:34:41 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 3 stocks
-17:34:41 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
-17:34:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
-17:34:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
-17:34:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
-17:34:46 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
-17:34:51 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 3 stocks
-17:34:51 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
+22:47:45 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.300750 period=K_DAY count=200 returned=200 truncated=True elapsed_ms=12.4 has_conflict=False
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
+    await super().__call__(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
+    raise exc
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
+    await self.app(scope, receive, _send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
+    await response(scope, wrapped_receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
+    await send({"type": "http.response.body", "body": b"", "more_body": False})
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
+    raise RuntimeError("Response content shorter than Content-Length")
+RuntimeError: Response content shorter than Content-Length
+22:47:45 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: kline -> KLineProvider
+22:47:45 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: factor -> FactorProvider
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
+    await super().__call__(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
+    raise exc
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
+    await self.app(scope, receive, _send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
+    await response(scope, wrapped_receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
+    await send({"type": "http.response.body", "body": b"", "more_body": False})
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
+    raise RuntimeError("Response content shorter than Content-Length")
+RuntimeError: Response content shorter than Content-Length
+22:47:45 | INFO     | data_infrastructure.container:initialize:145 - [data_infra] 因子 Provider 已注册      
+22:47:45 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: signal -> SignalProvider
+22:47:45 | INFO     | data_infrastructure.container:initialize:158 - [data_infra] 信号 Provider 已注册      
+22:47:45 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: position -> PortfolioProvider
+22:47:45 | INFO     | data_infrastructure.container:initialize:169 - [data_infra] 持仓 Provider 已注册      
+22:47:45 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: risk -> RiskProvider
+22:47:45 | INFO     | data_infrastructure.container:initialize:181 - [data_infra] 风控 Provider 已注册      
+22:47:45 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: alert -> AlertProvider
+22:47:45 | INFO     | data_infrastructure.container:initialize:192 - [data_infra] 预警 Provider 已注册      
+22:47:45 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: backtest -> BacktestProvider
+22:47:45 | INFO     | data_infrastructure.container:initialize:204 - [data_infra] 回测 Provider 已注册      
+22:47:45 | INFO     | data_infrastructure.dag.engine:register_provider:183 - [dag] 注册 Provider: realtime_quote -> RealtimeProvider
+22:47:45 | INFO     | data_infrastructure.container:initialize:215 - [data_infra] 实时行情 Provider 已注册  
+22:47:45 | INFO     | data_infrastructure.dag.engine:start:398 - [dag] 启动 2 个工作线程
+22:47:45 | INFO     | data_infrastructure.container:initialize:233 - [data_infra] 可观测中心指标收集器与告警规则引擎已初始化
+22:47:45 | INFO     | data_infrastructure.container:initialize:247 - [data_infra] 初始化完成 (workers=2, providers=['KLINE', 'FACTOR', 'SIGNAL', 'POSITION', 'RISK', 'ALERT', 'BACKTEST', 'REALTIME_QUOTE'])
+22:47:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+22:47:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+22:47:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+2026-06-24 22:47:48,553 | 38396 | 28300 | [open_context_base.py:410] _init_connect_sync: New connect ready: conn=7475560316099157574(2) context=<futu.quote.open_quote_context.OpenQuoteContext object at 0x000001E68464CCD0>
+22:47:48 | INFO     | infrastructure.market_data.futu_client:_get_ctx:82 - Connected to Futu OpenD at 127.0.0.1:11111
+22:47:48 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
+22:47:51 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 9 stocks
+22:47:51 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 3 stocks
+22:47:52 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 10 stocks
+22:47:52 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.300750 period=K_1M count=240 returned=240 truncated=True elapsed_ms=11.8 has_conflict=False
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
+    await super().__call__(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
+    raise exc
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
+    await self.app(scope, receive, _send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
+    await response(scope, wrapped_receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
+    await send({"type": "http.response.body", "body": b"", "more_body": False})
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
+    raise RuntimeError("Response content shorter than Content-Length")
+RuntimeError: Response content shorter than Content-Length
+22:47:53 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
+22:47:55 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.000725 period=K_WEEK count=1000 returned=52 truncated=False elapsed_ms=4.3 has_conflict=False
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
+    await super().__call__(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
+    raise exc
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
+    await self.app(scope, receive, _send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
+    await response(scope, wrapped_receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
+    await send({"type": "http.response.body", "body": b"", "more_body": False})
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
+    raise RuntimeError("Response content shorter than Content-Length")
+RuntimeError: Response content shorter than Content-Length
+22:47:55 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.000725 period=K_1M count=240 returned=240 truncated=True elapsed_ms=16.3 has_conflict=False
+22:47:55 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.000725 period=K_DAY count=200 returned=200 truncated=True elapsed_ms=91.7 has_conflict=False
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
+    await super().__call__(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
+    raise exc
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
+    await self.app(scope, receive, _send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
+    await response(scope, wrapped_receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
+    await send({"type": "http.response.body", "body": b"", "more_body": False})
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
+    raise RuntimeError("Response content shorter than Content-Length")
+RuntimeError: Response content shorter than Content-Length
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
+    await super().__call__(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
+    raise exc
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
+    await self.app(scope, receive, _send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
+    await response(scope, wrapped_receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
+    await send({"type": "http.response.body", "body": b"", "more_body": False})
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
+    raise RuntimeError("Response content shorter than Content-Length")
+RuntimeError: Response content shorter than Content-Length
+22:47:55 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
+22:47:55 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.000725 period=K_MON count=1000 returned=12 truncated=False elapsed_ms=3.0 has_conflict=False
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
+    await super().__call__(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
+    raise exc
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
+    await self.app(scope, receive, _send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
+    await response(scope, wrapped_receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
+    await send({"type": "http.response.body", "body": b"", "more_body": False})
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
+    raise RuntimeError("Response content shorter than Content-Length")
+RuntimeError: Response content shorter than Content-Length
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
+    await super().__call__(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
+    raise exc
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
+    await self.app(scope, receive, _send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
+    await response(scope, wrapped_receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
+    await send({"type": "http.response.body", "body": b"", "more_body": False})
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
+    raise RuntimeError("Response content shorter than Content-Length")
+RuntimeError: Response content shorter than Content-Length
+22:47:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+22:47:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+22:47:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
+    await super().__call__(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
+    raise exc
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
+    await self.app(scope, receive, _send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
+    await response(scope, wrapped_receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
+    await send({"type": "http.response.body", "body": b"", "more_body": False})
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
+    raise RuntimeError("Response content shorter than Content-Length")
+RuntimeError: Response content shorter than Content-Length
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
+    await super().__call__(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
+    raise exc
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
+    await self.app(scope, receive, _send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
+    await response(scope, wrapped_receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
+    await send({"type": "http.response.body", "body": b"", "more_body": False})
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
+    raise RuntimeError("Response content shorter than Content-Length")
+RuntimeError: Response content shorter than Content-Length
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
+    await super().__call__(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
+    raise exc
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
+    await self.app(scope, receive, _send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
+    await response(scope, wrapped_receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
+    await send({"type": "http.response.body", "body": b"", "more_body": False})
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
+    raise RuntimeError("Response content shorter than Content-Length")
+RuntimeError: Response content shorter than Content-Length
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "I:\Project\lianghua\.venv\Lib\site-packages\fastapi\applications.py", line 1162, in __call__        
+    await super().__call__(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__        
+    await self.middleware_stack(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__  
+    raise exc
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__  
+    await self.app(scope, receive, _send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__     
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__    
+    await response(scope, wrapped_receive, send)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\base.py", line 241, in __call__    
+    await send({"type": "http.response.body", "body": b"", "more_body": False})
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\cors.py", line 158, in send        
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\starlette\middleware\errors.py", line 161, in _send     
+    await send(message)
+  File "I:\Project\lianghua\.venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 551, in send
+    raise RuntimeError("Response content shorter than Content-Length")
+RuntimeError: Response content shorter than Content-Length

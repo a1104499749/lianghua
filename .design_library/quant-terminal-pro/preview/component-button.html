@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Button Component — Quant Terminal Pro</title>
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <style>
+    /* ============================================================
+       Reset & Base
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--background);
+      color: var(--foreground);
+      min-height: 100vh;
+      padding: 40px 32px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============================================================
+       Page Header
+       ============================================================ */
+    .page-header {
+      margin-bottom: 48px;
+    }
+    .page-header h1 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--foreground);
+      margin-bottom: 8px;
+    }
+    .page-header p {
+      font-size: 14px;
+      color: var(--muted-foreground);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       Glass Panel Container
+       ============================================================ */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 32px;
+    }
+
+    /* ============================================================
+       Section Headers
+       ============================================================ */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--quantum-blue-light);
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ============================================================
+       Button Row Layout
+       ============================================================ */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* ============================================================
+       Button Base
+       ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 14px;
+      line-height: 1;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn:focus-visible {
+      box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--quantum-blue);
+    }
+
+    /* ============================================================
+       Sizes
+       ============================================================ */
+    .btn-sm {
+      height: 36px;
+      padding: 0 12px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+    .btn-default-size {
+      height: 40px;
+      padding: 0 16px;
+    }
+    .btn-lg {
+      height: 44px;
+      padding: 0 32px;
+      font-size: 15px;
+      border-radius: var(--radius-md);
+    }
+    .btn-icon {
+      height: 40px;
+      width: 40px;
+      padding: 0;
+    }
+
+    /* ============================================================
+       Variant: default
+       ============================================================ */
+    .btn-default {
+      background: var(--quantum-blue);
+      color: #ffffff;
+      border-color: var(--quantum-blue);
+    }
+    .btn-default:hover {
+      box-shadow: var(--shadow-glow-blue);
+      transform: translateY(-0.5px);
+      background: #1a7aff;
+      border-color: #1a7aff;
+    }
+    .btn-default:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       Variant: secondary
+       ============================================================ */
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border-color: var(--secondary);
+    }
+    .btn-secondary:hover {
+      background: #363d5e;
+      border-color: #363d5e;
+    }
+    .btn-secondary:active {
+      background: var(--secondary);
+    }
+
+    /* ============================================================
+       Variant: outline
+       ============================================================ */
+    .btn-outline {
+      background: transparent;
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+    .btn-outline:hover {
+      background: rgba(0, 102, 255, 0.1);
+      border-color: var(--quantum-blue);
+      color: var(--quantum-blue-light);
+    }
+    .btn-outline:active {
+      background: rgba(0, 102, 255, 0.15);
+    }
+
+    /* ============================================================
+       Variant: ghost
+       ============================================================ */
+    .btn-ghost {
+      background: transparent;
+      color: var(--foreground);
+      border-color: transparent;
+    }
+    .btn-ghost:hover {
+      background: rgba(107, 0, 255, 0.1);
+    }
+    .btn-ghost:active {
+      background: rgba(107, 0, 255, 0.15);
+    }
+
+    /* ============================================================
+       Variant: destructive
+       ============================================================ */
+    .btn-destructive {
+      background: var(--destructive);
+      color: #ffffff;
+      border-color: var(--destructive);
+    }
+    .btn-destructive:hover {
+      box-shadow: var(--shadow-glow-red);
+      transform: translateY(-0.5px);
+      background: #ff4d4d;
+      border-color: #ff4d4d;
+    }
+    .btn-destructive:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       Variant: quantum
+       ============================================================ */
+    .btn-quantum {
+      background: var(--gradient-quantum);
+      color: #ffffff;
+      border-color: transparent;
+      background-size: 200% 200%;
+      background-position: 0% 50%;
+    }
+    .btn-quantum:hover {
+      box-shadow: var(--shadow-glow-purple);
+      transform: translateY(-0.5px);
+      background-position: 100% 50%;
+    }
+    .btn-quantum:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       Variant: link
+       ============================================================ */
+    .btn-link {
+      background: transparent;
+      color: var(--quantum-blue);
+      border-color: transparent;
+      text-underline-offset: 4px;
+      padding: 0 4px;
+      height: auto;
+    }
+    .btn-link:hover {
+      text-decoration: underline;
+      color: var(--quantum-blue-light);
+    }
+
+    /* ============================================================
+       Size Label Badges
+       ============================================================ */
+    .size-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted-foreground);
+      text-align: center;
+      margin-top: 8px;
+    }
+    .size-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ============================================================
+       SVG Icon placeholder (inline)
+       ============================================================ */
+    .icon-svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1>BUTTON</h1>
+    <p>quant-terminal-pro / components / button</p>
+  </div>
+
+  <!-- ============================================================
+       Section 1: Button Variants
+       ============================================================ -->
+  <div class="glass-panel">
+    <h2 class="section-title">按钮变体</h2>
+    <div class="btn-row">
+
+      <!-- default -->
+      <button class="btn btn-default-size btn-default">
+        Default
+      </button>
+
+      <!-- secondary -->
+      <button class="btn btn-default-size btn-secondary">
+        Secondary
+      </button>
+
+      <!-- outline -->
+      <button class="btn btn-default-size btn-outline">
+        Outline
+      </button>
+
+      <!-- ghost -->
+      <button class="btn btn-default-size btn-ghost">
+        Ghost
+      </button>
+
+      <!-- destructive -->
+      <button class="btn btn-default-size btn-destructive">
+        Destructive
+      </button>
+
+      <!-- quantum -->
+      <button class="btn btn-default-size btn-quantum">
+        Quantum
+      </button>
+
+      <!-- link -->
+      <button class="btn btn-link">
+        Link
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ============================================================
+       Section 2: Button Sizes
+       ============================================================ -->
+  <div class="glass-panel">
+    <h2 class="section-title">按钮尺寸</h2>
+    <div class="btn-row">
+
+      <!-- sm -->
+      <div class="size-group">
+        <button class="btn btn-sm btn-default">
+          Small
+        </button>
+        <span class="size-label">sm</span>
+      </div>
+
+      <!-- default -->
+      <div class="size-group">
+        <button class="btn btn-default-size btn-default">
+          Default
+        </button>
+        <span class="size-label">default</span>
+      </div>
+
+      <!-- lg -->
+      <div class="size-group">
+        <button class="btn btn-lg btn-default">
+          Large
+        </button>
+        <span class="size-label">lg</span>
+      </div>
+
+      <!-- icon -->
+      <div class="size-group">
+        <button class="btn btn-icon btn-default" aria-label="Settings">
+          <svg class="icon-svg" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <span class="size-label">icon</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================
+       Section 3: With Icons (bonus)
+       ============================================================ -->
+  <div class="glass-panel">
+    <h2 class="section-title">带图标按钮</h2>
+    <div class="btn-row">
+
+      <button class="btn btn-default-size btn-default">
+        <svg class="icon-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Asset
+      </button>
+
+      <button class="btn btn-default-size btn-secondary">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </button>
+
+      <button class="btn btn-default-size btn-outline">
+        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Search
+      </button>
+
+      <button class="btn btn-default-size btn-quantum">
+        <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Run Backtest
+      </button>
+
+    </div>
+  </div>
+
+</body>
+</html>

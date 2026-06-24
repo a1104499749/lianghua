@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 2,
+  "slug": "tabs",
+  "sourceKind": "structured-spec",
+  "confidence": "high",
+  "semanticTypeCandidates": ["tabs"],
+  "variantDimensions": [],
+  "representativeVariants": [
+    {}
+  ],
+  "anatomy": [
+    { "part": "list", "selector": ".tabs-list", "role": "tab bar container" },
+    { "part": "trigger", "selector": ".tabs-trigger", "role": "individual tab button" },
+    { "part": "content", "selector": ".tabs-content", "role": "panel content" }
+  ],
+  "structurePatterns": [
+    "List: inline-flex h-10 rounded-md bg-muted p-1",
+    "Trigger: rounded-sm px-3 py-1.5 text-sm font-medium",
+    "Active: data-[state=active] bg-background text-foreground shadow-glow-blue",
+    "Transition-all on trigger"
+  ],
+  "usageHints": [
+    "Active tab has quantum-blue glow shadow",
+    "List background uses muted surface",
+    "Used for domain navigation in sidebar"
+  ],
+  "doNotInvent": ["vertical tabs", "scrollable tabs"],
+  "unknowns": []
+}

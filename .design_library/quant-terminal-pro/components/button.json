@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "slug": "button",
+  "sourceKind": "structured-spec",
+  "confidence": "high",
+  "semanticTypeCandidates": ["button"],
+  "variantDimensions": [
+    {
+      "name": "variant",
+      "values": ["default", "secondary", "outline", "ghost", "destructive", "quantum", "link"]
+    },
+    {
+      "name": "size",
+      "values": ["default", "sm", "lg", "icon"]
+    }
+  ],
+  "representativeVariants": [
+    { "variant": "default", "size": "default" },
+    { "variant": "quantum", "size": "default" },
+    { "variant": "outline", "size": "default" },
+    { "variant": "ghost", "size": "sm" }
+  ],
+  "anatomy": [
+    { "part": "label", "selector": ".btn-label", "role": "text content" },
+    { "part": "icon", "selector": ".btn-icon", "role": "leading/trailing icon" }
+  ],
+  "structurePatterns": [
+    "inline-flex items-center justify-center gap-2",
+    "rounded-md",
+    "transition-all duration-200",
+    "hover:-translate-y-0.5 (default/quantum)"
+  ],
+  "usageHints": [
+    "Primary actions use default (quantum-blue bg + glow-blue hover)",
+    "Quantum variant for hero/CTA with purple-blue gradient",
+    "Ghost for toolbar/sidebar actions",
+    "Link for inline text actions"
+  ],
+  "doNotInvent": ["loading spinner", "icon-button composition", "button-group"],
+  "unknowns": []
+}

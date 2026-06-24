@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Card Component Preview — Quant Terminal Pro</title>
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <style>
+    /* ---- Reset & Base ---- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--background);
+      color: var(--foreground);
+      min-height: 100vh;
+      padding: 48px 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---- Page Layout ---- */
+    .preview-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .preview-header h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .preview-header p {
+      color: var(--muted-foreground);
+      font-size: 14px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* ---- Card Component ---- */
+    .card {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+      overflow: hidden;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+      border-color: rgba(0, 102, 255, 0.3);
+    }
+
+    /* Glow Variants */
+    .card.glow-blue {
+      box-shadow: var(--shadow-glow-blue);
+    }
+    .card.glow-blue:hover {
+      box-shadow: 0 0 30px rgba(0, 102, 255, 0.45), 0 8px 32px rgba(0, 102, 255, 0.2);
+      border-color: rgba(0, 102, 255, 0.5);
+    }
+    .card.glow-purple {
+      box-shadow: var(--shadow-glow-purple);
+    }
+    .card.glow-purple:hover {
+      box-shadow: 0 0 30px rgba(107, 0, 255, 0.45), 0 8px 32px rgba(107, 0, 255, 0.2);
+      border-color: rgba(107, 0, 255, 0.5);
+    }
+
+    /* Card Parts */
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 24px;
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--foreground);
+    }
+    .card-description {
+      font-size: 13px;
+      color: var(--muted-foreground);
+      line-height: 1.5;
+    }
+    .card-content {
+      padding: 0 24px 24px;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      padding: 0 24px 24px;
+    }
+
+    /* ---- Data Table inside Card ---- */
+    .data-table {
+      width: 100%;
+      font-size: 13px;
+    }
+    .data-table .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .data-table .row:last-child {
+      border-bottom: none;
+    }
+    .data-table .label {
+      color: var(--muted-foreground);
+    }
+    .data-table .value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--foreground);
+      font-weight: 500;
+    }
+    .data-table .value.up { color: var(--quantum-growth); }
+    .data-table .value.down { color: var(--quantum-loss); }
+
+    /* ---- Signal Badge ---- */
+    .signal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .signal-badge.buy {
+      background: rgba(0, 200, 83, 0.15);
+      color: var(--quantum-green);
+      border: 1px solid rgba(0, 200, 83, 0.3);
+    }
+    .signal-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ---- Button ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 20px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: var(--gradient-primary);
+      color: #ffffff;
+      box-shadow: 0 2px 12px rgba(0, 102, 255, 0.3);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 4px 20px rgba(0, 102, 255, 0.5);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      color: var(--foreground);
+      border-color: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* ---- Price Ticker ---- */
+    .ticker {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .ticker .price {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--quantum-growth);
+      font-variant-numeric: tabular-nums;
+    }
+    .ticker .change {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+    }
+    .ticker .change.up {
+      color: var(--quantum-growth);
+      background: rgba(0, 200, 83, 0.12);
+    }
+    .ticker .change.down {
+      color: var(--quantum-loss);
+      background: rgba(255, 82, 82, 0.12);
+    }
+
+    /* ---- Mini Bar Chart (CSS only) ---- */
+    .mini-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 40px;
+      margin-top: 12px;
+    }
+    .mini-bars .bar {
+      flex: 1;
+      border-radius: 2px 2px 0 0;
+      background: var(--gradient-primary);
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+    .mini-bars .bar:hover { opacity: 1; }
+
+    /* ---- Risk Gauge ---- */
+    .risk-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .risk-item {
+      padding: 12px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .risk-item .risk-label {
+      font-size: 11px;
+      color: var(--muted-foreground);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .risk-item .risk-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .risk-item .risk-value.safe { color: var(--quantum-green); }
+    .risk-item .risk-value.warn { color: var(--quantum-orange); }
+    .risk-item .risk-value.danger { color: var(--quantum-loss); }
+
+    .risk-bar {
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .risk-bar .fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.6s ease;
+    }
+    .risk-bar .fill.green { background: var(--quantum-green); }
+    .risk-bar .fill.orange { background: var(--quantum-orange); }
+    .risk-bar .fill.red { background: var(--quantum-loss); }
+
+    /* ---- Variant Label ---- */
+    .variant-label {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+    .variant-label.default {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .variant-label.blue {
+      background: rgba(0, 102, 255, 0.15);
+      color: var(--quantum-blue-light);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+    }
+    .variant-label.purple {
+      background: rgba(107, 0, 255, 0.15);
+      color: var(--quantum-purple-light);
+      border: 1px solid rgba(107, 0, 255, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="preview-header">
+    <h1>CARD COMPONENT</h1>
+    <p>Quant Terminal Pro — Glass Morphism Card Variants</p>
+  </div>
+
+  <div class="card-grid">
+
+    <!-- Card 1: Basic — 持仓概览 -->
+    <div>
+      <span class="variant-label default">Default</span>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">持仓概览</div>
+          <div class="card-description">当前持仓组合总览，更新于 2026-06-24 09:35:00</div>
+        </div>
+        <div class="card-content">
+          <div class="data-table">
+            <div class="row">
+              <span class="label">总市值</span>
+              <span class="value">¥ 1,284,530.00</span>
+            </div>
+            <div class="row">
+              <span class="label">当日盈亏</span>
+              <span class="value up">+¥ 12,680.50</span>
+            </div>
+            <div class="row">
+              <span class="label">收益率</span>
+              <span class="value up">+0.99%</span>
+            </div>
+            <div class="row">
+              <span class="label">持仓数量</span>
+              <span class="value">6 只</span>
+            </div>
+            <div class="row">
+              <span class="label">可用资金</span>
+              <span class="value">¥ 215,470.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Header + Content + Footer — 策略信号 -->
+    <div>
+      <span class="variant-label default">With Footer</span>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">策略信号</div>
+          <div class="card-description">双均线交叉策略 — SH.600519 贵州茅台</div>
+        </div>
+        <div class="card-content">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+            <span class="signal-badge buy">
+              <span class="dot"></span>
+              买入信号
+            </span>
+            <span style="font-family:var(--font-mono); font-size:12px; color:var(--muted-foreground);">
+              置信度 87.3%
+            </span>
+          </div>
+          <div class="data-table">
+            <div class="row">
+              <span class="label">触发时间</span>
+              <span class="value">2026-06-24 09:31:15</span>
+            </div>
+            <div class="row">
+              <span class="label">建议价格</span>
+              <span class="value">¥ 1,856.00</span>
+            </div>
+            <div class="row">
+              <span class="label">建议仓位</span>
+              <span class="value">20%</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button class="btn btn-primary">执行下单</button>
+          <button class="btn btn-ghost" style="margin-left:8px;">忽略信号</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Glow Blue — 实时行情 -->
+    <div>
+      <span class="variant-label blue">Glow Blue</span>
+      <div class="card glow-blue">
+        <div class="card-header">
+          <div class="card-title">实时行情</div>
+          <div class="card-description">SZ.000858 五粮液 — 深交所</div>
+        </div>
+        <div class="card-content">
+          <div class="ticker">
+            <span class="price">152.68</span>
+            <span class="change up">+3.42 (+2.29%)</span>
+          </div>
+          <div class="data-table">
+            <div class="row">
+              <span class="label">今开</span>
+              <span class="value">149.80</span>
+            </div>
+            <div class="row">
+              <span class="label">最高</span>
+              <span class="value up">153.90</span>
+            </div>
+            <div class="row">
+              <span class="label">最低</span>
+              <span class="value down">149.20</span>
+            </div>
+            <div class="row">
+              <span class="label">成交量</span>
+              <span class="value">3.2 万手</span>
+            </div>
+          </div>
+          <div class="mini-bars">
+            <div class="bar" style="height:45%"></div>
+            <div class="bar" style="height:62%"></div>
+            <div class="bar" style="height:38%"></div>
+            <div class="bar" style="height:75%"></div>
+            <div class="bar" style="height:55%"></div>
+            <div class="bar" style="height:88%"></div>
+            <div class="bar" style="height:70%"></div>
+            <div class="bar" style="height:95%"></div>
+            <div class="bar" style="height:82%"></div>
+            <div class="bar" style="height:60%"></div>
+            <div class="bar" style="height:100%"></div>
+            <div class="bar" style="height:78%"></div>
+            <div class="bar" style="height:85%"></div>
+            <div class="bar" style="height:72%"></div>
+            <div class="bar" style="height:90%"></div>
+            <div class="bar" style="height:68%"></div>
+            <div class="bar" style="height:80%"></div>
+            <div class="bar" style="height:92%"></div>
+            <div class="bar" style="height:76%"></div>
+            <div class="bar" style="height:88%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Glow Purple — 风控指标 -->
+    <div>
+      <span class="variant-label purple">Glow Purple</span>
+      <div class="card glow-purple">
+        <div class="card-header">
+          <div class="card-title">风控指标</div>
+          <div class="card-description">实时风控监控 — 组合级别风险敞口</div>
+        </div>
+        <div class="card-content">
+          <div class="risk-metrics">
+            <div class="risk-item">
+              <div class="risk-label">最大回撤</div>
+              <div class="risk-value warn">-8.3%</div>
+              <div class="risk-bar"><div class="fill orange" style="width:42%"></div></div>
+            </div>
+            <div class="risk-item">
+              <div class="risk-label">夏普比率</div>
+              <div class="risk-value safe">1.87</div>
+              <div class="risk-bar"><div class="fill green" style="width:62%"></div></div>
+            </div>
+            <div class="risk-item">
+              <div class="risk-label">集中度</div>
+              <div class="risk-value safe">32%</div>
+              <div class="risk-bar"><div class="fill green" style="width:32%"></div></div>
+            </div>
+            <div class="risk-item">
+              <div class="risk-label">VaR (95%)</div>
+              <div class="risk-value danger">-2.1%</div>
+              <div class="risk-bar"><div class="fill red" style="width:70%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

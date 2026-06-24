@@ -1,0 +1,11 @@
+{
+  "corePreviewComponents": ["button", "card", "input", "glass-panel", "tabs", "badge"],
+  "allowedComponents": ["button", "card", "input", "glass-panel", "tabs", "badge"],
+  "kitType": "dashboard",
+  "sections": [
+    {
+      "title": "Core Components",
+      "components": ["button", "card", "input", "glass-panel", "tabs", "badge"]
+    }
+  ]
+}

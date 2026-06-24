@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 2,
+  "slug": "input",
+  "sourceKind": "structured-spec",
+  "confidence": "high",
+  "semanticTypeCandidates": ["input"],
+  "variantDimensions": [],
+  "representativeVariants": [
+    {}
+  ],
+  "anatomy": [
+    { "part": "field", "selector": "input", "role": "text input element" }
+  ],
+  "structurePatterns": [
+    "h-10 w-full rounded-md border border-input",
+    "bg-background/50 (semi-transparent)",
+    "focus:border-quantum-blue focus:shadow-[0_0_10px_rgba(0,102,255,0.3)]",
+    "placeholder:text-muted-foreground",
+    "transition-all duration-150"
+  ],
+  "usageHints": [
+    "Focus state has quantum-blue glow effect",
+    "Semi-transparent background for glass morphism consistency",
+    "Disabled state: cursor-not-allowed opacity-50"
+  ],
+  "doNotInvent": ["input with prefix/suffix icon", "textarea", "search input"],
+  "unknowns": []
+}

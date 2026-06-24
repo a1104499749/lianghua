@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 2,
+  "slug": "badge",
+  "sourceKind": "structured-spec",
+  "confidence": "high",
+  "semanticTypeCandidates": ["badge"],
+  "variantDimensions": [
+    {
+      "name": "variant",
+      "values": ["default", "secondary", "destructive", "outline", "success", "warning"]
+    }
+  ],
+  "representativeVariants": [
+    { "variant": "default" },
+    { "variant": "success" },
+    { "variant": "destructive" }
+  ],
+  "anatomy": [
+    { "part": "label", "selector": ".badge-label", "role": "text content" }
+  ],
+  "structurePatterns": [
+    "inline-flex items-center rounded-full",
+    "border px-2.5 py-0.5 text-xs font-semibold",
+    "success: bg-quantum-growth/20 text-quantum-growth",
+    "warning: bg-yellow-500/20 text-yellow-500"
+  ],
+  "usageHints": [
+    "Default: quantum-blue primary badge",
+    "Success: green for positive signals",
+    "Destructive: red for alerts/losses",
+    "Warning: yellow for caution states"
+  ],
+  "doNotInvent": ["removable badge", "badge with icon"],
+  "unknowns": []
+}

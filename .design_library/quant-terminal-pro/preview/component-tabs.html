@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabs Component Preview — Quant Terminal Pro</title>
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <style>
+    /* ---- Reset & Base ---- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--background);
+      color: var(--foreground);
+      min-height: 100vh;
+      padding: 48px 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---- Page Layout ---- */
+    .preview-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .preview-header h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .preview-header p {
+      color: var(--muted-foreground);
+      font-size: 14px;
+    }
+
+    .showcase {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    .showcase-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ---- Variant Label ---- */
+    .variant-label {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+    }
+    .variant-label.default {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .variant-label.blue {
+      background: rgba(0, 102, 255, 0.15);
+      color: var(--quantum-blue-light);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+    }
+    .variant-label.purple {
+      background: rgba(107, 0, 255, 0.15);
+      color: var(--quantum-purple-light);
+      border: 1px solid rgba(107, 0, 255, 0.3);
+    }
+
+    /* ---- Glass Panel Container ---- */
+    .glass-panel {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+    }
+
+    /* ============================================================
+       Tabs Component
+       ============================================================ */
+
+    /* TabsList — tab bar container */
+    .tabs-list {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--muted);
+      padding: 4px;
+      color: var(--muted-foreground);
+    }
+
+    /* TabsTrigger — individual tab button */
+    .tabs-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      color: var(--muted-foreground);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+    .tabs-trigger:hover {
+      color: var(--foreground);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* TabsTrigger — Active state */
+    .tabs-trigger.active {
+      background: var(--background);
+      color: var(--foreground);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), var(--shadow-glow-blue);
+    }
+
+    /* TabsTrigger — Focus state (visual only, no real focus) */
+    .tabs-trigger.focus-ring {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+    }
+
+    /* TabsTrigger — Disabled state */
+    .tabs-trigger.disabled {
+      pointer-events: none;
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* TabsContent — panel content */
+    .tabs-content {
+      margin-top: 8px;
+    }
+
+    /* ---- Mock Data Table inside content ---- */
+    .data-table {
+      width: 100%;
+      font-size: 13px;
+    }
+    .data-table .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .data-table .row:last-child {
+      border-bottom: none;
+    }
+    .data-table .label {
+      color: var(--muted-foreground);
+    }
+    .data-table .value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--foreground);
+      font-weight: 500;
+    }
+    .data-table .value.up { color: var(--quantum-growth); }
+    .data-table .value.down { color: var(--quantum-loss); }
+
+    /* ---- Mini K-line placeholder ---- */
+    .kline-placeholder {
+      height: 120px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(0, 102, 255, 0.05) 0%, rgba(0, 102, 255, 0.02) 100%);
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-tertiary);
+      font-size: 13px;
+      gap: 8px;
+    }
+
+    /* ---- Indicator Tags ---- */
+    .indicator-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .indicator-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+    .indicator-tag.active {
+      background: rgba(0, 102, 255, 0.15);
+      color: var(--quantum-blue-light);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+    }
+    .indicator-tag.inactive {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* ---- Strategy List ---- */
+    .strategy-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 8px;
+    }
+    .strategy-item:last-child { margin-bottom: 0; }
+    .strategy-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--foreground);
+    }
+    .strategy-meta {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+    }
+    .strategy-status {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .strategy-status.running {
+      background: rgba(0, 200, 83, 0.12);
+      color: var(--quantum-green);
+    }
+    .strategy-status.paused {
+      background: rgba(255, 140, 0, 0.12);
+      color: var(--quantum-orange);
+    }
+
+    /* ---- Section Title ---- */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+      margin-bottom: 4px;
+    }
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="preview-header">
+    <h1>TABS COMPONENT</h1>
+    <p>Quant Terminal Pro — 选项卡组件预览</p>
+  </div>
+
+  <div class="showcase">
+
+    <!-- ============================================================
+         Section 1: Default Tabs — K线 / 指标 / 策略 / 回测 / 持仓
+         ============================================================ -->
+    <div class="showcase-section">
+      <span class="variant-label default">Default — 5 Tabs</span>
+      <div class="glass-panel">
+        <div class="tabs-list">
+          <a class="tabs-trigger active" href="#">K线</a>
+          <a class="tabs-trigger" href="#">指标</a>
+          <a class="tabs-trigger" href="#">策略</a>
+          <a class="tabs-trigger" href="#">回测</a>
+          <a class="tabs-trigger" href="#">持仓</a>
+        </div>
+        <div class="tabs-content">
+          <div class="kline-placeholder">
+            <span style="font-family:var(--font-mono);">[</span>
+            K 线图表区域 — Lightweight Charts v5
+            <span style="font-family:var(--font-mono);">]</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         Section 2: Tabs with Content Panels (active = 指标)
+         ============================================================ -->
+    <div class="showcase-section">
+      <span class="variant-label blue">With Content — 指标 Tab Active</span>
+      <div class="glass-panel">
+        <div class="tabs-list">
+          <a class="tabs-trigger" href="#">K线</a>
+          <a class="tabs-trigger active" href="#">指标</a>
+          <a class="tabs-trigger" href="#">策略</a>
+          <a class="tabs-trigger" href="#">回测</a>
+          <a class="tabs-trigger" href="#">持仓</a>
+        </div>
+        <div class="tabs-content">
+          <div class="section-title">技术指标配置</div>
+          <div class="section-desc">叠加在 K 线主图或副图上的技术分析指标</div>
+          <div class="indicator-tags">
+            <span class="indicator-tag active">MA(5,10,20)</span>
+            <span class="indicator-tag active">EMA(12,26)</span>
+            <span class="indicator-tag inactive">BOLL(20,2)</span>
+            <span class="indicator-tag inactive">MACD(12,26,9)</span>
+            <span class="indicator-tag inactive">RSI(14)</span>
+            <span class="indicator-tag inactive">KDJ(9,3,3)</span>
+            <span class="indicator-tag inactive">VWAP</span>
+            <span class="indicator-tag inactive">ATR(14)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         Section 3: Tabs with Content Panels (active = 策略)
+         ============================================================ -->
+    <div class="showcase-section">
+      <span class="variant-label purple">With Content — 策略 Tab Active</span>
+      <div class="glass-panel">
+        <div class="tabs-list">
+          <a class="tabs-trigger" href="#">K线</a>
+          <a class="tabs-trigger" href="#">指标</a>
+          <a class="tabs-trigger active" href="#">策略</a>
+          <a class="tabs-trigger" href="#">回测</a>
+          <a class="tabs-trigger" href="#">持仓</a>
+        </div>
+        <div class="tabs-content">
+          <div class="section-title">运行中策略</div>
+          <div class="section-desc">当前账户已启用的量化策略列表</div>
+          <div class="strategy-item">
+            <div>
+              <div class="strategy-name">双均线交叉 — SH.600519</div>
+              <div class="strategy-meta">MA(5) x MA(20) | 日线 | 仓位 20%</div>
+            </div>
+            <span class="strategy-status running">运行中</span>
+          </div>
+          <div class="strategy-item">
+            <div>
+              <div class="strategy-name">RSI 超卖反弹 — SZ.000858</div>
+              <div class="strategy-meta">RSI(14) < 30 | 60 分钟 | 仓位 15%</div>
+            </div>
+            <span class="strategy-status running">运行中</span>
+          </div>
+          <div class="strategy-item">
+            <div>
+              <div class="strategy-name">布林带突破 — SH.601318</div>
+              <div class="strategy-meta">BOLL(20,2) 突破上轨 | 日线 | 仓位 10%</div>
+            </div>
+            <span class="strategy-status paused">已暂停</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         Section 4: Tabs with Disabled Trigger
+         ============================================================ -->
+    <div class="showcase-section">
+      <span class="variant-label default">States — Active / Inactive / Disabled</span>
+      <div class="glass-panel">
+        <div class="tabs-list">
+          <a class="tabs-trigger" href="#">持仓</a>
+          <a class="tabs-trigger active" href="#">回测</a>
+          <a class="tabs-trigger" href="#">风控</a>
+          <a class="tabs-trigger disabled" href="#">持仓 (禁用)</a>
+        </div>
+        <div class="tabs-content">
+          <div class="data-table">
+            <div class="row">
+              <span class="label">策略名称</span>
+              <span class="value">双均线交叉</span>
+            </div>
+            <div class="row">
+              <span class="label">标的</span>
+              <span class="value">SH.600519 贵州茅台</span>
+            </div>
+            <div class="row">
+              <span class="label">回测区间</span>
+              <span class="value">2025-01-01 ~ 2026-06-24</span>
+            </div>
+            <div class="row">
+              <span class="label">总收益率</span>
+              <span class="value up">+24.67%</span>
+            </div>
+            <div class="row">
+              <span class="label">最大回撤</span>
+              <span class="value down">-8.32%</span>
+            </div>
+            <div class="row">
+              <span class="label">夏普比率</span>
+              <span class="value">1.87</span>
+            </div>
+            <div class="row">
+              <span class="label">胜率</span>
+              <span class="value">62.4%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         Section 5: Focus Ring State (visual demo)
+         ============================================================ -->
+    <div class="showcase-section">
+      <span class="variant-label blue">Focus Ring State</span>
+      <div class="glass-panel">
+        <div class="tabs-list">
+          <a class="tabs-trigger focus-ring" href="#">K线</a>
+          <a class="tabs-trigger" href="#">指标</a>
+          <a class="tabs-trigger" href="#">策略</a>
+        </div>
+        <div class="tabs-content">
+          <div class="section-desc" style="margin-top:4px;">
+            键盘导航时的 focus ring 效果：ring-2 ring-ring ring-offset-2
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

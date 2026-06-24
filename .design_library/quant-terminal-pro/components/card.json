@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "slug": "card",
+  "sourceKind": "structured-spec",
+  "confidence": "high",
+  "semanticTypeCandidates": ["card"],
+  "variantDimensions": [
+    {
+      "name": "glow",
+      "values": ["default", "blue", "purple", "green", "red"]
+    }
+  ],
+  "representativeVariants": [
+    { "glow": "default" },
+    { "glow": "blue" }
+  ],
+  "anatomy": [
+    { "part": "header", "selector": ".card-header", "role": "title + description area" },
+    { "part": "title", "selector": ".card-title", "role": "display font heading" },
+    { "part": "description", "selector": ".card-description", "role": "muted subtitle" },
+    { "part": "content", "selector": ".card-content", "role": "body area" },
+    { "part": "footer", "selector": ".card-footer", "role": "action area" }
+  ],
+  "structurePatterns": [
+    "rounded-lg border border-border bg-card",
+    "shadow-card (quantum panel hover)",
+    "glass morphism background",
+    "quantum-panel-hover transition"
+  ],
+  "usageHints": [
+    "Card uses quantum-panel-hover for glass morphism + glow hover",
+    "Title uses font-display (Orbitron)",
+    "Description uses text-muted-foreground"
+  ],
+  "doNotInvent": ["card media slot", "expandable card"],
+  "unknowns": []
+}

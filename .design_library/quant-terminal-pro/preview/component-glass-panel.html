@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glass Panel - Quant Terminal Pro</title>
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <style>
+    /* ---- Reset ---- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--background);
+      color: var(--foreground);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ---- Dot grid background ---- */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ---- Page layout ---- */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 32px 64px;
+    }
+
+    /* ---- Header ---- */
+    .page-header {
+      margin-bottom: 48px;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--foreground);
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: var(--muted-foreground);
+      line-height: 1.6;
+    }
+
+    /* ---- Section label ---- */
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--quantum-blue-light);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--quantum-blue) 0%, transparent 100%);
+      opacity: 0.3;
+    }
+
+    /* ---- Grid ---- */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+
+    /* ---- Glass Panel base ---- */
+    .glass-panel {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-panel:hover {
+      transform: translateY(-4px);
+    }
+
+    /* ---- Intensity: subtle ---- */
+    .glass-panel--subtle {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+    }
+
+    /* ---- Intensity: strong ---- */
+    .glass-panel--strong {
+      background: var(--glass-strong-bg);
+      backdrop-filter: var(--glass-strong-blur);
+      -webkit-backdrop-filter: var(--glass-strong-blur);
+      border: 1px solid var(--glass-strong-border);
+    }
+
+    /* ---- Glow: none ---- */
+    .glass-panel--glow-none {
+      box-shadow: var(--shadow-card);
+    }
+    .glass-panel--glow-none:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* ---- Glow: blue ---- */
+    .glass-panel--glow-blue {
+      box-shadow: var(--shadow-glow-blue);
+    }
+    .glass-panel--glow-blue:hover {
+      box-shadow: 0 0 30px rgba(0,102,255,0.45), 0 0 60px rgba(0,102,255,0.15);
+    }
+
+    /* ---- Glow: purple ---- */
+    .glass-panel--glow-purple {
+      box-shadow: var(--shadow-glow-purple);
+    }
+    .glass-panel--glow-purple:hover {
+      box-shadow: 0 0 30px rgba(107,0,255,0.45), 0 0 60px rgba(107,0,255,0.15);
+    }
+
+    /* ---- Glow: green ---- */
+    .glass-panel--glow-green {
+      box-shadow: var(--shadow-glow-green);
+    }
+    .glass-panel--glow-green:hover {
+      box-shadow: 0 0 30px rgba(0,200,83,0.45), 0 0 60px rgba(0,200,83,0.15);
+    }
+
+    /* ---- Glow: red ---- */
+    .glass-panel--glow-red {
+      box-shadow: var(--shadow-glow-red);
+    }
+    .glass-panel--glow-red:hover {
+      box-shadow: 0 0 30px rgba(255,82,82,0.45), 0 0 60px rgba(255,82,82,0.15);
+    }
+
+    /* ---- Panel content ---- */
+    .panel-title {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--foreground);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot--blue   { background: var(--quantum-blue); box-shadow: 0 0 6px rgba(0,102,255,0.6); }
+    .dot--purple { background: var(--quantum-purple); box-shadow: 0 0 6px rgba(107,0,255,0.6); }
+    .dot--green  { background: var(--quantum-green); box-shadow: 0 0 6px rgba(0,200,83,0.6); }
+    .dot--red    { background: var(--quantum-loss); box-shadow: 0 0 6px rgba(255,82,82,0.6); }
+    .dot--neutral { background: var(--muted-foreground); }
+
+    .panel-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .panel-row:last-child {
+      border-bottom: none;
+    }
+
+    .panel-row .label {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .panel-row .value {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--foreground);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel-row .value.up   { color: var(--up); }
+    .panel-row .value.down { color: var(--down); }
+
+    /* ---- Variant tag ---- */
+    .variant-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.06);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* ---- Legend ---- */
+    .legend {
+      margin-top: 40px;
+      padding: 20px 24px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+    }
+
+    .legend h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--foreground);
+      margin-bottom: 12px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 32px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .legend-swatch {
+      width: 32px;
+      height: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+
+    .legend-swatch--subtle {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+    }
+
+    .legend-swatch--strong {
+      background: var(--glass-strong-bg);
+      backdrop-filter: var(--glass-strong-blur);
+    }
+
+    .legend-swatch--glow-blue {
+      box-shadow: 0 0 10px rgba(0,102,255,0.4);
+      background: var(--glass-bg);
+    }
+
+    .legend-swatch--glow-purple {
+      box-shadow: 0 0 10px rgba(107,0,255,0.4);
+      background: var(--glass-bg);
+    }
+
+    .legend-swatch--glow-green {
+      box-shadow: 0 0 10px rgba(0,200,83,0.4);
+      background: var(--glass-bg);
+    }
+
+    .legend-swatch--glow-red {
+      box-shadow: 0 0 10px rgba(255,82,82,0.4);
+      background: var(--glass-bg);
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 860px) {
+      .showcase-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .legend-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .showcase-grid {
+        grid-template-columns: 1fr;
+      }
+      .page {
+        padding: 32px 16px 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Header -->
+    <header class="page-header">
+      <h1>GLASS PANEL</h1>
+      <p>玻璃态面板 -- 强度 x 辉光 变体展示。基于 backdrop-filter 模糊与饱和度实现毛玻璃效果，搭配四种辉光色用于状态强调。</p>
+    </header>
+
+    <!-- Subtle row -->
+    <div class="section-label">Subtle / 基础面板</div>
+    <div class="showcase-grid">
+
+      <!-- 1. Subtle + No glow -->
+      <div class="glass-panel glass-panel--subtle glass-panel--glow-none">
+        <span class="variant-tag">subtle / none</span>
+        <div class="panel-title"><span class="dot dot--neutral"></span>市场数据</div>
+        <div class="panel-row">
+          <span class="label">SH.600519</span>
+          <span class="value up">+2.34%</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">SZ.000858</span>
+          <span class="value down">-0.87%</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">HK.00700</span>
+          <span class="value up">+1.12%</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">成交量</span>
+          <span class="value">1.28M</span>
+        </div>
+      </div>
+
+      <!-- 2. Subtle + Blue glow -->
+      <div class="glass-panel glass-panel--subtle glass-panel--glow-blue">
+        <span class="variant-tag">subtle / blue</span>
+        <div class="panel-title"><span class="dot dot--blue"></span>策略监控</div>
+        <div class="panel-row">
+          <span class="label">活跃策略</span>
+          <span class="value">12</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">今日信号</span>
+          <span class="value">47</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">胜率</span>
+          <span class="value up">68.3%</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">平均持仓</span>
+          <span class="value">3.2d</span>
+        </div>
+      </div>
+
+      <!-- 3. Subtle + Purple glow -->
+      <div class="glass-panel glass-panel--subtle glass-panel--glow-purple">
+        <span class="variant-tag">subtle / purple</span>
+        <div class="panel-title"><span class="dot dot--purple"></span>因子分析</div>
+        <div class="panel-row">
+          <span class="label">MOM-20</span>
+          <span class="value up">0.82</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">VOL-10</span>
+          <span class="value down">-0.31</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">RSI-14</span>
+          <span class="value">54.7</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">IC 均值</span>
+          <span class="value up">0.045</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Strong row -->
+    <div class="section-label">Strong / 强化面板</div>
+    <div class="showcase-grid">
+
+      <!-- 4. Strong + No glow -->
+      <div class="glass-panel glass-panel--strong glass-panel--glow-none">
+        <span class="variant-tag">strong / none</span>
+        <div class="panel-title"><span class="dot dot--neutral"></span>交易记录</div>
+        <div class="panel-row">
+          <span class="label">今日盈亏</span>
+          <span class="value up">+12,450</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">手续费</span>
+          <span class="value">-328</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">滑点成本</span>
+          <span class="value">-156</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">净收益</span>
+          <span class="value up">+11,966</span>
+        </div>
+      </div>
+
+      <!-- 5. Strong + Green glow -->
+      <div class="glass-panel glass-panel--strong glass-panel--glow-green">
+        <span class="variant-tag">strong / green</span>
+        <div class="panel-title"><span class="dot dot--green"></span>风控状态</div>
+        <div class="panel-row">
+          <span class="label">最大回撤</span>
+          <span class="value down">-4.2%</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">夏普比率</span>
+          <span class="value up">2.18</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">集中度</span>
+          <span class="value">0.32</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">状态</span>
+          <span class="value up">正常</span>
+        </div>
+      </div>
+
+      <!-- 6. Strong + Red glow -->
+      <div class="glass-panel glass-panel--strong glass-panel--glow-red">
+        <span class="variant-tag">strong / red</span>
+        <div class="panel-title"><span class="dot dot--red"></span>风控预警</div>
+        <div class="panel-row">
+          <span class="label">持仓占比</span>
+          <span class="value down">92.1%</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">单股集中</span>
+          <span class="value down">38.7%</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">回撤预警</span>
+          <span class="value down">-7.8%</span>
+        </div>
+        <div class="panel-row">
+          <span class="label">状态</span>
+          <span class="value down">超限</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <h3>强度 x 辉光 变体说明</h3>
+      <div class="legend-grid">
+        <div class="legend-item">
+          <span class="legend-swatch legend-swatch--subtle"></span>
+          <span>Subtle -- blur(10px) saturate(150%)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch legend-swatch--strong"></span>
+          <span>Strong -- blur(20px) saturate(180%)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch legend-swatch--glow-blue"></span>
+          <span>Blue glow -- rgba(0,102,255,0.3)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch legend-swatch--glow-purple"></span>
+          <span>Purple glow -- rgba(107,0,255,0.3)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch legend-swatch--glow-green"></span>
+          <span>Green glow -- rgba(0,200,83,0.3)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch legend-swatch--glow-red"></span>
+          <span>Red glow -- rgba(255,82,82,0.3)</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

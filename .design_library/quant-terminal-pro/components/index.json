@@ -1,0 +1,10 @@
+{
+  "components": [
+    {"slug": "button"},
+    {"slug": "card"},
+    {"slug": "input"},
+    {"slug": "glass-panel"},
+    {"slug": "tabs"},
+    {"slug": "badge"}
+  ]
+}

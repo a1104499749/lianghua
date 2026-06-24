@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "slug": "glass-panel",
+  "sourceKind": "structured-spec",
+  "confidence": "high",
+  "semanticTypeCandidates": ["glass-panel"],
+  "variantDimensions": [
+    {
+      "name": "intensity",
+      "values": ["subtle", "strong"]
+    },
+    {
+      "name": "glow",
+      "values": ["none", "blue", "purple", "green", "red"]
+    }
+  ],
+  "representativeVariants": [
+    { "intensity": "subtle", "glow": "blue" },
+    { "intensity": "strong", "glow": "purple" }
+  ],
+  "anatomy": [
+    { "part": "panel", "selector": ".glass-panel", "role": "container with backdrop blur" }
+  ],
+  "structurePatterns": [
+    "rounded-lg border border-white/10",
+    "backdrop-filter: blur(10px) saturate(150%) (subtle)",
+    "backdrop-filter: blur(20px) saturate(180%) (strong)",
+    "Optional glow effect (blue/purple/green/red)"
+  ],
+  "usageHints": [
+    "Subtle for sidebar panels, data cards",
+    "Strong for modals, overlays",
+    "Glow variants for emphasis/focus"
+  ],
+  "doNotInvent": ["glass-panel with header/footer slots"],
+  "unknowns": []
+}
