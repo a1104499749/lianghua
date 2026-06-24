@@ -12,6 +12,7 @@
  */
 
 export { useApiMutation, useApiQuery } from './useApi';
+export { useDataLoadingSync, useAssetLoadStatus, useAssetProgress, useIsAnyLoading, klineAssetId, factorAssetId } from './useDataLoading';
 export { useDebounce } from './useDebounce';
 export { useKLineMarkers } from './useKLineMarkers';
 export { useLocalStorage } from './useLocalStorage';

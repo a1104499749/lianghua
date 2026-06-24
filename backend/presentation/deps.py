@@ -54,6 +54,7 @@ from presentation.dependencies.service_providers import (
     get_realtime_subscriber,
     get_realtime_subscription_service,
     get_subscription_reload_service,
+    get_data_infrastructure,
 )
 
 # ---------- 重新导出仓储工厂 ----------
@@ -101,6 +102,7 @@ __all__ = [
     "get_realtime_subscriber",
     "get_realtime_subscription_service",
     "get_subscription_reload_service",
+    "get_data_infrastructure",
     # 工具函数
     "to_json_safe",
     "health_snapshot",

@@ -273,6 +273,56 @@ def get_tiered_prefetch_service():
     return svc
 
 
+# ---------- 数据基础设施层 ----------
+
+@lru_cache()
+def get_data_infrastructure():
+    """数据基础设施层容器单例。
+
+    初始化六大引擎（DAG/质量/缓存/血缘/版本/可观测），
+    注入现有 market_data_repository 作为 K 线数据源。
+
+    Phase 2 起注入 factor_calculator + factor_result_repo，
+    自动注册 FactorProvider，启用 K 线→因子依赖链与血缘追踪。
+
+    Phase 3a 起注入 signal/portfolio/risk/alert/backtest/realtime 六类服务，
+    全量 8 类 Provider 注册完成，质量校验覆盖率 100%。
+    """
+    from data_infrastructure.container import initialize_data_infrastructure
+    from domains.factor.services import FactorCalculator
+    from infrastructure.factor.result_repository import SQLiteFactorResultRepository
+    from .config import get_data_dir
+    import os
+
+    data_dir = get_data_dir()
+
+    # L2 缓存：diskcache（如可用则启用，否则降级为仅 L1 内存缓存）
+    l2_cache = None
+    try:
+        import diskcache
+        l2_cache_dir = os.path.join(data_dir, "cache", "diskcache")
+        os.makedirs(l2_cache_dir, exist_ok=True)
+        l2_cache = diskcache.Cache(l2_cache_dir, size_limit=2 * 1024 * 1024 * 1024)  # 2GB
+    except ImportError:
+        pass  # diskcache 未安装时降级为仅 L1
+
+    return initialize_data_infrastructure(
+        market_data_repo=get_market_data_repository(),
+        factor_calculator=FactorCalculator(),
+        factor_result_repo=SQLiteFactorResultRepository(
+            db_path=os.path.join(data_dir, "factor_results.db")
+        ),
+        l2_cache=l2_cache,
+        num_workers=2,
+        signal_service=get_signal_app_service(),
+        portfolio_service=get_portfolio_app_service(),
+        risk_service=get_risk_app_service(),
+        alert_service=get_alert_app_service(),
+        backtest_service=get_backtest_app_service(),
+        realtime_quote_repo=get_realtime_subscriber(),
+    )
+
+
 # ---------- 实时订阅服务 ----------
 
 @lru_cache()

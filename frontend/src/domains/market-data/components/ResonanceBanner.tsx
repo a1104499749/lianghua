@@ -18,7 +18,7 @@ import { useMultiTFFactorScore } from '@domains/strategy';
 import { cn } from '@shared/utils/cn';
 import { Bell, ChevronDown, ChevronUp, TrendingDown, TrendingUp } from 'lucide-react';
 import type React from 'react';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 export interface ResonanceBannerProps {
   /** 股票代码 */
@@ -26,14 +26,27 @@ export interface ResonanceBannerProps {
   /** 是否启用（默认 true） */
   enabled?: boolean;
   className?: string;
+  /** 高度变化回调（V3.1 自然滚动流布局，展开/收起时上报高度） */
+  onHeightChange?: (height: number) => void;
 }
 
-export const ResonanceBanner: React.FC<ResonanceBannerProps> = ({ code, enabled = true, className }) => {
+export const ResonanceBanner: React.FC<ResonanceBannerProps> = ({ code, enabled = true, className, onHeightChange }) => {
   const { resonance, isLoading } = useMultiTFFactorScore(enabled ? code : null);
   const [expanded, setExpanded] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const hasResonance = !isLoading && resonance && resonance.type;
+
+  // 测量容器高度并上报（展开/收起、数据变化时触发）
+  // 不渲染时 ref 为 null，上报 0
+  useLayoutEffect(() => {
+    if (!onHeightChange) return;
+    const el = containerRef.current;
+    onHeightChange(el ? el.offsetHeight : 0);
+  }, [expanded, hasResonance, onHeightChange]);
 
   // 加载中或无共振时不显示
-  if (isLoading || !resonance || !resonance.type) {
+  if (!hasResonance) {
     return null;
   }
 
@@ -42,7 +55,7 @@ export const ResonanceBanner: React.FC<ResonanceBannerProps> = ({ code, enabled 
   const Icon = isBuy ? TrendingUp : TrendingDown;
 
   return (
-    <div className={cn('shrink-0 border-b border-border', isBuy ? 'bg-orange-500/10' : 'bg-orange-500/10', className)}>
+    <div ref={containerRef} className={cn('shrink-0 border-b border-border', isBuy ? 'bg-orange-500/10' : 'bg-orange-500/10', className)}>
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}

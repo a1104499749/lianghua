@@ -1,28 +1,32 @@
 /**
- * CenterPanel — 中间面板（三段式）
+ * CenterPanel — 中间面板（三段式自然堆叠）
  *
  * 依据 docs/ui/10_UI线框设计_SmartWorkspace_v3.md §5
- * 依据 docs/ui/10_渲染架构设计_SmartWorkspace_v3.md §4.1
+ * 依据 docs/ui/UI 布局重构0624.md
  *
- * 三段式布局（自适应高度）：
- *   - Section 1: MarketInsight（市场消息面，h:auto, max:200px）
- *   - Section 2: KLineWorkspace（K 线工作区，flex:1, min:300px）
- *   - Section 3: FeatureContent（动态功能区，h:auto, min:200px）
+ * 三段式布局（自然垂直堆叠，页面可滚动）：
+ *   - Section 1: MarketInsight（市场消息面，自然高度，展开/收起）
+ *   - Section 2: KLineWorkspace（K 线工作区，高度由业务UI内容决定）
+ *   - Section 3: FeatureContent（动态功能区，完全由内容撑开）
  *
- * 使用 react-resizable-panels 实现 Section 1/2/3 之间的可拖拽分隔。
+ * 高度原则：只定义具体业务功能的 UI 大小，不要限定外围的 UI 大小。
+ * 外围容器由内容撑开，不做强行等高。
+ *
+ * V3.1 重构：移除垂直 react-resizable-panels，改为自然堆叠，
+ * 支持页面整体垂直滚动，侧栏 sticky 跟随。
  */
 
 import { KLineChartArea } from '@domains/market-data/components/KLineChartArea';
 import { StrategyMonitorPanel } from '@domains/strategy/components/StrategyMonitorPanel';
 import { StrategyMarkerProvider } from '@domains/strategy/services/StrategyMarkerProvider';
 import { KLineWorkspace, MarketInsight } from '@shared/components/kline';
+import { Skeleton } from '@shared/components/ui/Skeleton';
 import { getFeatureContentComponent } from '@shared/config/featureContentRegistry';
 import { useGlobalStore } from '@shared/store/useGlobalStore';
 import { useKLineLayoutStore } from '@shared/store/useKLineLayoutStore';
 import { cn } from '@shared/utils/cn';
 import type React from 'react';
 import { Suspense, useCallback, useRef, useState } from 'react';
-import { Group, Panel, Separator } from 'react-resizable-panels';
 
 export interface CenterPanelProps {
   className?: string;
@@ -44,67 +48,63 @@ export const CenterPanel: React.FC<CenterPanelProps> = ({ className }) => {
   }, []);
 
   return (
-    <main className={cn('flex h-full w-full min-w-0 flex-1 flex-col gap-2 overflow-hidden p-2', className)}>
-      <Group orientation="vertical" className="flex-1">
-        {/* Section 1: MarketInsight (h:auto, max:200px) */}
-        <Panel defaultSize="12%" minSize="5%" maxSize="25%">
-          <MarketInsight className="h-full" />
-        </Panel>
+    <main className={cn('flex w-full min-w-0 flex-1 flex-col gap-2 p-2', className)}>
+      {/* Section 1: MarketInsight (自然高度，展开/收起) */}
+      <MarketInsight className="w-full" />
 
-        <Separator className="h-1.5 bg-border transition-colors hover:bg-quantum-blue/50 cursor-row-resize" />
-
-        {/* Section 2: KLineWorkspace (flex:1, min:300px) */}
-        <Panel minSize="30%">
-          {collapsed ? (
-            <button
-              type="button"
-              onClick={() => useKLineLayoutStore.getState().toggleCollapsed(currentDomain)}
-              className="flex h-full w-full items-center justify-center rounded-md border border-border bg-deep-space-2/40 text-xs text-text-secondary transition-colors hover:border-quantum-blue/50 hover:text-quantum-blue-light focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-quantum-blue"
-            >
-              K 线已折叠（点击展开）
-            </button>
-          ) : (
-            <KLineWorkspace
-              leftPanel={<StrategyMonitorPanel symbol={currentSymbol} />}
-              rightPanel={
-                <KLineChartArea
-                  symbol={currentSymbol}
-                  strategyMarkerProvider={strategyProviderRef.current}
-                  strategyMarkerVersion={strategyMarkerVersion}
-                />
-              }
-              className="h-full"
+      {/* Section 2: KLineWorkspace (高度由业务UI内容决定，外围不限定大小) */}
+      {collapsed ? (
+        <button
+          type="button"
+          onClick={() => useKLineLayoutStore.getState().toggleCollapsed(currentDomain)}
+          className="flex h-10 w-full items-center justify-center rounded-md border border-border bg-deep-space-2/40 text-xs text-text-secondary transition-colors hover:border-quantum-blue/50 hover:text-quantum-blue-light focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-quantum-blue"
+        >
+          K 线已折叠（点击展开）
+        </button>
+      ) : (
+        <KLineWorkspace
+          leftPanel={<StrategyMonitorPanel symbol={currentSymbol} />}
+          rightPanel={
+            <KLineChartArea
+              symbol={currentSymbol}
+              strategyMarkerProvider={strategyProviderRef.current}
+              strategyMarkerVersion={strategyMarkerVersion}
             />
-          )}
-        </Panel>
+          }
+          className="w-full"
+        />
+      )}
 
-        <Separator className="h-1.5 bg-border transition-colors hover:bg-quantum-blue/50 cursor-row-resize" />
-
-        {/* Section 3: FeatureContent (h:auto, min:200px) */}
-        <Panel defaultSize="25%" minSize="15%">
-          <section className="flex h-full w-full flex-col overflow-hidden rounded-md border border-border bg-deep-space-2/40">
-            <div className="flex shrink-0 items-center justify-between border-b border-border px-3 py-1.5">
-              <span className="font-display text-xs font-semibold">FeatureContent</span>
-              <span className="rounded bg-quantum-blue/15 px-1.5 py-0.5 font-mono text-[9px] text-quantum-blue-light">
-                {currentDomain}
-              </span>
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
-              <Suspense
-                fallback={
-                  <div className="flex h-full items-center justify-center text-xs text-text-secondary">加载中...</div>
-                }
-              >
-                <FeatureContent
-                  domain={currentDomain}
-                  symbol={currentSymbol}
-                  onOverlayChange={handleStrategyOverlayChange}
-                />
-              </Suspense>
-            </div>
-          </section>
-        </Panel>
-      </Group>
+      {/* Section 3: FeatureContent (完全由内容撑开，无高度限制) */}
+      <section className="flex w-full flex-col rounded-md border border-border bg-deep-space-2/40">
+        <div className="flex shrink-0 items-center justify-between border-b border-border px-3 py-1.5">
+          <span className="font-display text-xs font-semibold">FeatureContent</span>
+          <span className="rounded bg-quantum-blue/15 px-1.5 py-0.5 font-mono text-[9px] text-quantum-blue-light">
+            {currentDomain}
+          </span>
+        </div>
+        <div className="w-full">
+          <Suspense
+            fallback={
+              <div className="flex flex-col gap-2 p-3">
+                <Skeleton className="h-6 w-32 rounded" />
+                <div className="grid grid-cols-2 gap-2">
+                  <Skeleton className="h-20 rounded" />
+                  <Skeleton className="h-20 rounded" />
+                </div>
+                <Skeleton className="h-32 rounded" />
+                <Skeleton className="h-24 rounded" />
+              </div>
+            }
+          >
+            <FeatureContent
+              domain={currentDomain}
+              symbol={currentSymbol}
+              onOverlayChange={handleStrategyOverlayChange}
+            />
+          </Suspense>
+        </div>
+      </section>
     </main>
   );
 };

@@ -12,9 +12,10 @@
 
 import { getSmartContextComponent, type SmartContextProps } from '@shared/config/smartContextRegistry';
 import { useLocalStorage } from '@shared/hooks/useLocalStorage';
+import { Skeleton } from '@shared/components/ui/Skeleton';
 import { useGlobalStore } from '@shared/store/useGlobalStore';
 import { cn } from '@shared/utils/cn';
-import { Languages, Moon, Sun, Wifi } from 'lucide-react';
+import { ChevronLeft, Languages, Moon, Sun, Wifi } from 'lucide-react';
 import type React from 'react';
 import { Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -30,14 +31,14 @@ export const RightPanel: React.FC<RightPanelProps> = ({ className }) => {
 
   if (!visible) {
     return (
-      <aside className="flex h-full w-12 flex-col items-center justify-center border-l border-border bg-deep-space-2/60">
+      <aside className="sticky top-16 self-start flex w-12 flex-col items-center justify-center border-l border-border bg-deep-space-2/60">
         <button
           type="button"
           onClick={() => useGlobalStore.getState().setRightPanelVisible(true)}
           className="rounded p-2 text-text-secondary hover:bg-white/5 hover:text-text-primary"
           aria-label="展开右侧栏"
         >
-          <Sun className="h-4 w-4" />
+          <ChevronLeft className="h-4 w-4" />
         </button>
       </aside>
     );
@@ -46,7 +47,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({ className }) => {
   return (
     <aside
       className={cn(
-        'flex h-full w-auto min-w-[240px] max-w-[360px] flex-col gap-2 overflow-hidden border-l border-border bg-deep-space-2/60 p-2',
+        'sticky top-16 self-start flex max-h-[calc(100vh-104px)] w-auto min-w-[240px] max-w-[360px] flex-col gap-2 overflow-y-auto border-l border-border bg-deep-space-2/60 p-2',
         className,
       )}
     >
@@ -203,7 +204,13 @@ const SmartContextContainer: React.FC<SmartContextContainerProps> = ({ domain, s
         <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
           <Suspense
             fallback={
-              <div className="flex h-full items-center justify-center text-[10px] text-text-secondary">加载中...</div>
+              <div className="flex flex-col gap-2 p-2">
+                <Skeleton className="h-4 w-24 rounded" />
+                <Skeleton className="h-8 rounded" />
+                <Skeleton className="h-16 rounded" />
+                <Skeleton className="h-12 rounded" />
+                <Skeleton className="h-20 rounded" />
+              </div>
             }
           >
             <Component domain={domain} symbol={symbol} onAction={handleAction} />

@@ -1,9 +1,11 @@
 """
-均线策略（v2.7 DDD domains/strategy/strategies/ma_strategy.py）
+均线策略（v2.8 DDD domains/strategy/strategies/ma_strategy.py）
 
-- SMA/EMA 均线计算
+- SMA/EMA 均线计算（TA-Lib 优先，fallback 等价手写）
 - 金叉/死叉信号
 - 策略类：MACrossStrategy, VolumeBreakoutStrategy
+
+v2.8 修复：calc_sma/calc_ema 改用 TA-Lib 实现，参考 domains/factor/services.py。
 """
 from __future__ import annotations
 
@@ -12,19 +14,44 @@ from typing import List
 import numpy as np
 import pandas as pd
 
+from shared.indicators import _ema_talib_compatible
 from .base import BaseStrategy
 
+# ────────── TA-Lib 可选依赖 ──────────
 
-# ===== 工具函数 =====
+try:
+    import talib  # type: ignore
+    _HAS_TALIB = True
+except ImportError:  # pragma: no cover - 环境差异
+    talib = None  # type: ignore
+    _HAS_TALIB = False
+
+
+def _to_series(arr: np.ndarray, index: pd.Index) -> pd.Series:
+    """将 TA-Lib 输出的 ndarray 转回 pd.Series（保留 NaN）"""
+    return pd.Series(arr, index=index, dtype="float64")
+
+
+# ===== 工具函数（TA-Lib 优先） =====
 
 def calc_sma(series: pd.Series, period: int) -> pd.Series:
-    """计算简单移动平均线"""
-    return series.rolling(window=period, min_periods=1).mean()
+    """计算简单移动平均线（TA-Lib 优先）"""
+    if _HAS_TALIB:
+        return _to_series(
+            talib.SMA(series.values.astype("float64"), timeperiod=period),
+            series.index,
+        )
+    return series.rolling(window=period, min_periods=period).mean()
 
 
 def calc_ema(series: pd.Series, period: int) -> pd.Series:
-    """计算指数移动平均线"""
-    return series.ewm(span=period, adjust=False).mean()
+    """计算指数移动平均线（TA-Lib 兼容算法）"""
+    if _HAS_TALIB:
+        return _to_series(
+            talib.EMA(series.values.astype("float64"), timeperiod=period),
+            series.index,
+        )
+    return _ema_talib_compatible(series, period)
 
 
 # ===== 策略类 =====
@@ -34,7 +61,7 @@ class MACrossStrategy(BaseStrategy):
 
     name = "ma_cross"
     description = "均线交叉策略：快线上穿慢线买入，下穿卖出"
-    version = "2.0"
+    version = "2.1"
 
     param_schema = {
         "fast": {"type": "int", "default": 10, "min": 2, "max": 250, "label": "快线周期"},
@@ -75,7 +102,7 @@ class MACrossStrategy(BaseStrategy):
 
         # 成交量确认（可选）
         if self.params.get("volume_confirm", False):
-            vol_ma = df["volume"].rolling(20, min_periods=1).mean()
+            vol_ma = calc_sma(df["volume"], 20)
             vol_ratio = self.params.get("volume_ratio", 1.5)
             df["vol_confirmed"] = df["volume"] > vol_ma * vol_ratio
             # 未通过成交量确认的金叉/死叉信号一律置 0
@@ -89,7 +116,7 @@ class VolumeBreakoutStrategy(BaseStrategy):
 
     name = "volume_breakout"
     description = "成交量突破策略：成交量超过均量N倍时买入，持有固定天数后卖出"
-    version = "1.0"
+    version = "1.1"
 
     param_schema = {
         "vol_multiplier": {"type": "float", "default": 2.0, "min": 1.0, "max": 10.0, "label": "量比阈值"},
@@ -111,7 +138,7 @@ class VolumeBreakoutStrategy(BaseStrategy):
         vol_mult = self.params["vol_multiplier"]
         hold = self.params["hold_days"]
 
-        df["vol_ma"] = df["volume"].rolling(window=vol_period, min_periods=1).mean()
+        df["vol_ma"] = calc_sma(df["volume"], vol_period)
         df["vol_ratio"] = df["volume"] / df["vol_ma"]
 
         df["signal"] = 0

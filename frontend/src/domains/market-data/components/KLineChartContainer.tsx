@@ -19,7 +19,6 @@ import {
   realtimeSubscribeApiV1MarketDataRealtimeSubscribePost,
   realtimeUnsubscribeApiV1MarketDataRealtimeUnsubscribePost,
 } from '@infrastructure/api/generated/lianghuaQuantAPI';
-import { Skeleton } from '@shared/components/ui';
 import { useDebounce } from '@shared/hooks/useDebounce';
 import type { IChartApi } from 'lightweight-charts';
 import { AlertCircle, Loader2 } from 'lucide-react';
@@ -33,6 +32,7 @@ import { useHistoryPagination } from '../hooks/useHistoryPagination';
 import { useKLineQuery } from '../hooks/useKLineQuery';
 import { useRealtimeQuote } from '../hooks/useRealtimeQuote';
 import { useViewportExpansion } from '../hooks/useViewportExpansion';
+import { KLineSkeleton } from './KLineSkeleton';
 import { MarketRegistry } from '../markets/MarketRegistry';
 import { realtimeTickAggregator } from '../services';
 import type { ChartTypeVariant, KLineDataPoint } from '../types';
@@ -51,6 +51,10 @@ export interface KLineChartContainerProps {
   indicators?: IndicatorConfigProp[];
   /** Display height in px. */
   height?: number;
+  /** 主图 pane 固定高度（含成交量）。设置后主图不再自适应拉伸。 */
+  mainPaneHeight?: number;
+  /** 副图默认高度。设置后所有独立指标副图使用此高度。 */
+  subPaneHeight?: number;
   /** Start date (YYYY-MM-DD). Optional. */
   start?: string;
   /** End date (YYYY-MM-DD). Optional. */
@@ -95,6 +99,8 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   overlayLines = [],
   indicators = [],
   height = 500,
+  mainPaneHeight,
+  subPaneHeight,
   start,
   end,
   adjust = 'NONE',
@@ -298,10 +304,10 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   const isInitialLoading = query.isLoading && !query.isPlaceholderData && mergedData.length === 0;
   if (isInitialLoading) {
     return (
-      <div className="flex h-full w-full flex-col gap-2 p-3" style={{ height }}>
-        <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-full w-full" />
-      </div>
+      <KLineSkeleton
+        style={{ height }}
+        message="加载 K 线数据..."
+      />
     );
   }
   if (query.isError) {
@@ -323,6 +329,8 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
         chartType={chartType}
         marketId={marketId}
         height={height}
+        mainPaneHeight={mainPaneHeight}
+        subPaneHeight={subPaneHeight}
         markers={tradeMarkers}
         markerProviders={markerProviders}
         overlayLines={overlayLines}
@@ -334,6 +342,7 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
         crosshairMagnet={crosshairMagnet}
         realtimeBar={realtimeBar}
         indicatorCacheKey={`${code}_${period}_${adjust}`}
+        symbolKey={`${code}_${period}_${adjust}`}
       />
       {isSwitchingSymbol && (
         <div className="pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1.5 rounded-md bg-deep-space-2/80 px-2 py-1 text-[10px] text-text-secondary backdrop-blur-sm">

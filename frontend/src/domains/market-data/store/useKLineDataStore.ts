@@ -91,6 +91,14 @@ interface KLineDataState {
   showVolume: boolean;
   setShowVolume: (enabled: boolean) => void;
 
+  /** 主图高度（含成交量，px） */
+  mainPaneHeight: number;
+  setMainPaneHeight: (height: number) => void;
+
+  /** 副图高度（每个独立指标副图，px） */
+  subPaneHeight: number;
+  setSubPaneHeight: (height: number) => void;
+
   /** 副图指标列表 */
   indicators: IndicatorConfig[];
   toggleIndicator: (type: IndicatorType) => void;
@@ -157,6 +165,12 @@ export const useKLineDataStore = create<KLineDataState>()(
 
       showVolume: true,
       setShowVolume: (showVolume) => set({ showVolume }),
+
+      mainPaneHeight: 520, // 400 主图 + 120 成交量
+      setMainPaneHeight: (height) => set({ mainPaneHeight: Math.max(200, Math.min(800, height)) }),
+
+      subPaneHeight: 120,
+      setSubPaneHeight: (height) => set({ subPaneHeight: Math.max(60, Math.min(300, height)) }),
 
       indicators: DEFAULT_INDICATORS,
       toggleIndicator: (type) =>

@@ -32,6 +32,30 @@ from domains.market_data.kline_periods import (
 logger = logging.getLogger(__name__)
 
 
+# ---------------------------------------------------------------------------
+# v3.7 L4 防御：高频拉线日志降级
+# 根因：UI 布局重构后前端 ResizeObserver 反复触发 count 抖动
+#       → 1 秒内 40+ 次同 key 拉线 → INFO 日志爆炸
+# 策略：相同 (code, period, count) key 5s 内只打 1 次 INFO
+#       其余降级为 DEBUG（默认不显示，排查问题时打开）
+# 影响：0 性能影响（仅字典查询 + 字符串拼接）
+# ---------------------------------------------------------------------------
+_LOG_THROTTLE_MS = 5000  # 同 key 5s 窗口
+_LAST_LOG_TS: dict[str, float] = {}
+
+
+def _should_log_info(code: str, period: str, count: int) -> bool:
+    """高频拉线日志降级：相同 key 5s 内只打 1 次 INFO"""
+    import time
+    key = f"{code}|{period}|{count}"
+    now = time.monotonic() * 1000
+    last_ts = _LAST_LOG_TS.get(key, 0.0)
+    if now - last_ts < _LOG_THROTTLE_MS:
+        return False
+    _LAST_LOG_TS[key] = now
+    return True
+
+
 @dataclass
 class UnifiedKLineRequest:
     """统一拉线请求"""
@@ -179,13 +203,19 @@ class UnifiedKLineService:
             total_available=total_available,  # 缓存在 SQLite 中的总条数
         )
 
-        # 6. INFO 日志（每次拉线留痕）
-        logger.info(
-            "kline.fetch code=%s period=%s count=%d returned=%d "
-            "truncated=%s elapsed_ms=%.1f has_conflict=%s",
-            req.code, req.kline_type, req.count, len(rows),
-            truncated, elapsed_ms, conflict.has_conflict,
-        )
+        # 6. INFO 日志（每次拉线留痕）— v3.7 L4：高频同 key 降级为 DEBUG
+        if _should_log_info(req.code, req.kline_type, req.count):
+            logger.info(
+                "kline.fetch code=%s period=%s count=%d returned=%d "
+                "truncated=%s elapsed_ms=%.1f has_conflict=%s",
+                req.code, req.kline_type, req.count, len(rows),
+                truncated, elapsed_ms, conflict.has_conflict,
+            )
+        else:
+            logger.debug(
+                "kline.fetch (throttled) code=%s period=%s count=%d returned=%d",
+                req.code, req.kline_type, req.count, len(rows),
+            )
 
         return resp
 

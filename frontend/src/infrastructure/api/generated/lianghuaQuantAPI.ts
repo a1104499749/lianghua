@@ -35,6 +35,7 @@ import type {
   CheckExitApiV1RiskCheckExitPostBody,
   ClearFactorResultsApiV1FactorClearPostBody,
   ClearKlineCacheApiV1MarketDataKlineClearPostBody,
+  ComputeFactorApiV1DataHealthFactorComputePostParams,
   CorrelationAnalysisApiV1SignalCorrelationPostBody,
   CreateRuleApiV1AlertRulesPostBody,
   CreateRuleApiV1SignalRulesPostBody,
@@ -49,11 +50,13 @@ import type {
   GeneratePositionsApiV1ReportPositionsPostBody,
   GenerateSignalsApiV1StrategySignalsPostBody,
   GenerateTradesApiV1ReportTradesPostBody,
+  GetAlertsApiV1DataHealthAlertsGetParams,
   GetFactorResultsApiV1FactorResultsGetParams,
   GetFactorScoreApiV1SignalScoreCodeGetParams,
   GetKlineApiV1MarketDataKlineGetParams,
   GetKlineMarkersApiV1MarketDataKlineCodeMarkersGetParams,
   GetKlineUnifiedApiV1MarketDataKlineUnifiedGetParams,
+  GetQualityEventsApiV1DataHealthQualityEventsGetParams,
   GetSnapshotApiV1MarketDataSnapshotGetParams,
   GetSnapshotFallbackApiV1MarketDataSnapshotFallbackGetParams,
   GetTradeKlineMarkersApiV1PortfolioTradesKlineMarkersCodeGetParams,
@@ -73,6 +76,7 @@ import type {
   RealtimeUnsubscribeBody,
   RecalcFactorsApiV1FactorRecalcPostBody,
   RefetchKlineApiV1MarketDataKlineRefetchPostBody,
+  RollbackVersionApiV1DataHealthVersionsAssetIdRollbackPostParams,
   RunBacktestApiV1BacktestRunPostBody,
   SaveKlineApiV1MarketDataKlineSavePostBody,
   ScanSignalsApiV1SignalScanPostBody,
@@ -6916,3 +6920,1313 @@ export function useGetReloadStatusApiV1AdminReloadStatusGet<TData = Awaited<Retu
 
 
 
+/**
+ * 获取所有数据健康度指标
+ * @summary Get Metrics
+ */
+export const getMetricsApiV1DataHealthMetricsGet = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/metrics`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getGetMetricsApiV1DataHealthMetricsGetQueryKey = () => {
+    return [`/api/v1/data-health/metrics`] as const;
+    }
+
+    
+export const getGetMetricsApiV1DataHealthMetricsGetQueryOptions = <TData = Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMetricsApiV1DataHealthMetricsGetQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>> = ({ signal }) => getMetricsApiV1DataHealthMetricsGet(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetMetricsApiV1DataHealthMetricsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>>
+export type GetMetricsApiV1DataHealthMetricsGetQueryError = unknown
+
+
+export function useGetMetricsApiV1DataHealthMetricsGet<TData = Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetMetricsApiV1DataHealthMetricsGet<TData = Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetMetricsApiV1DataHealthMetricsGet<TData = Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Get Metrics
+ */
+
+export function useGetMetricsApiV1DataHealthMetricsGet<TData = Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsApiV1DataHealthMetricsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetMetricsApiV1DataHealthMetricsGetQueryOptions(options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 获取最近告警
+ * @summary Get Alerts
+ */
+export const getAlertsApiV1DataHealthAlertsGet = (
+    params?: GetAlertsApiV1DataHealthAlertsGetParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/alerts`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+export const getGetAlertsApiV1DataHealthAlertsGetQueryKey = (params?: GetAlertsApiV1DataHealthAlertsGetParams,) => {
+    return [`/api/v1/data-health/alerts`, ...(params ? [params]: [])] as const;
+    }
+
+    
+export const getGetAlertsApiV1DataHealthAlertsGetQueryOptions = <TData = Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>, TError = HTTPValidationError>(params?: GetAlertsApiV1DataHealthAlertsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAlertsApiV1DataHealthAlertsGetQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>> = ({ signal }) => getAlertsApiV1DataHealthAlertsGet(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetAlertsApiV1DataHealthAlertsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>>
+export type GetAlertsApiV1DataHealthAlertsGetQueryError = HTTPValidationError
+
+
+export function useGetAlertsApiV1DataHealthAlertsGet<TData = Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>, TError = HTTPValidationError>(
+ params: undefined |  GetAlertsApiV1DataHealthAlertsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetAlertsApiV1DataHealthAlertsGet<TData = Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>, TError = HTTPValidationError>(
+ params?: GetAlertsApiV1DataHealthAlertsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetAlertsApiV1DataHealthAlertsGet<TData = Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>, TError = HTTPValidationError>(
+ params?: GetAlertsApiV1DataHealthAlertsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Get Alerts
+ */
+
+export function useGetAlertsApiV1DataHealthAlertsGet<TData = Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>, TError = HTTPValidationError>(
+ params?: GetAlertsApiV1DataHealthAlertsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAlertsApiV1DataHealthAlertsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetAlertsApiV1DataHealthAlertsGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 查询数据血缘（溯源）
+ * @summary Get Lineage
+ */
+export const getLineageApiV1DataHealthLineageAssetIdGet = (
+    assetId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/lineage/${assetId}`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getGetLineageApiV1DataHealthLineageAssetIdGetQueryKey = (assetId: string,) => {
+    return [`/api/v1/data-health/lineage/${assetId}`] as const;
+    }
+
+    
+export const getGetLineageApiV1DataHealthLineageAssetIdGetQueryOptions = <TData = Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>, TError = HTTPValidationError>(assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLineageApiV1DataHealthLineageAssetIdGetQueryKey(assetId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>> = ({ signal }) => getLineageApiV1DataHealthLineageAssetIdGet(assetId, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(assetId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetLineageApiV1DataHealthLineageAssetIdGetQueryResult = NonNullable<Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>>
+export type GetLineageApiV1DataHealthLineageAssetIdGetQueryError = HTTPValidationError
+
+
+export function useGetLineageApiV1DataHealthLineageAssetIdGet<TData = Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>, TError = HTTPValidationError>(
+ assetId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>,
+          TError,
+          Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetLineageApiV1DataHealthLineageAssetIdGet<TData = Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>, TError = HTTPValidationError>(
+ assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>,
+          TError,
+          Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetLineageApiV1DataHealthLineageAssetIdGet<TData = Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>, TError = HTTPValidationError>(
+ assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Get Lineage
+ */
+
+export function useGetLineageApiV1DataHealthLineageAssetIdGet<TData = Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>, TError = HTTPValidationError>(
+ assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLineageApiV1DataHealthLineageAssetIdGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetLineageApiV1DataHealthLineageAssetIdGetQueryOptions(assetId,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 影响分析：获取受此资产影响的下游
+ * @summary Get Impact
+ */
+export const getImpactApiV1DataHealthLineageAssetIdImpactGet = (
+    assetId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/lineage/${assetId}/impact`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getGetImpactApiV1DataHealthLineageAssetIdImpactGetQueryKey = (assetId: string,) => {
+    return [`/api/v1/data-health/lineage/${assetId}/impact`] as const;
+    }
+
+    
+export const getGetImpactApiV1DataHealthLineageAssetIdImpactGetQueryOptions = <TData = Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>, TError = HTTPValidationError>(assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetImpactApiV1DataHealthLineageAssetIdImpactGetQueryKey(assetId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>> = ({ signal }) => getImpactApiV1DataHealthLineageAssetIdImpactGet(assetId, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(assetId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetImpactApiV1DataHealthLineageAssetIdImpactGetQueryResult = NonNullable<Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>>
+export type GetImpactApiV1DataHealthLineageAssetIdImpactGetQueryError = HTTPValidationError
+
+
+export function useGetImpactApiV1DataHealthLineageAssetIdImpactGet<TData = Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>, TError = HTTPValidationError>(
+ assetId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>,
+          TError,
+          Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetImpactApiV1DataHealthLineageAssetIdImpactGet<TData = Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>, TError = HTTPValidationError>(
+ assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>,
+          TError,
+          Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetImpactApiV1DataHealthLineageAssetIdImpactGet<TData = Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>, TError = HTTPValidationError>(
+ assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Get Impact
+ */
+
+export function useGetImpactApiV1DataHealthLineageAssetIdImpactGet<TData = Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>, TError = HTTPValidationError>(
+ assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getImpactApiV1DataHealthLineageAssetIdImpactGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetImpactApiV1DataHealthLineageAssetIdImpactGetQueryOptions(assetId,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 列出资产的所有版本
+ * @summary List Versions
+ */
+export const listVersionsApiV1DataHealthVersionsAssetIdGet = (
+    assetId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/versions/${assetId}`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getListVersionsApiV1DataHealthVersionsAssetIdGetQueryKey = (assetId: string,) => {
+    return [`/api/v1/data-health/versions/${assetId}`] as const;
+    }
+
+    
+export const getListVersionsApiV1DataHealthVersionsAssetIdGetQueryOptions = <TData = Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>, TError = HTTPValidationError>(assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListVersionsApiV1DataHealthVersionsAssetIdGetQueryKey(assetId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>> = ({ signal }) => listVersionsApiV1DataHealthVersionsAssetIdGet(assetId, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(assetId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type ListVersionsApiV1DataHealthVersionsAssetIdGetQueryResult = NonNullable<Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>>
+export type ListVersionsApiV1DataHealthVersionsAssetIdGetQueryError = HTTPValidationError
+
+
+export function useListVersionsApiV1DataHealthVersionsAssetIdGet<TData = Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>, TError = HTTPValidationError>(
+ assetId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>,
+          TError,
+          Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListVersionsApiV1DataHealthVersionsAssetIdGet<TData = Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>, TError = HTTPValidationError>(
+ assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>,
+          TError,
+          Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListVersionsApiV1DataHealthVersionsAssetIdGet<TData = Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>, TError = HTTPValidationError>(
+ assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary List Versions
+ */
+
+export function useListVersionsApiV1DataHealthVersionsAssetIdGet<TData = Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>, TError = HTTPValidationError>(
+ assetId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVersionsApiV1DataHealthVersionsAssetIdGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getListVersionsApiV1DataHealthVersionsAssetIdGetQueryOptions(assetId,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 回滚到指定版本
+ * @summary Rollback Version
+ */
+export const rollbackVersionApiV1DataHealthVersionsAssetIdRollbackPost = (
+    assetId: string,
+    params: RollbackVersionApiV1DataHealthVersionsAssetIdRollbackPostParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/versions/${assetId}/rollback`, method: 'POST',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+export const getRollbackVersionApiV1DataHealthVersionsAssetIdRollbackPostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rollbackVersionApiV1DataHealthVersionsAssetIdRollbackPost>>, TError,{assetId: string;params: RollbackVersionApiV1DataHealthVersionsAssetIdRollbackPostParams}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof rollbackVersionApiV1DataHealthVersionsAssetIdRollbackPost>>, TError,{assetId: string;params: RollbackVersionApiV1DataHealthVersionsAssetIdRollbackPostParams}, TContext> => {
+
+const mutationKey = ['rollbackVersionApiV1DataHealthVersionsAssetIdRollbackPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof rollbackVersionApiV1DataHealthVersionsAssetIdRollbackPost>>, {assetId: string;params: RollbackVersionApiV1DataHealthVersionsAssetIdRollbackPostParams}> = (props) => {
+          const {assetId,params} = props ?? {};
+
+          return  rollbackVersionApiV1DataHealthVersionsAssetIdRollbackPost(assetId,params,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RollbackVersionApiV1DataHealthVersionsAssetIdRollbackPostMutationResult = NonNullable<Awaited<ReturnType<typeof rollbackVersionApiV1DataHealthVersionsAssetIdRollbackPost>>>
+    
+    export type RollbackVersionApiV1DataHealthVersionsAssetIdRollbackPostMutationError = HTTPValidationError
+
+    /**
+ * @summary Rollback Version
+ */
+export const useRollbackVersionApiV1DataHealthVersionsAssetIdRollbackPost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rollbackVersionApiV1DataHealthVersionsAssetIdRollbackPost>>, TError,{assetId: string;params: RollbackVersionApiV1DataHealthVersionsAssetIdRollbackPostParams}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof rollbackVersionApiV1DataHealthVersionsAssetIdRollbackPost>>,
+        TError,
+        {assetId: string;params: RollbackVersionApiV1DataHealthVersionsAssetIdRollbackPostParams},
+        TContext
+      > => {
+
+      const mutationOptions = getRollbackVersionApiV1DataHealthVersionsAssetIdRollbackPostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * 获取缓存命中率统计
+ * @summary Get Cache Stats
+ */
+export const getCacheStatsApiV1DataHealthCacheStatsGet = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/cache/stats`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getGetCacheStatsApiV1DataHealthCacheStatsGetQueryKey = () => {
+    return [`/api/v1/data-health/cache/stats`] as const;
+    }
+
+    
+export const getGetCacheStatsApiV1DataHealthCacheStatsGetQueryOptions = <TData = Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCacheStatsApiV1DataHealthCacheStatsGetQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>> = ({ signal }) => getCacheStatsApiV1DataHealthCacheStatsGet(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetCacheStatsApiV1DataHealthCacheStatsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>>
+export type GetCacheStatsApiV1DataHealthCacheStatsGetQueryError = unknown
+
+
+export function useGetCacheStatsApiV1DataHealthCacheStatsGet<TData = Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetCacheStatsApiV1DataHealthCacheStatsGet<TData = Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetCacheStatsApiV1DataHealthCacheStatsGet<TData = Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Get Cache Stats
+ */
+
+export function useGetCacheStatsApiV1DataHealthCacheStatsGet<TData = Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCacheStatsApiV1DataHealthCacheStatsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetCacheStatsApiV1DataHealthCacheStatsGetQueryOptions(options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 获取综合健康度快照（Phase 3b.2）。
+
+包含：健康评分、所有指标、质量覆盖率、质量事件、最近告警。
+ * @summary Get Health Snapshot
+ */
+export const getHealthSnapshotApiV1DataHealthHealthGet = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/health`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getGetHealthSnapshotApiV1DataHealthHealthGetQueryKey = () => {
+    return [`/api/v1/data-health/health`] as const;
+    }
+
+    
+export const getGetHealthSnapshotApiV1DataHealthHealthGetQueryOptions = <TData = Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHealthSnapshotApiV1DataHealthHealthGetQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>> = ({ signal }) => getHealthSnapshotApiV1DataHealthHealthGet(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetHealthSnapshotApiV1DataHealthHealthGetQueryResult = NonNullable<Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>>
+export type GetHealthSnapshotApiV1DataHealthHealthGetQueryError = unknown
+
+
+export function useGetHealthSnapshotApiV1DataHealthHealthGet<TData = Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>,
+          TError,
+          Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetHealthSnapshotApiV1DataHealthHealthGet<TData = Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>,
+          TError,
+          Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetHealthSnapshotApiV1DataHealthHealthGet<TData = Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Get Health Snapshot
+ */
+
+export function useGetHealthSnapshotApiV1DataHealthHealthGet<TData = Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthSnapshotApiV1DataHealthHealthGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetHealthSnapshotApiV1DataHealthHealthGetQueryOptions(options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 获取质量校验覆盖率详情（Phase 3b.2）。
+ * @summary Get Quality Coverage
+ */
+export const getQualityCoverageApiV1DataHealthQualityCoverageGet = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/quality/coverage`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getGetQualityCoverageApiV1DataHealthQualityCoverageGetQueryKey = () => {
+    return [`/api/v1/data-health/quality/coverage`] as const;
+    }
+
+    
+export const getGetQualityCoverageApiV1DataHealthQualityCoverageGetQueryOptions = <TData = Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetQualityCoverageApiV1DataHealthQualityCoverageGetQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>> = ({ signal }) => getQualityCoverageApiV1DataHealthQualityCoverageGet(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetQualityCoverageApiV1DataHealthQualityCoverageGetQueryResult = NonNullable<Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>>
+export type GetQualityCoverageApiV1DataHealthQualityCoverageGetQueryError = unknown
+
+
+export function useGetQualityCoverageApiV1DataHealthQualityCoverageGet<TData = Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>,
+          TError,
+          Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetQualityCoverageApiV1DataHealthQualityCoverageGet<TData = Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>,
+          TError,
+          Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetQualityCoverageApiV1DataHealthQualityCoverageGet<TData = Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Get Quality Coverage
+ */
+
+export function useGetQualityCoverageApiV1DataHealthQualityCoverageGet<TData = Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQualityCoverageApiV1DataHealthQualityCoverageGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetQualityCoverageApiV1DataHealthQualityCoverageGetQueryOptions(options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 获取最近质量事件（Phase 3b.2）。
+ * @summary Get Quality Events
+ */
+export const getQualityEventsApiV1DataHealthQualityEventsGet = (
+    params?: GetQualityEventsApiV1DataHealthQualityEventsGetParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/quality/events`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+export const getGetQualityEventsApiV1DataHealthQualityEventsGetQueryKey = (params?: GetQualityEventsApiV1DataHealthQualityEventsGetParams,) => {
+    return [`/api/v1/data-health/quality/events`, ...(params ? [params]: [])] as const;
+    }
+
+    
+export const getGetQualityEventsApiV1DataHealthQualityEventsGetQueryOptions = <TData = Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>, TError = HTTPValidationError>(params?: GetQualityEventsApiV1DataHealthQualityEventsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetQualityEventsApiV1DataHealthQualityEventsGetQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>> = ({ signal }) => getQualityEventsApiV1DataHealthQualityEventsGet(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetQualityEventsApiV1DataHealthQualityEventsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>>
+export type GetQualityEventsApiV1DataHealthQualityEventsGetQueryError = HTTPValidationError
+
+
+export function useGetQualityEventsApiV1DataHealthQualityEventsGet<TData = Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>, TError = HTTPValidationError>(
+ params: undefined |  GetQualityEventsApiV1DataHealthQualityEventsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetQualityEventsApiV1DataHealthQualityEventsGet<TData = Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>, TError = HTTPValidationError>(
+ params?: GetQualityEventsApiV1DataHealthQualityEventsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetQualityEventsApiV1DataHealthQualityEventsGet<TData = Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>, TError = HTTPValidationError>(
+ params?: GetQualityEventsApiV1DataHealthQualityEventsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Get Quality Events
+ */
+
+export function useGetQualityEventsApiV1DataHealthQualityEventsGet<TData = Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>, TError = HTTPValidationError>(
+ params?: GetQualityEventsApiV1DataHealthQualityEventsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQualityEventsApiV1DataHealthQualityEventsGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetQualityEventsApiV1DataHealthQualityEventsGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 列出所有告警规则（Phase 3b.2）。
+ * @summary List Alert Rules
+ */
+export const listAlertRulesApiV1DataHealthAlertRulesGet = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/alert-rules`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getListAlertRulesApiV1DataHealthAlertRulesGetQueryKey = () => {
+    return [`/api/v1/data-health/alert-rules`] as const;
+    }
+
+    
+export const getListAlertRulesApiV1DataHealthAlertRulesGetQueryOptions = <TData = Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAlertRulesApiV1DataHealthAlertRulesGetQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>> = ({ signal }) => listAlertRulesApiV1DataHealthAlertRulesGet(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type ListAlertRulesApiV1DataHealthAlertRulesGetQueryResult = NonNullable<Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>>
+export type ListAlertRulesApiV1DataHealthAlertRulesGetQueryError = unknown
+
+
+export function useListAlertRulesApiV1DataHealthAlertRulesGet<TData = Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>,
+          TError,
+          Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListAlertRulesApiV1DataHealthAlertRulesGet<TData = Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>,
+          TError,
+          Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListAlertRulesApiV1DataHealthAlertRulesGet<TData = Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary List Alert Rules
+ */
+
+export function useListAlertRulesApiV1DataHealthAlertRulesGet<TData = Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAlertRulesApiV1DataHealthAlertRulesGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getListAlertRulesApiV1DataHealthAlertRulesGetQueryOptions(options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 启用告警规则（Phase 3b.2）。
+ * @summary Enable Alert Rule
+ */
+export const enableAlertRuleApiV1DataHealthAlertRulesRuleNameEnablePost = (
+    ruleName: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/alert-rules/${ruleName}/enable`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getEnableAlertRuleApiV1DataHealthAlertRulesRuleNameEnablePostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof enableAlertRuleApiV1DataHealthAlertRulesRuleNameEnablePost>>, TError,{ruleName: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof enableAlertRuleApiV1DataHealthAlertRulesRuleNameEnablePost>>, TError,{ruleName: string}, TContext> => {
+
+const mutationKey = ['enableAlertRuleApiV1DataHealthAlertRulesRuleNameEnablePost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof enableAlertRuleApiV1DataHealthAlertRulesRuleNameEnablePost>>, {ruleName: string}> = (props) => {
+          const {ruleName} = props ?? {};
+
+          return  enableAlertRuleApiV1DataHealthAlertRulesRuleNameEnablePost(ruleName,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EnableAlertRuleApiV1DataHealthAlertRulesRuleNameEnablePostMutationResult = NonNullable<Awaited<ReturnType<typeof enableAlertRuleApiV1DataHealthAlertRulesRuleNameEnablePost>>>
+    
+    export type EnableAlertRuleApiV1DataHealthAlertRulesRuleNameEnablePostMutationError = HTTPValidationError
+
+    /**
+ * @summary Enable Alert Rule
+ */
+export const useEnableAlertRuleApiV1DataHealthAlertRulesRuleNameEnablePost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof enableAlertRuleApiV1DataHealthAlertRulesRuleNameEnablePost>>, TError,{ruleName: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof enableAlertRuleApiV1DataHealthAlertRulesRuleNameEnablePost>>,
+        TError,
+        {ruleName: string},
+        TContext
+      > => {
+
+      const mutationOptions = getEnableAlertRuleApiV1DataHealthAlertRulesRuleNameEnablePostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * 禁用告警规则（Phase 3b.2）。
+ * @summary Disable Alert Rule
+ */
+export const disableAlertRuleApiV1DataHealthAlertRulesRuleNameDisablePost = (
+    ruleName: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/alert-rules/${ruleName}/disable`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getDisableAlertRuleApiV1DataHealthAlertRulesRuleNameDisablePostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disableAlertRuleApiV1DataHealthAlertRulesRuleNameDisablePost>>, TError,{ruleName: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof disableAlertRuleApiV1DataHealthAlertRulesRuleNameDisablePost>>, TError,{ruleName: string}, TContext> => {
+
+const mutationKey = ['disableAlertRuleApiV1DataHealthAlertRulesRuleNameDisablePost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof disableAlertRuleApiV1DataHealthAlertRulesRuleNameDisablePost>>, {ruleName: string}> = (props) => {
+          const {ruleName} = props ?? {};
+
+          return  disableAlertRuleApiV1DataHealthAlertRulesRuleNameDisablePost(ruleName,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DisableAlertRuleApiV1DataHealthAlertRulesRuleNameDisablePostMutationResult = NonNullable<Awaited<ReturnType<typeof disableAlertRuleApiV1DataHealthAlertRulesRuleNameDisablePost>>>
+    
+    export type DisableAlertRuleApiV1DataHealthAlertRulesRuleNameDisablePostMutationError = HTTPValidationError
+
+    /**
+ * @summary Disable Alert Rule
+ */
+export const useDisableAlertRuleApiV1DataHealthAlertRulesRuleNameDisablePost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disableAlertRuleApiV1DataHealthAlertRulesRuleNameDisablePost>>, TError,{ruleName: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof disableAlertRuleApiV1DataHealthAlertRulesRuleNameDisablePost>>,
+        TError,
+        {ruleName: string},
+        TContext
+      > => {
+
+      const mutationOptions = getDisableAlertRuleApiV1DataHealthAlertRulesRuleNameDisablePostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * 手动触发指标收集（Phase 3b.2）。
+
+收集各引擎指标并评估告警规则。
+ * @summary Collect Metrics
+ */
+export const collectMetricsApiV1DataHealthMetricsCollectPost = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/metrics/collect`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getCollectMetricsApiV1DataHealthMetricsCollectPostMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof collectMetricsApiV1DataHealthMetricsCollectPost>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof collectMetricsApiV1DataHealthMetricsCollectPost>>, TError,void, TContext> => {
+
+const mutationKey = ['collectMetricsApiV1DataHealthMetricsCollectPost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof collectMetricsApiV1DataHealthMetricsCollectPost>>, void> = () => {
+          
+
+          return  collectMetricsApiV1DataHealthMetricsCollectPost(requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CollectMetricsApiV1DataHealthMetricsCollectPostMutationResult = NonNullable<Awaited<ReturnType<typeof collectMetricsApiV1DataHealthMetricsCollectPost>>>
+    
+    export type CollectMetricsApiV1DataHealthMetricsCollectPostMutationError = unknown
+
+    /**
+ * @summary Collect Metrics
+ */
+export const useCollectMetricsApiV1DataHealthMetricsCollectPost = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof collectMetricsApiV1DataHealthMetricsCollectPost>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof collectMetricsApiV1DataHealthMetricsCollectPost>>,
+        TError,
+        void,
+        TContext
+      > => {
+
+      const mutationOptions = getCollectMetricsApiV1DataHealthMetricsCollectPostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    
+/**
+ * 获取 DAG 引擎状态
+ * @summary Get Dag Status
+ */
+export const getDagStatusApiV1DataHealthDagStatusGet = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/dag/status`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+export const getGetDagStatusApiV1DataHealthDagStatusGetQueryKey = () => {
+    return [`/api/v1/data-health/dag/status`] as const;
+    }
+
+    
+export const getGetDagStatusApiV1DataHealthDagStatusGetQueryOptions = <TData = Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDagStatusApiV1DataHealthDagStatusGetQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>> = ({ signal }) => getDagStatusApiV1DataHealthDagStatusGet(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type GetDagStatusApiV1DataHealthDagStatusGetQueryResult = NonNullable<Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>>
+export type GetDagStatusApiV1DataHealthDagStatusGetQueryError = unknown
+
+
+export function useGetDagStatusApiV1DataHealthDagStatusGet<TData = Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>,
+          TError,
+          Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetDagStatusApiV1DataHealthDagStatusGet<TData = Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>,
+          TError,
+          Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useGetDagStatusApiV1DataHealthDagStatusGet<TData = Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Get Dag Status
+ */
+
+export function useGetDagStatusApiV1DataHealthDagStatusGet<TData = Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDagStatusApiV1DataHealthDagStatusGet>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getGetDagStatusApiV1DataHealthDagStatusGetQueryOptions(options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * 通过数据基础设施层计算因子（Phase 2）。
+
+自动走 DAG 依赖链：K 线就绪 → 因子计算 → 质量校验 → 血缘记录 → 持久化。
+ * @summary Compute Factor
+ */
+export const computeFactorApiV1DataHealthFactorComputePost = (
+    params: ComputeFactorApiV1DataHealthFactorComputePostParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<unknown>(
+      {url: `/api/v1/data-health/factor/compute`, method: 'POST',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+export const getComputeFactorApiV1DataHealthFactorComputePostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof computeFactorApiV1DataHealthFactorComputePost>>, TError,{params: ComputeFactorApiV1DataHealthFactorComputePostParams}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof computeFactorApiV1DataHealthFactorComputePost>>, TError,{params: ComputeFactorApiV1DataHealthFactorComputePostParams}, TContext> => {
+
+const mutationKey = ['computeFactorApiV1DataHealthFactorComputePost'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof computeFactorApiV1DataHealthFactorComputePost>>, {params: ComputeFactorApiV1DataHealthFactorComputePostParams}> = (props) => {
+          const {params} = props ?? {};
+
+          return  computeFactorApiV1DataHealthFactorComputePost(params,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ComputeFactorApiV1DataHealthFactorComputePostMutationResult = NonNullable<Awaited<ReturnType<typeof computeFactorApiV1DataHealthFactorComputePost>>>
+    
+    export type ComputeFactorApiV1DataHealthFactorComputePostMutationError = HTTPValidationError
+
+    /**
+ * @summary Compute Factor
+ */
+export const useComputeFactorApiV1DataHealthFactorComputePost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof computeFactorApiV1DataHealthFactorComputePost>>, TError,{params: ComputeFactorApiV1DataHealthFactorComputePostParams}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof computeFactorApiV1DataHealthFactorComputePost>>,
+        TError,
+        {params: ComputeFactorApiV1DataHealthFactorComputePostParams},
+        TContext
+      > => {
+
+      const mutationOptions = getComputeFactorApiV1DataHealthFactorComputePostMutationOptions(options);
+
+      return useMutation(mutationOptions , queryClient);
+    }
+    

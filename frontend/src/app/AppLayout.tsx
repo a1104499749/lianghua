@@ -28,6 +28,7 @@
  *     → LeftSidebar 的导航高亮切换
  */
 
+import { useDataLoadingSync } from '@shared/hooks/useDataLoading';
 import { useWsQuerySync } from '@shared/hooks/useWsQuerySync';
 import { useGlobalStore } from '@shared/store/useGlobalStore';
 import type { DomainType } from '@shared/types/common';
@@ -69,6 +70,9 @@ export function AppLayout() {
   // WebSocket push → React Query 缓存自动刷新（V3 §6.2）
   useWsQuerySync();
 
+  // 数据基础设施层事件 → 加载状态总线 → 骨架屏驱动
+  useDataLoadingSync();
+
   // URL 路由 → currentDomain 同步（单一数据源：URL）
   useEffect(() => {
     const domain = parseDomainFromPath(location.pathname);
@@ -76,9 +80,9 @@ export function AppLayout() {
   }, [location.pathname, setCurrentDomain]);
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <TopBar />
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="flex flex-1 items-start gap-0">
         <LeftSidebar />
         <CenterPanel />
         <RightPanel />

@@ -65,6 +65,9 @@ export class IndependentIndicatorManager {
   private _bars: KLineDataPoint[] = [];
   private _dataKey = '';
 
+  /** 默认副图高度（新增副图时使用，可动态修改） */
+  private _defaultPaneHeight: number = DEFAULT_PANE_HEIGHT;
+
   // ── 性能优化：指标计算缓存 ──
   private _calcCache: IndicatorCalcCache;
 
@@ -127,6 +130,25 @@ export class IndependentIndicatorManager {
   // ── 数据 ────────────────────────────────────────────────────
 
   /**
+   * 设置默认副图高度。
+   * 会更新所有现有副图的高度，并影响后续新增的副图。
+   */
+  setDefaultPaneHeight(height: number): void {
+    if (this._defaultPaneHeight === height) return;
+    this._defaultPaneHeight = height;
+
+    // 更新所有现有副图的高度
+    if (this._paneManager) {
+      for (const [, state] of this._indicators) {
+        if (state.paneHeight !== height) {
+          state.paneHeight = height;
+          this._paneManager.setPaneHeight(state.paneIndex, height);
+        }
+      }
+    }
+  }
+
+  /**
    * 设置基础 K 线数据（指标计算的数据源）。
    * 所有已启用的指标会重新计算并更新数据。
    * 引用相同时跳过重算，避免无意义的全量指标计算。
@@ -179,7 +201,7 @@ export class IndependentIndicatorManager {
     }
 
     const effectiveParams = params ?? definition.defaultParams;
-    const effectiveHeight = paneHeight ?? DEFAULT_PANE_HEIGHT;
+    const effectiveHeight = paneHeight ?? this._defaultPaneHeight;
 
     // 已存在：只更新参数 + 高度
     const existing = this._indicators.get(indicatorId);
@@ -278,13 +300,13 @@ export class IndependentIndicatorManager {
         const definition = IndicatorRegistry.get(id);
         if (!definition) continue;
 
-        const paneIndex = this._createIndicatorPane(id, DEFAULT_PANE_HEIGHT);
+        const paneIndex = this._createIndicatorPane(id, this._defaultPaneHeight);
         const series = this._createSeriesForIndicator(id, paneIndex, definition);
         this._indicators.set(id, {
           paneIndex,
           series,
           params: [...params],
-          paneHeight: DEFAULT_PANE_HEIGHT,
+          paneHeight: this._defaultPaneHeight,
         });
         this._setDataFromCache(id, params);
         this._registerSeriesToCrosshair(id);

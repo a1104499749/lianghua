@@ -15,9 +15,10 @@
 import { WatchlistPanel } from '@domains/market-data/components/WatchlistPanel';
 import { HoldingsPanel } from '@domains/portfolio/components/HoldingsPanel';
 import { PortfolioGroupDialog } from '@domains/portfolio/components/PortfolioGroupDialog';
+import { DOMAIN_NAV } from '@shared/config/domainNav';
 import { useGlobalStore } from '@shared/store/useGlobalStore';
 import { cn } from '@shared/utils/cn';
-import { Briefcase, FlaskConical, LineChart, RefreshCw, Settings, Star } from 'lucide-react';
+import { Briefcase, ChevronLeft, ChevronRight, RefreshCw, Settings, Star } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -38,7 +39,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ className }) => {
     return (
       <aside
         className={cn(
-          'flex h-full w-12 flex-col items-center gap-2 overflow-hidden border-r border-border bg-deep-space-2/60 py-2',
+          'sticky top-16 self-start flex w-12 flex-col items-center gap-2 overflow-hidden border-r border-border bg-deep-space-2/60 py-2',
           className,
         )}
       >
@@ -48,7 +49,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ className }) => {
           className="rounded p-2 text-text-secondary hover:bg-white/5 hover:text-text-primary"
           aria-label="展开侧栏"
         >
-          <LineChart className="h-4 w-4" />
+          <ChevronRight className="h-4 w-4" />
         </button>
       </aside>
     );
@@ -61,7 +62,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ className }) => {
   return (
     <aside
       className={cn(
-        'flex h-full w-auto min-w-[200px] max-w-[280px] flex-col gap-2 overflow-hidden border-r border-border bg-deep-space-2/60 p-2',
+        'sticky top-16 self-start flex max-h-[calc(100vh-104px)] w-auto min-w-[200px] max-w-[280px] flex-col gap-2 overflow-y-auto border-r border-border bg-deep-space-2/60 p-2',
         className,
       )}
     >
@@ -99,7 +100,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ className }) => {
               className="rounded p-1 text-text-secondary hover:bg-white/5 hover:text-text-primary"
               aria-label="折叠侧栏"
             >
-              <LineChart className="h-3 w-3" />
+              <ChevronLeft className="h-3 w-3" />
             </button>
           </div>
         </div>
@@ -116,23 +117,19 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({ className }) => {
 
       {/* Section 2: Quick Actions */}
       <section className="flex h-auto shrink-0 flex-col gap-1.5 rounded-md border border-border bg-deep-space/40 p-2">
-        <span className="font-display text-[10px] font-semibold text-text-secondary">快捷操作</span>
+        <span className="font-display text-[10px] font-semibold text-text-secondary">快捷导航</span>
         <div className="grid grid-cols-2 gap-1.5">
-          <QuickActionButton
-            icon={<LineChart className="h-3.5 w-3.5" />}
-            label="K线"
-            onClick={() => handleModuleClick('market-data')}
-          />
-          <QuickActionButton
-            icon={<FlaskConical className="h-3.5 w-3.5" />}
-            label="因子"
-            onClick={() => handleModuleClick('factor')}
-          />
-          <QuickActionButton
-            icon={<Briefcase className="h-3.5 w-3.5" />}
-            label="持仓"
-            onClick={() => handleModuleClick('portfolio')}
-          />
+          {DOMAIN_NAV.map((d) => {
+            const Icon = d.icon;
+            return (
+              <QuickActionButton
+                key={d.id}
+                icon={<Icon className="h-3.5 w-3.5" />}
+                label={d.label}
+                onClick={() => handleModuleClick(d.id)}
+              />
+            );
+          })}
           <QuickActionButton
             icon={<RefreshCw className="h-3.5 w-3.5" />}
             label="刷新"

@@ -206,10 +206,12 @@ def create_app() -> FastAPI:
         ErrorHandlingMiddleware,
         RequestIdMiddleware,
         TimingMiddleware,
+        KlineCoalesceMiddleware,  # v3.7 L3：K 线拉线同 key 合并（防前端 ResizeObserver 抖动）
     )
     app.add_middleware(ErrorHandlingMiddleware)
     app.add_middleware(RequestIdMiddleware)
     app.add_middleware(TimingMiddleware)
+    app.add_middleware(KlineCoalesceMiddleware)
 
     # CORS（开发期开放）
     app.add_middleware(

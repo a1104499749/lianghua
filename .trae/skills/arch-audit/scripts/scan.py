@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""arch-audit: 扫描 lianghuaV2/lianghua 11 条架构硬约束。
+"""arch-audit: 扫描 lianghuaV2/lianghua 14 条架构硬约束。
 
 Usage: python scan.py [--root <project_root>] [--json]
 Exit:  0 = 全 PASS, 1 = 有 FAIL
@@ -272,11 +272,51 @@ def check(root: Path) -> list[dict]:
                   if abc_hits or i_prefix_hits else "",
     })
 
+    # 13. 领域层不 import data_infrastructure（反向依赖禁止）
+    reverse_dep_hits: list[str] = []
+    domains_dir = root / "backend" / "domains"
+    if domains_dir.exists():
+        for p in domains_dir.rglob("*.py"):
+            try:
+                txt = p.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            if re.search(r"from\s+data_infrastructure|import\s+data_infrastructure", txt):
+                reverse_dep_hits.append(str(p.relative_to(root)))
+    results.append({
+        "id": 13,
+        "name": "领域层不 import data_infrastructure",
+        "pass": len(reverse_dep_hits) == 0,
+        "detail": f"反向依赖: {len(reverse_dep_hits)}",
+        "fix": "领域层通过 Repository Protocol 要数据，不直接 import data_infrastructure"
+                  if reverse_dep_hits else "",
+    })
+
+    # 14. 不引入 Qlib/QuantFlow/DolphinDB/Polars 依赖
+    heavy_dep_hits: list[str] = []
+    backend_dir = root / "backend"
+    if backend_dir.exists():
+        for p in backend_dir.rglob("*.py"):
+            try:
+                txt = p.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            if re.search(r"import\s+(qlib|quantflow|dolphindb|polars)|from\s+(qlib|quantflow|dolphindb|polars)", txt):
+                heavy_dep_hits.append(str(p.relative_to(root)))
+    results.append({
+        "id": 14,
+        "name": "不引入 Qlib/QuantFlow/DolphinDB/Polars",
+        "pass": len(heavy_dep_hits) == 0,
+        "detail": f"重型依赖: {len(heavy_dep_hits)}",
+        "fix": "借鉴设计思想，用 SQLite + Python 轻量化自研（参考 11-data-infrastructure.md）"
+                  if heavy_dep_hits else "",
+    })
+
     return results
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="arch-audit: 11 条硬约束扫描")
+    ap = argparse.ArgumentParser(description="arch-audit: 14 条硬约束扫描")
     ap.add_argument("--root", default=".")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()

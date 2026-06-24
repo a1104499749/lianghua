@@ -11,6 +11,8 @@
  *
  * API 调用全部通过 orval 生成的 React Query mutation hooks 完成，
  * 保证前后端契约单一真相源。
+ *
+ * Phase 2.6：新增"查看血缘"按钮，触发 DataLineageDialog（K 线资产溯源）。
  */
 
 import { usePositions } from '@domains/portfolio/hooks/usePortfolio';
@@ -21,12 +23,13 @@ import {
   useRecalcFactorsApiV1FactorRecalcPost,
   useRefetchKlineApiV1MarketDataKlineRefetchPost,
 } from '@infrastructure/api/generated/lianghuaQuantAPI';
+import { DataLineageDialog } from '@shared/components/data-health';
 import { useAppStore } from '@shared/store/useAppStore';
 import { cn } from '@shared/utils/cn';
 import { useQueryClient } from '@tanstack/react-query';
-import { Database, DatabaseBackup, Eraser, RefreshCw } from 'lucide-react';
+import { Database, DatabaseBackup, Eraser, GitBranch, RefreshCw } from 'lucide-react';
 import type React from 'react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { useWatchlistStore } from '../store/useWatchlistStore';
 import type { KLinePeriod } from '../types/KLinePeriod';
@@ -61,6 +64,10 @@ export function KLineDataActions({ symbol, period, className }: KLineDataActions
   const { mutateAsync: refetchKline, isPending: isRefetchingKline } = useRefetchKlineApiV1MarketDataKlineRefetchPost();
   const { mutateAsync: clearFactor, isPending: isClearingFactor } = useClearFactorResultsApiV1FactorClearPost();
   const { mutateAsync: recalcFactor, isPending: isRecalcingFactor } = useRecalcFactorsApiV1FactorRecalcPost();
+
+  // Phase 2.6：K 线血缘弹窗状态
+  const [lineageOpen, setLineageOpen] = useState(false);
+  const klineAssetId = `kline:${symbol}:${period}`;
 
   const allCodes = useMemo(() => {
     const set = new Set<string>();
@@ -201,6 +208,16 @@ export function KLineDataActions({ symbol, period, className }: KLineDataActions
         <ActionButton label="重拉 K 线" onClick={refetchCurrentKLine} busy={isRefetchingKline} />
         <ActionButton label="重算因子" onClick={recalcCurrentFactor} busy={isRecalcingFactor} />
       </div>
+
+      {/* Phase 2.6：数据溯源 */}
+      <SectionTitle icon={<GitBranch className="h-3 w-3" />} title="数据溯源" />
+      <ActionButton
+        label="查看 K 线血缘"
+        onClick={() => setLineageOpen(true)}
+        icon={<GitBranch className="h-3 w-3" />}
+      />
+
+      <DataLineageDialog open={lineageOpen} onOpenChange={setLineageOpen} assetId={klineAssetId} />
     </div>
   );
 }
@@ -219,11 +236,13 @@ function ActionButton({
   onClick,
   variant = 'default',
   busy = false,
+  icon,
 }: {
   label: string;
   onClick: () => void;
   variant?: 'default' | 'danger';
   busy?: boolean;
+  icon?: React.ReactNode;
 }) {
   return (
     <button
@@ -241,6 +260,8 @@ function ActionButton({
     >
       {busy ? (
         <RefreshCw className="h-3 w-3 animate-spin" />
+      ) : icon ? (
+        icon
       ) : variant === 'danger' ? (
         <Eraser className="h-3 w-3" />
       ) : (

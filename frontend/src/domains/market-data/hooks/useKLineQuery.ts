@@ -11,6 +11,11 @@
  * - 使用 orval 生成的 useGetKlineApiV1MarketDataKlineGet，遵循 orval 单一真相源。
  * - 返回类型统一转换为领域类型 KLineResponse，隔离后端 schema 细节。
  * - 保留 keepPreviousData，切股票时图表保留旧数据，避免闪烁。
+ *
+ * v3.7 L2 修复（K 线拉线日志爆炸）：
+ * - count 离散化：连续 count 映射到 4 档（按周期不同）
+ * - 配合 L1（useAdaptiveKLineCount 容差）做纵深防御
+ * - 即使 L1 失效（用户拖窗口），query key 也不会膨胀
  */
 
 import { useGetKlineApiV1MarketDataKlineGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
@@ -52,9 +57,47 @@ function getCachePolicy(klineType?: string) {
   return { staleTime: 30_000, gcTime: 10 * 60_000 };
 }
 
+/**
+ * v3.7 L2：count 离散化函数
+ *
+ * 将连续 count 映射到固定档位，大幅减少 React Query key 种类。
+ * 4 档/周期足够覆盖 99% 用户场景（视口宽度的 ±25% 抖动都映射到同一档）。
+ *
+ * 例：日线 count=496/500/503 都映射到 500
+ *   → query key 不变 → 命中缓存 → 0 后端请求
+ */
+function quantizeCount(count: number, period: string | undefined): number {
+  if (count === 0) return 0; // 全量模式不过量化
+  if (!period) return count;
+  // 高级周期：全量
+  if (['K_WEEK', 'K_MON', 'K_QUARTER', 'K_YEAR'].includes(period)) {
+    return 0;
+  }
+  // 日线：4 档（200 / 500 / 1000 / 2000）
+  if (period === 'K_DAY') {
+    if (count <= 300) return 200;
+    if (count <= 750) return 500;
+    if (count <= 1500) return 1000;
+    return 2000;
+  }
+  // 分钟线：4 档（240 / 500 / 1000 / 3000）
+  if (count <= 360) return 240;
+  if (count <= 750) return 500;
+  if (count <= 2000) return 1000;
+  return 3000;
+}
+
 export function useKLineQuery(params: GetKLineParams | null) {
   const cachePolicy = getCachePolicy(params?.kline_type);
-  return useGetKlineApiV1MarketDataKlineGet(params ?? { code: '' }, {
+  // v3.7 L2：count 离散化 + 全量模式传 limit=0
+  const queryParams = params
+    ? {
+        ...params,
+        count: quantizeCount(params.count ?? 0, params.kline_type),
+        limit: params.count === 0 ? 0 : (params.limit ?? 1000),
+      }
+    : { code: '' };
+  return useGetKlineApiV1MarketDataKlineGet(queryParams, {
     query: {
       enabled: !!params && !!params.code,
       ...cachePolicy,

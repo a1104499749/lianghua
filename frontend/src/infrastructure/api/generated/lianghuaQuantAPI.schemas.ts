@@ -341,3 +341,47 @@ limit?: number;
 
 export type CorrelationAnalysisApiV1SignalCorrelationPostBody = { [key: string]: unknown };
 
+export type GetAlertsApiV1DataHealthAlertsGetParams = {
+/**
+ * @minimum 1
+ * @maximum 200
+ */
+limit?: number;
+};
+
+export type RollbackVersionApiV1DataHealthVersionsAssetIdRollbackPostParams = {
+/**
+ * @minimum 0
+ */
+target_version: number;
+};
+
+export type GetQualityEventsApiV1DataHealthQualityEventsGetParams = {
+/**
+ * @minimum 1
+ * @maximum 200
+ */
+limit?: number;
+};
+
+export type ComputeFactorApiV1DataHealthFactorComputePostParams = {
+/**
+ * 股票代码，如 SH.600519
+ */
+code: string;
+/**
+ * K 线周期
+ */
+kline_type?: string;
+/**
+ * 因子名（None=全部因子）
+ */
+factor_name?: string | null;
+/**
+ * 超时秒数
+ * @minimum 1
+ * @maximum 300
+ */
+timeout?: number;
+};
+

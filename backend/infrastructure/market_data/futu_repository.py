@@ -233,9 +233,13 @@ class FutuMarketDataRepository:
 
         try:
             autype = _ADJUST_MAP.get(adjust, "qfq")
+            # count=0 表示全量，futu max_count=0 表示拉取最大数量（1000+），
+            # 对于周/月/季/年等高级周期数据量小，全量拉取
+            futu_count = count if count > 0 else 10000
             df = self.fetch_and_cache_kline(
                 code=code, kline_type=kline_type,
                 start=start, end=end, adjust=autype,
+                count=futu_count,
             )
             if not df.empty:
                 # 成功：确认预占 + 打 5 分钟去重标

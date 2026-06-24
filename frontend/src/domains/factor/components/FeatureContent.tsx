@@ -9,20 +9,31 @@
  *   - 批量操作（新建/回测/导出/相关性矩阵）
  *
  * 数据层：useFactorList（Query）+ useNameFactor（Mutation，Phase 7 LLM 命名）
+ *
+ * Phase 2.6：
+ *   - 因子库加载时显示 FactorSkeleton（替代旋转图标）
+ *   - 因子列表项加"溯源"图标按钮，触发 DataLineageDialog
  */
 
 import type { FeatureContentProps } from '@shared/config/featureContentRegistry';
+import { DataLineageDialog } from '@shared/components/data-health';
 import { cn } from '@shared/utils/cn';
-import { FlaskConical, Loader2, Sparkles } from 'lucide-react';
+import { FlaskConical, GitBranch, Loader2, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useFactorList, useNameFactor } from '../hooks';
+import { useFactorStore } from '../store';
+import { FactorSkeleton } from './FactorSkeleton';
 
 export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
   const [activeCategory, setActiveCategory] = useState<string>('全部');
   const [selectedFactor, setSelectedFactor] = useState<string | null>(null);
+  const [lineageAssetId, setLineageAssetId] = useState<string | null>(null);
 
   const { data: factorList, isLoading, error } = useFactorList();
   const nameFactorMutation = useNameFactor();
+
+  // 当前 K 线周期（用于构造因子 asset_id，来自 factor 领域自身 store）
+  const klineType = useFactorStore((s) => s.klineType);
 
   // 分类聚合
   const categories = useMemo(() => {
@@ -44,6 +55,11 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
   const handleNameFactor = (factorName: string) => {
     setSelectedFactor(factorName);
     nameFactorMutation.mutate({ factor: factorName });
+  };
+
+  const handleShowLineage = (factorName: string) => {
+    // 构造因子 asset_id：factor:{symbol}:{klineType}:{factorName}
+    setLineageAssetId(`factor:${symbol}:${klineType}:${factorName}`);
   };
 
   return (
@@ -88,10 +104,7 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center py-4 text-text-secondary">
-            <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
-            <span className="text-[10px]">加载因子库...</span>
-          </div>
+          <FactorSkeleton message="加载因子库..." />
         ) : error ? (
           <div className="py-4 text-center text-[10px] text-down">
             加载失败：{error instanceof Error ? error.message : '未知错误'}
@@ -116,20 +129,31 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
                   <span className="rounded bg-white/5 px-1 text-[9px] text-text-secondary">
                     {factor.category || '-'}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleNameFactor(factor.name)}
-                    disabled={isSelected && nameFactorMutation.isPending}
-                    className="flex items-center gap-0.5 rounded border border-border px-1.5 py-0.5 text-[9px] text-text-secondary transition-colors hover:border-quantum-purple/50 hover:text-quantum-purple disabled:opacity-50"
-                    title="LLM 智能命名（Phase 7）"
-                  >
-                    {isSelected && nameFactorMutation.isPending ? (
-                      <Loader2 className="h-2 w-2 animate-spin" />
-                    ) : (
-                      <Sparkles className="h-2 w-2" />
-                    )}
-                    命名
-                  </button>
+                  <div className="flex items-center gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => handleShowLineage(factor.name)}
+                      className="flex items-center gap-0.5 rounded border border-border px-1.5 py-0.5 text-[9px] text-text-secondary transition-colors hover:border-quantum-blue/50 hover:text-quantum-blue-light"
+                      title="数据溯源（Phase 2.6）"
+                    >
+                      <GitBranch className="h-2 w-2" />
+                      溯源
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleNameFactor(factor.name)}
+                      disabled={isSelected && nameFactorMutation.isPending}
+                      className="flex items-center gap-0.5 rounded border border-border px-1.5 py-0.5 text-[9px] text-text-secondary transition-colors hover:border-quantum-purple/50 hover:text-quantum-purple disabled:opacity-50"
+                      title="LLM 智能命名（Phase 7）"
+                    >
+                      {isSelected && nameFactorMutation.isPending ? (
+                        <Loader2 className="h-2 w-2 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-2 w-2" />
+                      )}
+                      命名
+                    </button>
+                  </div>
                 </div>
               );
             })}
@@ -165,6 +189,15 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
           </button>
         ))}
       </div>
+
+      {/* 数据溯源弹窗（Phase 2.6） */}
+      <DataLineageDialog
+        open={lineageAssetId !== null}
+        onOpenChange={(open) => {
+          if (!open) setLineageAssetId(null);
+        }}
+        assetId={lineageAssetId ?? ''}
+      />
     </div>
   );
 };

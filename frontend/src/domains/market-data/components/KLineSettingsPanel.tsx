@@ -25,6 +25,7 @@ import {
 } from '../store/useKLineDataStore';
 import { ALL_KLINE_PERIODS } from '../types/KLinePeriod';
 import { ChartTypeSelector } from './ChartTypeSelector';
+import { useGlobalStore } from '@shared/store/useGlobalStore';
 
 export interface KLineSettingsPanelProps {
   open: boolean;
@@ -184,6 +185,12 @@ export const KLineSettingsPanel: React.FC<KLineSettingsPanelProps> = ({
   const setAdjustment = useKLineDataStore((s) => s.setAdjustment);
   const count = useKLineDataStore((s) => s.count);
   const setCount = useKLineDataStore((s) => s.setCount);
+  const mainPaneHeight = useKLineDataStore((s) => s.mainPaneHeight);
+  const setMainPaneHeight = useKLineDataStore((s) => s.setMainPaneHeight);
+  const subPaneHeight = useKLineDataStore((s) => s.subPaneHeight);
+  const setSubPaneHeight = useKLineDataStore((s) => s.setSubPaneHeight);
+  const klineLeftRightRatio = useGlobalStore((s) => s.klineLeftRightRatio);
+  const setKlineLeftRightRatio = useGlobalStore((s) => s.setKlineLeftRightRatio);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -244,6 +251,43 @@ export const KLineSettingsPanel: React.FC<KLineSettingsPanelProps> = ({
           </TabsContent>
 
           <TabsContent value="display" className="space-y-3">
+            {/* 布局设置 */}
+            <div className="rounded border border-border bg-deep-space/40 p-3">
+              <Label className="mb-3 block text-[10px] font-semibold text-text-secondary">
+                布局设置
+              </Label>
+              <div className="space-y-3">
+                <SliderRow
+                  label="主图高度"
+                  value={mainPaneHeight}
+                  min={200}
+                  max={800}
+                  step={10}
+                  unit="px"
+                  onChange={setMainPaneHeight}
+                />
+                <SliderRow
+                  label="副图高度"
+                  value={subPaneHeight}
+                  min={60}
+                  max={300}
+                  step={10}
+                  unit="px"
+                  onChange={setSubPaneHeight}
+                />
+                <SliderRow
+                  label="左侧宽度"
+                  value={Math.round(klineLeftRightRatio * 100)}
+                  min={25}
+                  max={60}
+                  step={1}
+                  unit="%"
+                  onChange={(v) => setKlineLeftRightRatio(v / 100)}
+                />
+              </div>
+            </div>
+
+            {/* 显示开关 */}
             <div className="grid grid-cols-1 gap-2">
               <ToggleRow
                 label="十字光标 Magnet"
@@ -333,6 +377,34 @@ const ToggleRow: React.FC<{
         />
       </span>
     </button>
+  );
+});
+
+const SliderRow: React.FC<{
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+  onChange: (value: number) => void;
+}> = memo(function SliderRow({ label, value, min, max, step, unit, onChange }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="w-20 shrink-0 text-[10px] text-text-secondary">{label}</span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="h-1 flex-1 cursor-pointer accent-quantum-blue"
+      />
+      <span className="w-12 shrink-0 text-right font-mono text-[10px] text-text-primary">
+        {value}{unit}
+      </span>
+    </div>
   );
 });
 

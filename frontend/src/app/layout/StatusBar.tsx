@@ -1,30 +1,54 @@
 /**
- * StatusBar — 底部状态栏（市场状态 + 系统进度 + 用户通知）
+ * StatusBar — 底部状态栏（市场状态 + 系统进度 + 用户通知 + 数据健康度）
  *
  * 显示：
- *   - 左：市场状态 / 当前时间 / 版本
+ *   - 左：市场状态 / 当前时间 / 版本 / WS状态 / 数据健康度
  *   - 中：系统进度（K线加载、因子计算等）
  *   - 右：通知入口与未读数
  *
  * v1.0 增强：
  *   - 点击"系统进度"或通知铃铛 → 弹出"因子计算详情面板"
- *     面板展示：每个任务的进度、当前在算的因子、涉及股票列表、失败因子
+ *   - 点击健康度指示器 → 弹出"数据健康度面板"
  */
 
+import { useGetAlertsApiV1DataHealthAlertsGet, useGetHealthSnapshotApiV1DataHealthHealthGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
 import { fetchActiveFactorTasks, useFactorCalcWs } from '@shared/hooks/useFactorCalcWs';
 import { type SystemProgressItem, useAppStore } from '@shared/store/useAppStore';
 import { cn } from '@shared/utils/cn';
-import { Activity, Bell, CheckCheck, CircleDot, Loader2, TrendingUp, X } from 'lucide-react';
+import { Activity, Bell, CheckCheck, CircleDot, HeartPulse, Loader2, TrendingUp, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+
+/** 健康度快照类型 */
+interface HealthSnapshot {
+  health_score?: number;
+  metrics?: Record<string, { value?: number; threshold?: number; healthy?: boolean }>;
+}
+
+/** 健康告警类型 */
+interface HealthAlerts {
+  alerts?: Array<{ level?: string; message?: string; timestamp?: string }>;
+  count?: number;
+}
 
 export function StatusBar() {
   const [marketOpen, setMarketOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [panelOpen, setPanelOpen] = useState(false);
-  const [panelTab, setPanelTab] = useState<'progress' | 'notifications'>('progress');
+  const [panelTab, setPanelTab] = useState<'progress' | 'notifications' | 'health'>('progress');
 
   // 启动 WebSocket 订阅
   useFactorCalcWs();
+
+  // 数据健康度（10s轮询）
+  const { data: healthSnapshotRaw } = useGetHealthSnapshotApiV1DataHealthHealthGet<Record<string, unknown>>({
+    query: { refetchInterval: panelOpen && panelTab === 'health' ? 3000 : 10000, retry: false },
+  });
+  const { data: healthAlertsRaw } = useGetAlertsApiV1DataHealthAlertsGet<Record<string, unknown>>(
+    { limit: 10 },
+    { query: { refetchInterval: panelOpen && panelTab === 'health' ? 3000 : 15000, retry: false } },
+  );
+  const healthSnapshot = healthSnapshotRaw as HealthSnapshot | undefined;
+  const healthAlerts = healthAlertsRaw as HealthAlerts | undefined;
 
   const wsStatus = useAppStore((s) => s.wsStatus);
   const systemProgress = useAppStore((s) => s.systemProgress);
@@ -77,7 +101,7 @@ export function StatusBar() {
   return (
     <footer
       className={cn(
-        'relative flex h-statusbar items-center justify-between border-t border-border',
+        'mt-auto shrink-0 relative flex h-statusbar items-center justify-between border-t border-border',
         'bg-deep-space/80 px-4 text-xs text-text-secondary backdrop-blur',
       )}
     >
@@ -109,6 +133,32 @@ export function StatusBar() {
           />
           {wsStatus === 'connected' ? 'WS' : wsStatus === 'connecting' ? 'WS…' : '离线'}
         </span>
+        {/* 数据健康度指示器 */}
+        <button
+          type="button"
+          onClick={() => {
+            setPanelTab('health');
+            setPanelOpen((v) => !v);
+          }}
+          className={cn(
+            'flex items-center gap-1 font-mono text-[10px] transition-colors hover:opacity-80',
+            healthSnapshot?.health_score != null && healthSnapshot.health_score >= 90 && 'text-quantum-growth',
+            healthSnapshot?.health_score != null &&
+              healthSnapshot.health_score >= 70 &&
+              healthSnapshot.health_score < 90 && 'text-yellow-500',
+            healthSnapshot?.health_score != null && healthSnapshot.health_score < 70 && 'text-quantum-loss',
+            healthSnapshot?.health_score == null && 'text-text-tertiary',
+          )}
+          title="数据基础设施健康度"
+        >
+          <HeartPulse
+            className={cn(
+              'h-3 w-3',
+              healthSnapshot?.health_score != null && healthSnapshot.health_score < 90 && 'animate-pulse',
+            )}
+          />
+          DH {healthSnapshot?.health_score != null ? Math.round(healthSnapshot.health_score) : '—'}
+        </button>
       </div>
 
       {/* 中：系统进度（点击展开详情） */}
@@ -164,31 +214,43 @@ export function StatusBar() {
           <div className="absolute bottom-7 right-0 z-50 w-[28rem] overflow-hidden rounded-md border border-border bg-deep-space-2/95 shadow-lg backdrop-blur">
             <div className="flex items-center justify-between border-b border-border px-3 py-2">
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPanelTab('progress')}
-                  className={cn(
-                    'rounded px-2 py-0.5 text-[10px] font-medium',
-                    panelTab === 'progress'
-                      ? 'bg-quantum-blue/20 text-quantum-blue-light'
-                      : 'text-text-secondary hover:text-text-primary',
-                  )}
-                >
-                  进度 ({activeProgress.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPanelTab('notifications')}
-                  className={cn(
-                    'rounded px-2 py-0.5 text-[10px] font-medium',
-                    panelTab === 'notifications'
-                      ? 'bg-quantum-blue/20 text-quantum-blue-light'
-                      : 'text-text-secondary hover:text-text-primary',
-                  )}
-                >
-                  通知 ({unreadCount})
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setPanelTab('progress')}
+                className={cn(
+                  'rounded px-2 py-0.5 text-[10px] font-medium',
+                  panelTab === 'progress'
+                    ? 'bg-quantum-blue/20 text-quantum-blue-light'
+                    : 'text-text-secondary hover:text-text-primary',
+                )}
+              >
+                进度 ({activeProgress.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setPanelTab('health')}
+                className={cn(
+                  'rounded px-2 py-0.5 text-[10px] font-medium',
+                  panelTab === 'health'
+                    ? 'bg-quantum-blue/20 text-quantum-blue-light'
+                    : 'text-text-secondary hover:text-text-primary',
+                )}
+              >
+                健康度
+              </button>
+              <button
+                type="button"
+                onClick={() => setPanelTab('notifications')}
+                className={cn(
+                  'rounded px-2 py-0.5 text-[10px] font-medium',
+                  panelTab === 'notifications'
+                    ? 'bg-quantum-blue/20 text-quantum-blue-light'
+                    : 'text-text-secondary hover:text-text-primary',
+                )}
+              >
+                通知 ({unreadCount})
+              </button>
+            </div>
               <div className="flex items-center gap-1">
                 {panelTab === 'notifications' && (
                   <>
@@ -270,6 +332,10 @@ export function StatusBar() {
                   </ul>
                 )}
               </div>
+            )}
+
+            {panelTab === 'health' && (
+              <HealthPanel snapshot={healthSnapshot} alerts={healthAlerts} />
             )}
           </div>
         )}
@@ -362,3 +428,112 @@ function ProgressDetailList({ items }: { items: SystemProgressItem[] }) {
 }
 
 export default StatusBar;
+
+/**
+ * HealthPanel — 数据基础设施健康度面板
+ *
+ * 展示综合健康评分、关键指标（缓存命中率/质量通过率/任务成功率）、最近告警
+ */
+function HealthPanel({
+  snapshot,
+  alerts,
+}: {
+  snapshot?: { health_score?: number; metrics?: Record<string, { value?: number; threshold?: number; healthy?: boolean }> };
+  alerts?: { alerts?: Array<{ level?: string; message?: string; timestamp?: string }>; count?: number };
+}) {
+  const score = snapshot?.health_score;
+  const metrics = snapshot?.metrics ?? {};
+
+  const metricList = [
+    { key: 'quality_pass_rate', label: '质量通过率', unit: '%', threshold: 99 },
+    { key: 'l1_hit_rate', label: 'L1缓存命中', unit: '%', threshold: 90 },
+    { key: 'overall_hit_rate', label: '整体命中', unit: '%', threshold: 95 },
+    { key: 'task_success_rate', label: '任务成功', unit: '%', threshold: 99 },
+  ];
+
+  return (
+    <div className="max-h-80 overflow-y-auto scrollbar-thin">
+      {/* 健康度评分 */}
+      <div className="border-b border-border/40 px-3 py-3">
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] font-medium text-text-secondary">综合健康度</span>
+          <span
+            className={cn(
+              'font-mono text-lg font-bold',
+              score != null && score >= 90 && 'text-quantum-growth',
+              score != null && score >= 70 && score < 90 && 'text-yellow-500',
+              score != null && score < 70 && 'text-quantum-loss',
+              score == null && 'text-text-tertiary',
+            )}
+          >
+            {score != null ? `${Math.round(score)}` : '—'}
+          </span>
+        </div>
+        {score != null && (
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
+            <div
+              className={cn(
+                'h-full rounded-full transition-all',
+                score >= 90 && 'bg-quantum-growth',
+                score >= 70 && score < 90 && 'bg-yellow-500',
+                score < 70 && 'bg-quantum-loss',
+              )}
+              style={{ width: `${score}%` }}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* 关键指标 */}
+      <div className="border-b border-border/40 px-3 py-2">
+        <div className="mb-2 text-[10px] font-medium text-text-secondary">关键指标</div>
+        <div className="grid grid-cols-2 gap-2">
+          {metricList.map((m) => {
+            const val = metrics[m.key]?.value;
+            const healthy = val != null && val >= m.threshold;
+            return (
+              <div key={m.key} className="flex items-center justify-between rounded bg-deep-space/40 px-2 py-1">
+                <span className="text-[9px] text-text-tertiary">{m.label}</span>
+                <span
+                  className={cn(
+                    'font-mono text-[10px]',
+                    healthy ? 'text-quantum-growth' : 'text-yellow-500',
+                    val == null && 'text-text-tertiary',
+                  )}
+                >
+                  {val != null ? `${val.toFixed(1)}${m.unit}` : '—'}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 最近告警 */}
+      <div className="px-3 py-2">
+        <div className="mb-2 text-[10px] font-medium text-text-secondary">
+          最近告警 {alerts?.count != null && alerts.count > 0 ? `(${alerts.count})` : ''}
+        </div>
+        {alerts?.alerts && alerts.alerts.length > 0 ? (
+          <ul className="space-y-1">
+            {alerts.alerts.slice(0, 5).map((a, i) => (
+              <li key={i} className="flex items-start gap-1.5 text-[9px]">
+                <span
+                  className={cn(
+                    'mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full',
+                    a.level === 'P0_CRITICAL' && 'bg-quantum-loss',
+                    a.level === 'P1_WARNING' && 'bg-yellow-500',
+                    a.level === 'P2_INFO' && 'bg-quantum-blue-light',
+                  )}
+                />
+                <span className="text-text-secondary">{a.message}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="py-2 text-center text-[9px] text-text-tertiary">无告警</div>
+        )}
+      </div>
+    </div>
+  );
+}

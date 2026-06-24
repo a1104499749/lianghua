@@ -43,7 +43,7 @@ export function TopBar() {
       </Link>
 
       {/* 8 领域导航 */}
-      <nav className="hidden items-center gap-1 lg:flex">
+      <nav className="hidden items-center gap-0.5 md:flex">
         {DOMAIN_NAV.map((d) => {
           const active = currentDomain === d.id;
           const Icon = d.icon;
@@ -52,14 +52,15 @@ export function TopBar() {
               key={d.id}
               to={`/${d.id}`}
               className={cn(
-                'group flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-all',
+                'group flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium transition-all',
                 active
                   ? 'bg-quantum-blue/15 text-quantum-blue-light glow-blue'
                   : 'text-text-secondary hover:bg-white/5 hover:text-text-primary',
               )}
+              title={d.label}
             >
-              <Icon className="h-4 w-4" />
-              <span>{d.label}</span>
+              <Icon className="h-3.5 w-3.5" />
+              <span className="hidden lg:inline">{d.label}</span>
             </Link>
           );
         })}

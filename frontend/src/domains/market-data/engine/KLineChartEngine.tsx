@@ -71,6 +71,8 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   marketId,
   width,
   height = 500,
+  mainPaneHeight,
+  subPaneHeight,
   symbolKey,
   markers = [],
   markerProviders = [],
@@ -153,6 +155,11 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
       // 挂载 PaneManager
       paneMgrRef.current.attach(chart);
 
+      // 主图固定高度模式（UE5 风格：每个子面板固定像素，父容器高度 = 子元素之和）
+      if (mainPaneHeight !== undefined && mainPaneHeight > 0) {
+        paneMgrRef.current.setPaneHeight(0, mainPaneHeight);
+      }
+
       // 挂载 IndependentIndicatorManager（依赖 PaneManager + CrosshairManager）
       independentIndMgrRef.current.attach(
         chart,
@@ -212,6 +219,20 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
       setError(e instanceof Error ? e.message : String(e));
     }
   }, [marketId, height, width, crosshairMagnet]);
+
+  // Effect #1.5：主图固定高度动态调整（不重建 chart，直接修改 pane 高度）
+  useEffect(() => {
+    if (mainPaneHeight === undefined || mainPaneHeight <= 0) return;
+    const chart = chartCoreRef.current.get();
+    if (!chart) return;
+    paneMgrRef.current.setPaneHeight(0, mainPaneHeight);
+  }, [mainPaneHeight]);
+
+  // Effect #1.6：副图默认高度动态调整
+  useEffect(() => {
+    if (subPaneHeight === undefined || subPaneHeight <= 0) return;
+    independentIndMgrRef.current.setDefaultPaneHeight(subPaneHeight);
+  }, [subPaneHeight]);
 
   // ── 内部辅助函数 ────────────────────────────────────────────
 
@@ -515,6 +536,32 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
       setError(e instanceof Error ? e.message : String(e));
     }
   }, [showGrid, crosshairMagnet, marketId]);
+
+  // ResizeObserver：监听容器宽度变化（左右拖拽分隔条时自动 resize）
+  // 依据 docs/ui/UI 布局重构0624.md — KLineChartEngine 添加 ResizeObserver
+  useEffect(() => {
+    const container = containerRef.current;
+    const chart = chartCoreRef.current.get();
+    if (!container || !chart) return;
+
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const { width: newWidth, height: newHeight } = entry.contentRect;
+        if (newWidth > 0 && newHeight > 0) {
+          try {
+            chartCoreRef.current.resize(newWidth, newHeight);
+          } catch {
+            // chart 已销毁时忽略
+          }
+        }
+      }
+    });
+
+    resizeObserver.observe(container);
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, [chartGeneration]);
 
   if (error) {
     return (

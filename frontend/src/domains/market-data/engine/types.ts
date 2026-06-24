@@ -122,6 +122,10 @@ export interface KLineChartEngineProps {
   marketId: 'ashare' | 'hkstock' | 'usstock';
   width?: number;
   height?: number;
+  /** 主图 pane 固定高度（含成交量）。设置后主图不再自适应拉伸。 */
+  mainPaneHeight?: number;
+  /** 副图默认高度。设置后所有独立指标副图使用此高度。 */
+  subPaneHeight?: number;
   /** 股票标识，变化时重置 crosshair（切换股票时清除旧位置） */
   symbolKey?: string;
   /** 指标缓存 key（如 "code_period_adjust"），用于跨周期 LRU 缓存 */

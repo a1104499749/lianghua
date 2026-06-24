@@ -12,7 +12,10 @@
  *   - LEFT: w:auto, min:28%, max:55%
  *   - RIGHT: flex:1, min:45%
  *
- * 使用 react-resizable-panels 实现可拖拽分隔。
+ * 高度原则：只定义业务 UI 大小，不限定外围容器大小。
+ * 左右两栏顶部对齐，高度由各自内容决定，不强行等高。
+ *
+ * 使用 react-resizable-panels 实现可拖拽分隔（仅宽度方向）。
  */
 
 import { useGlobalStore } from '@shared/store/useGlobalStore';
@@ -34,7 +37,7 @@ export const KLineWorkspace: React.FC<KLineWorkspaceProps> = ({ leftPanel, right
   const setKlineLeftRightRatio = useGlobalStore((s) => s.setKlineLeftRightRatio);
 
   return (
-    <div className={cn('flex h-full w-full min-h-[300px] flex-col', className)}>
+    <div className={cn('flex w-full items-start', className)}>
       <Group
         orientation="horizontal"
         onLayoutChanged={(layout) => {
@@ -48,7 +51,7 @@ export const KLineWorkspace: React.FC<KLineWorkspaceProps> = ({ leftPanel, right
             }
           }
         }}
-        className="flex-1"
+        className="w-full"
       >
         {/* LEFT: Strategy Monitor Panel (自适应, min:28%, max:55%) */}
         <Panel

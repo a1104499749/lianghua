@@ -99,7 +99,7 @@ export const StrategyMonitorPanel: React.FC<StrategyMonitorPanelProps> = ({ symb
   return (
     <div
       className={cn(
-        'flex h-full w-full flex-col gap-1.5 overflow-hidden rounded-md border border-border bg-deep-space-2/40 p-1.5',
+        'flex w-full flex-col gap-1.5 rounded-md border border-border bg-deep-space-2/40 p-1.5',
         className,
       )}
     >
@@ -112,8 +112,8 @@ export const StrategyMonitorPanel: React.FC<StrategyMonitorPanelProps> = ({ symb
         <span className="font-mono text-[9px] text-text-secondary">{symbol}</span>
       </div>
 
-      {/* 子面板A：胜率矩阵 */}
-      <section className="flex h-auto shrink-0 flex-col gap-0.5 rounded border border-border/50 bg-deep-space/40 p-1.5">
+      {/* 子面板A：胜率矩阵（高度由内容决定） */}
+      <section className="flex h-auto flex-col gap-0.5 rounded border border-border/50 bg-deep-space/40 p-1.5">
         <span className="font-display text-[9px] font-semibold text-text-secondary">胜率矩阵</span>
         <div className="grid grid-cols-3 gap-1 font-mono text-[10px]">
           <WinRateCell label="多头" value={data.winRate.bullWinRate} bullish />
@@ -122,8 +122,8 @@ export const StrategyMonitorPanel: React.FC<StrategyMonitorPanelProps> = ({ symb
         </div>
       </section>
 
-      {/* 子面板B：关键指标 */}
-      <section className="flex h-auto shrink-0 flex-col gap-0.5 rounded border border-border/50 bg-deep-space/40 p-1.5">
+      {/* 子面板B：关键指标（高度由内容决定） */}
+      <section className="flex h-auto flex-col gap-0.5 rounded border border-border/50 bg-deep-space/40 p-1.5">
         <span className="font-display text-[9px] font-semibold text-text-secondary">关键指标</span>
         <dl className="grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono text-[10px]">
           <MetricCell label="Sharpe" value={data.metrics.sharpe.toFixed(2)} />
@@ -134,54 +134,57 @@ export const StrategyMonitorPanel: React.FC<StrategyMonitorPanelProps> = ({ symb
         </dl>
       </section>
 
-      {/* 子面板C：预警提示 */}
-      <section className="flex h-auto min-h-0 flex-1 flex-col gap-0.5 overflow-hidden rounded border border-border/50 bg-deep-space/40 p-1.5">
-        <div className="flex items-center gap-1">
-          <Bell className="h-2.5 w-2.5 text-quantum-blue-light" />
-          <span className="font-display text-[9px] font-semibold text-text-secondary">预警提示</span>
-        </div>
-        <ul className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto scrollbar-thin">
-          {data.alerts.map((alert) => (
-            <li
-              key={alert.id}
-              className="flex h-auto items-start gap-1 rounded bg-deep-space-2/40 px-1 py-0.5 text-[10px]"
-            >
-              <AlertCircle
-                className={cn(
-                  'mt-0.5 h-2.5 w-2.5 shrink-0',
-                  alert.level === 'critical' && 'text-quantum-loss',
-                  alert.level === 'warning' && 'text-yellow-500',
-                  alert.level === 'info' && 'text-text-secondary',
-                )}
-              />
-              <span className="flex-1 text-text-primary">{alert.text}</span>
-              <span className="shrink-0 font-mono text-[9px] text-text-secondary">{alert.time}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* 子面板C+D：预警提示 + 最近信号（自然排列，高度由内容决定） */}
+      <div className="flex flex-col gap-1.5">
+        {/* 预警提示 */}
+        <section className="flex h-auto flex-col gap-0.5 rounded border border-border/50 bg-deep-space/40 p-1.5">
+          <div className="flex items-center gap-1">
+            <Bell className="h-2.5 w-2.5 text-quantum-blue-light" />
+            <span className="font-display text-[9px] font-semibold text-text-secondary">预警提示</span>
+          </div>
+          <ul className="flex flex-col gap-0.5">
+            {data.alerts.map((alert) => (
+              <li
+                key={alert.id}
+                className="flex h-auto items-start gap-1 rounded bg-deep-space-2/40 px-1 py-0.5 text-[10px]"
+              >
+                <AlertCircle
+                  className={cn(
+                    'mt-0.5 h-2.5 w-2.5 shrink-0',
+                    alert.level === 'critical' && 'text-quantum-loss',
+                    alert.level === 'warning' && 'text-yellow-500',
+                    alert.level === 'info' && 'text-text-secondary',
+                  )}
+                />
+                <span className="flex-1 text-text-primary">{alert.text}</span>
+                <span className="shrink-0 font-mono text-[9px] text-text-secondary">{alert.time}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      {/* 子面板D：最近信号 */}
-      <section className="flex h-auto shrink-0 flex-col gap-0.5 rounded border border-border/50 bg-deep-space/40 p-1.5">
-        <span className="font-display text-[9px] font-semibold text-text-secondary">最近信号</span>
-        <ul className="flex flex-col gap-0.5">
-          {data.signals.map((signal) => (
-            <li
-              key={signal.id}
-              className="flex h-auto items-center justify-between rounded bg-deep-space-2/40 px-1 py-0.5 font-mono text-[10px]"
-            >
-              <span className="text-text-secondary">{signal.date}</span>
-              <span className={cn('font-semibold', signal.action === 'BUY' ? 'color-up' : 'color-down')}>
-                {signal.action}
-              </span>
-              <span className={cn('tabular-nums', signal.pnl >= 0 ? 'color-up' : 'color-down')}>
-                {signal.pnl >= 0 ? '+' : ''}
-                {signal.pnl.toFixed(1)}%
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+        {/* 最近信号 —— 紧贴预警提示下面，高度由内容决定 */}
+        <section className="flex h-auto flex-col gap-0.5 rounded border border-border/50 bg-deep-space/40 p-1.5">
+          <span className="font-display text-[9px] font-semibold text-text-secondary">最近信号</span>
+          <ul className="flex flex-col gap-0.5">
+            {data.signals.map((signal) => (
+              <li
+                key={signal.id}
+                className="flex h-auto items-center justify-between rounded bg-deep-space-2/40 px-1 py-0.5 font-mono text-[10px]"
+              >
+                <span className="text-text-secondary">{signal.date}</span>
+                <span className={cn('font-semibold', signal.action === 'BUY' ? 'color-up' : 'color-down')}>
+                  {signal.action}
+                </span>
+                <span className={cn('tabular-nums', signal.pnl >= 0 ? 'color-up' : 'color-down')}>
+                  {signal.pnl >= 0 ? '+' : ''}
+                  {signal.pnl.toFixed(1)}%
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </div>
   );
 };
