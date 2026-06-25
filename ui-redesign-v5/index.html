@@ -424,6 +424,72 @@
     }
 
     /* ============================================================
+       KL-BODY: 左右布局 [ 盘口(左,含Tab+数据+分时成交) | K线图表(右) ]
+       ============================================================ */
+    .kl-body {
+      display: flex;
+      flex-direction: row;   /* ← 左右布局：左边盘口，右边K线图表 */
+      flex: 1;
+      overflow: hidden;
+      background: var(--bg-base);
+    }
+
+    /* ═══ 盘口区域：左侧固定宽度窄条（内部垂直：Tab → 数据 → 分时成交） ═══ */
+    .order-book-panel {
+      width: 200px;          /* ← 固定宽度左侧窄条 */
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;  /* ← 内部垂直排列：上=Tab+盘口，下=分时成交 */
+      border-right: 1px solid var(--border-1);
+      background: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* 盘口内部子元素：Tab栏(固定) / 内容区(弹性) / 分时成交(弹性) */
+    .order-book-panel > .obp-tabs {
+      flex-shrink: 0;
+    }
+    .order-book-panel > .obp-content {
+      flex: 1;               /* 填充Tab和分时成交之间的空间 */
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .order-book-panel > .obp-header,
+    .order-book-panel > .obp-asks,
+    .order-book-panel > .obp-bids,
+    .order-book-panel > .obp-spread,
+    .order-book-panel > .obp-trade {
+      flex-shrink: 0;
+    }
+
+    /* 分时成交列表：在盘口数据下方，占满剩余垂直空间 */
+    .trade-list-panel {
+      flex: 1;               /* ← 占据盘口区域剩余垂直空间 */
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-base);
+      border-top: 1px solid var(--border-1);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    /* 折叠状态：盘口变为窄竖条隐藏所有内容 */
+    .order-book-panel.collapsed { width: 32px; min-width: 32px; max-width: 32px; }
+    .order-book-panel.collapsed .trade-list-panel,
+    .order-book-panel.collapsed .obp-content,
+    .order-book-panel.collapsed .obp-asks,
+    .order-book-panel.collapsed .obp-bids,
+    .order-book-panel.collapsed .obp-spread { display: none !important; }
+
+    /* ============================================================
        COLUMN 5: RIGHT PANEL (Vertical 3-Section)
        详细样式在 components.css
        ============================================================ */
@@ -438,6 +504,218 @@
       padding: 12px;
       gap: 12px;
     }
+
+    /* ============================================================
+       ORDER BOOK COLLAPSE BUTTON
+       ============================================================ */
+    .obp-header {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .obp-collapse-btn {
+      background: none; border: none; color: var(--text-tertiary);
+      font-size: 10px; cursor: pointer; padding: 2px 4px;
+      border-radius: 2px; transition: all 0.2s;
+    }
+    .obp-collapse-btn:hover { color: var(--accent); background: rgba(212,160,23,0.1); }
+    /* 折叠时隐藏所有内容 */
+    .order-book-panel.collapsed .obp-content,
+    .order-book-panel.collapsed .obp-asks,
+    .order-book-panel.collapsed .obp-bids,
+    .order-book-panel.collapsed .obp-spread,
+    .order-book-panel.collapsed .obp-stats,
+    .order-book-panel.collapsed .obp-tabs > *:not(.obp-collapse-btn),
+    .order-book-panel.collapsed .trade-list-panel { display: none !important; }
+    .order-book-panel.collapsed { max-height: none; height: 32px; min-height: 32px; flex-shrink: 0; }
+    .order-book-panel.collapsed .obp-header,
+    .order-book-panel.collapsed .obp-tabs { display: flex !important; width: 100%; justify-content: center; padding: 6px 0;}
+    .order-book-panel.collapsed .obp-collapse-btn { transform: rotate(180deg); }
+
+    /* Tab栏 — 盘口顶部横向按钮栏 */
+    .obp-tabs {
+      display: flex;
+      flex-direction: row;    /* ← Tab按钮横排 */
+      align-items: center;
+      gap: 2px;
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--border-1);
+      background: rgba(212,160,23,0.06);
+      flex-shrink: 0;
+    }
+    .obp-tabs .obp-collapse-btn { margin-left: auto; }
+
+    /* ═══ 分时成交列表样式（在盘口下方） ═══ */
+
+    .tl-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 8px; background: rgba(212,160,23,0.08);
+      border-bottom: 1px solid var(--border-1);
+    }
+    .tl-title { font-weight: 600; color: var(--text-secondary); font-size: 11px; }
+    .tl-count { color: var(--text-tertiary); font-size: 9.5px; }
+    .tl-table {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column;
+      max-height: 280px;
+    }
+    .tl-row {
+      display: flex; align-items: center; padding: 2px 6px; gap: 4px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      transition: background 0.15s;
+    }
+    .tl-row:hover { background: rgba(255,255,255,0.04); }
+    .tl-row:nth-child(even) { background: rgba(255,255,255,0.015); }
+    .tl-time { color: var(--text-tertiary); width: 38px; flex-shrink: 0; font-size: 10px; }
+    .tl-price { font-weight: 600; width: 46px; text-align: right; flex-shrink: 0; }
+    .tl-price.up { color: var(--up, #E23C28); }
+    .tl-price.down { color: var(--down, #17C96B); }
+    .tl-vol { color: var(--text-secondary); width: 48px; text-align: right; flex-shrink: 0; font-size: 10px; }
+    .tl-amount { color: var(--text-tertiary); width: 44px; text-align: right; flex-shrink: 0; font-size: 10px; }
+    .tl-dir {
+      font-size: 9px; padding: 1px 5px; border-radius: 2px; font-weight: 600;
+      margin-left: auto; flex-shrink: 0;
+    }
+    .tl-dir.buy { background: rgba(226,60,40,0.15); color: #E23C28; }
+    .tl-dir.sell { background: rgba(23,201,107,0.15); color: #17C96B; }
+
+    /* ============================================================
+       INTRADAY SUB-CHARTS (分时模式副图指标)
+       ============================================================ */
+    .intraday-subcharts {
+      display: flex; flex-direction: column; gap: 2px;
+      border-top: 1px solid var(--border-1);
+    }
+    .id-subchart {
+      height: 70px; min-height: 50px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      position: relative; display: flex; align-items: stretch;
+    }
+    .id-subchart:last-child { border-bottom: none; }
+    .id-sub-y {
+      width: 52px; padding: 4px 2px; display: flex; flex-direction: column;
+      justify-content: space-between; align-items: flex-end;
+      font-size: 8.5px; color: var(--text-tertiary); font-family: var(--font-mono);
+      border-right: 1px solid rgba(255,255,255,0.03); flex-shrink: 0;
+    }
+    .id-sub-body { flex: 1; position: relative; overflow: hidden; }
+    .id-sub-label {
+      position: absolute; top: 3px; left: 6px;
+      font-size: 9px; font-weight: 600; font-family: var(--font-mono);
+      z-index: 2; display: flex; align-items: center; gap: 6px;
+    }
+    .id-sub-label .id-sub-name { color: var(--text-secondary); }
+    .id-sub-label .id-sub-val { color: var(--text-primary); }
+    .id-sub-label .id-sub-delta { font-size: 8.5px; }
+    .id-sub-label .id-sub-delta.up { color: var(--up); }
+    .id-sub-label .id-sub-delta.down { color: var(--down); }
+
+    /* ============================================================
+       SYSTEM NOTIFICATION MARQUEE (顶部通知滚动条)
+       ============================================================ */
+    .notif-marquee-container {
+      flex: 1; min-width: 0; max-width: 420px; height: 26px;
+      background: rgba(212,160,23,0.06); border: 1px solid rgba(212,160,23,0.15);
+      border-radius: var(--radius-sm); overflow: hidden;
+      display: flex; align-items: center; padding: 0 10px;
+      position: relative;
+    }
+    .notif-marquee-icon {
+      width: 16px; height: 16px; flex-shrink: 0;
+      background: var(--accent); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; color: #000; font-weight: 700; margin-right: 8px;
+    }
+    .notif-marquee-track {
+      flex: 1; overflow: hidden; position: relative; height: 100%;
+      display: flex; align-items: center;
+    }
+    .notif-marquee-inner {
+      display: flex; gap: 40px; white-space: nowrap;
+      animation: marquee-scroll 30s linear infinite;
+    }
+    .notif-marquee-item {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-family: var(--font-mono); color: var(--text-secondary);
+      padding: 0 4px;
+    }
+    .notif-marquee-item .nm-type {
+      font-size: 9px; padding: 1px 4px; border-radius: 2px; font-weight: 600; flex-shrink: 0;
+    }
+    .nm-type.progress { background: rgba(59,130,246,0.15); color: #60A5FA; }
+    .nm-type.success { background: rgba(23,201,107,0.12); color: #34D399; }
+    .nm-type.warning { background: rgba(245,158,11,0.12); color: #FBBF24; }
+    .nm-type.error { background: rgba(239,68,68,0.12); color: #F87171; }
+    .nm-type.info { background: rgba(148,163,184,0.12); color: #94A3B8; }
+    @keyframes marquee-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .notif-marquee-container:hover .notif-marquee-inner {
+      animation-play-state: paused;
+    }
+
+    /* ============================================================
+       PORTFOLIO ENHANCEMENTS (组合增强：持仓记录/筛选/盈亏统计)
+       ============================================================ */
+    .pf-tab-bar {
+      display: flex; gap: 0; margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-1);
+    }
+    .pf-tab {
+      padding: 6px 12px; font-size: 11px; font-weight: 500; cursor: pointer;
+      color: var(--text-tertiary); border-bottom: 2px solid transparent;
+      transition: all 0.2s; background: none; border-top: none; border-left: none; border-right: none;
+    }
+    .pf-tab:hover { color: var(--text-secondary); }
+    .pf-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .pf-filter-bar {
+      display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .pf-filter-btn {
+      padding: 3px 8px; font-size: 10px; border-radius: var(--radius-sm);
+      background: var(--muted); color: var(--text-secondary); border: 1px solid transparent;
+      cursor: pointer; transition: all 0.15s; font-family: var(--font-mono);
+    }
+    .pf-filter-btn:hover { border-color: var(--border-1); }
+    .pf-filter-btn.active { background: rgba(212,160,23,0.12); color: var(--accent); border-color: rgba(212,160,23,0.25); }
+    .pf-trade-record {
+      display: flex; align-items: center; padding: 5px 6px; gap: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 10.5px;
+      transition: background 0.15s;
+    }
+    .pf-trade-record:hover { background: rgba(255,255,255,0.04); }
+    .pf-tr-date { color: var(--text-tertiary); width: 48px; flex-shrink: 0; font-family: var(--font-mono); }
+    .pf-tr-stock { color: var(--text-primary); width: 56px; flex-shrink: 0; font-weight: 500; }
+    .pf-tr-dir { font-size: 9px; padding: 1px 5px; border-radius: 2px; font-weight: 700; flex-shrink: 0; }
+    .pf-tr-dir.buy { background: rgba(226,60,40,0.15); color: #E23C28; }
+    .pf-tr-dir.sell { background: rgba(23,201,107,0.15); color: #17C96B; }
+    .pf-tr-qty { color: var(--text-secondary); width: 42px; text-align: right; flex-shrink: 0; font-family: var(--font-mono); }
+    .pf-tr-price { color: var(--text-primary); width: 52px; text-align: right; flex-shrink: 0; font-family: var(--font-mono); }
+    .pf-tr-pnl { margin-left: auto; font-weight: 600; font-family: var(--font-mono); font-size: 10px; flex-shrink: 0; }
+    .pf-tr-pnl.up { color: var(--up); }
+    .pf-tr-pnl.down { color: var(--down); }
+    .pf-pnl-summary {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding: 8px 0; border-top: 1px solid var(--border-1); margin-top: 6px;
+    }
+    .pf-pnl-card {
+      background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);
+      border-radius: var(--radius-sm); padding: 8px; text-align: center;
+    }
+    .pf-pnl-card-label { font-size: 9px; color: var(--text-tertiary); margin-bottom: 3px; }
+    .pf-pnl-card-value { font-size: 13px; font-weight: 700; font-family: var(--font-mono); }
+    .pf-pnl-card-value.up { color: var(--up); }
+    .pf-pnl-card-value.down { color: var(--down); }
+    .pf-pnl-period-row {
+      display: flex; gap: 4px; margin-bottom: 8px;
+    }
+    .pf-pnl-period-btn {
+      flex: 1; padding: 4px; font-size: 10px; text-align: center; border-radius: var(--radius-sm);
+      background: var(--muted); color: var(--text-secondary); border: 1px solid transparent;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .pf-pnl-period-btn.active { background: rgba(212,160,23,0.12); color: var(--accent); border-color: rgba(212,160,23,0.25); }
 
     /* ============================================================
        UTILITY
@@ -462,7 +740,7 @@
       <span class="logo-version">v2.0</span>
     </div>
 
-    <!-- Center: Status indicators -->
+    <!-- Center: 系统通知滚动条 -->
     <div class="topbar-center">
       <div class="tb-group">
         <div class="tb-dot"></div>
@@ -474,18 +752,26 @@
         <span class="tb-value" id="clock">09:28:52</span>
       </div>
       <div class="tb-sep"></div>
-      <div class="tb-group">
-        <span class="tb-label">WS</span>
-        <span class="tb-value" style="color:var(--quantum-green)">●</span>
-      </div>
-      <div class="tb-group">
-        <span class="tb-label">DH</span>
-        <span class="tb-value">92</span>
-      </div>
-      <div class="tb-sep"></div>
-      <div class="tb-progress">
-        <span class="tb-label" style="font-size:10px">因子</span>
-        <div class="tb-pg-track"><div class="tb-pg-fill" id="globalProgressFill"></div></div>
+      <!-- 系统通知滚动条 -->
+      <div class="notif-marquee-container">
+        <div class="notif-marquee-icon">⚡</div>
+        <div class="notif-marquee-track">
+          <div class="notif-marquee-inner" id="notifMarqueeInner">
+            <span class="notif-marquee-item"><span class="nm-type progress">进度</span>因子计算 29/29 完成 · 耗时8.3s</span>
+            <span class="notif-marquee-item"><span class="nm-type success">完成</span>K线数据拉取 SZ.300150 · 日线已更新</span>
+            <span class="notif-marquee-item"><span class="nm-type info">信息</span>WebSocket 连接正常 · 延迟 12ms</span>
+            <span class="notif-marquee-item"><span class="nm-type warning">警告</span>BYDD 跌幅达 3.1% · 接近预警阈值</span>
+            <span class="notif-marquee-item"><span class="nm-type success">完成</span>成交量因子分析 · 5/29 因子已就绪</span>
+            <span class="notif-marquee-item"><span class="nm-type error">异常</span>富途API 心跳超时 · 自动重连中...</span>
+            <!-- duplicate for seamless loop -->
+            <span class="notif-marquee-item"><span class="nm-type progress">进度</span>因子计算 29/29 完成 · 耗时8.3s</span>
+            <span class="notif-marquee-item"><span class="nm-type success">完成</span>K线数据拉取 SZ.300150 · 日线已更新</span>
+            <span class="notif-marquee-item"><span class="nm-type info">信息</span>WebSocket 连接正常 · 延迟 12ms</span>
+            <span class="notif-marquee-item"><span class="nm-type warning">警告</span>BYDD 跌幅达 3.1% · 接近预警阈值</span>
+            <span class="notif-marquee-item"><span class="nm-type success">完成</span>成交量因子分析 · 5/29 因子已就绪</span>
+            <span class="notif-marquee-item"><span class="nm-type error">异常</span>富途API 心跳超时 · 自动重连中...</span>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1198,7 +1484,7 @@
       </div>
     </div>
 
-    <!-- ════════════ PANEL 5: 组合 ════════════ -->
+    <!-- ════════════ PANEL 5: 组合（增强版） ════════════ -->
     <div class="dpa-panel" id="panel-portfolio">
       <div class="dp-header">
         <div class="dp-hl">
@@ -1209,34 +1495,228 @@
         <button class="dp-haction">+</button>
       </div>
 
-      <div class="dp-section">
-        <div class="dp-secttitle">资产概览</div>
-        <div class="dp-mgrid">
-          <div class="dp-metric"><div class="dp-mlabel">总资产</div><div class="dp-mvalue">¥1,342,580</div></div>
-          <div class="dp-metric"><div class="dp-mlabel">今日盈亏</div><div class="dp-mvalue" style="color:var(--quantum-green)">+¥12,340</div></div>
-          <div class="dp-metric"><div class="dp-mlabel">持仓市值</div><div class="dp-mvalue">¥986,420</div></div>
-          <div class="dp-metric"><div class="dp-mlabel">可用现金</div><div class="dp-mvalue">¥356,160</div></div>
+      <!-- Tab 切换：持仓明细 | 持仓记录 | 盈亏统计 -->
+      <div class="pf-tab-bar">
+        <button class="pf-tab active" data-pftab="holdings" onclick="switchPfTab('holdings')">持仓明细</button>
+        <button class="pf-tab" data-pftab="records" onclick="switchPfTab('records')">交易记录</button>
+        <button class="pf-tab" data-pftab="pnl" onclick="switchPfTab('pnl')">盈亏统计</button>
+      </div>
+
+      <!-- ══ Tab 1: 持仓明细 ══ -->
+      <div class="pf-tab-content" id="pftab-holdings">
+        <div class="dp-section">
+          <div class="dp-secttitle">资产概览</div>
+          <div class="dp-mgrid">
+            <div class="dp-metric"><div class="dp-mlabel">总资产</div><div class="dp-mvalue">¥1,342,580</div></div>
+            <div class="dp-metric"><div class="dp-mlabel">今日盈亏</div><div class="dp-mvalue" style="color:var(--quantum-green)">+¥12,340</div></div>
+            <div class="dp-metric"><div class="dp-mlabel">持仓市值</div><div class="dp-mvalue">¥986,420</div></div>
+            <div class="dp-metric"><div class="dp-mlabel">可用现金</div><div class="dp-mvalue">¥356,160</div></div>
+          </div>
+        </div>
+
+        <div class="dp-section">
+          <div class="dp-secttitle">当前持仓</div>
+          <div class="dp-table">
+            <div class="dp-row"><span class="dp-rlabel">京东方A</span><span class="dp-rvalue">200股</span><span class="dp-rvalue dp-rval-up">+4.43%</span></div>
+            <div class="dp-row"><span class="dp-rlabel">宁德时代</span><span class="dp-rvalue">50股</span><span class="dp-rvalue dp-rval-up">+3.67%</span></div>
+            <div class="dp-row"><span class="dp-rlabel">比亚迪</span><span class="dp-rvalue">100股</span><span class="dp-rvalue dp-rval-up">+1.45%</span></div>
+            <div class="dp-row"><span class="dp-rlabel">电池ETF</span><span class="dp-rvalue">500份</span><span class="dp-rvalue dp-rval-up">+1.43%</span></div>
+            <div class="dp-row"><span class="dp-rlabel">江苏雷利</span><span class="dp-rvalue">300股</span><span class="dp-rvalue dp-rval-up">+3.22%</span></div>
+          </div>
+        </div>
+
+        <div class="dp-section">
+          <div class="dp-secttitle">快速下单</div>
+          <div class="dp-form-row"><span class="dp-form-label">代码</span><input class="dp-input" placeholder="输入股票代码" type="text"></div>
+          <div class="dp-form-row"><span class="dp-form-label">数量</span><input class="dp-input" placeholder="100" type="number"></div>
+          <div class="dp-form-row"><span class="dp-form-label"></span>
+            <button style="padding:6px 16px;border-radius:var(--radius-sm);border:none;background:var(--up);color:#fff;font-size:11.5px;font-weight:600;cursor:pointer;">买入</button>
+            <button style="padding:6px 16px;border-radius:var(--radius-sm);border:none;background:var(--down);color:#fff;font-size:11.5px;font-weight:600;cursor:pointer;margin-left:6px;">卖出</button>
+          </div>
         </div>
       </div>
 
-      <div class="dp-section">
-        <div class="dp-secttitle">持仓明细</div>
-        <div class="dp-table">
-          <div class="dp-row"><span class="dp-rlabel">京东方A</span><span class="dp-rvalue">200股</span><span class="dp-rvalue dp-rval-up">+4.43%</span></div>
-          <div class="dp-row"><span class="dp-rlabel">宁德时代</span><span class="dp-rvalue">50股</span><span class="dp-rvalue dp-rval-up">+3.67%</span></div>
-          <div class="dp-row"><span class="dp-rlabel">比亚迪</span><span class="dp-rvalue">100股</span><span class="dp-rvalue dp-rval-up">+1.45%</span></div>
-          <div class="dp-row"><span class="dp-rlabel">电池ETF</span><span class="dp-rvalue">500份</span><span class="dp-rvalue dp-rval-up">+1.43%</span></div>
-          <div class="dp-row"><span class="dp-rlabel">江苏雷利</span><span class="dp-rvalue">300股</span><span class="dp-rvalue dp-rval-up">+3.22%</span></div>
+      <!-- ══ Tab 2: 交易记录 + 筛选 ══ -->
+      <div class="pf-tab-content" id="pftab-records" style="display:none;">
+        <div class="dp-section">
+          <div class="dp-secttitle">筛选条件</div>
+          <div class="pf-filter-bar">
+            <button class="pf-filter-btn active" data-filter="all">全部</button>
+            <button class="pf-filter-btn" data-filter="stock">股票</button>
+            <button class="pf-filter-btn" data-filter="etf">ETF</button>
+            <button class="pf-filter-btn" data-filter="buy">仅买入</button>
+            <button class="pf-filter-btn" data-filter="sell">仅卖出</button>
+          </div>
+          <div class="pf-filter-bar" style="margin-top:4px;">
+            <button class="pf-filter-btn active" data-period="week">近一周</button>
+            <button class="pf-filter-btn" data-period="month">本月</button>
+            <button class="pf-filter-btn" data-period="quarter">本季</button>
+            <button class="pf-filter-btn" data-period="year">本年</button>
+          </div>
+        </div>
+
+        <div class="dp-section">
+          <div class="dp-secttitle">交易记录</div>
+          <div class="dp-table" id="tradeRecordList">
+            <!-- 表头 -->
+            <div class="pf-trade-record" style="background:rgba(255,255,255,0.03);font-weight:600;color:var(--text-tertiary);">
+              <span class="pf-tr-date">日期</span>
+              <span class="pf-tr-stock">股票</span>
+              <span class="pf-tr-dir">方向</span>
+              <span class="pf-tr-qty">数量</span>
+              <span class="pf-tr-price">价格</span>
+              <span class="pf-tr-pnl">盈亏</span>
+            </div>
+            <!-- 数据行 -->
+            <div class="pf-trade-record">
+              <span class="pf-tr-date">06-25</span>
+              <span class="pf-tr-stock">京东方A</span>
+              <span class="pf-tr-dir buy">买</span>
+              <span class="pf-tr-qty">200</span>
+              <span class="pf-tr-price">7.12</span>
+              <span class="pf-tr-pnl">—</span>
+            </div>
+            <div class="pf-trade-record">
+              <span class="pf-tr-date">06-24</span>
+              <span class="pf-tr-stock">宁德时代</span>
+              <span class="pf-tr-dir buy">买</span>
+              <span class="pf-tr-qty">50</span>
+              <span class="pf-tr-price">218.60</span>
+              <span class="pf-tr-pnl up">+405</span>
+            </div>
+            <div class="pf-trade-record">
+              <span class="pf-tr-date">06-23</span>
+              <span class="pf-tr-stock">比亚迪</span>
+              <span class="pf-tr-dir buy">买</span>
+              <span class="pf-tr-qty">100</span>
+              <span class="pf-tr-price">256.80</span>
+              <span class="pf-tr-pnl up">+1,220</span>
+            </div>
+            <div class="pf-trade-record">
+              <span class="pf-tr-date">06-20</span>
+              <span class="pf-tr-stock">电池ETF</span>
+              <span class="pf-tr-dir buy">买</span>
+              <span class="pf-tr-qty">500</span>
+              <span class="pf-tr-price">2.145</span>
+              <span class="pf-tr-pnl up">+287</span>
+            </div>
+            <div class="pf-trade-record">
+              <span class="pf-tr-date">06-18</span>
+              <span class="pf-tr-stock">江苏雷利</span>
+              <span class="pf-tr-dir sell">卖</span>
+              <span class="pf-tr-qty">-300</span>
+              <span class="pf-tr-price">31.20</span>
+              <span class="pf-tr-pnl down">-1,860</span>
+            </div>
+            <div class="pf-trade-record">
+              <span class="pf-tr-date">06-15</span>
+              <span class="pf-tr-stock">江苏雷利</span>
+              <span class="pf-tr-dir buy">买</span>
+              <span class="pf-tr-qty">300</span>
+              <span class="pf-tr-price">29.85</span>
+              <span class="pf-tr-pnl up">+405</span>
+            </div>
+            <div class="pf-trade-record">
+              <span class="pf-tr-date">06-10</span>
+              <span class="pf-tr-stock">宁德时代</span>
+              <span class="pf-tr-dir sell">卖</span>
+              <span class="pf-tr-qty">-100</span>
+              <span class="pf-tr-price">205.30</span>
+              <span class="pf-tr-pnl down">-2,330</span>
+            </div>
+            <div class="pf-trade-record">
+              <span class="pf-tr-date">06-05</span>
+              <span class="pf-tr-stock">比亚迪</span>
+              <span class="pf-tr-dir buy">买</span>
+              <span class="pf-tr-qty">200</span>
+              <span class="pf-tr-price">242.10</span>
+              <span class="pf-tr-pnl up">+2,940</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="dp-section">
-        <div class="dp-secttitle">快速下单</div>
-        <div class="dp-form-row"><span class="dp-form-label">代码</span><input class="dp-input" placeholder="输入股票代码" type="text"></div>
-        <div class="dp-form-row"><span class="dp-form-label">数量</span><input class="dp-input" placeholder="100" type="number"></div>
-        <div class="dp-form-row"><span class="dp-form-label"></span>
-          <button style="padding:6px 16px;border-radius:var(--radius-sm);border:none;background:var(--up);color:#fff;font-size:11.5px;font-weight:600;cursor:pointer;">买入</button>
-          <button style="padding:6px 16px;border-radius:var(--radius-sm);border:none;background:var(--down);color:#fff;font-size:11.5px;font-weight:600;cursor:pointer;margin-left:6px;">卖出</button>
+      <!-- ══ Tab 3: 盈亏统计 ══ -->
+      <div class="pf-tab-content" id="pftab-pnl" style="display:none;">
+        <div class="dp-section">
+          <div class="dp-secttitle">统计周期</div>
+          <div class="pf-pnl-period-row">
+            <button class="pf-pnl-period-btn" data-pnlp="day">当日</button>
+            <button class="pf-pnl-period-btn active" data-pnlp="month">本月</button>
+            <button class="pf-pnl-period-btn" data-pnlp="3month">近三月</button>
+            <button class="pf-pnl-period-btn" data-pnlp="year">今年</button>
+          </div>
+        </div>
+
+        <div class="dp-section">
+          <div class="dp-secttitle">盈亏总览</div>
+          <div class="pf-pnl-summary">
+            <div class="pf-pnl-card">
+              <div class="pf-pnl-card-label">累计盈亏</div>
+              <div class="pf-pnl-card-value up">+¥10,267</div>
+            </div>
+            <div class="pf-pnl-card">
+              <div class="pf-pnl-card-label">收益率</div>
+              <div class="pf-pnl-card-value up">+1.47%</div>
+            </div>
+            <div class="pf-pnl-card">
+              <div class="pf-pnl-card-label">跑赢上证</div>
+              <div class="pf-pnl-card-value up">+0.27%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dp-section">
+          <div class="dp-secttitle">个股盈亏贡献</div>
+          <div class="dp-table">
+            <div class="pf-trade-record" style="background:rgba(255,255,255,0.03);font-weight:600;color:var(--text-tertiary);">
+              <span class="pf-tr-stock" style="width:auto;">股票</span>
+              <span class="pf-tr-qty">盈亏额</span>
+              <span class="pf-tr-price">收益率</span>
+              <span class="pf-tr-pnl">占比</span>
+            </div>
+            <div class="pf-trade-record">
+              <span class="pf-tr-stock">东方财富</span>
+              <span class="pf-tr-qty up">+19,646</span>
+              <span class="pf-tr-price up">+8.2%</span>
+              <span class="pf-tr-pnl up">191%</span>
+            </div>
+            <div class="pf-trade-record">
+              <span class="pf-tr-stock">京东方A</span>
+              <span class="pf-tr-qty up">+16,995</span>
+              <span class="pf-tr-price up">+6.8%</span>
+              <span class="pf-tr-pnl up">165%</span>
+            </div>
+            <div class="pf-trade-record">
+              <span class="pf-tr-stock">比亚迪</span>
+              <span class="pf-tr-qty down">-20,625</span>
+              <span class="pf-tr-price down">-4.2%</span>
+              <span class="pf-tr-pnl down">-201%</span>
+            </div>
+            <div class="pf-trade-record">
+              <span class="pf-tr-stock">安踏龙</span>
+              <span class="pf-tr-qty up">+2,044</span>
+              <span class="pf-tr-price up">+3.1%</span>
+              <span class="pf-tr-pnl up">20%</span>
+            </div>
+            <div class="pf-trade-record">
+              <span class="pf-tr-stock">深科技</span>
+              <span class="pf-tr-qty down">-2,044</span>
+              <span class="pf-tr-price down">-1.8%</span>
+              <span class="pf-tr-pnl down">-20%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dp-section">
+          <div class="dp-secttitle">操作分析</div>
+          <div class="dp-table">
+            <div class="dp-row"><span class="dp-rlabel">交易股票数</span><span class="dp-rvalue">5 只</span></div>
+            <div class="dp-row"><span class="dp-rlabel">平均仓位</span><span class="dp-rvalue">65.98%</span></div>
+            <div class="dp-row"><span class="dp-rlabel">做T次数</span><span class="dp-rvalue">3 次</span></div>
+            <div class="dp-row"><span class="dp-rlabel">交易成功率</span><span class="dp-rvalue dp-rval-up">100%</span></div>
+            <div class="dp-row"><span class="dp-rlabel">资金周转率</span><span class="dp-rvalue">0.00%</span></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1440,36 +1920,69 @@
       <!-- ═══ MODE 1: K线图模式 ═══ -->
       <div id="mode-kline" class="kl-body">
 
-        <!-- 五档盘口（嵌入主图左侧） -->
-        <div class="order-book-panel">
-          <div class="obp-header">盘口</div>
-          <!-- 卖盘 -->
-          <div class="obp-asks">
-            <div class="obp-row"><span class="obp-lv">卖5</span><span class="obp-px down">476.00</span><span class="obp-vol">120</span><div class="obp-bar obp-bar-down" style="width:40%"></div></div>
-            <div class="obp-row"><span class="obp-lv">卖4</span><span class="obp-px down">475.50</span><span class="obp-vol">85</span><div class="obp-bar obp-bar-down" style="width:28%"></div></div>
-            <div class="obp-row"><span class="obp-lv">卖3</span><span class="obp-px down">475.00</span><span class="obp-vol">62</span><div class="obp-bar obp-bar-down" style="width:20%"></div></div>
-            <div class="obp-row"><span class="obp-lv">卖2</span><span class="obp-px down">474.50</span><span class="obp-vol">158</span><div class="obp-bar obp-bar-down" style="width:52%"></div></div>
-            <div class="obp-row"><span class="obp-lv">卖1</span><span class="obp-px down">474.00</span><span class="obp-vol">234</span><div class="obp-bar obp-bar-down" style="width:78%"></div></div>
+        <!-- ══ 盘口区域（横跨全宽，上段）：Tab切换 + 分时成交 ══ -->
+        <div class="order-book-panel obp-tabbed" id="klineOrderBook">
+
+          <!-- Tab栏 -->
+          <div class="obp-tabs">
+            <button class="obp-tab active" data-obt="book">五档</button>
+            <button class="obp-tab" data-obt="bigorder">大单</button>
+            <button class="obp-tab" data-obt="pricelevel">分价</button>
+            <button class="obp-collapse-btn" onclick="toggleOrderBook('klineOrderBook')" title="折叠盘口">▼</button>
           </div>
-          <!-- 最新价 -->
-          <div class="obp-spread">
-            <span class="obp-now up">473.20</span>
+
+            <!-- ══ 五档内容 ══ -->
+            <div class="obp-content" id="kline-obt-book">
+              <div class="obp-asks">
+                <div class="obp-row"><span class="obp-lv">卖5</span><span class="obp-px down">476.00</span><span class="obp-vol">120</span><div class="obp-bar obp-bar-down" style="width:40%"></div></div>
+                <div class="obp-row"><span class="obp-lv">卖4</span><span class="obp-px down">475.50</span><span class="obp-vol">85</span><div class="obp-bar obp-bar-down" style="width:28%"></div></div>
+                <div class="obp-row"><span class="obp-lv">卖3</span><span class="obp-px down">475.00</span><span class="obp-vol">62</span><div class="obp-bar obp-bar-down" style="width:20%"></div></div>
+                <div class="obp-row"><span class="obp-lv">卖2</span><span class="obp-px down">474.50</span><span class="obp-vol">158</span><div class="obp-bar obp-bar-down" style="width:52%"></div></div>
+                <div class="obp-row"><span class="obp-lv">卖1</span><span class="obp-px down">474.00</span><span class="obp-vol">234</span><div class="obp-bar obp-bar-down" style="width:78%"></div></div>
+              </div>
+              <div class="obp-spread">
+                <span class="obp-now up">473.20</span>
+              </div>
+              <div class="obp-bids">
+                <div class="obp-row"><span class="obp-lv">买1</span><span class="obp-px up">473.00</span><span class="obp-vol">198</span><div class="obp-bar obp-bar-up" style="width:72%"></div></div>
+                <div class="obp-row"><span class="obp-lv">买2</span><span class="obp-px up">472.50</span><span class="obp-vol">112</span><div class="obp-bar obp-bar-up" style="width:40%"></div></div>
+                <div class="obp-row"><span class="obp-lv">买3</span><span class="obp-px up">472.00</span><span class="obp-vol">89</span><div class="obp-bar obp-bar-up" style="width:32%"></div></div>
+                <div class="obp-row"><span class="obp-lv">买4</span><span class="obp-px up">471.50</span><span class="obp-vol">65</span><div class="obp-bar obp-bar-up" style="width:24%"></div></div>
+                <div class="obp-row"><span class="obp-lv">买5</span><span class="obp-px up">471.00</span><span class="obp-vol">42</span><div class="obp-bar obp-bar-up" style="width:16%"></div></div>
+              </div>
+            </div><!-- end kline-obt-book -->
+
+            <!-- 快速交易 -->
+            <div class="obp-trade">
+              <input type="number" value="100" min="100" step="100" class="obp-input">
+              <button class="obp-buy">买</button>
+              <button class="obp-sell">卖</button>
+            </div>
+          <!-- end obp-trade -->
+
+          <!-- ══ 分时成交列表（盘口下方） ══ -->
+          <div class="trade-list-panel" id="klineTradeList">
+            <div class="tl-header">
+              <span class="tl-title">分时成交</span>
+              <span class="tl-count">1284 笔</span>
+            </div>
+            <div class="tl-table" id="tradeListTableK">
+              <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.20</span><span class="tl-vol">796手</span><span class="tl-amount">1.69万</span><span class="tl-dir buy">买</span></div>
+              <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.20</span><span class="tl-vol">429手</span><span class="tl-amount">0.91万</span><span class="tl-dir buy">买</span></div>
+              <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price down">21.18</span><span class="tl-vol">586手</span><span class="tl-amount">1.24万</span><span class="tl-dir sell">卖</span></div>
+              <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.18</span><span class="tl-vol">326手</span><span class="tl-amount">0.69万</span><span class="tl-dir buy">买</span></div>
+              <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.18</span><span class="tl-vol">339手</span><span class="tl-amount">0.72万</span><span class="tl-dir buy">买</span></div>
+              <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price down">21.17</span><span class="tl-vol">993手</span><span class="tl-amount">2.10万</span><span class="tl-dir sell">卖</span></div>
+              <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.21</span><span class="tl-vol">123手</span><span class="tl-amount">0.26万</span><span class="tl-dir buy">买</span></div>
+              <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.21</span><span class="tl-vol">187手</span><span class="tl-amount">0.40万</span><span class="tl-dir buy">买</span></div>
+              <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price down">21.20</span><span class="tl-vol">283手</span><span class="tl-amount">0.60万</span><span class="tl-dir sell">卖</span></div>
+              <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.22</span><span class="tl-vol">288手</span><span class="tl-amount">0.61万</span><span class="tl-dir buy">买</span></div>
+              <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.20</span><span class="tl-vol">437手</span><span class="tl-amount">0.93万</span><span class="tl-dir buy">买</span></div>
+              <div class="tl-row"><span class="tl-time">11:30</span><span class="tl-price up">21.19</span><span class="tl-vol">185手</span><span class="tl-amount">0.39万</span><span class="tl-dir buy">买</span></div>
+              <div class="tl-row"><span class="tl-time">11:30</span><span class="tl-price up">21.18</span><span class="tl-vol">174手</span><span class="tl-amount">0.37万</span><span class="tl-dir buy">买</span></div>
+            </div>
           </div>
-          <!-- 买盘 -->
-          <div class="obp-bids">
-            <div class="obp-row"><span class="obp-lv">买1</span><span class="obp-px up">473.00</span><span class="obp-vol">198</span><div class="obp-bar obp-bar-up" style="width:72%"></div></div>
-            <div class="obp-row"><span class="obp-lv">买2</span><span class="obp-px up">472.50</span><span class="obp-vol">112</span><div class="obp-bar obp-bar-up" style="width:40%"></div></div>
-            <div class="obp-row"><span class="obp-lv">买3</span><span class="obp-px up">472.00</span><span class="obp-vol">89</span><div class="obp-bar obp-bar-up" style="width:32%"></div></div>
-            <div class="obp-row"><span class="obp-lv">买4</span><span class="obp-px up">471.50</span><span class="obp-vol">65</span><div class="obp-bar obp-bar-up" style="width:24%"></div></div>
-            <div class="obp-row"><span class="obp-lv">买5</span><span class="obp-px up">471.00</span><span class="obp-vol">42</span><div class="obp-bar obp-bar-up" style="width:16%"></div></div>
-          </div>
-          <!-- 快速交易 -->
-          <div class="obp-trade">
-            <input type="number" value="100" min="100" step="100" class="obp-input">
-            <button class="obp-buy">买</button>
-            <button class="obp-sell">卖</button>
-          </div>
-        </div>
+        </div><!-- end order-book-panel kline -->
 
         <!-- K线图表区 -->
         <div class="chart-area">
@@ -1590,14 +2103,15 @@
       <!-- ═══ MODE 2: 分时图模式 ═══ -->
       <div id="mode-intraday" class="kl-body" style="display:none;">
 
-        <!-- 盘口区域（带Tab切换：五档 | 大单 | 分价） -->
-        <div class="order-book-panel obp-tabbed">
+        <!-- 盘口区域（带Tab切换：五档 | 大单 | 分价）+ 折叠 -->
+        <div class="order-book-panel obp-tabbed" id="intradayOrderBook">
 
-          <!-- Tab栏 -->
+          <!-- Tab栏 + 折叠按钮 -->
           <div class="obp-tabs">
             <button class="obp-tab active" data-obt="book">五档</button>
             <button class="obp-tab" data-obt="bigorder">大单</button>
             <button class="obp-tab" data-obt="pricelevel">分价</button>
+            <button class="obp-collapse-btn" onclick="toggleOrderBook('intradayOrderBook')" title="折叠盘口">▼</button>
           </div>
 
           <!-- ══ Tab 1: 五档盘口 ══ -->
@@ -1667,22 +2181,37 @@
             </div>
           </div><!-- end obt-pricelevel -->
 
-          <!-- 统计信息（跨Tab显示） -->
-          <div class="obp-stats">
-            <div class="obp-stat-row"><span>最高</span><span class="up">475.20</span></div>
-            <div class="obp-stat-row"><span>最低</span><span class="down">469.80</span></div>
-            <div class="obp-stat-row"><span>成交量</span><span>128.4万</span></div>
-            <div class="obp-stat-row"><span>额</span><span>6.07亿</span></div>
-            <div class="obp-stat-row"><span>换手</span><span>2.84%</span></div>
-            <div class="obp-stat-row"><span>PE</span><span>24.6</span></div>
-          </div>
           <!-- 快速交易（跨Tab显示） -->
           <div class="obp-trade">
             <input type="number" value="100" min="100" step="100" class="obp-input">
             <button class="obp-buy">买</button>
             <button class="obp-sell">卖</button>
           </div>
-        </div>
+        <!-- end obp-trade -->
+
+        <!-- ═══ 分时成交列表（盘口下方） ═══ -->
+        <div class="trade-list-panel" id="tradeListPanel">
+          <div class="tl-header">
+            <span class="tl-title">分时成交</span>
+            <span class="tl-count">1284 笔</span>
+          </div>
+          <div class="tl-table" id="tradeListTable">
+            <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.20</span><span class="tl-vol">796手</span><span class="tl-amount">1.69万</span><span class="tl-dir buy">买</span></div>
+            <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.20</span><span class="tl-vol">429手</span><span class="tl-amount">0.91万</span><span class="tl-dir buy">买</span></div>
+            <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price down">21.18</span><span class="tl-vol">586手</span><span class="tl-amount">1.24万</span><span class="tl-dir sell">卖</span></div>
+            <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.18</span><span class="tl-vol">326手</span><span class="tl-amount">0.69万</span><span class="tl-dir buy">买</span></div>
+            <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.18</span><span class="tl-vol">339手</span><span class="tl-amount">0.72万</span><span class="tl-dir buy">买</span></div>
+            <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price down">21.17</span><span class="tl-vol">993手</span><span class="tl-amount">2.10万</span><span class="tl-dir sell">卖</span></div>
+            <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.21</span><span class="tl-vol">123手</span><span class="tl-amount">0.26万</span><span class="tl-dir buy">买</span></div>
+            <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.21</span><span class="tl-vol">187手</span><span class="tl-amount">0.40万</span><span class="tl-dir buy">买</span></div>
+            <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price down">21.20</span><span class="tl-vol">283手</span><span class="tl-amount">0.60万</span><span class="tl-dir sell">卖</span></div>
+            <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.22</span><span class="tl-vol">288手</span><span class="tl-amount">0.61万</span><span class="tl-dir buy">买</span></div>
+            <div class="tl-row"><span class="tl-time">11:29</span><span class="tl-price up">21.20</span><span class="tl-vol">437手</span><span class="tl-amount">0.93万</span><span class="tl-dir buy">买</span></div>
+            <div class="tl-row"><span class="tl-time">11:30</span><span class="tl-price up">21.19</span><span class="tl-vol">185手</span><span class="tl-amount">0.39万</span><span class="tl-dir buy">买</span></div>
+            <div class="tl-row"><span class="tl-time">11:30</span><span class="tl-price up">21.18</span><span class="tl-vol">174手</span><span class="tl-amount">0.37万</span><span class="tl-dir buy">买</span></div>
+          </div>
+        </div><!-- end trade-list-panel -->
+      </div><!-- end order-book-panel intraday -->
 
         <!-- 分时图表区 -->
         <div class="chart-area">
@@ -1735,18 +2264,54 @@
             </div>
           </div>
 
-          <!-- 分笔成交明细（分时图下方的小面板） -->
-          <div class="intraday-ticks">
-            <div class="it-header">
-              <span class="it-title">分笔成交</span>
-              <span class="it-count">1284 笔</span>
+          <!-- ═══ 分时技术指标副图（MACD / KDJ） ═══ -->
+          <div class="intraday-subcharts">
+            <!-- MACD 副图 -->
+            <div class="id-subchart">
+              <div class="id-sub-y"><span>0.02</span><span>0.01</span><span>0</span><span>-0.01</span><span>-0.02</span></div>
+              <div class="id-sub-body">
+                <div class="id-sub-label">
+                  <span class="id-sub-name">MACD</span>
+                  <span class="id-sub-val">DIF:-0.005 ↓</span>
+                  <span class="id-sub-val">DEA:0.018 ↓</span>
+                  <span class="id-sub-delta down">M:-0.048 ↓</span>
+                </div>
+                <svg viewBox="0 0 800 70" preserveAspectRatio="none" style="width:100%;height:100%;position:absolute;top:0;left:0;">
+                  <line x1="0" y1="35" x2="800" y2="35" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                  <polyline points="20,40 60,38 100,34 140,36 180,30 220,26 260,28 300,22 340,18 380,16 420,18 460,22 500,26 540,30 580,34 620,37 660,40 700,43 740,46 780,48" fill="none" stroke="#3B82F6" stroke-width="1"/>
+                  <polyline points="20,42 60,40 100,37 140,39 180,34 220,31 260,32 300,28 340,24 380,22 420,23 460,26 500,29 540,32 580,35 620,38 660,40 700,42 740,44 780,46" fill="none" stroke="#F59E0B" stroke-width="1"/>
+                  <rect x="22" y="36" width="6" height="10" fill="#E23C28" opacity="0.7"/>
+                  <rect x="62" y="32" width="6" height="4" fill="#17C96B" opacity="0.7"/>
+                  <rect x="142" y="25" width="6" height="12" fill="#17C96B" opacity="0.7"/>
+                  <rect x="302" y="17" width="6" height="18" fill="#17C96B" opacity="0.7"/>
+                  <rect x="422" y="20" width="6" height="15" fill="#E23C28" opacity="0.7"/>
+                  <rect x="522" y="11" width="6" height="24" fill="#17C96B" opacity="0.7"/>
+                  <rect x="662" y="8" width="6" height="27" fill="#17C96B" opacity="0.7"/>
+                  <rect x="782" y="12" width="6" height="24" fill="#17C96B" opacity="0.7"/>
+                </svg>
+              </div>
             </div>
-            <div class="it-list" id="tickList">
-              <!-- JS 动态生成 -->
+            <!-- KDJ 副图 -->
+            <div class="id-subchart">
+              <div class="id-sub-y"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+              <div class="id-sub-body">
+                <div class="id-sub-label">
+                  <span class="id-sub-name">KDJ</span>
+                  <span class="id-sub-val">K:22.109 ↓</span>
+                  <span class="id-sub-val">D:34.189 ↓</span>
+                  <span class="id-sub-delta down">J:-2.051 ↓</span>
+                </div>
+                <svg viewBox="0 0 800 70" preserveAspectRatio="none" style="width:100%;height:100%;position:absolute;top:0;left:0;">
+                  <line x1="0" y1="35" x2="800" y2="35" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                  <polyline points="20,45 60,42 100,48 140,52 180,44 220,38 260,42 300,50 340,56 380,54 420,48 500,44 540,46 580,49 620,53 660,51 700,47 740,44 782,46" fill="none" stroke="#3B82F6" stroke-width="1.1"/>
+                  <polyline points="20,38 60,36 100,40 140,44 180,38 220,33 260,36 300,42 340,48 380,46 420,41 500,37 540,39 580,42 620,45 660,43 700,40 740,38 782,39" fill="none" stroke="#F59E0B" stroke-width="1.1"/>
+                  <polyline points="20,58 60,62 100,55 140,65 180,55 220,48 260,54 300,64 340,72 380,68 420,58 500,52 540,56 580,61 620,67 660,63 700,57 740,54 782,56" fill="none" stroke="#A855F7" stroke-width="1"/>
+                </svg>
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
+          </div><!-- end intraday-subcharts -->
+        </div><!-- end chart-area -->
+      </div><!-- end mode-intraday -->
 
     </div>
 
@@ -2532,6 +3097,55 @@
       console.log('[Theme] 价格精度:', this.value + '位');
     });
   }
+
+  // ══════════════════════════════════════════════
+  //   盘口折叠/展开
+  // ══════════════════════════════════════════════
+  window.toggleOrderBook = function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('collapsed');
+  };
+
+  // ══════════════════════════════════════════════
+  //   组合面板 Tab 切换（持仓明细 / 交易记录 / 盈亏统计）
+  // ══════════════════════════════════════════════
+  window.switchPfTab = function(tabName) {
+    // 切换 tab 按钮高亮
+    document.querySelectorAll('.pf-tab').forEach(function(t) {
+      t.classList.toggle('active', t.getAttribute('data-pftab') === tabName);
+    });
+    // 切换内容显示
+    var contents = document.querySelectorAll('.pf-tab-content');
+    contents.forEach(function(c) { c.style.display = 'none'; });
+    var target = document.getElementById('pftab-' + tabName);
+    if (target) target.style.display = '';
+  };
+
+  // 筛选按钮交互
+  document.querySelectorAll('.pf-filter-btn[data-filter]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      this.parentElement.querySelectorAll('.pf-filter-btn').forEach(function(b) {
+        b.classList.toggle('active', b === btn);
+      });
+    });
+  });
+  document.querySelectorAll('.pf-filter-btn[data-period]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      this.parentElement.querySelectorAll('.pf-filter-btn').forEach(function(b) {
+        b.classList.toggle('active', b === btn);
+      });
+    });
+  });
+
+  // 盈亏统计周期切换
+  document.querySelectorAll('.pf-pnl-period-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      this.parentElement.querySelectorAll('.pf-pnl-period-btn').forEach(function(b) {
+        b.classList.toggle('active', b === btn);
+      });
+    });
+  });
 
 })();
 </script>

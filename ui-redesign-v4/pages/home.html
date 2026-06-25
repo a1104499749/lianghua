@@ -1614,101 +1614,154 @@
   <!-- ========== TOP BAR ========== -->
   <div class="topbar">
     <div class="topbar-left">
-      <span class="topbar-logo">&#955;</span>
-      <span class="topbar-title">QuantTerminal</span>
-      <span class="topbar-subtitle">lianghua</span>
+      <div class="logo-icon">&#955;</div>
+      <span class="logo-title">lianghua</span>
+      <span class="logo-version">v2.0</span>
     </div>
     <div class="topbar-center">
-      <span class="topbar-status"><span class="ws-dot"></span> WS &#24050;&#36830;&#25509;</span>
-      <span class="topbar-status">&#31995;&#32479;&#31354;&#38386;</span>
-      <span class="topbar-status">DH <strong>92</strong></span>
+      <div class="tb-group">
+        <div class="tb-dot"></div>
+        <span class="tb-label">&#34892;&#24773;</span>
+        <span class="tb-value" style="color:var(--quantum-green)">&#36816;&#34892;&#20013;</span>
+      </div>
+      <div class="tb-sep"></div>
+      <div class="tb-group">
+        <span class="tb-value" id="clock">14:58:44</span>
+      </div>
+      <div class="tb-sep"></div>
+      <div class="tb-group">
+        <span class="tb-label">WS</span>
+        <span class="tb-value" style="color:var(--quantum-green)">&#9679;</span>
+      </div>
+      <div class="tb-group">
+        <span class="tb-label">DH</span>
+        <span class="tb-value">92</span>
+      </div>
+      <div class="tb-sep"></div>
+      <div class="tb-progress">
+        <span class="tb-label" style="font-size:10px">&#22240;&#23376;</span>
+        <div class="tb-pg-track"><div class="tb-pg-fill"></div></div>
+      </div>
     </div>
     <div class="topbar-right">
-      <span class="topbar-notification">&#128276; <span class="notif-badge">3</span></span>
+      <div class="notif-entry" id="notifEntry">
+        <button class="notif-btn" onclick="toggleNotifDropdown()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <span>&#36890;&#30693;</span>
+          <span class="notif-badge">5</span>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="notif-dropdown" id="notifDropdown">
+          <div class="nd-tabs">
+            <button class="nd-tab active" onclick="switchNdTab('progress')">&#36827;&#24230;</button>
+            <button class="nd-tab" onclick="switchNdTab('health')">&#20581;&#24247;&#24230;</button>
+            <button class="nd-tab" onclick="switchNdTab('notifications')">&#36890;&#30693;<span class="nd-tab-count">(5)</span></button>
+          </div>
+          <div class="nd-body">
+            <div id="nd-progress" style="display:flex;flex-direction:column;">
+              <div class="progress-empty">
+                <div class="pe-icon">&#12304;</div>
+                <div class="pe-title">&#31995;&#32479;&#31354;&#38386;</div>
+                <div class="pe-desc">&#20999;&#25442;K&#32447;&#21608;&#26399;&#25110;&#35302;&#21457;&#22240;&#23376;&#35745;&#31639;&#26102;&#65292;&#36827;&#24230;&#20250;&#22312;&#27492;&#26174;&#31034;</div>
+              </div>
+            </div>
+            <div id="nd-health" style="display:none;">
+              <div class="health-grid">
+                <div class="hg-card"><div class="hg-label">&#25968;&#25454;&#20581;&#24247;&#24230;</div><div class="hg-value good">92</div><div class="hg-sub">&#20248;&#31168;</div></div>
+                <div class="hg-card"><div class="hg-label">WebSocket</div><div class="hg-value good">&#27491;&#24120;</div><div class="hg-sub">&#24310;&#36831; 12ms</div></div>
+                <div class="hg-card"><div class="hg-label">API &#21709;&#24212;</div><div class="hg-value warn">156ms</div><div class="hg-sub">&#30053;&#39640;</div></div>
+                <div class="hg-card"><div class="hg-label">&#32531;&#23384;&#21629;&#20013;</div><div class="hg-value good">87%</div><div class="hg-sub">L2 SQLite</div></div>
+              </div>
+              <div style="margin-top:12px;padding:10px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,0.04);">
+                <div style="font-size:11px;color:var(--text-secondary);margin-bottom:6px;">&#26368;&#36817;&#26816;&#26597;&#39033;</div>
+                <div class="data-table">
+                  <div class="row"><span class="label">&#23500;&#36884; OpenD &#36830;&#25509;</span><span class="value" style="color:var(--quantum-blue-light)">&#10003; &#27491;&#24120;</span></div>
+                  <div class="row"><span class="label">SQLite &#25968;&#25454;&#24211;</span><span class="value" style="color:var(--quantum-blue-light)">&#10003; &#27491;&#24120;</span></div>
+                  <div class="row"><span class="label">&#22240;&#23376;&#32531;&#23384;</span><span class="value" style="color:#eab308">&#9888; &#37096;&#20998;&#36807;&#26399;</span></div>
+                  <div class="row"><span class="label">K&#32447;&#25968;&#25454;&#23436;&#25972;&#24615;</span><span class="value" style="color:var(--quantum-blue-light)">&#10003; 99.2%</span></div>
+                </div>
+              </div>
+            </div>
+            <div id="nd-notifications" style="display:none;">
+              <div class="noti-list">
+                <div class="noti-item unread"><div class="noti-title">&#31574;&#30053;&#12298;&#21452;&#22343;&#32447;&#20132;&#21449;&#12299;&#35302;&#21457; BUY &#20449;&#21495; &#8212; SZ.000725 &#20140;&#26041;&#29983;A</div><div class="noti-meta"><span class="noti-time">14:28:33</span><span class="noti-tag nt-blue">&#20449;&#21495;</span></div></div>
+                <div class="noti-item unread"><div class="noti-title">&#22240;&#23376;&#35745;&#31639;&#23436;&#25104;&#65306;29/29 &#20840;&#37096;&#23601;&#32490;&#65292;&#32780;&#26102; 8.3s</div><div class="noti-meta"><span class="noti-time">14:27:12</span><span class="noti-tag nt-green">&#31995;&#32479;</span></div></div>
+                <div class="noti-item"><div class="noti-title">&#21271;&#21521;&#36164;&#37329;&#20928;&#27969;&#20837;&#30772;&#31359; 50 &#20159;&#65292;&#24066;&#22330;&#24773;&#32490;&#20559;&#26262;</div><div class="noti-meta"><span class="noti-time">13:55:00</span><span class="noti-tag nt-orange">&#36164;&#35759;</span></div></div>
+                <div class="noti-item"><div class="noti-title">&#22238;&#27979;&#20219;&#21153;&#23436;&#25104;&#65306;&#24180;&#21270;&#25910;&#30410; 23.4%&#65292;&#26368;&#22823;&#22238;&#25797; -8.7%</div><div class="noti-meta"><span class="noti-time">11:20:45</span><span class="noti-tag nt-purple">&#22238;&#27979;</span></div></div>
+                <div class="noti-item"><div class="noti-title">&#30417;&#25511;&#21578;&#35686;&#65306;SZ.002594 &#27604;&#20122;&#36798;&#33829;&#24133;&#36229; 3%</div><div class="noti-meta"><span class="noti-time">10:15:22</span><span class="noti-tag nt-red">&#39044;&#35686;</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- ========== LEFT SIDEBAR (200px) ========== -->
-  <div class="left-sidebar">
-    <div class="sidebar-logo">QUANT TERMINAL</div>
+  <aside class="left-sidebar">
+  <!-- Section 1: Navigation Bar -->
+  <div class="sidebar-nav">
+    <div class="nav-item active">📊 行情</div>
+    <div class="nav-item">📈 资讯</div>
+    <div class="nav-item">🔧 工具</div>
+  </div>
 
-    <div class="sidebar-tabs">
-      <div class="sidebar-tab active">&#9733; &#26087;&#36873;&#32929;</div>
-      <div class="sidebar-tab">&#25345;&#20179;</div>
-    </div>
+  <!-- Section 2: Market Indices -->
+  <div class="sidebar-indices">
+    <div class="idx-item"><div class="idx-name">上证指数</div><div class="idx-value up">4,125.76</div><div class="idx-change up">+14.95 (+0.36%)</div></div>
+    <div class="idx-item"><div class="idx-name">创业板指</div><div class="idx-value up">4,336.74</div><div class="idx-change up">+85.32 (+2.01%)</div></div>
+    <div class="idx-item"><div class="idx-name">科创50</div><div class="idx-value up">2,072.50</div><div class="idx-change up">+83.07 (+4.18%)</div></div>
+  </div>
 
-    <div class="stock-list">
-      <div class="sidebar-stock-item selected">
-        <div class="stock-info">
-          <div class="stock-name">&#36149;&#24030;&#33521;&#33758;</div>
-          <div class="stock-code">SH.600519</div>
-        </div>
-        <div class="stock-price up">1,856.00</div>
+  <!-- Section 3: Stock List -->
+  <div class="sidebar-stocks">
+    <div class="stocks-header">
+      <div class="stocks-tabs">
+        <button class="stocks-tab active" onclick="switchStockTab('watchlist')">自选</button>
+        <button class="stocks-tab" onclick="switchStockTab('positions')">持仓</button>
       </div>
-      <div class="sidebar-stock-item">
-        <div class="stock-info">
-          <div class="stock-name">&#23457;&#38134;&#34892;</div>
-          <div class="stock-code">SH.601398</div>
-        </div>
-        <div class="stock-price down">34.25</div>
-      </div>
-      <div class="sidebar-stock-item">
-        <div class="stock-info">
-          <div class="stock-name">&#20046;&#27874;&#32929;&#20225;</div>
-          <div class="stock-code">SZ.000001</div>
-        </div>
-        <div class="stock-price up">12.68</div>
-      </div>
-      <div class="sidebar-stock-item">
-        <div class="stock-info">
-          <div class="stock-name">&#27700;&#28082;&#21457;&#30005;</div>
-          <div class="stock-code">SH.600900</div>
-        </div>
-        <div class="stock-price down">28.15</div>
-      </div>
-      <div class="sidebar-stock-item">
-        <div class="stock-info">
-          <div class="stock-name">&#20013;&#22269;&#24179;&#23433;</div>
-          <div class="stock-code">SH.601318</div>
-        </div>
-        <div class="stock-price up">48.92</div>
-      </div>
-      <div class="sidebar-stock-item">
-        <div class="stock-info">
-          <div class="stock-name">&#27494;&#27801;&#20116;&#20116;</div>
-          <div class="stock-code">SZ.002475</div>
-        </div>
-        <div class="stock-price up">326.80</div>
-      </div>
-      <div class="sidebar-stock-item">
-        <div class="stock-info">
-          <div class="stock-name">&#19978;&#28023;&#30005;&#28895;</div>
-          <div class="stock-code">SH.601985</div>
-        </div>
-        <div class="stock-price down">7.82</div>
+      <div class="stocks-actions">
+        <button class="stocks-icon-btn" title="设置">⚙</button>
+        <button class="stocks-icon-btn" title="收起">«</button>
       </div>
     </div>
-
-    <!-- News Section -->
-    <div class="sidebar-news-section">
-      <div class="news-section-title">&#24066;&#22330;&#36164;&#35759;</div>
-      <div class="news-sub-tabs">
-        <div class="news-sub-tab active" data-news="market" onclick="switchNewsTab('market')">&#24066;&#22330;</div>
-        <div class="news-sub-tab" data-news="stock" onclick="switchNewsTab('stock')">&#20010;&#32929;</div>
-      </div>
-      <div class="news-list" id="news-market">
-        <div class="news-item"><span class="news-time">09:32</span> &#22830;&#34892;&#23459;&#24067;&#38477;&#20934;50&#20010;&#22522;&#28857;&#65292;&#28023;&#22806;&#36164;&#20110;&#21010;&#25915;&#30861;&#21457;&#38754;</div>
-        <div class="news-item"><span class="news-time">09:28</span> A&#32929;&#19977;&#22823;&#25351;&#25968;&#38598;&#20307;&#39640;&#24320;&#65292;&#21048;&#37329;&#21010;&#29256;&#32929;&#39564;&#19978;&#28048;</div>
-        <div class="news-item"><span class="news-time">09:15</span> &#26032;&#33021;&#28304;&#26477;&#19978;&#32487;&#32493;&#24378;&#21170;&#65292;&#37326;&#29983;&#21160;&#29289;&#25351;&#25968;&#28072;3.2%</div>
-        <div class="news-item"><span class="news-time">09:02</span> &#22269;&#21153;&#38498;&#21457;&#24067;&#25209;&#22320;&#20225;&#19994;&#31215;&#26497;&#25919;&#31574;&#25915;&#31574;&#26087;&#35774;&#26045;</div>
-      </div>
-      <div class="news-list" id="news-stock" style="display:none">
-        <div class="news-item"><span class="news-time">10:20</span> 宁德时代Q2业绩预告超预期，净利润同比增长30%</div>
-        <div class="news-item"><span class="news-time">09:45</span> 贵州茅台: 6月营收同比增长15%，直销渠道持续发力</div>
-        <div class="news-item"><span class="news-time">09:30</span> 比亚迪: 计划在匈牙利建设欧洲第二座工厂</div>
-      </div>
+    <div class="stocks-list" id="stocks-watchlist">
+      <div class="stock-item active"><div class="stock-code-row"><span class="stock-code">SH.600519</span><span class="stock-name">贵州茅台</span></div><div class="stock-price-row"><span class="stock-price up">1,856.00</span><span class="stock-chg up">+1.56%</span></div></div>
+      <div class="stock-item"><div class="stock-code-row"><span class="stock-code">SH.000001</span><span class="stock-name">上证指数</span></div><div class="stock-price-row"><span class="stock-price up">4,125.76</span><span class="stock-chg up">+0.36%</span></div></div>
+      <div class="stock-item"><div class="stock-code-row"><span class="stock-code">SZ.000858</span><span class="stock-name">五粮液</span></div><div class="stock-price-row"><span class="stock-price down">148.50</span><span class="stock-chg down">-1.00%</span></div></div>
+      <div class="stock-item"><div class="stock-code-row"><span class="stock-code">SH.601318</span><span class="stock-name">中国平安</span></div><div class="stock-price-row"><span class="stock-price up">46.80</span><span class="stock-chg up">+4.00%</span></div></div>
+      <div class="stock-item"><div class="stock-code-row"><span class="stock-code">SZ.300750</span><span class="stock-name">宁德时代</span></div><div class="stock-price-row"><span class="stock-price up">215.50</span><span class="stock-chg up">+2.62%</span></div></div>
+      <div class="stock-item"><div class="stock-code-row"><span class="stock-code">SZ.002594</span><span class="stock-name">比亚迪</span></div><div class="stock-price-row"><span class="stock-price up">268.30</span><span class="stock-chg up">+1.85%</span></div></div>
+      <div class="stock-item"><div class="stock-code-row"><span class="stock-code">SH.600036</span><span class="stock-name">招商银行</span></div><div class="stock-price-row"><span class="stock-price down">35.20</span><span class="stock-chg down">-0.56%</span></div></div>
+      <div class="stock-item"><div class="stock-code-row"><span class="stock-code">SZ.000725</span><span class="stock-name">京东方A</span></div><div class="stock-price-row"><span class="stock-price up">4.56</span><span class="stock-chg up">+2.24%</span></div></div>
+    </div>
+    <div class="stocks-list" id="stocks-positions" style="display:none">
+      <div class="stock-item"><div class="stock-code-row"><span class="stock-code">SH.600519</span><span class="stock-name">贵州茅台</span></div><div class="stock-price-row"><span class="stock-price up">1,856.00</span><span class="stock-chg up">+3.11%</span><span class="stock-pos">100股</span></div></div>
+      <div class="stock-item"><div class="stock-code-row"><span class="stock-code">SH.000001</span><span class="stock-name">上证指数ETF</span></div><div class="stock-price-row"><span class="stock-price up">3.25</span><span class="stock-chg up">+1.56%</span><span class="stock-pos">5000份</span></div></div>
+      <div class="stock-item"><div class="stock-code-row"><span class="stock-code">SZ.000858</span><span class="stock-name">五粮液</span></div><div class="stock-price-row"><span class="stock-price down">148.50</span><span class="stock-chg down">-1.00%</span><span class="stock-pos">200股</span></div></div>
+      <div class="stock-item"><div class="stock-code-row"><span class="stock-code">SH.601318</span><span class="stock-name">中国平安</span></div><div class="stock-price-row"><span class="stock-price up">46.80</span><span class="stock-chg up">+4.00%</span><span class="stock-pos">300股</span></div></div>
+      <div class="stock-item"><div class="stock-code-row"><span class="stock-code">SZ.300750</span><span class="stock-name">宁德时代</span></div><div class="stock-price-row"><span class="stock-price up">215.50</span><span class="stock-chg up">+2.62%</span><span class="stock-pos">100股</span></div></div>
     </div>
   </div>
+
+  <!-- Section 4: Market News -->
+  <div class="sidebar-news">
+    <div class="news-header"><span class="news-icon">📰</span><span class="news-title">市场资讯</span></div>
+    <div class="news-subtabs">
+      <button class="news-subtab active" data-news="market" onclick="switchNewsTab('market')">市场</button>
+      <button class="news-subtab" data-news="stock" onclick="switchNewsTab('stock')">个股</button>
+    </div>
+    <div class="news-body" id="news-market">
+      <div class="news-item"><div class="news-text">央行宣布降准50个基点，释放长期资金约1万亿元</div><div class="news-meta"><span class="news-src">财联社</span><span class="news-time">14:32</span></div></div>
+      <div class="news-item"><div class="news-text">A股三大指数集体高开，新能源板块领涨</div><div class="news-meta"><span class="news-src">东方财富</span><span class="news-time">13:15</span></div></div>
+      <div class="news-item"><div class="news-text">北向资金今日净买入42.6亿元，连续3日净流入</div><div class="news-meta"><span class="news-src">新浪财经</span><span class="news-time">11:20</span></div></div>
+    </div>
+    <div class="news-body" id="news-stock" style="display:none">
+      <div class="news-item"><div class="news-text">宁德时代Q2业绩预告超预期，净利润同比增长30%</div><div class="news-meta"><span class="news-src">公司公告</span><span class="news-time">14:20</span></div></div>
+      <div class="news-item"><div class="news-text">贵州茅台: 6月营收同比增长15%</div><div class="news-meta"><span class="news-src">财联社</span><span class="news-time">11:45</span></div></div>
+    </div>
+  </div>
+</aside>
 
   <!-- ========== DOMAIN TABS (48px) ========== -->
   <div class="domain-tabs">
@@ -3057,101 +3110,103 @@
 
       <!-- TIMESHARE CHART (hidden by default) -->
       <div class="kline-ts-area" id="kline-ts-area" style="display:none">
-        <!-- 东方财富 style timeshare: left chart + right orderbook -->
-        <div class="ts-main">
-          <div class="ts-chart-section">
-            <div class="ts-info-bar">
-              <span>均价 <span class="ts-avg-price">1,843.20</span></span>
-              <span>最新 <span class="ts-latest-price up">1,856.00</span></span>
-              <span class="ts-pct up">+1.56%</span>
-              <span>高 <span class="up">1,860.00</span></span>
-              <span>低 <span class="down">1,835.00</span></span>
-            </div>
-            <div class="ts-chart-area">
-              <svg class="ts-svg" viewBox="0 0 500 160" preserveAspectRatio="none">
-                <defs><linearGradient id="tsGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="rgba(248,81,73,0.15)"/><stop offset="100%" stop-color="rgba(248,81,73,0)"/></linearGradient></defs>
-                <line x1="0" y1="80" x2="500" y2="80" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2,2"/>
-                <line x1="0" y1="90" x2="500" y2="90" stroke="rgba(255,200,50,0.5)" stroke-width="0.8" stroke-dasharray="4,3"/>
-                <path d="M0,100 Q25,98 50,95 T100,88 T150,82 T200,78 T250,72 T300,68 T350,65 T400,70 T450,75 L500,78" fill="none" stroke="var(--up)" stroke-width="1.5"/>
-                <path d="M0,100 Q25,98 50,95 T100,88 T150,82 T200,78 T250,72 T300,68 T350,65 T400,70 T450,75 L500,78 L500,160 L0,160Z" fill="url(#tsGrad)"/>
-                <text x="502" y="92" fill="rgba(255,200,50,0.6)" font-size="7" font-family="monospace">1843</text>
-              </svg>
-              <div class="ts-time-labels">
-                <span>09:30</span><span>10:30</span><span>11:30/13:00</span><span>14:00</span><span>15:00</span>
-              </div>
-            </div>
-          </div>
-          <div class="ts-orderbook-section">
-            <div class="ts-ob-tabs">
-              <span class="ts-ob-tab active" onclick="switchObTab(this)">按数量</span>
-              <span class="ts-ob-tab" onclick="switchObTab(this)">按金额</span>
-            </div>
-            <table class="ts-ob-table">
-              <tr><td class="ts-ob-label">卖5</td><td class="ts-ob-ask-vol">25</td><td class="ts-ob-ask-price">1,858.00</td></tr>
-              <tr><td class="ts-ob-label">卖4</td><td class="ts-ob-ask-vol">18</td><td class="ts-ob-ask-price">1,857.50</td></tr>
-              <tr><td class="ts-ob-label">卖3</td><td class="ts-ob-ask-vol">8</td><td class="ts-ob-ask-price">1,857.00</td></tr>
-              <tr><td class="ts-ob-label">卖2</td><td class="ts-ob-ask-vol">30</td><td class="ts-ob-ask-price">1,856.50</td></tr>
-              <tr class="ts-ob-highlight"><td class="ts-ob-label">卖1</td><td class="ts-ob-ask-vol">14</td><td class="ts-ob-ask-price">1,856.00</td></tr>
-              <tr class="ts-ob-divider"><td colspan="3"><span class="up">1,855.50</span></td></tr>
-              <tr class="ts-ob-highlight"><td class="ts-ob-label">买1</td><td class="ts-ob-bid-vol">16</td><td class="ts-ob-bid-price">1,855.50</td></tr>
-              <tr><td class="ts-ob-label">买2</td><td class="ts-ob-bid-vol">22</td><td class="ts-ob-bid-price">1,855.00</td></tr>
-              <tr><td class="ts-ob-label">买3</td><td class="ts-ob-bid-vol">6</td><td class="ts-ob-bid-price">1,854.50</td></tr>
-              <tr><td class="ts-ob-label">买4</td><td class="ts-ob-bid-vol">30</td><td class="ts-ob-bid-price">1,854.00</td></tr>
-              <tr><td class="ts-ob-label">买5</td><td class="ts-ob-bid-vol">19</td><td class="ts-ob-bid-price">1,853.50</td></tr>
-            </table>
-            <div class="ts-ob-extra-tabs">
-              <span class="ts-ob-extra active">盘口</span>
-              <span class="ts-ob-extra">大单</span>
-              <span class="ts-ob-extra">分价</span>
-            </div>
-          </div>
+  <div class="ts-left">
+    <div class="ts-info-bar">
+      <span>均价 <span class="ts-avg">20.88</span></span>
+      <span>最新 <span class="ts-latest up">21.18</span></span>
+      <span class="ts-pct up">+4.96%</span>
+      <span>涨跌 <span class="up">+1.00</span></span>
+      <span>高 <span class="up">21.57</span></span>
+      <span>低 <span class="down">20.18</span></span>
+      <span class="ts-vol">成交量 1,245万手</span>
+    </div>
+    <div class="ts-main-chart">
+      <svg class="ts-price-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="tsGradUp" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="rgba(248,81,73,0.12)"/><stop offset="100%" stop-color="rgba(248,81,73,0)"/></linearGradient>
+          <linearGradient id="tsGradDn" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="rgba(63,185,80,0.12)"/><stop offset="100%" stop-color="rgba(63,185,80,0)"/></linearGradient>
+        </defs>
+        <text x="598" y="15" fill="rgba(255,255,255,0.2)" font-size="7" font-family="monospace" text-anchor="end">21.57</text>
+        <text x="598" y="100" fill="rgba(255,255,255,0.15)" font-size="7" font-family="monospace" text-anchor="end">20.88</text>
+        <text x="598" y="190" fill="rgba(255,255,255,0.2)" font-size="7" font-family="monospace" text-anchor="end">20.18</text>
+        <line x1="0" y1="175" x2="600" y2="175" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3,3"/>
+        <text x="602" y="178" fill="rgba(255,255,255,0.15)" font-size="6" font-family="monospace">20.18</text>
+        <line x1="0" y1="100" x2="600" y2="100" stroke="rgba(255,200,50,0.6)" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <path d="M0,175 Q15,172 30,168 T60,155 T90,140 T120,125 T150,110 T180,95 T210,80 T240,65 T270,55 T300,45 T330,40 T360,38 T390,42 T420,55 T450,65 T480,72 T510,68 T540,75 T570,80 L600,85" fill="none" stroke="var(--up)" stroke-width="1.5"/>
+        <path d="M0,175 Q15,172 30,168 T60,155 T90,140 T120,125 T150,110 T180,95 T210,80 T240,65 T270,55 T300,45 T330,40 T360,38 T390,42 T420,55 T450,65 T480,72 T510,68 T540,75 T570,80 L600,85 L600,100 L0,100Z" fill="url(#tsGradUp)" opacity="0.5"/>
+        <path d="M0,175 Q15,172 30,168 T60,155 T90,140 T120,125 T150,110 T180,95 T210,80 T240,65 T270,55 T300,45 T330,40 T360,38 T390,42 T420,55 T450,65 T480,72 T510,68 T540,75 T570,80 L600,85 L600,175 L0,175Z" fill="url(#tsGradDn)" opacity="0.3"/>
+      </svg>
+      <div class="ts-time-labels"><span>09:30</span><span>10:30</span><span>11:30/13:00</span><span>14:00</span><span>15:00</span></div>
+    </div>
+    <div class="ts-sub-charts">
+      <div class="ts-sub-indicator">
+        <div class="ts-sub-label">MACD(12,26,9)</div>
+        <div class="ts-sub-vals"><span class="ts-sub-dif">DIF: -0.005↓</span><span class="ts-sub-dea">DEA: 0.018↓</span><span class="ts-sub-macd">M: -0.048↓</span></div>
+        <div class="ts-sub-bars">
+          <div class="ts-sub-hist down" style="height:30%"></div><div class="ts-sub-hist down" style="height:45%"></div><div class="ts-sub-hist up" style="height:20%"></div><div class="ts-sub-hist down" style="height:55%"></div><div class="ts-sub-hist down" style="height:35%"></div><div class="ts-sub-hist up" style="height:25%"></div><div class="ts-sub-hist up" style="height:40%"></div><div class="ts-sub-hist down" style="height:50%"></div><div class="ts-sub-hist up" style="height:30%"></div><div class="ts-sub-hist up" style="height:45%"></div><div class="ts-sub-hist down" style="height:60%"></div>
         </div>
-        <!-- Bottom: indicators + trades -->
-        <div class="ts-bottom">
-          <div class="ts-indicators">
-            <div class="ts-ind-group">
-              <div class="ts-ind-label">MACD</div>
-              <div class="ts-ind-values">
-                <span class="ts-ind-dif">DIF: -0.005↓</span>
-                <span class="ts-ind-dea">DEA: 0.018↓</span>
-                <span class="ts-ind-macd">M: -0.048↓</span>
-              </div>
-              <div class="ts-ind-bars">
-                <div class="ts-ind-hist down" style="height:30%"></div>
-                <div class="ts-ind-hist down" style="height:45%"></div>
-                <div class="ts-ind-hist up" style="height:20%"></div>
-                <div class="ts-ind-hist down" style="height:55%"></div>
-                <div class="ts-ind-hist down" style="height:35%"></div>
-                <div class="ts-ind-hist up" style="height:25%"></div>
-                <div class="ts-ind-hist up" style="height:40%"></div>
-                <div class="ts-ind-hist down" style="height:50%"></div>
-                <div class="ts-ind-hist up" style="height:30%"></div>
-                <div class="ts-ind-hist up" style="height:45%"></div>
-                <div class="ts-ind-hist down" style="height:60%"></div>
-              </div>
-            </div>
-            <div class="ts-ind-group">
-              <div class="ts-ind-label">KDJ</div>
-              <div class="ts-ind-values">
-                <span class="ts-ind-k">K: 22.109↓</span>
-                <span class="ts-ind-d">D: 34.189↓</span>
-                <span class="ts-ind-j">J: -2.051↓</span>
-              </div>
-            </div>
-          </div>
-          <div class="ts-trades-panel">
-            <div class="ts-trades-header">分时成交</div>
-            <div class="ts-trade-row"><span>14:32</span><span class="up">1,856.00</span><span>12</span><span class="buy">B</span></div>
-            <div class="ts-trade-row"><span>14:31</span><span class="up">1,856.50</span><span>5</span><span class="buy">B</span></div>
-            <div class="ts-trade-row"><span>14:30</span><span class="down">1,855.50</span><span>23</span><span class="sell">S</span></div>
-            <div class="ts-trade-row"><span>14:29</span><span class="up">1,856.00</span><span>8</span><span class="buy">B</span></div>
-            <div class="ts-trade-row"><span>14:28</span><span class="down">1,855.00</span><span>15</span><span class="sell">S</span></div>
-            <div class="ts-trade-row"><span>14:27</span><span class="up">1,856.00</span><span>3</span><span class="buy">B</span></div>
-            <div class="ts-trade-row"><span>14:26</span><span class="up">1,856.50</span><span>42</span><span class="buy">B</span></div>
-            <div class="ts-trade-row"><span>14:25</span><span class="down">1,855.50</span><span>18</span><span class="sell">S</span></div>
-          </div>
+      </div>
+      <div class="ts-sub-indicator">
+        <div class="ts-sub-label">KDJ(9,3,3)</div>
+        <div class="ts-sub-vals"><span class="ts-sub-k">K: 22.109↓</span><span class="ts-sub-d">D: 34.189↓</span><span class="ts-sub-j">J: -2.051↓</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="ts-right">
+    <div class="ts-right-top">
+      <div class="ts-ob-tabs">
+        <span class="ts-ob-tab active" onclick="switchObTab(this)">五档</span>
+        <span class="ts-ob-tab" onclick="switchObTab(this)">大单</span>
+        <span class="ts-ob-tab" onclick="switchObTab(this)">分价</span>
+      </div>
+      <div class="ts-ob-content" id="ts-ob-five">
+        <table class="ts-ob-table">
+          <tr><td class="ts-ob-level">卖5</td><td class="ts-ob-ask-vol">17.1万</td><td class="ts-ob-ask-price">21.24</td></tr>
+          <tr><td class="ts-ob-level">卖4</td><td class="ts-ob-ask-vol">169万</td><td class="ts-ob-ask-price">21.22</td></tr>
+          <tr><td class="ts-ob-level">卖3</td><td class="ts-ob-ask-vol">41.8万</td><td class="ts-ob-ask-price">21.21</td></tr>
+          <tr><td class="ts-ob-level">卖2</td><td class="ts-ob-ask-vol">423万</td><td class="ts-ob-ask-price">21.20</td></tr>
+          <tr class="ts-ob-hl"><td class="ts-ob-level">卖1</td><td class="ts-ob-ask-vol">21.6万</td><td class="ts-ob-ask-price">21.19</td></tr>
+          <tr class="ts-ob-divider"><td colspan="3"><span class="up">21.18</span></td></tr>
+          <tr class="ts-ob-hl"><td class="ts-ob-level">买1</td><td class="ts-ob-bid-vol">16.7万</td><td class="ts-ob-bid-price">21.18</td></tr>
+          <tr><td class="ts-ob-level">买2</td><td class="ts-ob-bid-vol">158万</td><td class="ts-ob-bid-price">21.17</td></tr>
+          <tr><td class="ts-ob-level">买3</td><td class="ts-ob-bid-vol">143万</td><td class="ts-ob-bid-price">21.16</td></tr>
+          <tr><td class="ts-ob-level">买4</td><td class="ts-ob-bid-vol">228万</td><td class="ts-ob-bid-price">21.15</td></tr>
+          <tr><td class="ts-ob-level">买5</td><td class="ts-ob-bid-vol">54.3万</td><td class="ts-ob-bid-price">21.14</td></tr>
+        </table>
+      </div>
+      <div class="ts-ob-content" id="ts-ob-big" style="display:none">
+        <div class="bigorder-list">
+          <div class="bo-row"><span class="bo-time">14:32</span><span class="bo-price up">21.19</span><span class="bo-vol">156万</span><span class="bo-dir buy">买</span></div>
+          <div class="bo-row"><span class="bo-time">14:30</span><span class="bo-price down">21.17</span><span class="bo-vol">89万</span><span class="bo-dir sell">卖</span></div>
+          <div class="bo-row"><span class="bo-time">14:28</span><span class="bo-price up">21.19</span><span class="bo-vol">234万</span><span class="bo-dir buy">买</span></div>
+          <div class="bo-row"><span class="bo-time">14:25</span><span class="bo-price up">21.20</span><span class="bo-vol">178万</span><span class="bo-dir buy">买</span></div>
+          <div class="bo-row"><span class="bo-time">14:22</span><span class="bo-price down">21.15</span><span class="bo-vol">312万</span><span class="bo-dir sell">卖</span></div>
         </div>
-      </div><!-- end kline-ts-area -->
+      </div>
+      <div class="ts-ob-content" id="ts-ob-price" style="display:none">
+        <div class="pricelevel-list">
+          <div class="pl-row"><span class="pl-p up">21.24</span><div class="pl-bar"><div class="pl-fill" style="width:25%"></div></div><span class="pl-v">17.1万</span></div>
+          <div class="pl-row"><span class="pl-p up">21.22</span><div class="pl-bar"><div class="pl-fill" style="width:40%"></div></div><span class="pl-v">169万</span></div>
+          <div class="pl-row"><span class="pl-p up">21.20</span><div class="pl-bar"><div class="pl-fill" style="width:60%"></div></div><span class="pl-v">423万</span></div>
+          <div class="pl-row"><span class="pl-p">21.18</span><div class="pl-bar"><div class="pl-fill up" style="width:80%"></div></div><span class="pl-v">38.3万</span></div>
+          <div class="pl-row"><span class="pl-p down">21.16</span><div class="pl-bar"><div class="pl-fill" style="width:45%"></div></div><span class="pl-v">143万</span></div>
+          <div class="pl-row"><span class="pl-p down">21.14</span><div class="pl-bar"><div class="pl-fill" style="width:30%"></div></div><span class="pl-v">54.3万</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ts-trades-section">
+      <div class="ts-trades-title">分时成交</div>
+      <div class="ts-trade-row"><span>14:32</span><span class="up">21.19</span><span>12</span><span class="buy">B↑</span></div>
+      <div class="ts-trade-row"><span>14:31</span><span class="up">21.20</span><span>5</span><span class="buy">B↑</span></div>
+      <div class="ts-trade-row"><span>14:30</span><span class="down">21.17</span><span>23</span><span class="sell">S↓</span></div>
+      <div class="ts-trade-row"><span>14:29</span><span class="up">21.19</span><span>8</span><span class="buy">B↑</span></div>
+      <div class="ts-trade-row"><span>14:28</span><span class="down">21.15</span><span>15</span><span class="sell">S↓</span></div>
+      <div class="ts-trade-row"><span>14:27</span><span class="up">21.19</span><span>3</span><span class="buy">B↑</span></div>
+      <div class="ts-trade-row"><span>14:26</span><span class="up">21.20</span><span>42</span><span class="buy">B↑</span></div>
+      <div class="ts-trade-row"><span>14:25</span><span class="down">21.17</span><span>18</span><span class="sell">S↓</span></div>
+    </div>
+  </div>
+</div><!-- end kline-ts-area -->
 
       <!-- Marker Legend -->
       <div class="kline-marker-legend">
@@ -3983,29 +4038,108 @@ body {
 
 /* ---- Top Bar ---- */
 .topbar {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
-  height: 44px;
-  background: rgba(10, 14, 39, 0.95);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
-  z-index: 10;
+  grid-column: 1 / -1; grid-row: 1;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; background: var(--deep-space-2);
+  border-bottom: 1px solid var(--border); z-index: 200; gap: 12px;
 }
-.topbar-left { display: flex; align-items: center; gap: 8px; }
-.topbar-logo { font-family: var(--font-display); font-size: 18px; color: var(--quantum-blue-light); }
-.topbar-title { font-family: var(--font-display); font-size: 13px; color: var(--foreground); letter-spacing: 1px; }
-.topbar-subtitle { font-size: 10px; color: var(--muted-foreground); margin-left: 4px; }
-.topbar-center { display: flex; align-items: center; gap: 16px; }
-.topbar-status { font-size: 11px; color: var(--muted-foreground); display: flex; align-items: center; gap: 4px; }
-.topbar-status strong { color: var(--quantum-green); font-family: var(--font-mono); }
-.ws-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--quantum-green); display: inline-block; animation: pulse 2s infinite; }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.topbar-left { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.topbar-center { display: flex; align-items: center; gap: 16px; flex: 1; justify-content: center; min-width: 0; }
 .topbar-right { display: flex; align-items: center; gap: 8px; }
-.topbar-notification { font-size: 14px; cursor: pointer; position: relative; }
-.notif-badge { position: absolute; top: -6px; right: -8px; background: var(--quantum-loss); color: #fff; font-size: 9px; padding: 1px 4px; border-radius: 8px; font-family: var(--font-mono); }
+
+/* Logo styles */
+.logo-icon { width: 28px; height: 28px; background: var(--gradient-primary); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff; font-family: var(--font-display); letter-spacing: -0.02em; }
+.logo-title { font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+.logo-version { font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); background: var(--secondary); padding: 1px 6px; border-radius: 4px; margin-left: 4px; }
+
+/* Topbar center status */
+.tb-group { display: flex; align-items: center; gap: 6px; }
+.tb-sep { width: 1px; height: 16px; background: var(--border); flex-shrink: 0; }
+.tb-label { font-size: 11.5px; color: var(--text-secondary); font-family: var(--font-mono); }
+.tb-value { font-size: 11.5px; color: var(--text-primary); font-family: var(--font-mono); font-weight: 500; }
+.tb-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--quantum-green); box-shadow: 0 0 6px rgba(0,200,83,0.5); animation: pulse-dot 2s ease-in-out infinite; }
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.4} }
+.tb-progress { display: flex; align-items: center; gap: 6px; min-width: 100px; }
+.tb-pg-track { flex: 1; height: 4px; background: var(--muted); border-radius: 2px; overflow: hidden; }
+.tb-pg-fill { height: 100%; width: 72%; background: var(--gradient-primary); border-radius: 2px; transition: width 0.4s; }
+
+/* Notification Entry */
+.notif-entry { position: relative; }
+.notif-btn {
+  display: flex; align-items: center; gap: 6px; padding: 4px 12px;
+  border-radius: var(--radius-sm); background: rgba(0,102,255,0.08);
+  border: 1px solid rgba(0,102,255,0.18); cursor: pointer;
+  color: var(--quantum-blue-light); font-size: 11px; font-family: var(--font-mono);
+  transition: all 0.18s ease; white-space: nowrap;
+}
+.notif-btn:hover { background: rgba(0,102,255,0.15); border-color: rgba(0,102,255,0.3); }
+.notif-btn.active { background: rgba(0,102,255,0.18); border-color: var(--quantum-blue); box-shadow: 0 0 12px rgba(0,102,255,0.2); }
+.notif-badge { min-width: 16px; height: 16px; border-radius: 999px; background: var(--destructive); color: #fff; font-size: 9px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+/* Notification Dropdown */
+.notif-dropdown {
+  position: absolute; top: calc(100% + 6px); right: 0;
+  width: 420px; max-height: 380px;
+  background: var(--deep-space-2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(0,102,255,0.08);
+  backdrop-filter: blur(24px); z-index: 300; overflow: hidden;
+  opacity: 0; visibility: hidden; transform: translateY(-8px);
+  transition: all 0.22s ease;
+}
+.notif-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+
+.nd-tabs { display: flex; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.2); }
+.nd-tab { flex: 1; padding: 10px 0; text-align: center; font-size: 13px; font-weight: 500; background: none; border: none; color: var(--text-secondary); cursor: pointer; position: relative; transition: all 0.15s; }
+.nd-tab:hover { color: var(--foreground); background: rgba(255,255,255,0.03); }
+.nd-tab.active { color: var(--quantum-blue-light); }
+.nd-tab.active::after { content:''; position: absolute; bottom: 0; left: 20%; right: 20%; height: 2px; background: var(--quantum-blue); border-radius: 1px; }
+.nd-tab-count { font-family: var(--font-mono); font-size: 11px; color: var(--text-tertiary); margin-left: 3px; }
+
+.nd-body { padding: 16px; overflow-y: auto; max-height: 310px; }
+.nd-body::-webkit-scrollbar { width: 4px; }
+.nd-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.progress-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; text-align: center; }
+.pe-icon { font-size: 40px; margin-bottom: 14px; animation: pulse-wave 2s ease-in-out infinite; }
+@keyframes pulse-wave { 0%,100%{opacity:0.35} 50%{opacity:0.9} }
+.pe-title { font-size: 15px; font-weight: 600; color: var(--foreground); margin-bottom: 8px; }
+.pe-desc { font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; max-width: 320px; }
+
+.progress-list { display: flex; flex-direction: column; gap: 8px; }
+.pi-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: var(--radius-sm); transition: all 0.15s; }
+.pi-item:hover { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); }
+.pi-icon { font-size: 18px; flex-shrink: 0; }
+.pi-info { flex: 1; min-width: 0; }
+.pi-name { font-size: 12.5px; font-weight: 500; color: var(--foreground); }
+.pi-detail { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; font-family: var(--font-mono); }
+.pi-status { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.pi-status--done { background: rgba(0,200,83,0.12); color: var(--quantum-green); }
+.pi-status--run { background: rgba(0,102,255,0.12); color: var(--quantum-blue-light); }
+.pi-status--wait { background: rgba(107,0,255,0.12); color: var(--quantum-purple-light); }
+.pi-bar { width: 60px; height: 4px; background: var(--muted); border-radius: 2px; overflow: hidden; }
+.pi-bar-fill { height: 100%; background: var(--gradient-primary); border-radius: 2px; }
+
+.health-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hg-card { padding: 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: var(--radius-sm); text-align: center; }
+.hg-label { font-size: 11px; color: var(--text-tertiary); margin-bottom: 6px; }
+.hg-value { font-family: var(--font-mono); font-size: 22px; font-weight: 700; }
+.hg-value.good { color: var(--quantum-green); }
+.hg-value.warn { color: #eab308; }
+.hg-sub { font-size: 10px; color: var(--text-tertiary); margin-top: 4px; }
+
+.noti-list { display: flex; flex-direction: column; gap: 6px; }
+.noti-item { padding: 10px 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s; }
+.noti-item:hover { background: rgba(255,255,255,0.05); border-color: rgba(0,102,255,0.15); }
+.noti-item.unread { border-left: 3px solid var(--quantum-blue); }
+.noti-title { font-size: 12.5px; color: var(--foreground); line-height: 1.45; }
+.noti-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.noti-time { font-size: 10.5px; color: var(--text-tertiary); font-family: var(--font-mono); }
+.noti-tag { font-size: 10px; padding: 1px 7px; border-radius: 999px; font-weight: 500; }
+.nt-blue { background: rgba(0,102,255,0.12); color: var(--quantum-blue-light); }
+.nt-red { background: rgba(255,82,82,0.12); color: var(--quantum-loss); }
+.nt-orange { background: rgba(255,140,0,0.12); color: var(--quantum-orange); }
+.nt-green { background: rgba(0,200,83,0.12); color: var(--quantum-green); }
+.nt-purple { background: rgba(107,0,255,0.12); color: var(--quantum-purple-light); }
 
 /* ---- Sub-tab switching ---- */
 .domain-content[data-domain] { display: none; }
@@ -4219,6 +4353,125 @@ body {
 .rp-la-tag { font-size: 9px; padding: 1px 6px; border-radius: 4px; background: rgba(0,102,255,.1); color: var(--quantum-blue-light); font-family: var(--font-mono); }
 .rp-la-tag.factor { background: rgba(107,0,255,.1); color: var(--quantum-purple-light); }
 .rp-la-tag.signal { background: rgba(0,200,83,.1); color: var(--quantum-green); }
+
+/* Left Sidebar - 4 sections */
+.sidebar-nav { display: flex; gap: 2px; padding: 8px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.nav-item { flex: 1; padding: 6px 0; text-align: center; font-size: 11px; font-weight: 500; border-radius: var(--radius-sm); cursor: pointer; color: var(--muted-foreground); background: transparent; border: 1px solid transparent; transition: all .15s; }
+.nav-item:hover { color: var(--foreground); background: rgba(255,255,255,.04); }
+.nav-item.active { color: var(--quantum-blue-light); background: rgba(0,102,255,.1); border-color: rgba(0,102,255,.2); }
+.sidebar-indices { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.idx-item { flex: 1; padding: 6px 8px; background: rgba(255,255,255,.02); border-radius: var(--radius-sm); text-align: center; }
+.idx-name { font-size: 10px; color: var(--text-tertiary); margin-bottom: 2px; }
+.idx-value { font-size: 13px; font-weight: 700; font-family: var(--font-mono); }
+.idx-value.up { color: var(--up); }
+.idx-change { font-size: 9px; font-family: var(--font-mono); }
+.idx-change.up { color: var(--up); }
+.sidebar-stocks { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.stocks-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 6px; border-bottom: 1px solid rgba(255,255,255,.04); flex-shrink: 0; }
+.stocks-tabs { display: flex; gap: 2px; }
+.stocks-tab { padding: 4px 12px; font-size: 12px; font-weight: 500; border: none; border-radius: 4px; background: transparent; color: var(--muted-foreground); cursor: pointer; transition: all .15s; }
+.stocks-tab.active { background: var(--quantum-blue); color: #fff; }
+.stocks-tab:hover:not(.active) { background: rgba(255,255,255,.06); color: var(--foreground); }
+.stocks-actions { display: flex; gap: 2px; }
+.stocks-icon-btn { width: 24px; height: 24px; border: none; border-radius: 4px; background: transparent; color: var(--text-tertiary); cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.stocks-icon-btn:hover { background: rgba(255,255,255,.06); color: var(--foreground); }
+.stocks-list { flex: 1; overflow-y: auto; padding: 4px 6px; }
+.stocks-list::-webkit-scrollbar { width: 3px; }
+.stocks-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.stock-item { padding: 7px 8px; border-radius: var(--radius-sm); margin-bottom: 1px; cursor: pointer; border-left: 3px solid transparent; transition: all .15s; }
+.stock-item:hover { background: rgba(255,255,255,.04); }
+.stock-item.active { background: rgba(0,102,255,.07); border-left-color: var(--quantum-blue); }
+.stock-code-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+.stock-code { font-family: var(--font-mono); font-size: 9px; color: var(--text-secondary); }
+.stock-name { font-size: 11px; font-weight: 500; color: var(--foreground); }
+.stock-price-row { display: flex; align-items: baseline; gap: 6px; margin-top: 1px; }
+.stock-price { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+.stock-price.up, .stock-chg.up { color: var(--up); }
+.stock-price.down, .stock-chg.down { color: var(--down); }
+.stock-chg { font-family: var(--font-mono); font-size: 10px; }
+.stock-pos { font-size: 9px; color: var(--text-tertiary); margin-left: auto; }
+.sidebar-news { flex-shrink: 0; border-top: 1px solid rgba(255,255,255,.06); background: rgba(0,0,0,.2); max-height: 180px; display: flex; flex-direction: column; }
+.news-header { display: flex; align-items: center; gap: 6px; padding: 6px 10px; flex-shrink: 0; }
+.news-icon { font-size: 12px; }
+.news-title { font-size: 11px; font-weight: 600; color: var(--foreground); }
+.news-subtabs { display: flex; gap: 2px; padding: 0 10px 4px; }
+.news-subtab { padding: 2px 8px; font-size: 10px; border: none; border-radius: 3px; background: transparent; color: var(--text-tertiary); cursor: pointer; }
+.news-subtab.active { background: rgba(0,102,255,.1); color: var(--quantum-blue-light); }
+.news-body { flex: 1; overflow-y: auto; padding: 0 6px 6px; display: flex; flex-direction: column; gap: 3px; }
+.news-body::-webkit-scrollbar { width: 3px; }
+.news-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.news-item { padding: 6px 8px; border-radius: var(--radius-sm); background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.04); cursor: pointer; }
+.news-item:hover { background: rgba(255,255,255,.04); }
+.news-text { font-size: 10.5px; line-height: 1.4; color: var(--foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.news-meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.news-src { font-size: 9px; color: var(--text-tertiary); }
+.news-time { font-size: 9px; color: var(--text-tertiary); font-family: var(--font-mono); margin-left: auto; }
+/* Timeshare layout */
+.kline-ts-area { flex: 1; display: flex; min-height: 0; }
+.ts-left { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.ts-right { width: 180px; display: flex; flex-direction: column; border-left: 1px solid var(--border); }
+.ts-info-bar { display: flex; gap: 10px; padding: 3px 10px; font-size: 10px; color: var(--text-tertiary); font-family: var(--font-mono); border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap; }
+.ts-avg { color: rgba(255,200,50,.7); }
+.ts-latest { font-weight: 600; }
+.ts-pct { font-weight: 600; }
+.ts-vol { margin-left: auto; }
+.ts-main-chart { flex: 1; position: relative; display: flex; flex-direction: column; min-height: 0; }
+.ts-price-svg { width: 100%; flex: 1; min-height: 0; }
+.ts-time-labels { display: flex; justify-content: space-between; font-size: 9px; color: var(--text-tertiary); font-family: var(--font-mono); padding: 2px 4px; flex-shrink: 0; }
+.ts-sub-charts { display: flex; gap: 1px; border-top: 1px solid var(--border); height: 70px; flex-shrink: 0; }
+.ts-sub-indicator { flex: 1; padding: 2px 6px; display: flex; flex-direction: column; }
+.ts-sub-label { font-size: 9px; color: var(--text-tertiary); font-weight: 600; }
+.ts-sub-vals { display: flex; gap: 8px; font-size: 9px; font-family: var(--font-mono); color: var(--text-secondary); }
+.ts-sub-dif { color: var(--quantum-blue-light); }
+.ts-sub-dea { color: var(--quantum-orange); }
+.ts-sub-macd { color: var(--quantum-green); }
+.ts-sub-k { color: #c084fc; }
+.ts-sub-d { color: #facc15; }
+.ts-sub-j { color: var(--foreground); }
+.ts-sub-bars { display: flex; align-items: flex-end; gap: 1px; flex: 1; min-height: 0; }
+.ts-sub-hist { flex: 1; min-width: 1px; border-radius: 1px 1px 0 0; }
+.ts-sub-hist.up { background: var(--up); opacity: .6; }
+.ts-sub-hist.down { background: var(--down); opacity: .6; }
+.ts-right-top { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.ts-ob-tabs { display: flex; gap: 1px; padding: 3px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.ts-ob-tab { flex: 1; padding: 3px 0; text-align: center; font-size: 10px; cursor: pointer; color: var(--text-tertiary); border-bottom: 2px solid transparent; transition: all .15s; }
+.ts-ob-tab.active { color: var(--quantum-blue-light); border-bottom-color: var(--quantum-blue); }
+.ts-ob-content { flex: 1; overflow-y: auto; }
+.ts-ob-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 10px; }
+.ts-ob-table td { padding: 1px 3px; }
+.ts-ob-level { color: var(--text-tertiary); font-size: 9px; width: 26px; }
+.ts-ob-ask-vol { color: var(--down); text-align: right; }
+.ts-ob-ask-price { color: var(--down); text-align: center; }
+.ts-ob-bid-price { color: var(--up); text-align: center; }
+.ts-ob-bid-vol { color: var(--up); text-align: left; }
+.ts-ob-hl { background: rgba(0,102,255,.06); }
+.ts-ob-divider td { text-align: center; padding: 2px 0; border-top: 1px solid rgba(255,255,255,.1); border-bottom: 1px solid rgba(255,255,255,.1); font-weight: 600; font-size: 11px; }
+.bigorder-list { display: flex; flex-direction: column; gap: 1px; font-family: var(--font-mono); font-size: 10px; padding: 2px 0; }
+.bo-row { display: flex; align-items: center; padding: 2px 3px; }
+.bo-time { width: 36px; color: var(--text-tertiary); font-size: 9px; }
+.bo-price { flex: 1; text-align: right; }
+.bo-vol { width: 44px; text-align: right; color: var(--text-secondary); }
+.bo-dir { width: 24px; text-align: center; font-size: 9px; padding: 1px 3px; border-radius: 2px; }
+.bo-dir.buy { background: rgba(248,81,73,.15); color: var(--up); }
+.bo-dir.sell { background: rgba(63,185,80,.15); color: var(--down); }
+.pricelevel-list { display: flex; flex-direction: column; gap: 1px; font-family: var(--font-mono); font-size: 10px; padding: 2px 0; }
+.pl-row { display: flex; align-items: center; gap: 4px; padding: 1px 3px; }
+.pl-p { width: 44px; text-align: right; font-size: 10px; }
+.pl-p.up { color: var(--up); }
+.pl-p.down { color: var(--down); }
+.pl-bar { flex: 1; height: 6px; background: rgba(255,255,255,.03); border-radius: 2px; overflow: hidden; }
+.pl-fill { height: 100%; background: var(--quantum-blue); opacity: .35; border-radius: 2px; }
+.pl-fill.up { background: var(--up); opacity: .5; }
+.pl-v { width: 36px; color: var(--text-tertiary); font-size: 9px; }
+.ts-trades-section { border-top: 1px solid var(--border); height: 140px; overflow-y: auto; flex-shrink: 0; }
+.ts-trades-title { font-size: 9px; color: var(--text-tertiary); padding: 2px 6px; border-bottom: 1px solid rgba(255,255,255,.04); position: sticky; top: 0; background: var(--card); z-index: 1; }
+.ts-trade-row { display: flex; font-family: var(--font-mono); font-size: 9px; padding: 1px 6px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,.02); }
+.ts-trade-row span { flex: 1; }
+.ts-trade-row span:first-child { width: 36px; flex: none; }
+.ts-trade-row span:nth-child(3) { width: 28px; flex: none; text-align: right; }
+.ts-trade-row span:last-child { width: 22px; flex: none; text-align: center; font-weight: 600; font-size: 8px; }
+.ts-trade-row .buy { color: var(--up); }
+.ts-trade-row .sell { color: var(--down); }
 </style>
 
 <script>
@@ -4247,6 +4500,13 @@ function switchChartType(type) {
   }
 }
 
+function switchStockTab(tab) {
+  document.querySelectorAll('.stocks-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('stocks-watchlist').style.display = tab === 'watchlist' ? 'block' : 'none';
+  document.getElementById('stocks-positions').style.display = tab === 'positions' ? 'block' : 'none';
+}
+
 // Period switching (just updates active button, no mode toggle)
 function switchPeriod(period) {
   document.querySelectorAll('.kline-period-btn').forEach(b => b.classList.remove('active'));
@@ -4255,8 +4515,14 @@ function switchPeriod(period) {
 
 // Orderbook tab switching
 function switchObTab(el) {
-  el.parentElement.querySelectorAll('.ts-ob-tab').forEach(t => t.classList.remove('active'));
+  const parent = el.parentElement;
+  parent.querySelectorAll('.ts-ob-tab').forEach(t => t.classList.remove('active'));
   el.classList.add('active');
+  const tabName = el.textContent;
+  document.querySelectorAll('.ts-ob-content').forEach(c => c.style.display = 'none');
+  if (tabName === '五档') document.getElementById('ts-ob-five').style.display = 'block';
+  if (tabName === '大单') document.getElementById('ts-ob-big').style.display = 'block';
+  if (tabName === '分价') document.getElementById('ts-ob-price').style.display = 'block';
 }
 
 // Indicator toggle
@@ -4278,13 +4544,49 @@ function switchSubTab(panelId, tabName) {
 
 // News tab switching
 function switchNewsTab(tab) {
+  document.querySelectorAll('.news-subtab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.news-sub-tab').forEach(t => t.classList.remove('active'));
-  document.querySelector(`.news-sub-tab[data-news="${tab}"]`).classList.add('active');
+  const activeBtn = document.querySelector('.news-subtab[data-news="' + tab + '"]') || document.querySelector('.news-sub-tab[data-news="' + tab + '"]');
+  if (activeBtn) activeBtn.classList.add('active');
   const marketNews = document.getElementById('news-market');
   const stockNews = document.getElementById('news-stock');
-  if (marketNews) marketNews.style.display = tab === 'market' ? 'block' : 'none';
-  if (stockNews) stockNews.style.display = tab === 'stock' ? 'block' : 'none';
+  if (marketNews) marketNews.style.display = tab === 'market' ? 'flex' : 'none';
+  if (stockNews) stockNews.style.display = tab === 'stock' ? 'flex' : 'none';
 }
+
+// Notification dropdown toggle
+function toggleNotifDropdown() {
+  const dd = document.getElementById('notifDropdown');
+  const btn = document.querySelector('.notif-btn');
+  dd.classList.toggle('open');
+  btn.classList.toggle('active');
+}
+
+// Notification tab switching
+function switchNdTab(tab) {
+  document.querySelectorAll('.nd-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('nd-progress').style.display = tab === 'progress' ? 'flex' : 'none';
+  document.getElementById('nd-health').style.display = tab === 'health' ? 'block' : 'none';
+  document.getElementById('nd-notifications').style.display = tab === 'notifications' ? 'block' : 'none';
+}
+
+// Clock update
+setInterval(() => {
+  const now = new Date();
+  const el = document.getElementById('clock');
+  if (el) el.textContent = now.toTimeString().slice(0,8);
+}, 1000);
+
+// Click outside to close notification dropdown
+document.addEventListener('click', function(e) {
+  const entry = document.getElementById('notifEntry');
+  const dd = document.getElementById('notifDropdown');
+  if (entry && dd && !entry.contains(e.target)) {
+    dd.classList.remove('open');
+    document.querySelector('.notif-btn').classList.remove('active');
+  }
+});
 
 </script>
 

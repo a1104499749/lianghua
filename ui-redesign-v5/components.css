@@ -2103,20 +2103,21 @@ input, textarea, select,
 .kbp-pct.up { color: var(--market-up); }
 .kbp-pct.down { color: var(--market-down); }
 
-/* ---- 主图区域：[盘口 | 图表] ---- */
+/* ---- 主图区域：[ 盘口(左) | 图表(右) ] 左右布局 ---- */
 .kl-body {
   display: flex;
+  flex-direction: row;     /* ← 左右布局 */
   flex: 1;
   overflow: hidden;
   background: var(--bg-base);
 }
 
-/* ═══ 五档盘口（嵌入K线左侧） ═══ */
+/* ═══ 五档盘口（K线左侧固定宽度窄条，内部垂直） ═══ */
 .order-book-panel {
-  width: 120px;
+  width: 200px;
   flex-shrink: 0;
   display: flex;
-  flex-direction: column;
+  flex-direction: column;   /* ← 内部垂直：Tab → 数据 → 分时成交 */
   border-right: 1px solid var(--border-1);
   background: var(--bg-surface);
   font-family: var(--font-mono);
@@ -2820,8 +2821,9 @@ input, textarea, select,
   overflow: hidden;
 }
 
+/* 分时模式与K线模式统一：盘口宽度一致 */
 #mode-intraday .order-book-panel {
-  width: 130px;
+  width: 200px;
 }
 
 /* 分时图价格线动画 */

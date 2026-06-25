@@ -1,0 +1,2448 @@
+<!DOCTYPE html>
+<!-- saved from url=(0053)file:///I:/Project/lianghua/ui-redesign-v5/index.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuantTerminal Pro V5 — Professional Trading Terminal</title>
+
+  <!-- V5 Design System — COMPLETELY DIFFERENT from V4 -->
+  <link rel="stylesheet" href="./QuantTerminal Pro V5 — Professional Trading Terminal_files/design-tokens.css">
+  <link rel="stylesheet" href="./QuantTerminal Pro V5 — Professional Trading Terminal_files/components.css">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link href="./QuantTerminal Pro V5 — Professional Trading Terminal_files/css2" rel="stylesheet">
+
+  <style>
+      height: 100%; overflow: hidden;
+      font-family: var(--font-sans), system-ui, sans-serif;
+      background: var(--background); color: var(--foreground);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ============================================================
+       V7 APP SHELL — 4-column grid (per orange wireframe)
+       
+       ┌────────┬──────────┬─────────────┬───────────────┬────────┐
+       │ TOPBAR (spans all columns)                                      │
+       ├────────┼──────────┼─────────────┼───────────────┼────────┤
+       │ LEFT   │ Domain   │ Domain      │ K-LINE CHART  │ RIGHT  │
+       │ SIDEBAR│ Nav Strip│ Panel Area  │ (flex-1)      │ PANEL  │
+       │ (220px)│ (48px)   │ (300px)     │               │(280px) │
+       └────────┴──────────┴─────────────┴───────────────┴────────┘
+       ============================================================ */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 220px 48px 300px 1fr 280px;
+      grid-template-rows: 44px 1fr;
+      height: 100vh; width: 100vw; overflow: hidden;
+    }
+
+    /* ============================================================
+       TOP BAR — Logo + Status + Notification Dropdown
+       合并了底部状态栏内容（进度/健康度/通知）
+       ============================================================ */
+    .topbar {
+      grid-column: 1 / -1; grid-row: 1;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; background: var(--deep-space-2);
+      border-bottom: 1px solid var(--border); z-index: 200; gap: 12px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .logo-icon {
+      width: 28px; height: 28px; background: var(--gradient-primary);
+      border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; color: #fff;
+      font-family: var(--font-display); letter-spacing: -0.02em;
+    }
+    .logo-title { font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+    .logo-version {
+      font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary);
+      background: var(--secondary); padding: 1px 6px; border-radius: 4px; margin-left: 4px;
+    }
+
+    .topbar-center { display: flex; align-items: center; gap: 16px; flex: 1; justify-content: center; min-width: 0; }
+    .tb-group { display: flex; align-items: center; gap: 6px; }
+    .tb-sep { width: 1px; height: 16px; background: var(--border); flex-shrink: 0; }
+    .tb-label { font-size: 11.5px; color: var(--text-secondary); font-family: var(--font-mono); }
+    .tb-value { font-size: 11.5px; color: var(--text-primary); font-family: var(--font-mono); font-weight: 500; }
+    .tb-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--quantum-green);
+      box-shadow: 0 0 6px rgba(0,200,83,0.5);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    .tb-progress { display: flex; align-items: center; gap: 6px; min-width: 100px; }
+    .tb-pg-track { flex: 1; height: 4px; background: var(--muted); border-radius: 2px; overflow: hidden; }
+    .tb-pg-fill { height: 100%; width: 72%; background: var(--gradient-primary); border-radius: 2px; transition: width 0.4s; }
+
+    /* ---- Notification Entry in Topbar ---- */
+    .notif-entry { position: relative; }
+    .notif-btn {
+      display: flex; align-items: center; gap: 6px; padding: 4px 12px;
+      border-radius: var(--radius-sm); background: rgba(0,102,255,0.08);
+      border: 1px solid rgba(0,102,255,0.18); cursor: pointer;
+      color: var(--quantum-blue-light); font-size: 11px; font-family: var(--font-mono);
+      transition: all 0.18s ease; white-space: nowrap;
+    }
+    .notif-btn:hover { background: rgba(0,102,255,0.15); border-color: rgba(0,102,255,0.3); }
+    .notif-btn.active {
+      background: rgba(0,102,255,0.18); border-color: var(--quantum-blue);
+      box-shadow: 0 0 12px rgba(0,102,255,0.2);
+    }
+    .notif-badge {
+      min-width: 16px; height: 16px; border-radius: 999px;
+      background: var(--destructive); color: #fff;
+      font-size: 9px; font-weight: 700; display: inline-flex;
+      align-items: center; justify-content: center; padding: 0 4px;
+    }
+
+    /* ---- Notification Dropdown Panel ---- */
+    .notif-dropdown {
+      position: absolute; top: calc(100% + 6px); right: 0;
+      width: 420px; max-height: 380px;
+      background: var(--deep-space-2); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(0,102,255,0.08);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      z-index: 300; overflow: hidden;
+      opacity: 0; visibility: hidden; transform: translateY(-8px);
+      transition: all 0.22s ease;
+    }
+    .notif-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+
+    .nd-tabs { display: flex; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.2); }
+    .nd-tab {
+      flex: 1; padding: 10px 0; text-align: center; font-size: 13px; font-weight: 500;
+      background: none; border: none; color: var(--text-secondary);
+      cursor: pointer; position: relative; transition: all 0.15s;
+    }
+    .nd-tab:hover { color: var(--foreground); background: rgba(255,255,255,0.03); }
+    .nd-tab.active { color: var(--quantum-blue-light); }
+    .nd-tab.active::after {
+      content:''; position: absolute; bottom: 0; left: 20%; right: 20%;
+      height: 2px; background: var(--quantum-blue); border-radius: 1px;
+    }
+    .nd-tab-count { font-family: var(--font-mono); font-size: 11px; color: var(--text-tertiary); margin-left: 3px; }
+
+    .nd-body { padding: 16px; overflow-y: auto; max-height: 310px; }
+    .nd-body::-webkit-scrollbar { width: 4px; }
+    .nd-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* Progress Tab Content */
+    .progress-empty {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 40px 20px; text-align: center;
+    }
+    .pe-icon { font-size: 40px; margin-bottom: 14px; animation: pulse-wave 2s ease-in-out infinite; }
+    @keyframes pulse-wave { 0%,100%{opacity:0.35} 50%{opacity:0.9} }
+    .pe-title { font-size: 15px; font-weight: 600; color: var(--foreground); margin-bottom: 8px; }
+    .pe-desc { font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; max-width: 320px; }
+
+    .progress-list { display: flex; flex-direction: column; gap: 8px; }
+    .pi-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);
+      border-radius: var(--radius-sm); transition: all 0.15s;
+    }
+    .pi-item:hover { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); }
+    .pi-icon { font-size: 18px; flex-shrink: 0; }
+    .pi-info { flex: 1; min-width: 0; }
+    .pi-name { font-size: 12.5px; font-weight: 500; color: var(--foreground); }
+    .pi-detail { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; font-family: var(--font-mono); }
+    .pi-status { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .pi-status--done { background: rgba(0,200,83,0.12); color: var(--quantum-green); }
+    .pi-status--run { background: rgba(0,102,255,0.12); color: var(--quantum-blue-light); }
+    .pi-status--wait { background: rgba(107,0,255,0.12); color: var(--quantum-purple-light); }
+    .pi-bar { width: 60px; height: 4px; background: var(--muted); border-radius: 2px; overflow: hidden; }
+    .pi-bar-fill { height: 100%; background: var(--gradient-primary); border-radius: 2px; }
+
+    /* Health Tab */
+    .health-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hg-card {
+      padding: 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);
+      border-radius: var(--radius-sm); text-align: center;
+    }
+    .hg-label { font-size: 11px; color: var(--text-tertiary); margin-bottom: 6px; }
+    .hg-value { font-family: var(--font-mono); font-size: 22px; font-weight: 700; }
+    .hg-value.good { color: var(--quantum-green); }
+    .hg-value.warn { color: #eab308; }
+    .hg-value.bad { color: var(--destructive); }
+    .hg-sub { font-size: 10px; color: var(--text-tertiary); margin-top: 4px; }
+
+    /* Notifications Tab */
+    .noti-list { display: flex; flex-direction: column; gap: 6px; }
+    .noti-item {
+      padding: 10px 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);
+      border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s;
+    }
+    .noti-item:hover { background: rgba(255,255,255,0.05); border-color: rgba(0,102,255,0.15); }
+    .noti-item.unread { border-left: 3px solid var(--quantum-blue); }
+    .noti-title { font-size: 12.5px; color: var(--foreground); line-height: 1.45; }
+    .noti-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .noti-time { font-size: 10.5px; color: var(--text-tertiary); font-family: var(--font-mono); }
+    .noti-tag { font-size: 10px; padding: 1px 7px; border-radius: 999px; font-weight: 500; }
+    .nt-blue { background: rgba(0,102,255,0.12); color: var(--quantum-blue-light); }
+    .nt-red { background: rgba(255,82,82,0.12); color: var(--quantum-loss); }
+    .nt-orange { background: rgba(255,140,0,0.12); color: var(--quantum-orange); }
+
+    /* Click outside handler helper */
+    [data-dropdown] { position: relative; }
+
+    /* ============================================================
+       COLUMN 1: LEFT SIDEBAR — Stock List + Market News (bottom)
+       ============================================================ */
+    .sidebar {
+      grid-column: 1; grid-row: 2;
+      display: flex; flex-direction: column; background: var(--deep-space-2);
+      border-right: 1px solid var(--border); overflow: hidden;
+    }
+
+    .sidebar-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px 8px; border-bottom: 1px solid rgba(255,255,255,0.04); flex-shrink: 0;
+    }
+    .sb-tabs { display: flex; gap: 2px; }
+    .sb-tab {
+      padding: 4px 12px; font-size: 13px; font-weight: 500; border: none;
+      border-radius: 4px; background: transparent; color: var(--text-secondary);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .sb-tab.active { background: var(--quantum-blue); color: #fff; }
+    .sb-tab:hover:not(.active) { background: rgba(255,255,255,0.06); color: var(--foreground); }
+    .sb-actions { display: flex; gap: 2px; }
+    .sb-icon-btn {
+      width: 26px; height: 26px; border: none; border-radius: 4px; background: transparent;
+      color: var(--text-tertiary); cursor: pointer; display: flex; align-items: center;
+      justify-content: center; font-size: 13px; transition: all 0.15s;
+    }
+    .sb-icon-btn:hover { background: rgba(255,255,255,0.06); color: var(--foreground); }
+
+    /* Sub-tabs: 市场 / 个股 */
+    .sb-subtabs { display: flex; gap: 2px; padding: 6px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); flex-shrink: 0; }
+    .sbt-btn {
+      padding: 3px 10px; font-size: 11px; font-weight: 500; border: none; border-radius: 3px;
+      background: transparent; color: var(--text-tertiary); cursor: pointer; transition: all 0.15s;
+    }
+    .sbt-btn.active { background: rgba(0,102,255,0.1); color: var(--quantum-blue-light); }
+    .sbt-btn:hover:not(.active) { color: var(--foreground); }
+
+    /* Stock list */
+    .stock-list { flex: 1; overflow-y: auto; padding: 6px 8px; }
+    .stock-list::-webkit-scrollbar { width: 4px; }
+    .stock-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .si-item {
+      padding: 9px 10px; border-radius: var(--radius); margin-bottom: 2px; cursor: pointer;
+      transition: all 0.15s; border: 1px solid transparent; border-left: 3px solid transparent;
+    }
+    .si-item:hover { background: rgba(255,255,255,0.04); }
+    .si-item.active {
+      background: rgba(0,102,255,0.07); border-color: rgba(0,102,255,0.2);
+      border-left-color: var(--quantum-blue);
+    }
+    .si-code-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .si-code { font-family: var(--font-mono); font-size: 10px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.01em; }
+    .si-name { font-size: 12.5px; font-weight: 500; color: var(--foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .si-price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 2px; }
+    .si-price { font-family: var(--font-mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .si-price.up, .si-chg.up { color: var(--up); }
+    .si-price.down, .si-chg.down { color: var(--down); }
+    .si-chg { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+    /* Market News Section at bottom of sidebar */
+    .sidebar-news {
+      flex-shrink: 0; border-top: 1px solid rgba(255,255,255,0.06);
+      background: rgba(0,0,0,0.2); max-height: 200px;
+      display: flex; flex-direction: column;
+    }
+    .sn-header {
+      display: flex; align-items: center; gap: 6px; padding: 8px 12px 6px;
+      flex-shrink: 0;
+    }
+    .sn-icon { font-size: 13px; }
+    .sn-title { font-size: 12px; font-weight: 600; color: var(--foreground); }
+    .sn-body { flex: 1; overflow-y: auto; padding: 0 8px 8px; display: flex; flex-direction: column; gap: 4px; }
+    .sn-body::-webkit-scrollbar { width: 3px; }
+    .sn-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .sn-item {
+      padding: 8px 10px; border-radius: var(--radius-sm); background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border); cursor: pointer; transition: all 0.18s;
+    }
+    .sn-item:hover {
+      background: rgba(42,47,74,0.55); border-color: rgba(0,102,255,0.2);
+      transform: translateY(-1px);
+    }
+    .sn-text { font-size: 11.5px; line-height: 1.45; color: var(--foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .sn-meta { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
+    .sn-src { font-size: 10px; color: var(--text-tertiary); }
+    .sn-time { font-size: 10px; color: var(--text-tertiary); font-family: var(--font-mono); margin-left: auto; }
+
+    /* ============================================================
+       COLUMN 2: DOMAIN NAV STRIP (vertical icon bar)
+       ============================================================ */
+    .domain-nav-strip {
+      grid-column: 2; grid-row: 2;
+      display: flex; flex-direction: column; background: rgba(10,14,39,0.35);
+      border-right: 1px solid var(--border); overflow-y: auto; padding: 4px 0; gap: 0;
+    }
+    .dns-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      padding: 9px 2px; border-left: 2px solid transparent; background: transparent;
+      cursor: pointer; transition: all 0.2s ease; position: relative;
+    }
+    .dns-btn:hover { background: rgba(255,255,255,0.04); }
+    .dns-btn.active {
+      background: rgba(0,102,255,0.08); border-left-color: var(--quantum-blue);
+      box-shadow: inset 0 0 20px rgba(0,102,255,0.05);
+    }
+    .dns-icon { font-size: 16px; line-height: 1; }
+    .dns-label { font-size: 8.5px; font-weight: 500; color: var(--text-tertiary); white-space: nowrap; letter-spacing: 0.02em; }
+    .dns-btn.active .dns-label { color: var(--quantum-blue-light); }
+    .dns-sep { height: 1px; margin: 2px 6px; background: rgba(255,255,255,0.05); flex-shrink: 0; }
+
+    /* ============================================================
+       COLUMN 3: DOMAIN PANEL AREA (switchable content)
+       ============================================================ */
+    .domain-panel-area {
+      grid-column: 3; grid-row: 2;
+      display: flex; flex-direction: column; background: rgba(10,14,39,0.25);
+      border-right: 1px solid var(--border); overflow: hidden;
+    }
+    .dpa-panel { display: none; flex-direction: column; height: 100%; overflow-y: auto; }
+    .dpa-panel.active { display: flex; }
+    .dpa-panel::-webkit-scrollbar { width: 4px; }
+    .dpa-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* Domain panel header */
+    .dp-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-bottom: 1px solid var(--border); flex-shrink: 0; gap: 8px;
+    }
+    .dp-hl { display: flex; align-items: center; gap: 8px; }
+    .dp-hicon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 13px; }
+    .dp-htitle { font-size: 13px; font-weight: 700; color: var(--foreground); letter-spacing: 0.03em; }
+    .dp-hbadge {
+      font-family: var(--font-mono); font-size: 9px; padding: 2px 7px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); color: var(--text-secondary);
+      border: 1px solid rgba(255,255,255,0.08); margin-left: 4px;
+    }
+    .dp-haction {
+      width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-sm); background: transparent; border: none;
+      color: var(--text-tertiary); font-size: 12px; cursor: pointer; transition: all 0.15s;
+    }
+    .dp-haction:hover { background: rgba(255,255,255,0.06); color: var(--foreground); }
+
+    /* Domain panel section */
+    .dp-section { padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); flex-shrink: 0; }
+    .dp-section:last-child { border-bottom: none; }
+    .dp-sect-title {
+      display: flex; align-items: center; gap: 5px; font-size: 9.5px; font-weight: 600;
+      color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px;
+    }
+
+    /* Mini data table rows */
+    .dp-table { display: flex; flex-direction: column; gap: 2px; }
+    .dp-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 5px 7px; border-radius: 3px; font-size: 11px; transition: background 0.12s;
+    }
+    .dp-row:hover { background: rgba(255,255,255,0.03); }
+    .dp-rlabel { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dp-rvalue {
+      font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums;
+      color: var(--foreground); flex-shrink: 0; margin-left: 8px;
+    }
+    .dp-rval-up { color: var(--up); }
+    .dp-rval-down { color: var(--down); }
+    .dp-rval-blue { color: var(--quantum-blue-light); }
+    .dp-rval-warn { color: #eab308; }
+
+    /* 2-col metric grid */
+    .dp-mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .dp-metric {
+      padding: 8px 10px; border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);
+    }
+    .dp-mlabel { font-size: 9.5px; color: var(--text-tertiary); margin-bottom: 3px; }
+    .dp-mvalue { font-family: var(--font-mono); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* Tags / badges */
+    .dp-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 9.5px; font-weight: 600; }
+    .dt-blue { background: rgba(0,102,255,0.12); color: var(--quantum-blue-light); border: 1px solid rgba(0,102,255,0.2); }
+    .dt-green { background: rgba(0,200,83,0.12); color: var(--quantum-green); border: 1px solid rgba(0,200,83,0.25); }
+    .dt-red { background: rgba(255,82,82,0.12); color: var(--quantum-loss); border: 1px solid rgba(255,82,82,0.25); }
+    .dt-purple { background: rgba(107,0,255,0.12); color: var(--quantum-purple-light); border: 1px solid rgba(107,0,255,0.2); }
+    .dt-warn { background: rgba(234,179,8,0.12); color: #eab308; border: 1px solid rgba(234,179,8,0.25); }
+    .dt-neutral { background: rgba(255,255,255,0.06); color: var(--text-secondary); border: 1px solid rgba(255,255,255,0.08); }
+
+    /* Strategy config form elements */
+    .dp-form-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .dp-form-label { font-size: 11px; color: var(--text-secondary); min-width: 52px; }
+    .dp-input {
+      flex: 1; height: 28px; background: rgba(12,16,48,0.5); border: 1px solid var(--input);
+      border-radius: var(--radius-sm); padding: 0 8px; font-size: 11.5px;
+      color: var(--foreground); outline: none; font-family: var(--font-mono);
+    }
+    .dp-input:focus { border-color: var(--quantum-blue); box-shadow: 0 0 8px rgba(0,102,255,0.2); }
+
+    /* Win-rate matrix (mini) */
+    .wr-matrix { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+    .wr-cell {
+      padding: 6px 4px; text-align: center; border-radius: 3px; font-size: 10px;
+      background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);
+    }
+    .wr-cell-header { font-size: 8.5px; color: var(--text-tertiary); font-weight: 600; }
+    .wr-cell-val { font-family: var(--font-mono); font-size: 11px; font-weight: 600; margin-top: 2px; }
+    .wr-good { color: var(--quantum-green); }
+    .wr-bad { color: var(--destructive); }
+
+    /* Signal list mini */
+    .signal-list { display: flex; flex-direction: column; gap: 4px; }
+    .sig-item {
+      display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+      border-radius: var(--radius-sm); background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.04); font-size: 10.5px;
+    }
+    .sig-dir { font-weight: 700; min-width: 32px; }
+    .sig-buy { color: var(--up); }
+    .sig-sell { color: var(--down); }
+    .sig-info { flex: 1; color: var(--text-secondary); }
+    .sig-time { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-tertiary); }
+
+    /* ============================================================
+       COLUMN 4: K-LINE MAIN PANEL (Professional Terminal)
+       详细样式在 components.css
+       ============================================================ */
+    .kline-main {
+      grid-column: 4;
+      grid-row: 2 / span 2;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-base);
+      min-width: 0;
+    }
+
+    /* ============================================================
+       COLUMN 5: RIGHT PANEL — Settings / Notes / Context
+       ============================================================ */
+    .right-panel {
+      grid-column: 5; grid-row: 2;
+      display: flex; flex-direction: column; background: var(--deep-space-2);
+      border-left: 1px solid var(--border); overflow-y: auto; padding: 12px; gap: 12px;
+    }
+    .right-panel::-webkit-scrollbar { width: 4px; }
+    .right-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    /* ============================================================
+       COLUMN 5: RIGHT PANEL (Vertical 3-Section)
+       详细样式在 components.css
+       ============================================================ */
+    .right-panel {
+      grid-column: 5; grid-row: 2 / span 2;
+      display: flex; flex-direction: column;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-1);
+      min-width: 240px;
+      max-width: 280px;
+    }
+
+    /* ============================================================
+       UTILITY
+       ============================================================ */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    [data-icon] { display: inline-flex; align-items: center; justify-content: center; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; background-color: currentColor; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ==============================================================
+       ROW 1: TOP BAR (Logo · Status · Notification Dropdown)
+       ============================================================== -->
+  <header class="topbar">
+    <!-- Left: Logo -->
+    <div class="topbar-left">
+      <div class="logo-icon">λ</div>
+      <span class="logo-title">lianghua</span>
+      <span class="logo-version">v2.0</span>
+    </div>
+
+    <!-- Center: Status indicators -->
+    <div class="topbar-center">
+      <div class="tb-group">
+        <div class="tb-dot"></div>
+        <span class="tb-label">行情</span>
+        <span class="tb-value" style="color:var(--quantum-green)">运行中</span>
+      </div>
+      <div class="tb-sep"></div>
+      <div class="tb-group">
+        <span class="tb-value" id="clock">12:58:44</span>
+      </div>
+      <div class="tb-sep"></div>
+      <div class="tb-group">
+        <span class="tb-label">WS</span>
+        <span class="tb-value" style="color:var(--quantum-green)">●</span>
+      </div>
+      <div class="tb-group">
+        <span class="tb-label">DH</span>
+        <span class="tb-value">92</span>
+      </div>
+      <div class="tb-sep"></div>
+      <div class="tb-progress">
+        <span class="tb-label" style="font-size:10px">因子</span>
+        <div class="tb-pg-track"><div class="tb-pg-fill" id="globalProgressFill"></div></div>
+      </div>
+    </div>
+
+    <!-- Right: Notification dropdown trigger -->
+    <div class="notif-entry" data-dropdown="" id="notifEntry">
+      <button class="notif-btn" id="notifBtn" onclick="toggleNotifDropdown()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        <span>通知</span>
+        <span class="notif-badge" id="notifBadgeCount">0</span>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+
+      <!-- Notification Dropdown Panel -->
+      <div class="notif-dropdown" id="notifDropdown">
+        <!-- Tabs: 进度 | 健康度 | 通知 -->
+        <div class="nd-tabs">
+          <button class="nd-tab active" data-ndtab="progress" onclick="switchNdTab(&#39;progress&#39;)">进度<span class="nd-tab-count">(0)</span></button>
+          <button class="nd-tab" data-ndtab="health" onclick="switchNdTab(&#39;health&#39;)">健康度</button>
+          <button class="nd-tab" data-ndtab="notifications" onclick="switchNdTab(&#39;notifications&#39;)">通知<span class="nd-tab-count">(0)</span></button>
+        </div>
+
+        <!-- Tab Bodies -->
+        <div class="nd-body" id="ndBody">
+
+          <!-- PROGRESS TAB -->
+          <div class="nd-tab-pane" id="nd-progress" style="display:flex;flex-direction:column;">
+            <div class="progress-empty" id="progressEmpty">
+              <div class="pe-icon">〰</div>
+              <div class="pe-title">系统空闲</div>
+              <div class="pe-desc">点击左侧栏段或切换 K 线周期时，因子计算会自动在后台启动</div>
+            </div>
+            <div class="progress-list" id="progressList" style="display:none;">
+              <div class="pi-item">
+                <span class="pi-icon">📊</span>
+                <div class="pi-info"><div class="pi-name">价格动量因子计算</div><div class="pi-detail">8/29 因子 · 预计 12s</div></div>
+                <div class="pi-bar"><div class="pi-bar-fill" style="width:65%"></div></div>
+                <span class="pi-status pi-status--run">运行中</span>
+              </div>
+              <div class="pi-item">
+                <span class="pi-icon">🔬</span>
+                <div class="pi-info"><div class="pi-name">K线形态因子扫描</div><div class="pi-detail">5/29 因子 · 已完成</div></div>
+                <div class="pi-bar"><div class="pi-bar-fill" style="width:100%"></div></div>
+                <span class="pi-status pi-status--done">完成</span>
+              </div>
+              <div class="pi-item">
+                <span class="pi-icon">📈</span>
+                <div class="pi-info"><div class="pi-name">成交量因子分析</div><div class="pi-detail">排队中...</div></div>
+                <div class="pi-bar"><div class="pi-bar-fill" style="width:0%"></div></div>
+                <span class="pi-status pi-status--wait">等待</span>
+              </div>
+              <div class="pi-item">
+                <span class="pi-icon">🧮</span>
+                <div class="pi-info"><div class="pi-name">技术指标因子评估</div><div class="pi-detail">排队中...</div></div>
+                <div class="pi-bar"><div class="pi-bar-fill" style="width:0%"></div></div>
+                <span class="pi-status pi-status--wait">等待</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- HEALTH TAB -->
+          <div class="nd-tab-pane" id="nd-health" style="display:none;">
+            <div class="health-grid">
+              <div class="hg-card">
+                <div class="hg-label">数据健康度</div>
+                <div class="hg-value good">92</div>
+                <div class="hg-sub">优秀</div>
+              </div>
+              <div class="hg-card">
+                <div class="hg-label">WebSocket</div>
+                <div class="hg-value good">正常</div>
+                <div class="hg-sub">延迟 12ms</div>
+              </div>
+              <div class="hg-card">
+                <div class="hg-label">API 响应</div>
+                <div class="hg-value warn">156ms</div>
+                <div class="hg-sub">略高</div>
+              </div>
+              <div class="hg-card">
+                <div class="hg-label">缓存命中</div>
+                <div class="hg-value good">87%</div>
+                <div class="hg-sub">L2 SQLite</div>
+              </div>
+            </div>
+            <div style="margin-top:12px;padding:10px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,0.04);">
+              <div style="font-size:11px;color:var(--text-secondary);margin-bottom:6px;">最近检查项</div>
+              <div class="dp-table">
+                <div class="dp-row"><span class="dp-rlabel">富途 OpenD 连接</span><span class="dp-rvalue dp-rval-blue">✓ 正常</span></div>
+                <div class="dp-row"><span class="dp-rlabel">SQLite 数据库</span><span class="dp-rvalue dp-rval-blue">✓ 正常</span></div>
+                <div class="dp-row"><span class="dp-rlabel">因子缓存</span><span class="dp-rvalue dp-rval-warn">⚠ 部分过期</span></div>
+                <div class="dp-row"><span class="dp-rlabel">K线数据完整性</span><span class="dp-rvalue dp-rval-blue">✓ 99.2%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NOTIFICATIONS TAB -->
+          <div class="nd-tab-pane" id="nd-notifications" style="display:none;">
+            <div class="noti-list">
+              <div class="noti-item unread">
+                <div class="noti-title">策略「双均线交叉」触发 BUY 信号 — SZ.000725 京东方A</div>
+                <div class="noti-meta">
+                  <span class="noti-time">14:28:33</span>
+                  <span class="noti-tag nt-blue">信号</span>
+                </div>
+              </div>
+              <div class="noti-item unread">
+                <div class="noti-title">因子计算完成：29/29 全部就绪，耗时 8.3s</div>
+                <div class="noti-meta">
+                  <span class="noti-time">14:27:12</span>
+                  <span class="noti-tag nt-green">系统</span>
+                </div>
+              </div>
+              <div class="noti-item">
+                <div class="noti-title">北向资金净流入突破 50 亿，市场情绪偏暖</div>
+                <div class="noti-meta">
+                  <span class="noti-time">13:55:00</span>
+                  <span class="noti-tag nt-orange">资讯</span>
+                </div>
+              </div>
+              <div class="noti-item">
+                <div class="noti-title">回测任务完成：年化收益 23.4%，最大回撤 -8.7%</div>
+                <div class="noti-meta">
+                  <span class="noti-time">11:20:45</span>
+                  <span class="noti-tag nt-purple">回测</span>
+                </div>
+              </div>
+              <div class="noti-item">
+                <div class="noti-title">监控告警：SZ.002594 比亚迪跌幅超 3%</div>
+                <div class="noti-meta">
+                  <span class="noti-time">10:15:22</span>
+                  <span class="noti-tag nt-red">预警</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- end nd-body -->
+      </div><!-- end notif-dropdown -->
+    </div>
+  </header>
+
+  <!-- ==============================================================
+       COL 1: LEFT SIDEBAR — Stock List + Market News (bottom)
+       ============================================================== -->
+  <aside class="sidebar">
+
+    <div class="sidebar-header">
+      <div class="sb-tabs">
+        <button class="sb-tab active">自选</button>
+        <button class="sb-tab">持仓</button>
+      </div>
+      <div class="sb-actions">
+        <button class="sb-icon-btn" title="设置">⚙</button>
+        <button class="sb-icon-btn" title="收起">‹</button>
+      </div>
+    </div>
+
+    <div class="sb-subtabs">
+      <button class="sbt-btn active">市场</button>
+      <button class="sbt-btn">个股</button>
+    </div>
+
+    <!-- Stock Watchlist -->
+    <div class="stock-list no-scrollbar">
+      <div class="si-item active">
+        <div class="si-code-row"><span class="si-code">SH.600519</span><span class="si-name">贵州茅台</span></div>
+        <div class="si-price-row"><span class="si-price up">1,856.00</span><span class="si-chg up">+2.36%</span></div>
+      </div>
+      <div class="si-item">
+        <div class="si-code-row"><span class="si-code">SH.000001</span><span class="si-name">上证指数</span></div>
+        <div class="si-price-row"><span class="si-price up">3,218.36</span><span class="si-chg up">+0.82%</span></div>
+      </div>
+      <div class="si-item">
+        <div class="si-code-row"><span class="si-code">SZ.000858</span><span class="si-name">五粮液</span></div>
+        <div class="si-price-row"><span class="si-price down">152.30</span><span class="si-chg down">-1.12%</span></div>
+      </div>
+      <div class="si-item">
+        <div class="si-code-row"><span class="si-code">SZ.300750</span><span class="si-name">宁德时代</span></div>
+        <div class="si-price-row"><span class="si-price up">218.50</span><span class="si-chg up">+3.67%</span></div>
+      </div>
+      <div class="si-item">
+        <div class="si-code-row"><span class="si-code">SH.601318</span><span class="si-name">中国平安</span></div>
+        <div class="si-price-row"><span class="si-price down">45.20</span><span class="si-chg down">-0.66%</span></div>
+      </div>
+      <div class="si-item">
+        <div class="si-code-row"><span class="si-code">SZ.002594</span><span class="si-name">比亚迪</span></div>
+        <div class="si-price-row"><span class="si-price up">267.88</span><span class="si-chg up">+1.45%</span></div>
+      </div>
+      <div class="si-item">
+        <div class="si-code-row"><span class="si-code">SZ.159755</span><span class="si-name">电池ETF</span></div>
+        <div class="si-price-row"><span class="si-price up">1.13</span><span class="si-chg up">+1.43%</span></div>
+      </div>
+      <div class="si-item">
+        <div class="si-code-row"><span class="si-code">SZ.300059</span><span class="si-name">东方财富</span></div>
+        <div class="si-price-row"><span class="si-price down">20.18</span><span class="si-chg down">-3.44%</span></div>
+      </div>
+      <div class="si-item">
+        <div class="si-code-row"><span class="si-code">SZ.300405</span><span class="si-name">光导智能</span></div>
+        <div class="si-price-row"><span class="si-price up">45.28</span><span class="si-chg up">+2.19%</span></div>
+      </div>
+      <div class="si-item">
+        <div class="si-code-row"><span class="si-code">SZ.300666</span><span class="si-name">江苏雷利</span></div>
+        <div class="si-price-row"><span class="si-price up">38.50</span><span class="si-chg up">+3.22%</span></div>
+      </div>
+    </div>
+
+    <!-- Market News (at bottom of sidebar) -->
+    <div class="sidebar-news">
+      <div class="sn-header">
+        <span class="sn-icon">📰</span>
+        <span class="sn-title">市场资讯</span>
+      </div>
+      <div class="sn-body no-scrollbar">
+        <div class="sn-item">
+          <div class="sn-text">白酒板块午后拉升，贵州茅台涨超2%</div>
+          <div class="sn-meta"><span class="sn-src">财联社</span><span class="sn-time">14:25</span></div>
+        </div>
+        <div class="sn-item">
+          <div class="sn-text">北向资金今日净买入42.6亿元，连续3日净流入</div>
+          <div class="sn-meta"><span class="sn-src">东方财富</span><span class="sn-time">13:50</span></div>
+        </div>
+        <div class="sn-item">
+          <div class="sn-text">央行开展1500亿元7天期逆回购操作</div>
+          <div class="sn-meta"><span class="sn-src">新浪财经</span><span class="sn-time">10:00</span></div>
+        </div>
+        <div class="sn-item">
+          <div class="sn-text">新能源车6月销量数据出炉，渗透率突破50%</div>
+          <div class="sn-meta"><span class="sn-src">中国汽车工业协会</span><span class="sn-time">09:30</span></div>
+        </div>
+        <div class="sn-item">
+          <div class="sn-text">半导体设备国产替代加速，刻蚀机订单创历史新高</div>
+          <div class="sn-meta"><span class="sn-src">证券时报</span><span class="sn-time">09:15</span></div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ==============================================================
+       COL 2: DOMAIN NAV STRIP (vertical icons)
+       ============================================================== -->
+  <nav class="domain-nav-strip" id="domainNavStrip">
+
+    <button class="dns-btn" data-domain="market-data" title="市场数据">
+      <span class="dns-icon">📊</span><span class="dns-label">市场</span>
+    </button>
+    <button class="dns-btn" data-domain="factor" title="因子研究">
+      <span class="dns-icon">🔬</span><span class="dns-label">因子</span>
+    </button>
+    <button class="dns-btn" data-domain="strategy" title="策略">
+      <span class="dns-icon">⚙️</span><span class="dns-label">策略</span>
+    </button>
+    <button class="dns-btn" data-domain="backtest" title="回测">
+      <span class="dns-icon">🧪</span><span class="dns-label">回测</span>
+    </button>
+    <div class="dns-sep"></div>
+    <button class="dns-btn" data-domain="portfolio" title="组合">
+      <span class="dns-icon">💼</span><span class="dns-label">组合</span>
+    </button>
+    <button class="dns-btn" data-domain="monitor" title="监控">
+      <span class="dns-icon">🚨</span><span class="dns-label">监控</span>
+    </button>
+    <button class="dns-btn" data-domain="report" title="报告">
+      <span class="dns-icon">📄</span><span class="dns-label">报告</span>
+    </button>
+    <button class="dns-btn active" data-domain="risk" title="风控">
+      <span class="dns-icon">🛡️</span><span class="dns-label">风控</span>
+    </button>
+    <div class="dns-sep"></div>
+    <button class="dns-btn" title="刷新" style="margin-top:auto;padding-bottom:8px;" onclick="location.reload()">
+      <span class="dns-icon">↻</span><span class="dns-label">刷新</span>
+    </button>
+
+  </nav>
+
+  <!-- ==============================================================
+       COL 3: DOMAIN PANEL AREA (switchable panels)
+       ============================================================== -->
+  <section class="domain-panel-area" id="domainPanelArea">
+
+    <!-- ════════════ PANEL 1: 市场数据 ════════════ -->
+    <div class="dpa-panel" id="panel-market-data">
+      <div class="dp-header">
+        <div class="dp-hl">
+          <div class="dp-hicon" style="background:rgba(0,102,255,0.15);color:var(--quantum-blue-light)">📊</div>
+          <span class="dp-htitle">市场数据</span>
+          <span class="dp-hbadge">实时</span>
+        </div>
+        <button class="dp-haction">⋯</button>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sectitle">主要指数</div>
+        <div class="dp-table">
+          <div class="dp-row"><span class="dp-rlabel">上证指数</span><span class="dp-rvalue dp-rval-up">3,218.36 +0.82%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">深证成指</span><span class="dp-rvalue dp-rval-up">10,245.68 +1.15%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">创业板指</span><span class="dp-rvalue dp-rval-down">2,156.30 -0.43%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">科创50</span><span class="dp-rvalue dp-rval-up">892.45 +2.10%</span></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sectitle">个股快照 — 京东方A</div>
+        <div class="dp-mgrid">
+          <div class="dp-metric"><div class="dp-mlabel">最新价</div><div class="dp-mvalue" style="color:var(--up)">7.07</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">涨跌幅</div><div class="dp-mvalue" style="color:var(--up)">+4.43%</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">成交量</div><div class="dp-mvalue">186.5万</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">成交额</div><div class="dp-mvalue">13.2亿</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">换手率</div><div class="dp-mvalue">1.84%</div></div>
+          <div class="dp-mmetric"><div class="dp-mlabel">PE(TTM)</div><div class="dp-mvalue">18.6</div></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sectitle">板块热度 TOP5</div>
+        <div class="dp-table">
+          <div class="dp-row"><span class="dp-rlabel">半导体</span><span class="dp-rvalue dp-rval-up">+3.42%</span><span class="dp-tag dt-blue">领涨</span></div>
+          <div class="dp-row"><span class="dp-rlabel">白酒</span><span class="dp-rvalue dp-rval-up">+2.18%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">新能源车</span><span class="dp-rvalue dp-rval-up">+1.85%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">光伏</span><span class="dp-rvalue dp-rval-down">-0.72%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">房地产</span><span class="dp-rvalue dp-rval-down">-1.34%</span><span class="dp-tag dt-red">领跌</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ PANEL 2: 因子研究 ════════════ -->
+    <div class="dpa-panel" id="panel-factor">
+      <div class="dp-header">
+        <div class="dp-hl">
+          <div class="dp-hicon" style="background:rgba(107,0,255,0.15);color:var(--quantum-purple-light)">🔬</div>
+          <span class="dp-htitle">因子研究</span>
+          <span class="dp-hbadge">29 因子</span>
+        </div>
+        <button class="dp-haction">⋯</button>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sectitle">综合评价</div>
+        <div class="dp-mgrid">
+          <div class="dp-metric"><div class="dp-mlabel">IC 均值</div><div class="dp-mvalue" style="color:var(--quantum-blue-light)">0.042</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">IR 比率</div><div class="dp-mvalue" style="color:var(--quantum-green)">1.85</div></div>
+          <div class="dp-mmetric"><div class="dp-mlabel">衰减周期</div><div class="dp-mvalue">15 天</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">覆盖率</div><div class="dp-mvalue">94.2%</div></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sectitle">A类 — 价格动量 (8)</div>
+        <div class="dp-table">
+          <div class="dp-row"><span class="dp-rlabel">动量_20D</span><span class="dp-rvalue dp-rval-blue">IC=0.058</span><span class="dp-tag dt-green">★★★</span></div>
+          <div class="dp-row"><span class="dp-rlabel">RSI_14</span><span class="dp-rvalue dp-rval-blue">IC=0.041</span><span class="dp-tag dt-green">★★☆</span></div>
+          <div class="dp-row"><span class="dp-rlabel">波动率比</span><span class="dp-rvalue dp-rval-blue">IC=0.035</span><span class="dp-tag dt-neutral">★★☆</span></div>
+          <div class="dp-row"><span class="dp-rlabel">收益率偏度</span><span class="dp-rvalue dp-rval-warn">IC=0.012</span><span class="dp-tag dt-neutral">★☆☆</span></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sectitle">B类 — K线形态 (5)</div>
+        <div class="dp-table">
+          <div class="dp-row"><span class="dp-rlabel">锤子线</span><span class="dp-rvalue dp-rval-blue">IC=0.039</span><span class="dp-tag dt-green">★★★</span></div>
+          <div class="dp-row"><span class="dp-rlabel">吞没形态</span><span class="dp-rvalue dp-rval-blue">IC=0.032</span><span class="dp-tag dt-green">★★☆</span></div>
+          <div class="dp-row"><span class="dp-rlabel">启明星</span><span class="dp-rvalue">IC=0.025</span><span class="dp-tag dt-neutral">★★☆</span></div>
+          <div class="dp-row"><span class="dp-rlabel">十字星</span><span class="dp-rvalue dp-rval-warn">IC=0.008</span><span class="dp-tag dt-warn">★☆☆</span></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-secttitle">TOP5 因子排名</div>
+        <div class="dp-table">
+          <div class="dp-row"><span class="dp-rlabel">#1 动量_20D</span><span class="dp-rvalue dp-rval-up">+5.8%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">#2 RSI_14</span><span class="dp-rvalue dp-rval-up">+4.1%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">#3 锤子线</span><span class="dp-rvalue dp-rval-up">+3.9%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">#4 成交量比</span><span class="dp-rvalue">+3.2%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">#5 MACD_DIF</span><span class="dp-rvalue">+2.8%</span></div>
+        </div>
+      </div>
+
+      <!-- ═══ 因子阵列图（相关性矩阵热力图） ═══ -->
+      <div class="dp-section">
+        <div class="dp-sectitle">
+          相关性矩阵预览
+          <span class="fa-link">点击查看完整矩阵 →</span>
+        </div>
+        <div class="factor-matrix">
+          <!-- 表头（列标签） -->
+          <div class="fm-header">
+            <div class="fm-corner"></div>
+            <div class="fm-col-label">MA5</div>
+            <div class="fm-col-label">RSI</div>
+            <div class="fm-col-label">MOM</div>
+            <div class="fm-col-label">VOL</div>
+          </div>
+          <!-- 行1: MA5 -->
+          <div class="fm-row">
+            <div class="fm-row-label">MA5</div>
+            <div class="fm-cell fm-strong-pos" style="--v:1.00" title="MA5↔MA5 = 1.00">1.00</div>
+            <div class="fm-cell fm-weak-pos" style="--v:0.45" title="MA5↔RSI = 0.45">0.45</div>
+            <div class="fm-cell fm-med-pos" style="--v:0.72" title="MA5↔MOM = 0.72">0.72</div>
+            <div class="fm-cell fm-neutral" style="--v:0.12" title="MA5↔VOL = 0.12">0.12</div>
+          </div>
+          <!-- 行2: RSI -->
+          <div class="fm-row">
+            <div class="fm-row-label">RSI</div>
+            <div class="fm-cell fm-weak-pos" style="--v:0.45" title="RSI↔MA5 = 0.45">0.45</div>
+            <div class="fm-cell fm-strong-pos" style="--v:1.00" title="RSI↔RSI = 1.00">1.00</div>
+            <div class="fm-cell fm-weak-pos" style="--v:0.38" title="RSI↔MOM = 0.38">0.38</div>
+            <div class="fm-cell fm-weak-neg" style="--v:-0.21" title="RSI↔VOL = -0.21">-0.21</div>
+          </div>
+          <!-- 行3: MOM -->
+          <div class="fm-row">
+            <div class="fm-row-label">MOM</div>
+            <div class="fm-cell fm-med-pos" style="--v:0.72" title="MOM↔MA5 = 0.72">0.72</div>
+            <div class="fm-cell fm-weak-pos" style="--v:0.38" title="MOM↔RSI = 0.38">0.38</div>
+            <div class="fm-cell fm-strong-pos" style="--v:1.00" title="MOM↔MOM = 1.00">1.00</div>
+            <div class="fm-cell fm-neutral" style="--v:0.08" title="MOM↔VOL = 0.08">0.08</div>
+          </div>
+          <!-- 行4: VOL -->
+          <div class="fm-row">
+            <div class="fm-row-label">VOL</div>
+            <div class="fm-cell fm-neutral" style="--v:0.12" title="VOL↔MA5 = 0.12">0.12</div>
+            <div class="fm-cell fm-weak-neg" style="--v:-0.21" title="VOL↔RSI = -0.21">-0.21</div>
+            <div class="fm-cell fm-neutral" style="--v:0.08" title="VOL↔MOM = 0.08">0.08</div>
+            <div class="fm-cell fm-strong-pos" style="--v:1.00" title="VOL↔VOL = 1.00">1.00</div>
+          </div>
+        </div>
+        <!-- 图例 -->
+        <div class="fm-legend">
+          <span class="fm-leg-item"><i class="fm-leg-dot fm-strong-pos"></i> 强正相关 (&gt;0.7)</span>
+          <span class="fm-leg-item"><i class="fm-leg-dot fm-med-pos"></i> 中等 (0.3~0.7)</span>
+          <span class="fm-leg-item"><i class="fm-leg-dot fm-weak-neg"></i> 负相关 (&lt;0)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ PANEL 3: 策略 ════════════ -->
+    <div class="dpa-panel" id="panel-strategy">
+      <div class="dp-header">
+        <div class="dp-hl">
+          <div class="dp-hicon" style="background:rgba(0,200,83,0.15);color:var(--quantum-green)">⚙️</div>
+          <span class="dp-htitle">策略配置</span>
+          <span class="dp-hbadge">运行中</span>
+        </div>
+        <button class="dp-haction">▶</button>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sectitle">当前策略</div>
+        <div class="dp-table">
+          <div class="dp-row"><span class="dp-rlabel">名称</span><span class="dp-rvalue">双均线交叉 v2</span></div>
+          <div class="dp-row"><span class="dp-rlabel">标的池</span><span class="dp-rvalue">自选股 (10)</span></div>
+          <div class="dp-row"><span class="dp-rlabel">状态</span><span class="dp-rvalue dp-rval-blue">● 运行中</span></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-secttitle">参数配置</div>
+        <div class="dp-form-row">
+          <span class="dp-form-label">快线周期</span>
+          <input class="dp-input" value="5" type="number">
+        </div>
+        <div class="dp-form-row">
+          <span class="dp-form-label">慢线周期</span>
+          <input class="dp-input" value="20" type="number">
+        </div>
+        <div class="dp-form-row">
+          <span class="dp-form-label">初始资金</span>
+          <input class="dp-input" value="1,000,000" type="text">
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-secttitle">胜率矩阵</div>
+        <div class="wr-matrix">
+          <div class="wr-cell wr-cell-header">\\</div><div class="wr-cell wr-cell-header">BUY</div><div class="wr-cell wr-cell-header">SELL</div><div class="wr-cell wr-cell-header">HOLD</div>
+          <div class="wr-cell wr-cell-header">BUY</div><div class="wr-cell"><div class="wr-cell-val wr-good">64.0%</div></div><div class="wr-cell"><div class="wr-cell-val wr-bad">—</div></div><div class="wr-cell"><div class="wr-cell-val">48.2%</div></div>
+          <div class="wr-cell wr-cell-header">SELL</div><div class="wr-cell"><div class="wr-cell-val">—</div></div><div class="wr-cell"><div class="wr-cell-val wr-good">58.3%</div></div><div class="wr-cell"><div class="wr-cell-val wr-bad">31.5%</div></div>
+          <div class="wr-cell wr-cell-header">HOLD</div><div class="wr-cell"><div class="wr-cell-val wr-bad">38.7%</div></div><div class="wr-cell"><div class="wr-cell-val wr-bad">42.1%</div></div><div class="wr-cell"><div class="wr-cell-val wr-good">71.4%</div></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-secttitle">关键指标</div>
+        <div class="dp-mgrid">
+          <div class="dp-metric"><div class="dp-mlabel">总胜率</div><div class="dp-mvalue" style="color:var(--quantum-green)">62.4%</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">盈亏比</div><div class="dp-mvalue">1.85</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">年化收益</div><div class="dp-mvalue" style="color:var(--quantum-green)">+23.4%</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">最大回撤</div><div class="dp-mvalue" style="color:var(--destructive)">-8.7%</div></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sectitle">最近信号</div>
+        <div class="signal-list">
+          <div class="sig-item"><span class="sig-dir sig-buy">BUY</span><span class="sig-info">SZ.000725 京东方A</span><span class="sig-time">14:28</span></div>
+          <div class="sig-item"><span class="sig-dir sig-sell">SELL</span><span class="sig-info">SZ.002594 比亚迪</span><span class="sig-time">11:15</span></div>
+          <div class="sig-item"><span class="sig-dir sig-buy">BUY</span><span class="sig-info">SZ.300750 宁德时代</span><span class="sig-time">09:45</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ PANEL 4: 回测 ════════════ -->
+    <div class="dpa-panel" id="panel-backtest">
+      <div class="dp-header">
+        <div class="dp-hl">
+          <div class="dp-hicon" style="background:rgba(255,140,0,0.15);color:var(--quantum-orange)">🧪</div>
+          <span class="dp-htitle">回测引擎</span>
+          <span class="dp-hbadge">就绪</span>
+        </div>
+        <button class="dp-haction">▶ 运行</button>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-secttitle">回测参数</div>
+        <div class="dp-form-row"><span class="dp-form-label">起始日期</span><input class="dp-input" value="2025-01-01" type="date"></div>
+        <div class="dp-form-row"><span class="dp-form-label">结束日期</span><input class="dp-input" value="2025-06-25" type="date"></div>
+        <div class="dp-form-row"><span class="dp-form-label">初始资金</span><input class="dp-input" value="1,000,000" type="text"></div>
+        <div class="dp-form-row"><span class="dp-form-label">模式</span><input class="dp-input" value="全样本" readonly="" style="background:var(--muted)"></div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-secttitle">核心指标</div>
+        <div class="dp-mgrid">
+          <div class="dp-metric"><div class="dp-mlabel">总收益</div><div class="dp-mvalue" style="color:var(--quantum-green)">+34.2%</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">年化收益</div><div class="dp-mvalue" style="color:var(--quantum-green)">+23.4%</div></div>
+          <div class="dp-mmetric"><div class="dp-mlabel">最大回撤</div><div class="dp-mvalue" style="color:var(--destructive)">-8.7%</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">Sharpe</div><div class="dp-mvalue">1.85</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">胜率</div><div class="dp-mvalue">62.4%</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">交易次数</div><div class="dp-mvalue">48</div></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-secttitle">近期交易记录</div>
+        <div class="dp-table">
+          <div class="dp-row"><span class="dp-rlabel">06-24 BUY</span><span class="dp-rvalue">京东方A ×200股</span><span class="dp-rvalue dp-rval-up">@7.02</span></div>
+          <div class="dp-row"><span class="dp-rlabel">06-20 SELL</span><span class="dp-rvalue">比亚迪 ×100股</span><span class="dp-rvalue dp-rval-down">@270.5</span></div>
+          <div class="dp-row"><span class="dp-rlabel">06-18 BUY</span><span class="dp-rvalue">宁德时代 ×50股</span><span class="dp-rvalue dp-rval-up">@215.0</span></div>
+          <div class="dp-row"><span class="dp-rlabel">06-15 SELL</span><span class="dp-rvalue">五粮液 ×80股</span><span class="dp-rvalue dp-rval-down">@155.2</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ PANEL 5: 组合 ════════════ -->
+    <div class="dpa-panel" id="panel-portfolio">
+      <div class="dp-header">
+        <div class="dp-hl">
+          <div class="dp-hicon" style="background:rgba(0,212,255,0.15);color:var(--quantum-cyan)">💼</div>
+          <span class="dp-htitle">投资组合</span>
+          <span class="dp-hbadge">实时</span>
+        </div>
+        <button class="dp-haction">+</button>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-secttitle">资产概览</div>
+        <div class="dp-mgrid">
+          <div class="dp-metric"><div class="dp-mlabel">总资产</div><div class="dp-mvalue">¥1,342,580</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">今日盈亏</div><div class="dp-mvalue" style="color:var(--quantum-green)">+¥12,340</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">持仓市值</div><div class="dp-mvalue">¥986,420</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">可用现金</div><div class="dp-mvalue">¥356,160</div></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-secttitle">持仓明细</div>
+        <div class="dp-table">
+          <div class="dp-row"><span class="dp-rlabel">京东方A</span><span class="dp-rvalue">200股</span><span class="dp-rvalue dp-rval-up">+4.43%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">宁德时代</span><span class="dp-rvalue">50股</span><span class="dp-rvalue dp-rval-up">+3.67%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">比亚迪</span><span class="dp-rvalue">100股</span><span class="dp-rvalue dp-rval-up">+1.45%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">电池ETF</span><span class="dp-rvalue">500份</span><span class="dp-rvalue dp-rval-up">+1.43%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">江苏雷利</span><span class="dp-rvalue">300股</span><span class="dp-rvalue dp-rval-up">+3.22%</span></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-secttitle">快速下单</div>
+        <div class="dp-form-row"><span class="dp-form-label">代码</span><input class="dp-input" placeholder="输入股票代码" type="text"></div>
+        <div class="dp-form-row"><span class="dp-form-label">数量</span><input class="dp-input" placeholder="100" type="number"></div>
+        <div class="dp-form-row"><span class="dp-form-label"></span>
+          <button style="padding:6px 16px;border-radius:var(--radius-sm);border:none;background:var(--up);color:#fff;font-size:11.5px;font-weight:600;cursor:pointer;">买入</button>
+          <button style="padding:6px 16px;border-radius:var(--radius-sm);border:none;background:var(--down);color:#fff;font-size:11.5px;font-weight:600;cursor:pointer;margin-left:6px;">卖出</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ PANEL 6: 监控 ════════════ -->
+    <div class="dpa-panel" id="panel-monitor">
+      <div class="dp-header">
+        <div class="dp-hl">
+          <div class="dp-hicon" style="background:rgba(255,82,82,0.15);color:var(--quantum-loss)">🚨</div>
+          <span class="dp-htitle">实时监控</span>
+          <span class="dp-hbadge" style="background:rgba(255,82,82,0.15);color:var(--quantum-loss);border-color:rgba(255,82,82,0.25)">2 告警</span>
+        </div>
+        <button class="dp-haction">⚡</button>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-secttitle">今日概况</div>
+        <div class="dp-mgrid">
+          <div class="dp-metric"><div class="dp-mlabel">信号数</div><div class="dp-mvalue">12</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">告警数</div><div class="dp-mvalue" style="color:var(--destructive)">2</div></div>
+          <div class="dp-mmetric"><div class="dp-mlabel">异常检测</div><div class="dp-mvalue">0</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">处理中</div><div class="dp-mvalue" style="color:var(--quantum-blue-light)">3</div></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-secttitle">活跃告警规则</div>
+        <div class="dp-table">
+          <div class="dp-row"><span class="dp-rlabel">跌幅 &gt; 3%</span><span class="dp-rvalue dp-rval-red">触发</span><span class="dp-tag dt-red">紧急</span></div>
+          <div class="dp-row"><span class="dp-rlabel">成交量异动</span><span class="dp-rvalue dp-rval-warmatch">监控中</span></div>
+          <div class="dp-row"><span class="dp-rlabel">涨停预警</span><span class="dp-rvalue dp-rval-blue">监控中</span></div>
+          <div class="dp-row"><span class="dp-rlabel">跌停预警</span><span class="dp-rvalue dp-rval-blue">监控中</span></div>
+          <div class="dp-row"><span class="dp-rlabel">资金流向异常</span><span class="dp-rvalue dp-rval-blue">监控中</span></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-secttitle">实时日志流</div>
+        <div class="dp-table">
+          <div class="dp-row"><span class="dp-rlabel">14:28</span><span class="dp-rvalue">BUY 信号: 京东方A</span><span class="dp-tag dt-blue">信号</span></div>
+          <div class="dp-row"><span class="dp-rlabel">14:15</span><span class="dp-rvalue">因子刷新完成 (29/29)</span><span class="dp-tag dt-green">完成</span></div>
+          <div class="dp-row"><span class="dp-rlabel">13:55</span><span class="dp-rvalue">告警: BYDD 跌幅达 3.1%</span><span class="dp-tag dt-red">告警</span></div>
+          <div class="dp-row"><span class="dp-rlabel">11:20</span><span class="dp-rvalue">回测任务结束</span><span class="dp-tag dt-purple">系统</span></div>
+          <div class="dp-row"><span class="dp-rlabel">09:30</span><span class="dp-rvalue">开盘行情已加载</span><span class="dp-tag dt-neutral">信息</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ PANEL 7: 报告 ════════════ -->
+    <div class="dpa-panel" id="panel-report">
+      <div class="dp-header">
+        <div class="dp-hl">
+          <div class="dp-hicon" style="background:rgba(212,0,255,0.15);color:var(--quantum-pink)">📄</div>
+          <span class="dp-htitle">分析报告</span>
+          <span class="dp-hbadge">5 份</span>
+        </div>
+        <button class="dp-haction">+ 新建</button>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sectitle">报告类型</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div class="dp-metric" style="cursor:pointer;text-align:center;"><div style="font-size:20px;margin-bottom:4px;">📊</div><div class="dp-mlabel">PnL 报告</div></div>
+          <div class="dp-metric" style="cursor:pointer;text-align:center;"><div style="font-size:20px;margin-bottom:4px;">📋</div><div class="dp-mlabel">持仓报告</div></div>
+          <div class="dp-metric" style="cursor:pointer;text-align:center;"><div style="font-size:20px;margin-bottom:4px;">📈</div><div class="dp-mlabel">交易流水</div></div>
+          <div class="dp-metric" style="cursor:pointer;text-align:center;"><div style="font-size:20px;margin-bottom:4px;">🛡️</div><div class="dp-mlabel">风险报告</div></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sectitle">已有报告</div>
+        <div class="dp-table">
+          <div class="dp-row"><span class="dp-rlabel">PnL 月报 — 2025.06</span><span class="dp-rvalue dp-rval-up">+12.3k</span><span class="dp-tag dt-blue">PDF</span></div>
+          <div class="dp-row"><span class="dp-rlabel">持仓快照</span><span class="dp-rvalue">06-24</span><span class="dp-tag dt-purple">HTML</span></div>
+          <div class="dp-row"><span class="dp-rlabel">交易流水 Q2</span><span class="dp-rvalue">48 笔</span><span class="dp-tag dt-green">CSV</span></div>
+          <div class="dp-row"><span class="dp-rlabel">风险审计</span><span class="dp-rvalue">06-20</span><span class="dp-tag dt-red">PDF</span></div>
+          <div class="dp-row"><span class="dp-rlabel">PnL 月报 — 2025.05</span><span class="dp-rvalue dp-rval-down">-2.1k</span><span class="dp-tag dt-blue">PDF</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ PANEL 8: 风控 ════════════ -->
+    <div class="dpa-panel active" id="panel-risk">
+      <div class="dp-header">
+        <div class="dp-hl">
+          <div class="dp-hicon" style="background:rgba(234,179,8,0.15);color:#eab308">🛡️</div>
+          <span class="dp-htitle">风险管理</span>
+          <span class="dp-hbadge" style="background:rgba(0,200,83,0.12);color:var(--quantum-green)">健康</span>
+        </div>
+        <button class="dp-haction">↻</button>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sectitle">风险仪表盘</div>
+        <div class="dp-mgrid">
+          <div class="dp-metric"><div class="dp-mlabel">当前回撤</div><div class="dp-mvalue" style="color:var(--quantum-green)">-2.3%</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">集中度</div><div class="dp-mvalue">18.5%</div></div>
+          <div class="dp-mmetric"><div class="dp-mlabel">VaR (95%)</div><div class="dp-mvalue">-¥28,450</div></div>
+          <div class="dp-metric"><div class="dp-mlabel">杠杆率</div><div class="dp-mvalue">1.0x</div></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-secttitle">风控参数</div>
+        <div class="dp-table">
+          <div class="dp-row"><span class="dp-rlabel">单仓上限</span><span class="dp-rvalue">20%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">行业集中度</span><span class="dp-rvalue">≤ 30%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">止损线</span><span class="dp-rvalue dp-rval-warn">-5%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">日亏损限制</span><span class="dp-rvalue">-2%</span></div>
+          <div class="dp-row"><span class="dp-rlabel">最大杠杆</span><span class="dp-rvalue">1.5x</span></div>
+        </div>
+      </div>
+
+      <div class="dp-section">
+        <div class="dp-sectitle">检查状态</div>
+        <div class="dp-table">
+          <div class="dp-row"><span class="dp-rlabel">回撤检查</span><span class="dp-rvalue dp-rval-blue">✓ 通过</span></div>
+          <div class="dp-row"><span class="dp-rlabel">集中度检查</span><span class="dp-rvalue dp-rval-blue">✓ 通过</span></div>
+          <div class="dp-row"><span class="dp-rlabel">VaR 检查</span><span class="dp-rvalue dp-rval-blue">✓ 通过</span></div>
+          <div class="dp-row"><span class="dp-rlabel">杠杆检查</span><span class="dp-rvalue dp-rval-blue">✓ 通过</span></div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ==============================================================
+       COL 4: K-LINE MAIN PANEL (Professional Trading Terminal)
+       参考：主流交易软件K线布局
+       结构：指标栏 → 周期+价格条 → [盘口 | 主图] → 成交量 → 副图指标 → 图例
+       ============================================================== -->
+  <main class="kline-main">
+
+    <!-- ═══ 指标工具栏 ═══ -->
+    <div class="kl-toolbar">
+      <div class="kl-tb-left">
+        <span class="kl-stock-code">SZ.300150</span>
+        <!-- 主图指标按钮组 -->
+        <div class="ind-btn-group">
+          <button class="ind-btn active" data-ind="MA">MA</button>
+          <button class="ind-btn active" data-ind="MACD">MACD</button>
+          <button class="ind-btn" data-ind="RSI">RSI</button>
+          <button class="ind-btn" data-ind="KDJ">KDJ</button>
+          <button class="ind-btn" data-ind="BOLL">BOLL</button>
+          <button class="ind-btn" data-ind="SAR">SAR</button>
+          <button class="ind-btn" data-ind="WRAP">WRAP</button>
+          <button class="ind-btn" data-ind="ATR">ATR</button>
+        </div>
+        <!-- 子指标按钮组 -->
+        <div class="sub-ind-group">
+          <button class="sub-ind-btn" data-sub="EMA">EMA</button>
+          <button class="sub-ind-btn" data-sub="ENE">ENE</button>
+          <button class="sub-ind-btn" data-sub="EXPMA">EXPMA</button>
+          <button class="sub-ind-btn" data-sub="OBV">OBV</button>
+          <button class="sub-ind-btn" data-sub="WR">WR</button>
+          <button class="sub-ind-btn" data-sub="CCI">CCI</button>
+          <button class="sub-ind-btn" data-sub="DMI">DMI</button>
+          <button class="sub-ind-btn" data-sub="BIAS">BIAS</button>
+          <button class="sub-ind-btn" data-sub="TRIX">TRIX</button>
+          <button class="sub-ind-btn" data-sub="DMA">DMA</button>
+          <button class="sub-ind-btn" data-sub="ROC">ROC</button>
+        </div>
+      </div>
+      <div class="kl-tb-right">
+        <!-- 时间周期选择器：分时 + K线周期 -->
+        <div class="period-selector">
+          <button class="per-btn per-btn-intraday" data-p="intraday">分时</button>
+          <div class="per-sep"></div>
+          <button class="per-btn" data-p="1m">1分</button>
+          <button class="per-btn" data-p="3m">3分</button>
+          <button class="per-btn" data-p="5m">5分</button>
+          <button class="per-btn" data-p="15m">15分</button>
+          <button class="per-btn" data-p="30m">30分</button>
+          <button class="per-btn" data-p="60m">60分</button>
+          <button class="per-btn active" data-p="day">日</button>
+          <button class="per-btn" data-p="week">周</button>
+          <button class="per-btn" data-p="month">月</button>
+          <button class="per-btn" data-p="quarter">季</button>
+        </div>
+        <button class="kl-tb-icon" title="更多设置">⚙</button>
+        <button class="kl-tb-icon" title="全屏">⛶</button>
+      </div>
+    </div>
+
+    <!-- ═══ 价格信息条 ═══ -->
+    <div class="kl-price-bar">
+      <span class="kpb-item"><span class="kpb-label">开</span><span class="kpb-val">411.08</span></span>
+      <span class="kpb-item"><span class="kpb-label">高</span><span class="kpb-val up">414.04</span></span>
+      <span class="kpb-item"><span class="kpb-label">低</span><span class="kpb-val down">398.73</span></span>
+      <span class="kpb-item"><span class="kpb-label">收</span><span class="kpb-val">392.51</span></span>
+      <span class="kpb-item"><span class="kpb-label">量</span><span class="kpb-val">737.41万</span></span>
+      <span class="kpb-item kpb-change">
+        <span class="kpb-val up">+16.47</span>
+        <span class="kbp-pct up">(+4.83%)</span>
+      </span>
+    </div>
+
+    <!-- ═══ 主图区域：支持 K线 / 分时 双模式 ═══ -->
+    <div class="kl-body-wrapper">
+
+      <!-- ═══ MODE 1: K线图模式 ═══ -->
+      <div id="mode-kline" class="kl-body" style="display: flex;">
+
+        <!-- 五档盘口（嵌入主图左侧） -->
+        <div class="order-book-panel">
+          <div class="obp-header">盘口</div>
+          <!-- 卖盘 -->
+          <div class="obp-asks">
+            <div class="obp-row"><span class="obp-lv">卖5</span><span class="obp-px down">476.00</span><span class="obp-vol">120</span><div class="obp-bar obp-bar-down" style="width:40%"></div></div>
+            <div class="obp-row"><span class="obp-lv">卖4</span><span class="obp-px down">475.50</span><span class="obp-vol">85</span><div class="obp-bar obp-bar-down" style="width:28%"></div></div>
+            <div class="obp-row"><span class="obp-lv">卖3</span><span class="obp-px down">475.00</span><span class="obp-vol">62</span><div class="obp-bar obp-bar-down" style="width:20%"></div></div>
+            <div class="obp-row"><span class="obp-lv">卖2</span><span class="obp-px down">474.50</span><span class="obp-vol">158</span><div class="obp-bar obp-bar-down" style="width:52%"></div></div>
+            <div class="obp-row"><span class="obp-lv">卖1</span><span class="obp-px down">474.00</span><span class="obp-vol">234</span><div class="obp-bar obp-bar-down" style="width:78%"></div></div>
+          </div>
+          <!-- 最新价 -->
+          <div class="obp-spread">
+            <span class="obp-now up">473.20</span>
+          </div>
+          <!-- 买盘 -->
+          <div class="obp-bids">
+            <div class="obp-row"><span class="obp-lv">买1</span><span class="obp-px up">473.00</span><span class="obp-vol">198</span><div class="obp-bar obp-bar-up" style="width:72%"></div></div>
+            <div class="obp-row"><span class="obp-lv">买2</span><span class="obp-px up">472.50</span><span class="obp-vol">112</span><div class="obp-bar obp-bar-up" style="width:40%"></div></div>
+            <div class="obp-row"><span class="obp-lv">买3</span><span class="obp-px up">472.00</span><span class="obp-vol">89</span><div class="obp-bar obp-bar-up" style="width:32%"></div></div>
+            <div class="obp-row"><span class="obp-lv">买4</span><span class="obp-px up">471.50</span><span class="obp-vol">65</span><div class="obp-bar obp-bar-up" style="width:24%"></div></div>
+            <div class="obp-row"><span class="obp-lv">买5</span><span class="obp-px up">471.00</span><span class="obp-vol">42</span><div class="obp-bar obp-bar-up" style="width:16%"></div></div>
+          </div>
+          <!-- 快速交易 -->
+          <div class="obp-trade">
+            <input type="number" value="100" min="100" step="100" class="obp-input">
+            <button class="obp-buy">买</button>
+            <button class="obp-sell">卖</button>
+          </div>
+        </div>
+
+        <!-- K线图表区 -->
+        <div class="chart-area">
+          <!-- Y轴价格刻度 -->
+          <div class="chart-y-axis">
+            <span>600.00</span><span>560.00</span><span>520.00</span><span>480.00</span>
+            <span>440.00</span><span>400.00</span><span>360.00</span><span>320.00</span>
+            <span>280.00</span><span>240.00</span><span>200.00</span><span>160.00</span><span>120.00</span>
+          </div>
+          <!-- 图表主体 -->
+          <div class="chart-canvas">
+            <div class="chart-grid"></div>
+            <!-- K线蜡烛图（带均线叠加和标注标记） -->
+            <svg viewBox="0 0 800 380" preserveAspectRatio="none" class="candle-svg">
+              <!-- MA均线 -->
+              <polyline points="20,280 60,260 100,240 140,250 180,220 220,200 260,210 300,180 340,170 380,160 420,155 460,165 500,175 540,185 580,195 620,205 660,215 700,225 740,235 780,245" fill="none" stroke="#F5A623" stroke-width="1" opacity="0.8"></polyline>
+              <polyline points="20,290 60,275 100,255 140,265 180,235 220,218 260,228 300,198 340,188 380,178 420,172 460,182 500,192 540,202 580,212 620,222 660,232 700,242 780,258" fill="none" stroke="#E23C28" stroke-width="1" opacity="0.7"></polyline>
+              <!-- 蜡烛图 -->
+              <g class="candles">
+                <line x1="25" y1="270" x2="25" y2="310" stroke="#E23C28" stroke-width="1"></line><rect x="21" y="280" width="8" height="20" fill="#E23C28"></rect>
+                <line x1="45" y1="255" x2="45" y2="295" stroke="#17C96B" stroke-width="1"></line><rect x="41" y="265" width="8" height="22" fill="#17C96B"></rect>
+                <line x1="65" y1="240" x2="65" y2="280" stroke="#17C96B" stroke-width="1"></line><rect x="61" y="250" width="8" height="24" fill="#17C96B"></rect>
+                <line x1="85" y1="255" x2="85" y2="295" stroke="#E23C28" stroke-width="1"></line><rect x="81" y="268" width="8" height="18" fill="#E23C28"></rect>
+                <line x1="105" y1="230" x2="105" y2="275" stroke="#17C96B" stroke-width="1"></line><rect x="101" y="242" width="8" height="25" fill="#17C96B"></rect>
+                <line x1="125" y1="215" x2="125" y2="260" stroke="#17C96B" stroke-width="1"></line><rect x="121" y="228" width="8" height="24" fill="#17C96B"></rect>
+                <line x1="145" y1="205" x2="145" y2="250" stroke="#17C96B" stroke-width="1"></line><rect x="141" y="215" width="8" height="28" fill="#17C96B"></rect>
+                <line x1="165" y1="220" x2="165" y2="265" stroke="#E23C28" stroke-width="1"></line><rect x="161" y="235" width="8" height="20" fill="#E23C28"></rect>
+                <line x1="185" y1="235" x2="185" y2="278" stroke="#E23C28" stroke-width="1"></line><rect x="181" y="248" width="8" height="22" fill="#E23C28"></rect>
+                <line x1="205" y1="210" x2="205" y2="255" stroke="#17C96B" stroke-width="1"></line><rect x="201" y="222" width="8" height="26" fill="#17C96B"></rect>
+                <line x1="225" y1="195" x2="225" y2="245" stroke="#17C96B" stroke-width="1"></line><rect x="221" y="208" width="8" height="30" fill="#17C96B"></rect>
+                <line x1="245" y1="188" x2="245" y2="238" stroke="#17C96B" stroke-width="1"></line><rect x="241" y="200" width="8" height="32" fill="#17C96B"></rect>
+                <line x1="265" y1="200" x2="265" y2="250" stroke="#E23C28" stroke-width="1"></line><rect x="261" y="215" width="8" height="26" fill="#E23C28"></rect>
+                <line x1="285" y1="190" x2="285" y2="240" stroke="#17C96B" stroke-width="1"></line><rect x="281" y="202" width="8" height="30" fill="#17C96B"></rect>
+                <line x1="305" y1="178" x2="305" y2="228" stroke="#17C96B" stroke-width="1"></line><rect x="301" y="188" width="8" height="32" fill="#17C96B"></rect>
+                <line x1="325" y1="172" x2="325" y2="222" stroke="#17C96B" stroke-width="1"></line><rect x="321" y="182" width="8" height="34" fill="#17C96B"></rect>
+                <line x1="345" y1="168" x2="345" y2="218" stroke="#17C96B" stroke-width="1"></line><rect x="341" y="178" width="8" height="34" fill="#17C96B"></rect>
+                <line x1="365" y1="162" x2="365" y2="212" stroke="#17C96B" stroke-width="1"></line><rect x="361" y="172" width="8" height="34" fill="#17C96B"></rect>
+                <line x1="385" y1="158" x2="385" y2="208" stroke="#17C96B" stroke-width="1"></line><rect x="381" y="168" width="8" height="34" fill="#17C96B"></rect>
+                <line x1="405" y1="165" x2="405" y2="215" stroke="#E23C28" stroke-width="1"></line><rect x="401" y="178" width="8" height="28" fill="#E23C28"></rect>
+                <line x1="425" y1="172" x2="425" y2="218" stroke="#E23C28" stroke-width="1"></line><rect x="421" y="185" width="8" height="26" fill="#E23C28"></rect>
+                <line x1="445" y1="168" x2="445" y2="215" stroke="#17C96B" stroke-width="1"></line><rect x="441" y="180" width="8" height="28" fill="#17C96B"></rect>
+                <line x1="465" y1="162" x2="465" y2="210" stroke="#17C96B" stroke-width="1"></line><rect x="461" y="172" width="8" height="32" fill="#17C96B"></rect>
+                <line x1="485" y1="158" x2="485" y2="208" stroke="#17C96B" stroke-width="1"></line><rect x="481" y="168" width="8" height="34" fill="#17C96B"></rect>
+                <line x1="505" y1="152" x2="505" y2="202" stroke="#17C96B" stroke-width="1"></line><rect x="501" y="162" width="8" height="34" fill="#17C96B"></rect>
+                <line x1="525" y1="148" x2="525" y2="198" stroke="#17C96B" stroke-width="1"></line><rect x="521" y="158" width="8" height="34" fill="#17C96B"></rect>
+                <line x1="545" y1="155" x2="545" y2="202" stroke="#E23C28" stroke-width="1"></line><rect x="541" y="168" width="8" height="28" fill="#E23C28"></rect>
+                <line x1="565" y1="162" x2="565" y2="210" stroke="#17C96B" stroke-width="1"></line><rect x="561" y="172" width="8" height="32" fill="#17C96B"></rect>
+                <line x1="585" y1="158" x2="585" y2="208" stroke="#17C96B" stroke-width="1"></line><rect x="581" y="168" width="8" height="34" fill="#17C96B"></rect>
+                <line x1="605" y1="152" x2="605" y2="202" stroke="#17C96B" stroke-width="1"></line><rect x="601" y="162" width="8" height="34" fill="#17C96B"></rect>
+                <line x1="625" y1="148" x2="625" y2="199" stroke="#17C96B" stroke-width="1"></line><rect x="621" y="158" width="8" height="34" fill="#17C96B"></rect>
+                <line x1="645" y1="142" x2="645" y2="192" stroke="#17C96B" stroke-width="1"></line><rect x="641" y="152" width="8" height="34" fill="#17C96B"></rect>
+                <line x1="665" y1="138" x2="665" y2="188" stroke="#17C96B" stroke-width="1"></line><rect x="661" y="148" width="8" height="34" fill="#17C96B"></rect>
+                <line x1="685" y1="145" x2="685" y2="192" stroke="#E23C28" stroke-width="1"></line><rect x="681" y="158" width="8" height="28" fill="#E23C28"></rect>
+                <line x1="705" y1="152" x2="705" y2="200" stroke="#17C96B" stroke-width="1"></line><rect x="701" y="162" width="8" height="32" fill="#17C96B"></rect>
+                <line x1="725" y1="148" x2="725" y2="196" stroke="#17C96B" stroke-width="1"></line><rect x="721" y="158" width="8" height="32" fill="#17C96B"></rect>
+                <line x1="745" y1="142" x2="745" y2="192" stroke="#17C96B" stroke-width="1"></line><rect x="741" y="152" width="8" height="34" fill="#17C96B"></rect>
+                <line x1="765" y1="138" x2="765" y2="188" stroke="#17C96B" stroke-width="1"></line><rect x="761" y="148" width="8" height="34" fill="#17C96B"></rect>
+                <line x1="785" y1="135" x2="785" y2="182" stroke="#17C96B" stroke-width="1"></line><rect x="781" y="148" width="8" height="28" fill="#17C96B"></rect>
+              </g>
+              <!-- 标注标记 -->
+              <g class="markers" font-size="9" font-family="var(--font-mono)">
+                <text x="680" y="95" fill="#FF4444" text-anchor="middle">RSI超买78</text><circle cx="680" cy="102" r="3" fill="#FF4444"></circle>
+                <text x="692" y="88" fill="#FF4444" text-anchor="middle">MACD顶背</text><circle cx="692" cy="95" r="3" fill="#FF6644"></circle>
+                <text x="702" y="82" fill="#FF4444" text-anchor="middle">M头颈线</text><circle cx="702" cy="89" r="3" fill="#FF8844"></circle>
+                <text x="715" y="105" fill="#17C96B" text-anchor="middle">MA金叉</text><circle cx="715" cy="112" r="3" fill="#17C96B"></circle>
+                <text x="720" y="125" fill="#FF4444" text-anchor="middle">RSI超买76</text><circle cx="720" cy="132" r="3" fill="#FF4444"></circle>
+                <text x="735" y="115" fill="#FF4444" text-anchor="middle">MACD死叉</text><circle cx="735" cy="122" r="3" fill="#FF4444"></circle>
+                <text x="538" y="255" fill="#17C96B" text-anchor="middle">W底突破</text><circle cx="538" cy="262" r="3" fill="#17C96B"></circle>
+                <text x="490" y="280" fill="#17C96B" text-anchor="middle">MACD金叉</text><circle cx="490" cy="287" r="3" fill="#17C96B"></circle>
+              </g>
+            </svg>
+            <!-- 成交量副图 -->
+            <div class="vol-subchart">
+              <div class="vol-label">37.37M</div>
+              <svg viewBox="0 0 800 60" preserveAspectRatio="none" class="vol-svg">
+                <rect x="20" y="30" width="10" height="22" fill="#E23C28" opacity="0.7"></rect>
+                <rect x="60" y="12" width="10" height="40" fill="#17C96B" opacity="0.7"></rect>
+                <rect x="120" y="10" width="10" height="42" fill="#17C96B" opacity="0.7"></rect>
+                <rect x="140" y="6" width="10" height="46" fill="#17C96B" opacity="0.7"></rect>
+                <rect x="220" y="18" width="10" height="34" fill="#17C96B" opacity="0.7"></rect>
+                <rect x="260" y="4" width="10" height="48" fill="#17C96B" opacity="0.7"></rect>
+                <rect x="300" y="2" width="10" height="50" fill="#17C96B" opacity="0.7"></rect>
+                <rect x="340" y="2" width="10" height="50" fill="#17C96B" opacity="0.7"></rect>
+                <rect x="420" y="12" width="10" height="40" fill="#E23C28" opacity="0.7"></rect>
+                <rect x="520" y="2" width="10" height="50" fill="#17C96B" opacity="0.7"></rect>
+                <rect x="660" y="2" width="10" height="50" fill="#17C96B" opacity="0.7"></rect>
+                <rect x="700" y="12" width="10" height="40" fill="#17C96B" opacity="0.7"></rect>
+                <rect x="780" y="4" width="10" height="48" fill="#17C96B" opacity="0.7"></rect>
+              </svg>
+            </div>
+            <!-- MACD 副图 -->
+            <div class="macd-subchart">
+              <div class="macd-y-axis">
+                <span>20.00</span><span>5.92</span><span>5.96</span><span>-0.07</span><span>-20.00</span>
+              </div>
+              <svg viewBox="0 0 800 70" preserveAspectRatio="none" class="macd-svg">
+                <polyline points="20,45 60,42 100,38 140,40 180,34 220,30 260,32 300,26 340,22 380,18 420,16 460,20 500,24 540,28 580,32 620,36 660,40 700,44 740,48 780,52" fill="none" stroke="#3B82F6" stroke-width="1.2"></polyline>
+                <polyline points="20,48 60,46 100,43 140,44 180,39 220,35 260,36 300,31 340,27 380,24 420,22 460,25 500,28 540,31 580,34 620,37 660,40 700,43 740,46 780,49" fill="none" stroke="#F59E0B" stroke-width="1.2"></polyline>
+                <line x1="0" y1="35" x2="800" y2="35" stroke="rgba(255,255,255,0.1)" stroke-width="1"></line>
+                <rect x="22" y="35" width="6" height="12" fill="#E23C28" opacity="0.7"></rect>
+                <rect x="62" y="30" width="6" height="5" fill="#17C96B" opacity="0.7"></rect>
+                <rect x="142" y="22" width="6" height="13" fill="#17C96B" opacity="0.7"></rect>
+                <rect x="302" y="15" width="6" height="20" fill="#17C96B" opacity="0.7"></rect>
+                <rect x="422" y="18" width="6" height="17" fill="#E23C28" opacity="0.7"></rect>
+                <rect x="522" y="9" width="6" height="26" fill="#17C96B" opacity="0.7"></rect>
+                <rect x="662" y="6" width="6" height="29" fill="#17C96B" opacity="0.7"></rect>
+                <rect x="782" y="10" width="6" height="25" fill="#17C96B" opacity="0.7"></rect>
+              </svg>
+            </div>
+            <!-- X轴时间线 -->
+            <div class="x-axis-time">
+              <span>月</span><span>2023年</span><span>6月</span><span>2024年</span><span>6月</span><span>2025年</span><span>7月</span><span>2026年</span><span>4月</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ MODE 2: 分时图模式 ═══ -->
+      <div id="mode-intraday" class="kl-body" style="display: none;">
+
+        <!-- 盘口区域（带Tab切换：五档 | 大单 | 分价） -->
+        <div class="order-book-panel obp-tabbed">
+
+          <!-- Tab栏 -->
+          <div class="obp-tabs">
+            <button class="obp-tab active" data-obt="book">五档</button>
+            <button class="obp-tab" data-obt="bigorder">大单</button>
+            <button class="obp-tab" data-obt="pricelevel">分价</button>
+          </div>
+
+          <!-- ══ Tab 1: 五档盘口 ══ -->
+          <div class="obp-content" id="obt-book">
+            <div class="obp-asks">
+              <div class="obp-row"><span class="obp-lv">卖5</span><span class="obp-px down">473.80</span><span class="obp-vol">86</span><div class="obp-bar obp-bar-down" style="width:35%"></div></div>
+              <div class="obp-row"><span class="obp-lv">卖4</span><span class="obp-px down">473.50</span><span class="obp-vol">64</span><div class="obp-bar obp-bar-down" style="width:26%"></div></div>
+              <div class="obp-row"><span class="obp-lv">卖3</span><span class="obp-px down">473.20</span><span class="obp-vol">112</span><div class="obp-bar obp-bar-down" style="width:45%"></div></div>
+              <div class="obp-row"><span class="obp-lv">卖2</span><span class="obp-px down">473.00</span><span class="obp-vol">198</span><div class="obp-bar obp-bar-down" style="width:78%"></div></div>
+              <div class="obp-row"><span class="obp-lv">卖1</span><span class="obp-px down">472.80</span><span class="obp-vol">156</span><div class="obp-bar obp-bar-down" style="width:62%"></div></div>
+            </div>
+            <div class="obp-spread">
+              <span class="obp-now down" id="intraday-price">464.60</span>
+              <span class="obp-avg" id="intraday-avg">均:473.98</span>
+            </div>
+            <div class="obp-bids">
+              <div class="obp-row"><span class="obp-lv">买1</span><span class="obp-px up">472.60</span><span class="obp-vol">234</span><div class="obp-bar obp-bar-up" style="width:82%"></div></div>
+              <div class="obp-row"><span class="obp-lv">买2</span><span class="obp-px up">472.40</span><span class="obp-vol">98</span><div class="obp-bar obp-bar-up" style="width:38%"></div></div>
+              <div class="obp-row"><span class="obp-lv">买3</span><span class="obp-px up">472.20</span><span class="obp-vol">76</span><div class="obp-bar obp-bar-up" style="width:30%"></div></div>
+              <div class="obp-row"><span class="obp-lv">买4</span><span class="obp-px up">472.00</span><span class="obp-vol">142</span><div class="obp-bar obp-bar-up" style="width:56%"></div></div>
+              <div class="obp-row"><span class="obp-lv">买5</span><span class="obp-px up">471.80</span><span class="obp-vol">55</span><div class="obp-bar obp-bar-up" style="width:22%"></div></div>
+            </div>
+          </div><!-- end obt-book -->
+
+          <!-- ══ Tab 2: 大单追踪 ══ -->
+          <div class="obp-content" id="obt-bigorder" style="display:none;">
+            <div class="bo-header-row">
+              <span>时间</span><span>方向</span><span>价格</span><span>手数</span><span>金额</span>
+            </div>
+            <div class="bo-list">
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:42</span><span class="bo-dir buy">买入</span><span class="bo-p">21.20</span><span class="bo-v">796</span><span class="bo-a">↑1.69万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:38</span><span class="bo-dir buy">买入</span><span class="bo-p">21.20</span><span class="bo-v">429</span><span class="bo-a">↑0.91万</span></div>
+              <div class="bo-row bo-sell"><span class="bo-t">11:29:35</span><span class="bo-dir sell">卖出</span><span class="bo-p">21.18</span><span class="bo-v">586</span><span class="bo-a">↓1.24万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:31</span><span class="bo-dir buy">买入</span><span class="bo-p">21.18</span><span class="bo-v">326</span><span class="bo-a">↑0.69万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:28</span><span class="bo-dir buy">买入</span><span class="bo-p">21.18</span><span class="bo-v">339</span><span class="bo-a">↑0.72万</span></div>
+              <div class="bo-row bo-sell"><span class="bo-t">11:29:25</span><span class="bo-dir sell">卖出</span><span class="bo-p">21.17</span><span class="bo-v">993</span><span class="bo-a">↓2.10万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:22</span><span class="bo-dir buy">买入</span><span class="bo-p">21.21</span><span class="bo-v">123</span><span class="bo-a">↑0.26万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:19</span><span class="bo-dir buy">买入</span><span class="bo-p">21.21</span><span class="bo-v">187</span><span class="bo-a">↑0.40万</span></div>
+              <div class="bo-row bo-sell"><span class="bo-t">11:29:15</span><span class="bo-dir sell">卖出</span><span class="bo-p">21.20</span><span class="bo-v">283</span><span class="bo-a">↓0.60万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:12</span><span class="bo-dir buy">买入</span><span class="bo-p">21.22</span><span class="bo-v">288</span><span class="bo-a">↑0.61万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:08</span><span class="bo-dir buy">买入</span><span class="bo-p">21.20</span><span class="bo-v">437</span><span class="bo-a">↑0.93万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:05</span><span class="bo-dir buy">买入</span><span class="bo-p">21.19</span><span class="bo-v">185</span><span class="bo-a">↑0.39万</span></div>
+            </div>
+            <div class="bo-summary">
+              <div class="bo-sum-item"><span class="bo-sum-l">主动买入</span><span class="bo-sum-v buy">+5.00万</span></div>
+              <div class="bo-sum-item"><span class="bo-sum-l">主动卖出</span><span class="bo-sum-v sell">-3.94万</span></div>
+              <div class="bo-sum-item"><span class="bo-sum-l">净流入</span><span class="bo-sum-v buy">+1.06万</span></div>
+            </div>
+          </div><!-- end obt-bigorder -->
+
+          <!-- ══ Tab 3: 分价成交 ══ -->
+          <div class="obp-content" id="obt-pricelevel" style="display:none;">
+            <div class="pl-header-row">
+              <span>价格</span><span>成交量</span><span>占比</span><span>买卖比</span>
+            </div>
+            <div class="pl-list">
+              <div class="pl-row pl-top"><span class="pl-p up">473.80</span><span class="pl-v">1,242</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-buy" style="width:92%"></div></div><span class="pl-ratio buy">92%</span></div>
+              <div class="pl-row pl-top2"><span class="pl-p up">473.50</span><span class="pl-v">986</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-buy" style="width:78%"></div></div><span class="pl-ratio buy">78%</span></div>
+              <div class="pl-row"><span class="pl-p up">473.20</span><span class="pl-v">1,568</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-mix" style="width:65%"></div></div><span class="pl-ratio mix">65%</span></div>
+              <div class="pl-row"><span class="pl-p up">473.00</span><span class="pl-v">2,104</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-sell" style="width:55%"></div></div><span class="pl-ratio sell">45%</span></div>
+              <div class="pl-row pl-active"><span class="pl-p up">472.80</span><span class="pl-v">3,256</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-sell" style="width:82%"></div></div><span class="pl-ratio sell">32%</span></div>
+              <div class="pl-row pl-active"><span class="pl-p up">472.60</span><span class="pl-v">4,128</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-mix" style="width:95%"></div></div><span class="pl-ratio mix">51%</span></div>
+              <div class="pl-row pl-active"><span class="pl-p up">472.40</span><span class="pl-v">2,869</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-buy" style="width:72%"></div></div><span class="pl-ratio buy">68%</span></div>
+              <div class="pl-row"><span class="pl-p up">472.20</span><span class="pl-v">1,534</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-buy" style="width:48%"></div></div><span class="pl-ratio buy">74%</span></div>
+              <div class="pl-row"><span class="pl-p up">472.00</span><span class="pl-v">892</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-buy" style="width:32%"></div></div><span class="pl-ratio buy">81%</span></div>
+              <div class="pl-row"><span class="pl-p up">471.80</span><span class="pl-v">456</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-buy" style="width:18%"></div></div><span class="pl-ratio buy">88%</span></div>
+            </div>
+          </div><!-- end obt-pricelevel -->
+
+          <!-- 统计信息（跨Tab显示） -->
+          <div class="obp-stats">
+            <div class="obp-stat-row"><span>最高</span><span class="up">475.20</span></div>
+            <div class="obp-stat-row"><span>最低</span><span class="down">469.80</span></div>
+            <div class="obp-stat-row"><span>成交量</span><span>128.4万</span></div>
+            <div class="obp-stat-row"><span>额</span><span>6.07亿</span></div>
+            <div class="obp-stat-row"><span>换手</span><span>2.84%</span></div>
+            <div class="obp-stat-row"><span>PE</span><span>24.6</span></div>
+          </div>
+          <!-- 快速交易（跨Tab显示） -->
+          <div class="obp-trade">
+            <input type="number" value="100" min="100" step="100" class="obp-input">
+            <button class="obp-buy">买</button>
+            <button class="obp-sell">卖</button>
+          </div>
+        </div>
+
+        <!-- 分时图表区 -->
+        <div class="chart-area">
+          <!-- 分时图：价格线 + 均价线 + 填充 -->
+          <div class="intraday-chart-wrapper">
+            <svg id="intraday-svg" viewBox="0 0 900 420" preserveAspectRatio="none" class="intraday-svg">
+              <!-- 网格线 -->
+              <defs>
+                <pattern id="grid" width="60" height="35" patternUnits="userSpaceOnUse">
+                  <path d="M 60 0 L 0 0 0 35" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"></path>
+                </pattern>
+              </defs>
+              <rect width="900" height="420" fill="url(#grid)"></rect>
+
+              <!-- 昨收价虚线（参考线） -->
+              <line x1="0" y1="210" x2="900" y2="210" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="4,3"></line>
+              <text x="5" y="205" fill="rgba(255,255,255,0.3)" font-size="9" font-family="var(--font-mono)">昨收 470.00</text>
+
+              <!-- 均价线（黄色虚线） -->
+              <polyline id="avg-line" fill="none" stroke="#F5A623" stroke-width="1.2" stroke-dasharray="3,2" opacity="0.8" points="0,188.96666666666724 3.7656903765690375,180.1277777777782 7.531380753138075,174.98888888888928 11.297071129707113,171.08333333333377 15.06276150627615,166.97222222222175 18.828451882845187,164.29999999999964 22.594142259414227,164.09444444444426 26.359832635983263,163.27222222222275 30.1255230125523,160.59999999999945 33.89121338912134,157.92777777777735 37.65690376569037,156.48888888888862 41.42259414225941,155.4611111111106 45.18828451882845,155.87222222222252 48.953974895397494,156.48888888888862 52.71966527196653,157.92777777777735 56.48535564853556,160.18888888888875 60.2510460251046,162.45000000000013 64.01673640167364,164.50555555555496 67.78242677824268,166.35555555555564 71.54811715481172,167.38333333333367 75.31380753138075,167.79444444444437 79.07949790794979,167.79444444444437 82.84518828451883,167.38333333333367 86.61087866108787,167.17777777777826 90.3765690376569,166.97222222222175 94.14225941422593,167.17777777777826 97.90794979079499,167.38333333333367 101.67364016736401,167.17777777777826 105.43933054393305,167.58888888888904 109.2050209205021,167.58888888888904 112.97071129707112,167.58888888888904 116.73640167364017,167.58888888888904 120.5020920502092,167.99999999999977 124.26778242677824,168.41111111111167 128.03347280334728,169.23333333333318 131.79916317991632,169.4388888888885 135.56485355648536,169.02777777777777 139.33054393305437,168.41111111111167 143.09623430962344,167.79444444444437 146.86192468619248,166.97222222222175 150.6276150627615,165.533333333333 154.39330543933056,164.50555555555496 158.15899581589957,162.8611111111109 161.9246861924686,160.80555555555605 165.69037656903765,158.95555555555538 169.4560669456067,157.31111111111125 173.22175732217573,155.25555555555522 176.98744769874477,153.20000000000036 180.7531380753138,150.93888888888898 184.51882845188285,148.88333333333293 188.28451882845187,146.8277777777781 192.05020920502093,144.7722222222221 195.81589958158997,142.71666666666724 199.581589958159,140.8666666666666 203.34728033472803,139.01666666666708 207.11297071129707,137.3722222222218 210.8786610878661,135.52222222222233 214.64435146443515,134.0833333333336 218.4100418410042,132.43888888888947 222.17573221757323,130.99999999999952 225.94142259414224,129.5611111111108 229.7071129707113,128.12222222222204 233.47280334728035,126.88888888888867 237.2384937238494,125.44999999999989 241.0041841004184,124.21666666666653 244.76987447698744,122.98333333333316 248.53556485355648,121.74999999999976 252.30125523012552,120.5166666666664 256.06694560669456,119.28333333333299 259.8326359832636,118.25555555555498 263.59832635983264,117.22777777777814 267.36401673640165,116.20000000000013 271.1297071129707,115.17222222222215 274.8953974895398,114.34999999999947 278.66108786610874,113.73333333333336 282.4267782426778,112.70555555555538 286.1924686192469,111.8833333333339 289.9581589958159,111.06111111111126 293.72384937238496,110.03333333333323 297.489539748954,109.2111111111106 301.255230125523,108.38888888888911 305.02092050209205,107.77222222222186 308.7866108786611,107.15555555555575 312.55230125523013,106.74444444444502 316.31799163179915,106.33333333333312 320.0836820083682,105.71666666666701 323.8493723849372,104.89444444444436 327.6150627615063,104.27777777777825 331.3807531380753,103.45555555555562 335.1464435146443,102.83888888888832 338.9121338912134,102.22222222222221 342.6778242677824,101.8111111111115 346.44351464435147,101.1944444444442 350.20920502092054,100.5777777777781 353.97489539748955,100.16666666666622 357.74058577405856,99.55000000000011 361.5062761506276,99.13888888888934 365.27196652719664,98.5222222222221 369.0376569037657,98.11111111111133 372.8033472803348,97.69999999999945 376.56903765690373,97.28888888888869 380.3347280334728,97.08333333333334 384.10041841004187,96.67222222222259 387.8661087866109,96.05555555555533 391.63179916317995,95.43888888888922 395.39748953974896,95.0277777777773 399.163179916318,94.61666666666659 402.92887029288704,94.00000000000048 406.69456066945605,93.58888888888856 410.4602510460251,93.17777777777783 414.22594142259413,92.97222222222246 417.99163179916314,92.56111111111053 421.7573221757322,92.14999999999982 425.5230125523013,91.7388888888891 429.2887029288703,91.32777777777832 433.0543933054393,90.91666666666642 436.8200836820084,90.50555555555569 440.5857740585774,90.09444444444497 444.35146443514645,89.68333333333305 448.1171548117155,89.27222222222233 451.8828451882845,88.86111111111157 455.6485355648536,88.44999999999969 459.4142259414226,88.03888888888892 463.17991631799157,87.6277777777782 466.9456066945607,87.21666666666628 470.7112970711297,87.0111111111109 474.4769874476988,86.60000000000018 478.2426778242678,86.18888888888947 482.0083682008368,85.77777777777754 485.77405857740587,85.57222222222217 489.5397489539749,85.36666666666682 493.30543933054395,85.16111111111144 497.07112970711296,84.74999999999952 500.83682008368197,84.54444444444418 504.60251046025104,84.13333333333341 508.36820083682005,83.92777777777808 512.1338912133891,83.51666666666617 515.8995815899582,83.31111111111078 519.6652719665271,83.1055555555554 523.4309623430962,82.90000000000006 527.1966527196653,82.69444444444467 530.9623430962343,82.69444444444467 534.7280334728033,82.48888888888929 538.4937238493724,82.48888888888929 542.2594142259414,82.07777777777741 546.0251046025104,81.87222222222204 549.7907949790796,81.66666666666666 553.5564853556485,81.46111111111131 557.3221757322175,81.25555555555593 561.0878661087867,81.05000000000055 564.8535564853556,80.84444444444401 568.6192468619247,80.63888888888867 572.3849372384938,80.4333333333333 576.1506276150627,80.2277777777779 579.9163179916318,80.02222222222257 583.6820083682009,79.81666666666719 587.4476987447699,79.61111111111066 591.2133891213389,79.61111111111066 594.979079497908,79.61111111111066 598.744769874477,79.40555555555527 602.510460251046,79.19999999999989 606.2761506276152,79.19999999999989 610.0418410041841,78.99444444444455 613.8075313807531,78.78888888888916 617.5732217573222,78.58333333333378 621.3389121338912,78.37777777777725 625.1046025104603,78.1722222222219 628.8702928870293,78.1722222222219 632.6359832635983,78.1722222222219 636.4016736401674,77.96666666666653 640.1673640167364,77.96666666666653 643.9330543933055,77.96666666666653 647.6987447698745,77.96666666666653 651.4644351464435,77.96666666666653 655.2301255230126,78.1722222222219 658.9958158995815,78.1722222222219 662.7615062761506,78.1722222222219 666.5271966527197,78.1722222222219 670.2928870292886,78.1722222222219 674.0585774058577,78.1722222222219 677.8242677824268,78.1722222222219 681.5899581589958,78.37777777777725 685.3556485355648,78.58333333333378 689.121338912134,78.99444444444455 692.8870292887029,79.40555555555527 696.6527196652719,79.61111111111066 700.4184100418411,80.2277777777779 704.18410041841,80.4333333333333 707.9497907949791,81.05000000000055 711.7154811715482,81.46111111111131 715.4811715481171,81.87222222222204 719.2468619246862,82.48888888888929 723.0125523012553,82.90000000000006 726.7782426778243,83.51666666666617 730.5439330543933,83.92777777777808 734.3096234309623,84.54444444444418 738.0753138075314,85.16111111111144 741.8410041841004,85.77777777777754 745.6066945606696,86.3944444444448 749.3723849372385,87.0111111111109 753.1380753138075,87.6277777777782 756.9037656903766,88.44999999999969 760.6694560669456,89.06666666666695 764.4351464435147,89.88888888888843 768.2008368200837,90.71111111111108 771.9665271966527,91.32777777777832 775.7322175732218,91.94444444444443 779.4979079497908,92.76666666666708 783.2635983263599,93.38333333333318 787.0292887029289,94.20555555555582 790.7949790794979,94.82222222222192 794.560669456067,95.6444444444446 798.326359832636,96.67222222222259 802.092050209205,97.49444444444407 805.8577405857741,98.3166666666667 809.623430962343,99.34444444444473 813.3891213389121,100.16666666666622 817.1548117154812,101.1944444444442 820.9205020920502,102.01666666666684 824.6861924686192,103.04444444444485 828.4518828451883,104.07222222222173 832.2175732217573,105.09999999999971 835.9832635983263,106.12777777777772 839.7489539748955,107.15555555555575 843.5146443514644,108.18333333333376 847.2803347280334,109.00555555555522 851.0460251046026,110.03333333333323 854.8117154811715,111.06111111111126 858.5774058577406,112.29444444444462 862.3430962343097,113.32222222222263 866.1087866108786,114.55555555555604 869.8744769874477,115.58333333333287 873.6401673640167,116.61111111111089 877.4058577405858,117.63888888888887 881.1715481171548,118.66666666666688 884.9372384937238,119.69444444444491 888.7029288702929,120.72222222222175 892.4686192468619,121.54444444444438 896.234309623431,122.36666666666706 900,123.1888888888885"></polyline>
+
+              <!-- 分时价格线 -->
+              <polyline id="price-line" fill="none" stroke="#17C96B" stroke-width="1.5" points="0,188.96666666666724 3.7656903765690375,171.08333333333377 7.531380753138075,165.12222222222226 11.297071129707113,158.95555555555538 15.06276150627615,150.7333333333336 18.828451882845187,151.3499999999997 22.594142259414227,162.0388888888894 26.359832635983263,158.75 30.1255230125523,138.6055555555552 33.89121338912134,134.90555555555503 37.65690376569037,140.04444444444394 41.42259414225941,145.59444444444472 45.18828451882845,159.3666666666661 48.953974895397494,165.9444444444449 52.71966527196653,178.68888888888947 56.48535564853556,194.3111111111115 60.2510460251046,197.18888888888898 64.01673640167364,201.29999999999987 67.78242677824268,198.62777777777774 71.54811715481172,186.08888888888856 75.31380753138075,175.8111111111108 79.07949790794979,169.4388888888885 82.84518828451883,156.48888888888862 86.61087866108787,162.0388888888894 90.3765690376569,161.83333333333286 94.14225941422593,171.49444444444455 97.90794979079499,172.31666666666717 101.67364016736401,166.35555555555564 105.43933054393305,177.45555555555606 109.2050209205021,164.91666666666688 112.97071129707112,167.79444444444437 116.73640167364017,170.46666666666653 120.5020920502092,179.5111111111109 124.26778242677824,183.4166666666664 128.03347280334728,194.72222222222223 131.79916317991632,176.01666666666617 135.56485355648536,158.1333333333339 139.33054393305437,146.62222222222275 143.09623430962344,139.22222222222246 146.86192468619248,133.8777777777782 150.6276150627615,114.14444444444413 154.39330543933056,115.7888888888894 158.15899581589957,93.38333333333318 161.9246861924686,80.84444444444401 165.69037656903765,71.79999999999964 169.4560669456067,82.07777777777741 173.22175732217573,64.40000000000053 176.98744769874477,56.38333333333294 180.7531380753138,40.555555555555564 184.51882845188285,51.44999999999945 188.28451882845187,40.555555555555564 192.05020920502093,40.555555555555564 195.81589958158997,40.555555555555564 199.581589958159,40.555555555555564 203.34728033472803,40.555555555555564 207.11297071129707,40.555555555555564 210.8786610878661,40.555555555555564 214.64435146443515,40.555555555555564 218.4100418410042,45.48888888888909 222.17573221757323,40.555555555555564 225.94142259414224,40.555555555555564 229.7071129707113,51.655555555555985 233.47280334728035,40.555555555555564 237.2384937238494,40.555555555555564 241.0041841004184,40.555555555555564 244.76987447698744,40.555555555555564 248.53556485355648,40.555555555555564 252.30125523012552,40.555555555555564 256.06694560669456,40.555555555555564 259.8326359832636,40.555555555555564 263.59832635983264,51.86111111111133 267.36401673640165,40.555555555555564 271.1297071129707,46.722222222222456 274.8953974895398,54.12222222222275 278.66108786610874,59.26111111111162 282.4267782426778,46.927777777777834 286.1924686192469,40.555555555555564 289.9581589958159,42.81666666666695 293.72384937238496,40.555555555555564 297.489539748954,40.555555555555564 301.255230125523,48.1611111111112 305.02092050209205,59.26111111111162 308.7866108786611,55.972222222222214 312.55230125523013,63.577777777777854 316.31799163179915,68.30555555555604 320.0836820083682,54.32777777777809 323.8493723849372,41.78888888888893 327.6150627615063,40.555555555555564 331.3807531380753,40.555555555555564 335.1464435146443,43.022222222222325 338.9121338912134,48.98333333333384 342.6778242677824,60.49444444444502 346.44351464435147,45.48888888888909 350.20920502092054,51.24444444444407 353.97489539748955,51.655555555555985 357.74058577405856,49.80555555555533 361.5062761506276,46.51666666666708 365.27196652719664,46.51666666666708 369.0376569037657,50.627777777777965 372.8033472803348,61.522222222221856 376.56903765690373,65.83888888888927 380.3347280334728,66.25 384.10041841004187,50.627777777777965 387.8661087866109,40.555555555555564 391.63179916317995,40.555555555555564 395.39748953974896,40.555555555555564 399.163179916318,43.227777777777675 402.92887029288704,40.555555555555564 406.69456066945605,51.655555555555985 410.4602510460251,52.88888888888935 414.22594142259413,59.05555555555509 417.99163179916314,60.49444444444502 421.7573221757322,43.227777777777675 425.5230125523013,40.555555555555564 429.2887029288703,40.555555555555564 433.0543933054393,40.555555555555564 436.8200836820084,42.40555555555503 440.5857740585774,40.555555555555564 444.35146443514645,40.555555555555564 448.1171548117155,40.555555555555564 451.8828451882845,40.555555555555564 455.6485355648536,40.555555555555564 459.4142259414226,40.555555555555564 463.17991631799157,40.555555555555564 466.9456066945607,40.555555555555564 470.7112970711297,40.555555555555564 474.4769874476988,40.555555555555564 478.2426778242678,40.555555555555564 482.0083682008368,40.555555555555564 485.77405857740587,46.51666666666708 489.5397489539749,63.37222222222251 493.30543933054395,53.09444444444473 497.07112970711296,47.750000000000476 500.83682008368197,40.966666666666285 504.60251046025104,40.555555555555564 508.36820083682005,40.555555555555564 512.1338912133891,40.555555555555564 515.8995815899582,47.33888888888856 519.6652719665271,52.68333333333281 523.4309623430962,56.38333333333294 527.1966527196653,62.138888888889106 530.9623430962343,74.88333333333365 534.7280334728033,71.79999999999964 538.4937238493724,55.14999999999958 542.2594142259414,41.99444444444431 546.0251046025104,42.81666666666695 549.7907949790796,62.34444444444449 553.5564853556485,50.01111111111071 557.3221757322175,48.1611111111112 561.0878661087867,40.555555555555564 564.8535564853556,60.08333333333311 568.6192468619247,46.31111111111054 572.3849372384938,45.694444444444436 576.1506276150627,49.3944444444446 579.9163179916318,46.927777777777834 583.6820083682009,47.54444444444394 587.4476987447699,63.166666666667126 591.2133891213389,64.81111111111126 594.979079497908,66.66111111111073 598.744769874477,54.12222222222275 602.510460251046,54.12222222222275 606.2761506276152,65.42777777777737 610.0418410041841,54.53333333333347 613.8075313807531,58.02777777777826 617.5732217573222,45.48888888888909 621.3389121338912,40.555555555555564 625.1046025104603,41.583333333333584 628.8702928870293,60.49444444444502 632.6359832635983,79.61111111111066 636.4016736401674,66.8666666666661 640.1673640167364,65.6333333333339 643.9330543933055,78.78888888888916 647.6987447698745,74.67777777777827 651.4644351464435,86.80555555555557 655.2301255230126,94.4111111111112 658.9958158995815,88.65555555555503 662.7615062761506,88.24444444444431 666.5271966527197,77.96666666666653 670.2928870292886,68.51111111111138 674.0585774058577,81.66666666666666 677.8242677824268,97.69999999999945 681.5899581589958,115.58333333333287 685.3556485355648,117.43333333333354 689.121338912134,127.71111111111131 692.8870292887029,148.88333333333293 696.6527196652719,150.52777777777825 700.4184100418411,160.18888888888875 704.18410041841,154.02222222222184 707.9497907949791,169.64444444444388 711.7154811715482,162.24444444444478 715.4811715481171,164.91666666666688 719.2468619246862,184.44444444444443 723.0125523012553,177.24999999999952 726.7782426778243,185.88333333333318 730.5439330543933,198.42222222222233 734.3096234309623,203.76666666666665 738.0753138075314,195.54444444444485 741.8410041841004,201.0944444444445 745.6066945606696,211.57777777777767 749.3723849372385,201.7111111111106 753.1380753138075,220.00555555555593 756.9037656903766,239.32777777777812 760.6694560669456,233.1611111111112 764.4351464435147,238.91666666666623 768.2008368200837,252.89444444444413 771.9665271966527,242.00000000000023 775.7322175732218,228.2277777777777 779.4979079497908,239.12222222222272 783.2635983263599,240.76666666666682 787.0292887029289,252.07222222222265 790.7949790794979,243.64444444444433 794.560669456067,264.4055555555553 798.326359832636,280.84999999999997 802.092050209205,294.6222222222225 805.8577405857741,281.2611111111107 809.623430962343,293.79999999999984 813.3891213389121,297.9111111111107 817.1548117154812,299.96666666666675 820.9205020920502,311.2722222222226 824.6861924686192,322.3722222222218 828.4518828451883,334.08888888888833 832.2175732217573,336.1444444444444 835.9832635983263,334.70555555555563 839.7489539748955,324.63333333333316 843.5146443514644,316.82222222222214 847.2803347280334,328.33333333333337 851.0460251046026,338.40555555555574 854.8117154811715,349.71111111111156 858.5774058577406,366.56666666666695 862.3430962343097,369.44444444444446 866.1087866108786,369.44444444444446 869.8744769874477,363.07222222222214 873.6401673640167,347.8611111111109 877.4058577405858,361.2222222222227 881.1715481171548,369.44444444444446 884.9372384937238,357.9333333333333 888.7029288702929,352.79444444444437 892.4686192468619,337.99444444444504 896.234309623431,331.41666666666623 900,315.99999999999955"></polyline>
+
+              <!-- 价格线下方渐变填充 -->
+              <lineargradient id="price-fill-grad" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#17C96B" stop-opacity="0.12"></stop>
+                <stop offset="100%" stop-color="#17C96B" stop-opacity="0"></stop>
+              </lineargradient>
+              <path id="price-fill" fill="url(#price-fill-grad)" d="M 0,188.96666666666724 L3.7656903765690375,171.08333333333377 L7.531380753138075,165.12222222222226 L11.297071129707113,158.95555555555538 L15.06276150627615,150.7333333333336 L18.828451882845187,151.3499999999997 L22.594142259414227,162.0388888888894 L26.359832635983263,158.75 L30.1255230125523,138.6055555555552 L33.89121338912134,134.90555555555503 L37.65690376569037,140.04444444444394 L41.42259414225941,145.59444444444472 L45.18828451882845,159.3666666666661 L48.953974895397494,165.9444444444449 L52.71966527196653,178.68888888888947 L56.48535564853556,194.3111111111115 L60.2510460251046,197.18888888888898 L64.01673640167364,201.29999999999987 L67.78242677824268,198.62777777777774 L71.54811715481172,186.08888888888856 L75.31380753138075,175.8111111111108 L79.07949790794979,169.4388888888885 L82.84518828451883,156.48888888888862 L86.61087866108787,162.0388888888894 L90.3765690376569,161.83333333333286 L94.14225941422593,171.49444444444455 L97.90794979079499,172.31666666666717 L101.67364016736401,166.35555555555564 L105.43933054393305,177.45555555555606 L109.2050209205021,164.91666666666688 L112.97071129707112,167.79444444444437 L116.73640167364017,170.46666666666653 L120.5020920502092,179.5111111111109 L124.26778242677824,183.4166666666664 L128.03347280334728,194.72222222222223 L131.79916317991632,176.01666666666617 L135.56485355648536,158.1333333333339 L139.33054393305437,146.62222222222275 L143.09623430962344,139.22222222222246 L146.86192468619248,133.8777777777782 L150.6276150627615,114.14444444444413 L154.39330543933056,115.7888888888894 L158.15899581589957,93.38333333333318 L161.9246861924686,80.84444444444401 L165.69037656903765,71.79999999999964 L169.4560669456067,82.07777777777741 L173.22175732217573,64.40000000000053 L176.98744769874477,56.38333333333294 L180.7531380753138,40.555555555555564 L184.51882845188285,51.44999999999945 L188.28451882845187,40.555555555555564 L192.05020920502093,40.555555555555564 L195.81589958158997,40.555555555555564 L199.581589958159,40.555555555555564 L203.34728033472803,40.555555555555564 L207.11297071129707,40.555555555555564 L210.8786610878661,40.555555555555564 L214.64435146443515,40.555555555555564 L218.4100418410042,45.48888888888909 L222.17573221757323,40.555555555555564 L225.94142259414224,40.555555555555564 L229.7071129707113,51.655555555555985 L233.47280334728035,40.555555555555564 L237.2384937238494,40.555555555555564 L241.0041841004184,40.555555555555564 L244.76987447698744,40.555555555555564 L248.53556485355648,40.555555555555564 L252.30125523012552,40.555555555555564 L256.06694560669456,40.555555555555564 L259.8326359832636,40.555555555555564 L263.59832635983264,51.86111111111133 L267.36401673640165,40.555555555555564 L271.1297071129707,46.722222222222456 L274.8953974895398,54.12222222222275 L278.66108786610874,59.26111111111162 L282.4267782426778,46.927777777777834 L286.1924686192469,40.555555555555564 L289.9581589958159,42.81666666666695 L293.72384937238496,40.555555555555564 L297.489539748954,40.555555555555564 L301.255230125523,48.1611111111112 L305.02092050209205,59.26111111111162 L308.7866108786611,55.972222222222214 L312.55230125523013,63.577777777777854 L316.31799163179915,68.30555555555604 L320.0836820083682,54.32777777777809 L323.8493723849372,41.78888888888893 L327.6150627615063,40.555555555555564 L331.3807531380753,40.555555555555564 L335.1464435146443,43.022222222222325 L338.9121338912134,48.98333333333384 L342.6778242677824,60.49444444444502 L346.44351464435147,45.48888888888909 L350.20920502092054,51.24444444444407 L353.97489539748955,51.655555555555985 L357.74058577405856,49.80555555555533 L361.5062761506276,46.51666666666708 L365.27196652719664,46.51666666666708 L369.0376569037657,50.627777777777965 L372.8033472803348,61.522222222221856 L376.56903765690373,65.83888888888927 L380.3347280334728,66.25 L384.10041841004187,50.627777777777965 L387.8661087866109,40.555555555555564 L391.63179916317995,40.555555555555564 L395.39748953974896,40.555555555555564 L399.163179916318,43.227777777777675 L402.92887029288704,40.555555555555564 L406.69456066945605,51.655555555555985 L410.4602510460251,52.88888888888935 L414.22594142259413,59.05555555555509 L417.99163179916314,60.49444444444502 L421.7573221757322,43.227777777777675 L425.5230125523013,40.555555555555564 L429.2887029288703,40.555555555555564 L433.0543933054393,40.555555555555564 L436.8200836820084,42.40555555555503 L440.5857740585774,40.555555555555564 L444.35146443514645,40.555555555555564 L448.1171548117155,40.555555555555564 L451.8828451882845,40.555555555555564 L455.6485355648536,40.555555555555564 L459.4142259414226,40.555555555555564 L463.17991631799157,40.555555555555564 L466.9456066945607,40.555555555555564 L470.7112970711297,40.555555555555564 L474.4769874476988,40.555555555555564 L478.2426778242678,40.555555555555564 L482.0083682008368,40.555555555555564 L485.77405857740587,46.51666666666708 L489.5397489539749,63.37222222222251 L493.30543933054395,53.09444444444473 L497.07112970711296,47.750000000000476 L500.83682008368197,40.966666666666285 L504.60251046025104,40.555555555555564 L508.36820083682005,40.555555555555564 L512.1338912133891,40.555555555555564 L515.8995815899582,47.33888888888856 L519.6652719665271,52.68333333333281 L523.4309623430962,56.38333333333294 L527.1966527196653,62.138888888889106 L530.9623430962343,74.88333333333365 L534.7280334728033,71.79999999999964 L538.4937238493724,55.14999999999958 L542.2594142259414,41.99444444444431 L546.0251046025104,42.81666666666695 L549.7907949790796,62.34444444444449 L553.5564853556485,50.01111111111071 L557.3221757322175,48.1611111111112 L561.0878661087867,40.555555555555564 L564.8535564853556,60.08333333333311 L568.6192468619247,46.31111111111054 L572.3849372384938,45.694444444444436 L576.1506276150627,49.3944444444446 L579.9163179916318,46.927777777777834 L583.6820083682009,47.54444444444394 L587.4476987447699,63.166666666667126 L591.2133891213389,64.81111111111126 L594.979079497908,66.66111111111073 L598.744769874477,54.12222222222275 L602.510460251046,54.12222222222275 L606.2761506276152,65.42777777777737 L610.0418410041841,54.53333333333347 L613.8075313807531,58.02777777777826 L617.5732217573222,45.48888888888909 L621.3389121338912,40.555555555555564 L625.1046025104603,41.583333333333584 L628.8702928870293,60.49444444444502 L632.6359832635983,79.61111111111066 L636.4016736401674,66.8666666666661 L640.1673640167364,65.6333333333339 L643.9330543933055,78.78888888888916 L647.6987447698745,74.67777777777827 L651.4644351464435,86.80555555555557 L655.2301255230126,94.4111111111112 L658.9958158995815,88.65555555555503 L662.7615062761506,88.24444444444431 L666.5271966527197,77.96666666666653 L670.2928870292886,68.51111111111138 L674.0585774058577,81.66666666666666 L677.8242677824268,97.69999999999945 L681.5899581589958,115.58333333333287 L685.3556485355648,117.43333333333354 L689.121338912134,127.71111111111131 L692.8870292887029,148.88333333333293 L696.6527196652719,150.52777777777825 L700.4184100418411,160.18888888888875 L704.18410041841,154.02222222222184 L707.9497907949791,169.64444444444388 L711.7154811715482,162.24444444444478 L715.4811715481171,164.91666666666688 L719.2468619246862,184.44444444444443 L723.0125523012553,177.24999999999952 L726.7782426778243,185.88333333333318 L730.5439330543933,198.42222222222233 L734.3096234309623,203.76666666666665 L738.0753138075314,195.54444444444485 L741.8410041841004,201.0944444444445 L745.6066945606696,211.57777777777767 L749.3723849372385,201.7111111111106 L753.1380753138075,220.00555555555593 L756.9037656903766,239.32777777777812 L760.6694560669456,233.1611111111112 L764.4351464435147,238.91666666666623 L768.2008368200837,252.89444444444413 L771.9665271966527,242.00000000000023 L775.7322175732218,228.2277777777777 L779.4979079497908,239.12222222222272 L783.2635983263599,240.76666666666682 L787.0292887029289,252.07222222222265 L790.7949790794979,243.64444444444433 L794.560669456067,264.4055555555553 L798.326359832636,280.84999999999997 L802.092050209205,294.6222222222225 L805.8577405857741,281.2611111111107 L809.623430962343,293.79999999999984 L813.3891213389121,297.9111111111107 L817.1548117154812,299.96666666666675 L820.9205020920502,311.2722222222226 L824.6861924686192,322.3722222222218 L828.4518828451883,334.08888888888833 L832.2175732217573,336.1444444444444 L835.9832635983263,334.70555555555563 L839.7489539748955,324.63333333333316 L843.5146443514644,316.82222222222214 L847.2803347280334,328.33333333333337 L851.0460251046026,338.40555555555574 L854.8117154811715,349.71111111111156 L858.5774058577406,366.56666666666695 L862.3430962343097,369.44444444444446 L866.1087866108786,369.44444444444446 L869.8744769874477,363.07222222222214 L873.6401673640167,347.8611111111109 L877.4058577405858,361.2222222222227 L881.1715481171548,369.44444444444446 L884.9372384937238,357.9333333333333 L888.7029288702929,352.79444444444437 L892.4686192468619,337.99444444444504 L896.234309623431,331.41666666666623 L900,315.99999999999955 L 900,420 L 0,420 Z"></path>
+
+              <!-- 当前价格点 -->
+              <circle id="current-dot" cx="900" cy="315.99999999999955" r="3" fill="#17C96B" stroke="#fff" stroke-width="1"></circle>
+              <text id="current-price-tag" x="908" y="309.99999999999955" fill="#17C96B" font-size="10" font-family="var(--font-mono)" font-weight="bold">464.60</text>
+            </svg>
+
+            <!-- 分时图Y轴价格 -->
+            <div class="intraday-y-axis">
+              <span>478.00</span><span>476.00</span><span>474.00</span><span>472.00</span>
+              <span style="color:rgba(255,255,255,0.3)">470.00</span>
+              <span>468.00</span><span>466.00</span><span>464.00</span><span>462.00</span>
+            </div>
+
+            <!-- 分时图X轴时间 -->
+            <div class="intraday-x-axis">
+              <span>9:30</span><span>10:00</span><span>10:30</span><span>11:00</span>
+              <span style="color:var(--accent)">11:30 午</span>
+              <span>13:00</span><span>13:30</span><span>14:00</span>
+              <span>14:30</span><span>15:00</span>
+            </div>
+          </div>
+
+          <!-- 分笔成交明细（分时图下方的小面板） -->
+          <div class="intraday-ticks">
+            <div class="it-header">
+              <span class="it-title">分笔成交</span>
+              <span class="it-count">1284 笔</span>
+            </div>
+            <div class="it-list" id="tickList"><div class="it-item">
+        <span class="it-time">14:10</span>
+        <span class="it-price up">471.95</span>
+        <span class="it-vol">237</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:11</span>
+        <span class="it-price up">471.00</span>
+        <span class="it-vol">190</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:12</span>
+        <span class="it-price up">471.35</span>
+        <span class="it-vol">94</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:13</span>
+        <span class="it-price up">470.93</span>
+        <span class="it-vol">121</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:14</span>
+        <span class="it-price up">470.32</span>
+        <span class="it-vol">174</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:15</span>
+        <span class="it-price up">470.06</span>
+        <span class="it-vol">201</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:16</span>
+        <span class="it-price up">470.46</span>
+        <span class="it-vol">196</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:17</span>
+        <span class="it-price up">470.19</span>
+        <span class="it-vol">167</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:18</span>
+        <span class="it-price down">469.68</span>
+        <span class="it-vol">225</span>
+        <span class="it-type ask">卖</span>
+      </div><div class="it-item">
+        <span class="it-time">14:19</span>
+        <span class="it-price up">470.16</span>
+        <span class="it-vol">143</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:20</span>
+        <span class="it-price down">469.27</span>
+        <span class="it-vol">273</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:21</span>
+        <span class="it-price down">468.33</span>
+        <span class="it-vol">146</span>
+        <span class="it-type ask">卖</span>
+      </div><div class="it-item">
+        <span class="it-time">14:22</span>
+        <span class="it-price down">468.63</span>
+        <span class="it-vol">255</span>
+        <span class="it-type ask">卖</span>
+      </div><div class="it-item">
+        <span class="it-time">14:23</span>
+        <span class="it-price down">468.35</span>
+        <span class="it-vol">258</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:24</span>
+        <span class="it-price down">467.67</span>
+        <span class="it-vol">255</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:25</span>
+        <span class="it-price down">468.20</span>
+        <span class="it-vol">258</span>
+        <span class="it-type ask">卖</span>
+      </div><div class="it-item">
+        <span class="it-time">14:26</span>
+        <span class="it-price down">468.87</span>
+        <span class="it-vol">105</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:27</span>
+        <span class="it-price down">468.34</span>
+        <span class="it-vol">213</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:28</span>
+        <span class="it-price down">468.26</span>
+        <span class="it-vol">184</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:29</span>
+        <span class="it-price down">467.71</span>
+        <span class="it-vol">111</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:30</span>
+        <span class="it-price down">468.12</span>
+        <span class="it-vol">112</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:31</span>
+        <span class="it-price down">467.11</span>
+        <span class="it-vol">275</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:32</span>
+        <span class="it-price down">466.31</span>
+        <span class="it-vol">97</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:33</span>
+        <span class="it-price down">465.64</span>
+        <span class="it-vol">224</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:34</span>
+        <span class="it-price down">466.29</span>
+        <span class="it-vol">248</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:35</span>
+        <span class="it-price down">465.68</span>
+        <span class="it-vol">147</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:36</span>
+        <span class="it-price down">465.48</span>
+        <span class="it-vol">130</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:37</span>
+        <span class="it-price down">465.38</span>
+        <span class="it-vol">125</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:38</span>
+        <span class="it-price down">464.83</span>
+        <span class="it-vol">150</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:39</span>
+        <span class="it-price down">464.29</span>
+        <span class="it-vol">271</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:40</span>
+        <span class="it-price down">463.72</span>
+        <span class="it-vol">82</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:41</span>
+        <span class="it-price down">463.62</span>
+        <span class="it-vol">240</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:42</span>
+        <span class="it-price down">463.69</span>
+        <span class="it-vol">259</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:43</span>
+        <span class="it-price down">464.18</span>
+        <span class="it-vol">124</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:44</span>
+        <span class="it-price down">464.56</span>
+        <span class="it-vol">211</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:45</span>
+        <span class="it-price down">464.00</span>
+        <span class="it-vol">189</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:46</span>
+        <span class="it-price down">463.51</span>
+        <span class="it-vol">240</span>
+        <span class="it-type ask">卖</span>
+      </div><div class="it-item">
+        <span class="it-time">14:47</span>
+        <span class="it-price down">462.96</span>
+        <span class="it-vol">184</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:48</span>
+        <span class="it-price down">462.14</span>
+        <span class="it-vol">253</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:49</span>
+        <span class="it-price down">462.00</span>
+        <span class="it-vol">158</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:50</span>
+        <span class="it-price down">462.00</span>
+        <span class="it-vol">225</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:51</span>
+        <span class="it-price down">462.31</span>
+        <span class="it-vol">212</span>
+        <span class="it-type ask">卖</span>
+      </div><div class="it-item">
+        <span class="it-time">14:52</span>
+        <span class="it-price down">463.05</span>
+        <span class="it-vol">272</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:53</span>
+        <span class="it-price down">462.40</span>
+        <span class="it-vol">183</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:54</span>
+        <span class="it-price down">462.00</span>
+        <span class="it-vol">87</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:55</span>
+        <span class="it-price down">462.56</span>
+        <span class="it-vol">141</span>
+        <span class="it-type ask">卖</span>
+      </div><div class="it-item">
+        <span class="it-time">14:56</span>
+        <span class="it-price down">462.81</span>
+        <span class="it-vol">217</span>
+        <span class="it-type mid">中</span>
+      </div><div class="it-item">
+        <span class="it-time">14:57</span>
+        <span class="it-price down">463.53</span>
+        <span class="it-vol">177</span>
+        <span class="it-type bid">买</span>
+      </div><div class="it-item">
+        <span class="it-time">14:58</span>
+        <span class="it-price down">463.85</span>
+        <span class="it-vol">160</span>
+        <span class="it-type ask">卖</span>
+      </div><div class="it-item">
+        <span class="it-time">14:59</span>
+        <span class="it-price down">464.60</span>
+        <span class="it-vol">134</span>
+        <span class="it-type mid">中</span>
+      </div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ═══ 标注图例 ═══ -->
+    <div class="marker-legend">
+      <span class="ml-title">Markers</span>
+      <label class="ml-item"><span class="ml-dot" style="background:#4ADE80"></span>因子信号 <span class="ml-count">(56)</span></label>
+      <label class="ml-item"><span class="ml-dot" style="background:#86EFAC"></span>操盘信号 <span class="ml-count">(1)</span></label>
+      <label class="ml-item"><span class="ml-dot" style="background:#60A5FA"></span>持仓买卖</label>
+      <label class="ml-item"><span class="ml-dot" style="background:#F87171"></span>风险事件</label>
+      <label class="ml-item"><span class="ml-dot" style="background:#FBBF24"></span>回撤交易</label>
+      <label class="ml-item"><span class="ml-dot" style="background:#FB923C"></span>预警条件</label>
+    </div>
+
+  </main>
+
+  <!-- ==============================================================
+       COL 5: RIGHT PANEL — 设置 / 笔记 / K线血缘（三段式）
+       ============================================================== -->
+  <aside class="right-panel">
+
+    <!-- ═══ Section 1: 数据设置与管理 ═══ -->
+    <div class="rp-section">
+      <div class="rp-sectitle">数据管理</div>
+
+      <!-- 全局数据操作 -->
+      <div class="dm-group">
+        <div class="dm-group-label">📦 全局数据</div>
+        <div class="dm-btn-grid">
+          <button class="dm-btn" data-action="clearAllKline"><span class="dm-icon">🗑</span>清理全部K线</button>
+          <button class="dm-btn" data-action="clearAllFactor"><span class="dm-icon">🗑</span>清理全部因子</button>
+          <button class="dm-btn" data-action="resetAllKline"><span class="dm-icon">↻</span>清理并重算K线</button>
+          <button class="dm-btn" data-action="resetAllFactor"><span class="dm-icon">↻</span>清理并重算因子</button>
+        </div>
+      </div>
+
+      <!-- 当前股票操作 -->
+      <div class="dm-group">
+        <div class="dm-group-label">📊 当前: SZ.300750</div>
+        <div class="dm-btn-grid dm-btn-grid-2">
+          <button class="dm-btn dm-btn-primary" data-action="clearStockKline"><span class="dm-icon">🗑</span>清理K线</button>
+          <button class="dm-btn dm-btn-primary" data-action="clearStockFactor"><span class="dm-icon">🗑</span>清理因子</button>
+          <button class="dm-btn dm-btn-accent" data-action="refetchKline"><span class="dm-icon">⬇</span>重拉K线</button>
+          <button class="dm-btn dm-btn-accent" data-action="recalcFactor"><span class="dm-icon">⚡</span>重算因子</button>
+        </div>
+      </div>
+
+      <!-- 数据溯源 -->
+      <div class="dm-group dm-source">
+        <div class="dm-group-label">🔗 数据溯源</div>
+        <button class="dm-lineage-btn" id="btnLineage" title="查看K线血缘关系">
+          <span class="dm-icon">⊞</span>
+          查看 K 线血缘
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══ Section 2: 快速笔记 ═══ -->
+    <div class="rp-section">
+      <div class="rp-sectitle">快速笔记</div>
+      <div class="note-row">
+        <input class="note-inp" type="text" placeholder="添加笔记...">
+        <button class="note-add" title="添加笔记">+</button>
+      </div>
+      <div class="note-list">
+        <div class="note-item">
+          京东方A突破7元压力位，量能配合良好
+          <div class="note-item-meta"><span class="note-ts">14:28</span><button class="note-del" title="删除">×</button></div>
+        </div>
+        <div class="note-item">
+          白酒板块午后异动，关注茅台带动效应
+          <div class="note-item-meta"><span class="note-ts">14:25</span><button class="note-del" title="删除">×</button></div>
+        </div>
+        <div class="note-item">
+          北向资金连续3日净流入，市场情绪回暖
+          <div class="note-item-meta"><span class="note-ts">13:52</span><button class="note-del" title="删除">×</button></div>
+        </div>
+        <div class="note-item">
+          半导体设备国产替代加速，关注龙头
+          <div class="note-item-meta"><span class="note-ts">09:15</span><button class="note-del" title="删除">×</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Section 3: K线血缘 ═══ -->
+    <div class="rp-section rp-section-flex" id="klineLineageSection">
+      <div class="rp-sectitle">
+        K线血缘
+        <span class="ctx-domain-tag" id="lineageCodeTag">SZ.300750 K_DAY</span>
+        <button class="kl-close-btn" id="closeLineage" title="收起">✕</button>
+      </div>
+
+      <!-- 数据源标识 -->
+      <div class="ll-source-card">
+        <div class="ll-src-icon">📄</div>
+        <div class="ll-src-text">kline:SZ_300750:K_DAY</div>
+      </div>
+
+      <!-- 上游血缘 -->
+      <div class="ll-block">
+        <div class="ll-block-title">
+          <span class="ll-arrow ll-up">↑</span>
+          上游血缘
+        </div>
+        <div class="ll-nodes">
+          <div class="ll-node ll-node-active">
+            <div class="ll-node-dots">
+              <span class="ll-dot"></span><span class="ll-dot"></span><span class="ll-dot"></span><span class="ll-dot"></span>
+            </div>
+            <div class="ll-node-bar"></div>
+            <div class="ll-node-sub"></div>
+          </div>
+          <div class="ll-node">
+            <div class="ll-node-dots">
+              <span class="ll-dot"></span><span class="ll-dot"></span><span class="ll-dot"></span><span class="ll-dot"></span>
+            </div>
+            <div class="ll-node-bar"></div>
+            <div class="ll-node-sub"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下游影响 -->
+      <div class="ll-block">
+        <div class="ll-block-title">
+          <span class="ll-arrow ll-down">↓</span>
+          下游影响
+        </div>
+        <div class="ll-downstream-list">
+          <div class="ll-ds-item">
+            <div class="ll-ds-tag">factor</div>
+            <div class="ll-ds-name">MA5 / MA10 / MA20 计算</div>
+            <div class="ll-ds-detail">依赖 K线 OHLCV → 输出均线序列</div>
+          </div>
+          <div class="ll-ds-item">
+            <div class="ll-ds-tag">factor</div>
+            <div class="ll-ds-name">RSI(14) 指标计算</div>
+            <div class="ll-ds-detail">依赖 K线 Close → 输出 RSI 序列</div>
+          </div>
+          <div class="ll-ds-item">
+            <div class="ll-ds-tag">factor</div>
+            <div class="ll-ds-name">MACD DIF/DEA/柱</div>
+            <div class="ll-ds-detail">依赖 K线 → EMA12/EMA26 → MACD</div>
+          </div>
+          <div class="ll-ds-item">
+            <div class="ll-ds-tag">signal</div>
+            <div class="ll-ds-name">MA金叉/死叉信号</div>
+            <div class="ll-ds-detail">依赖 MA5×MA20 → 交叉事件</div>
+          </div>
+          <div class="ll-ds-item">
+            <div class="ll-ds-tag">signal</div>
+            <div class="ll-ds-name">缠论中枢定位</div>
+            <div class="ll-ds-detail">依赖 K线分型→笔→段→中枢</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+</div><!-- end app-shell -->
+
+<!-- ================================================================
+     JAVASCRIPT — Interaction Logic
+     ================================================================ -->
+<script>
+(function() {
+
+  // ── Clock ──
+  const clockEl = document.getElementById('clock');
+  function updateClock() { clockEl.textContent = new Date().toTimeString().slice(0,8); }
+  updateClock(); setInterval(updateClock, 1000);
+
+  // ── Notification Dropdown ──
+  const notifBtn = document.getElementById('notifBtn');
+  const notifDropdown = document.getElementById('notifDropdown');
+  let notifOpen = false;
+
+  window.toggleNotifDropdown = function() {
+    notifOpen = !notifOpen;
+    notifDropdown.classList.toggle('open', notifOpen);
+    notifBtn.classList.toggle('active', notifOpen);
+  };
+
+  // Close on outside click
+  document.addEventListener('click', function(e) {
+    const entry = document.getElementById('notifEntry');
+    if (!entry.contains(e.target) && notifOpen) {
+      notifOpen = false;
+      notifDropdown.classList.remove('open');
+      notifBtn.classList.remove('active');
+    }
+  });
+
+  // ── Notification Tab Switching ──
+  window.switchNdTab = function(tabId) {
+    // Update tabs
+    document.querySelectorAll('.nd-tab').forEach(t => t.classList.remove('active'));
+    document.querySelector(`[data-ndtab="${tabId}"]`).classList.add('active');
+
+    // Update bodies
+    document.querySelectorAll('.nd-tab-pane').forEach(p => p.style.display = 'none');
+    const pane = document.getElementById('nd-' + tabId);
+    if (pane) pane.style.display = pane.style.display === 'none' ? 'flex' : 'flex';
+  };
+
+  // ── Domain Nav Strip: Module Switching (from v6 logic) ──
+  const navBtns = document.querySelectorAll('.dns-btn[data-domain]');
+  const dpaPanels = document.querySelectorAll('.dpa-panel');
+
+  navBtns.forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const domain = this.dataset.domain;
+
+      // Update nav buttons
+      navBtns.forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+
+      // Update panels
+      dpaPanels.forEach(p => p.classList.remove('active'));
+      const targetPanel = document.getElementById('panel-' + domain);
+      if (targetPanel) targetPanel.classList.add('active');
+
+      // Update context badge in right panel
+      const ctxBadge = document.querySelector('.rp-section:last-child .dp-tag');
+      if (ctxBadge) {
+        const names = {
+          'market-data': 'market-data',
+          'factor': 'factor-research',
+          'strategy': 'strategy-v2',
+          'backtest': 'backtest-engine',
+          'portfolio': 'portfolio',
+          'monitor': 'monitor-live',
+          'report': 'analysis-report',
+          'risk': 'risk-mgmt'
+        };
+        ctxBadge.textContent = names[domain] || domain;
+      }
+    });
+  });
+
+  // ── Period Tabs ──
+  document.querySelectorAll('.kp-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      this.parentElement.querySelectorAll('.kp-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // ── K-Line Panel: Period Selector ──
+  document.querySelectorAll('.per-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      this.parentElement.querySelectorAll('.per-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // ── K-Line Panel: Indicator Toggle ──
+  document.querySelectorAll('.ind-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      this.classList.toggle('active');
+      // Visual feedback: could show/hide indicator overlay
+    });
+  });
+
+  document.querySelectorAll('.sub-ind-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      this.classList.toggle('active');
+    });
+  });
+
+  // ═══════════════════════════════════════════════════════════════
+  //  K-LINE / INTRADAY MODE SWITCHING
+  // ═══════════════════════════════════════════════════════════════
+
+  // 周期按钮切换（含分时）
+  const modeKline = document.getElementById('mode-kline');
+  const modeIntraday = document.getElementById('mode-intraday');
+
+  document.querySelectorAll('.per-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      // 更新 active 状态
+      this.parentElement.querySelectorAll('.per-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+
+      const period = this.dataset.p;
+
+      if (period === 'intraday') {
+        // 切换到分时模式
+        if (modeKline) modeKline.style.display = 'none';
+        if (modeIntraday) modeIntraday.style.display = 'flex';
+        renderIntradayChart();
+      } else {
+        // 切换到 K 线模式
+        if (modeIntraday) modeIntraday.style.display = 'none';
+        if (modeKline) modeKline.style.display = 'flex';
+      }
+    });
+  });
+
+  // ── 分时图模拟数据生成 ──
+
+  // ── 分时窗口：盘口 Tab 切换（五档 / 大单 / 分价）──
+  document.querySelectorAll('.obp-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      // 更新 tab active 状态
+      this.parentElement.querySelectorAll('.obp-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      // 切换内容面板
+      const targetId = 'obt-' + this.dataset.obt;
+      document.querySelectorAll('.obp-content').forEach(c => c.style.display = 'none');
+      const target = document.getElementById(targetId);
+      if (target) target.style.display = 'flex';
+    });
+  });
+
+  // ── 数据管理按钮事件 ──
+  document.querySelectorAll('.dm-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const action = this.dataset.action;
+      const actionNames = {
+        clearAllKline: '清理全部K线',
+        clearAllFactor: '清理全部因子',
+        resetAllKline: '清理并重算K线',
+        resetAllFactor: '清理并重算因子',
+        clearStockKline: '清理当前股票K线',
+        clearStockFactor: '清理当前股票因子',
+        refetchKline: '重拉K线数据',
+        recalcFactor: '重算因子'
+      };
+      const name = actionNames[action] || action;
+      this.textContent = '✓ 已执行';
+      this.style.color = '#17C96B';
+      this.style.borderColor = '#17C96B';
+      setTimeout(() => {
+        this.innerHTML = `<span class="dm-icon">${this.dataset.icon || '⚡'}</span>${name}`;
+        this.style.color = '';
+        this.style.borderColor = '';
+      }, 1500);
+    });
+  });
+
+  // ── 查看K线血缘按钮 ──
+  const btnLineage = document.getElementById('btnLineage');
+  const lineageSection = document.getElementById('klineLineageSection');
+  const closeLineageBtn = document.getElementById('closeLineage');
+
+  if (btnLineage && lineageSection) {
+    btnLineage.addEventListener('click', function() {
+      lineageSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
+
+  if (closeLineageBtn) {
+    closeLineageBtn.addEventListener('click', function() {
+      lineageSection.classList.toggle('collapsed');
+      this.textContent = lineageSection.classList.contains('collapsed') ? '▼' : '✕';
+    });
+  }
+
+  // ── 因子阵列图：点击单元格高亮 ──
+  document.querySelectorAll('.fm-cell').forEach(cell => {
+    cell.addEventListener('click', function() {
+      document.querySelectorAll('.fm-cell').forEach(c => c.classList.remove('fm-cell-hl'));
+      this.classList.add('fm-cell-hl');
+    });
+  });
+
+  function generateIntradayData() {
+    const openPrice = 470.00;  // 今开
+    const preClose = 470.00;   // 昨收
+    const points = [];
+    let price = openPrice;
+    let avgPrice = openPrice;
+    let totalVol = 0;
+
+    // 交易时段：9:30-11:30 (120min), 13:00-15:00 (120min) = 240 分钟
+    // 每分钟一个数据点 = 240 点
+    const sessions = [
+      { start: 9 * 60 + 30, end: 11 * 60 + 30 },  // 上午
+      { start: 13 * 60,     end: 15 * 60 }          // 下午
+    ];
+
+    const allMinutes = [];
+    sessions.forEach(s => {
+      for (let m = s.start; m < s.end; m++) {
+        allMinutes.push(m);
+      }
+    });
+
+    allMinutes.forEach((m, i) => {
+      // 模拟价格波动（随机游走 + 趋势）
+      const trend = Math.sin(i / 40) * 2.5;  // 正弦波动趋势
+      const noise = (Math.random() - 0.48) * 1.8;  // 小幅随机
+      price += trend * 0.1 + noise;
+      price = Math.max(preClose - 8, Math.min(preClose + 8, price));  // 限制涨跌
+
+      // 成交量（每分钟随机）
+      const vol = Math.floor(80 + Math.random() * 200);
+      totalVol += vol;
+
+      // 均价计算
+      avgPrice = (avgPrice * i + price) / (i + 1);
+
+      const hour = Math.floor(m / 60);
+      const min = m % 60;
+      const timeStr = `${hour.toString().padStart(2,'0')}:${min.toString().padStart(2,'0')}`;
+
+      points.push({
+        time: m,
+        timeStr: timeStr,
+        price: Math.round(price * 100) / 100,
+        avg: Math.round(avgPrice * 100) / 100,
+        vol: vol
+      });
+    });
+
+    return points;
+  }
+
+  // ── 分时图渲染 ──
+  function renderIntradayChart() {
+    const svg = document.getElementById('intraday-svg');
+    if (!svg) return;
+
+    const data = generateIntradayData();
+    if (!data.length) return;
+
+    const preClose = 470.00;
+    const maxP = Math.max(...data.map(d => d.price)) + 1;
+    const minP = Math.min(...data.map(d => d.price)) - 1;
+    const priceRange = maxP - minP || 1;
+
+    const W = 900, H = 420;
+    const padTop = 20, padBot = 30;
+    const chartH = H - padTop - padBot;
+
+    // 价格 → Y 坐标
+    function priceToY(p) {
+      return padTop + (1 - (p - minP) / priceRange) * chartH;
+    }
+
+    // 时间 → X 坐标
+    const totalPoints = data.length;
+    function idxToX(i) {
+      return (i / (totalPoints - 1)) * W;
+    }
+
+    // 生成价格折线点
+    let pricePoints = [];
+    let avgPoints = [];
+    data.forEach((d, i) => {
+      const x = idxToX(i);
+      const y = priceToY(d.price);
+      const avgY = priceToY(d.avg);
+      pricePoints.push(`${x},${y}`);
+      avgPoints.push(`${x},${avgY}`);
+    });
+
+    // 设置价格线
+    const priceLine = document.getElementById('price-line');
+    if (priceLine) {
+      priceLine.setAttribute('points', pricePoints.join(' '));
+    }
+
+    // 设置均价线
+    const avgLine = document.getElementById('avg-line');
+    if (avgLine) {
+      avgLine.setAttribute('points', avgPoints.join(' '));
+    }
+
+    // 设置价格线填充
+    const priceFill = document.getElementById('price-fill');
+    if (priceFill) {
+      const fillPath = `M ${pricePoints.join(' L')} L ${idxToX(totalPoints-1)},${H} L 0,${H} Z`;
+      priceFill.setAttribute('d', fillPath);
+    }
+
+    // 更新当前价格点
+    const lastPoint = data[data.length - 1];
+    const currentDot = document.getElementById('current-dot');
+    const currentTag = document.getElementById('current-price-tag');
+    if (currentDot) {
+      currentDot.setAttribute('cx', idxToX(totalPoints - 1));
+      currentDot.setAttribute('cy', priceToY(lastPoint.price));
+    }
+    if (currentTag) {
+      currentTag.setAttribute('x', idxToX(totalPoints - 1) + 8);
+      currentTag.setAttribute('y', priceToY(lastPoint.price) - 6);
+      currentTag.textContent = lastPoint.price.toFixed(2);
+    }
+
+    // 更新盘口价格
+    const intradayPrice = document.getElementById('intraday-price');
+    if (intradayPrice) {
+      intradayPrice.textContent = lastPoint.price.toFixed(2);
+      intradayPrice.className = 'obp-now ' + (lastPoint.price >= preClose ? 'up' : 'down');
+    }
+    const intradayAvg = document.getElementById('intraday-avg');
+    if (intradayAvg) {
+      intradayAvg.textContent = '均:' + lastPoint.avg.toFixed(2);
+    }
+
+    // 生成分笔成交
+    renderTickList(data);
+  }
+
+  // ── 分笔成交渲染 ──
+  function renderTickList(data) {
+    const list = document.getElementById('tickList');
+    if (!list) return;
+
+    // 取最后 50 笔
+    const recent = data.slice(-50);
+    list.innerHTML = '';
+
+    recent.forEach(d => {
+      const timeStr = d.timeStr;
+      const isUp = d.price >= 470.00;
+      const type = Math.random() > 0.5 ? '买' : (Math.random() > 0.5 ? '卖' : '中');
+      const item = document.createElement('div');
+      item.className = 'it-item';
+      item.innerHTML = `
+        <span class="it-time">${timeStr}</span>
+        <span class="it-price ${isUp ? 'up' : 'down'}">${d.price.toFixed(2)}</span>
+        <span class="it-vol">${d.vol}</span>
+        <span class="it-type ${type === '买' ? 'bid' : type === '卖' ? 'ask' : 'mid'}">${type}</span>
+      `;
+      list.appendChild(item);
+    });
+
+    // 滚动到底部（最新成交在最下面）
+    list.scrollTop = list.scrollHeight;
+  }
+
+  // 初始渲染分时图（默认隐藏，点击分时按钮时渲染）
+  // 预渲染：如果默认是分时模式则渲染
+
+  // ── K-Line Panel: Quick Trade Buttons ──
+  document.querySelectorAll('.obp-buy, .obp-sell').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const isBuy = this.classList.contains('obp-buy');
+      const qty = document.querySelector('.obp-input')?.value || '100';
+      const action = isBuy ? '买入' : '卖出';
+      // In production: call trading API
+      console.log(`[Trade] ${action} ${qty}股`);
+      alert(`${action} ${qty}股 — 功能待对接后端API`);
+    });
+  });
+
+  // ── Marker Legend Toggle ──
+  document.querySelectorAll('.ml-item').forEach(item => {
+    item.addEventListener('click', function() {
+      this.style.opacity = this.style.opacity === '0.4' ? '1' : '0.4';
+    });
+  });
+
+  // ── Toggle switches interaction (Settings) ──
+  document.querySelectorAll('.set-toggle').forEach(toggle => {
+    toggle.addEventListener('click', function() {
+      this.classList.toggle('on');
+    });
+  });
+
+  // ── Note: Delete ──
+  document.querySelectorAll('.note-del').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      this.closest('.note-item').remove();
+    });
+  });
+
+  // ── Note: Add ──
+  const noteAddBtn = document.querySelector('.note-add');
+  const noteInput = document.querySelector('.note-inp');
+  const noteList = document.querySelector('.note-list');
+
+  if (noteAddBtn && noteInput && noteList) {
+    noteAddBtn.addEventListener('click', function() {
+      const text = noteInput.value.trim();
+      if (!text) return;
+      const now = new Date();
+      const ts = now.toTimeString().slice(0,5);
+      const item = document.createElement('div');
+      item.className = 'note-item';
+      item.innerHTML = `
+        ${text}
+        <div class="note-item-meta"><span class="note-ts">${ts}</span><button class="note-del" title="删除">×</button></div>
+      `;
+      noteList.insertBefore(item, noteList.firstChild);
+      noteInput.value = '';
+      // Add delete handler to new button
+      item.querySelector('.note-del').addEventListener('click', function(e) {
+        e.stopPropagation();
+        this.closest('.note-item').remove();
+      });
+    });
+
+    noteInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { noteAddBtn.click(); }
+    });
+  }
+
+})();
+</script>
+
+
+
+</body></html>
