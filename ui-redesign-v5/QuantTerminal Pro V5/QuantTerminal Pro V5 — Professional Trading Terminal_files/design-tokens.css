@@ -1,0 +1,309 @@
+/* ============================================================
+   QuantTerminal V5 — Design Tokens
+   "Professional Trading Terminal" Theme
+   ============================================================
+   
+   V4 = "Deep Space Quantum" (blue/purple, glass morphism, rounded, glow)
+   V5 = "Professional Terminal" (pure black, flat, sharp, amber accent)
+   
+   Visual Difference:
+   - V4 background: #0c1030 (blue-tinted dark)  → V5: #050508 (pure black)
+   - V4 surfaces:   #1e2340 (blue-tinted)        → V5: #0f0f12 (neutral dark)
+   - V4 accent:     blue (#0066FF) + purple       → V5: amber (#D4A017) + monochrome
+   - V4 radius:     8-16px (rounded)             → V5: 0-4px (sharp/rectangular)
+   - V4 effects:    glass morphism + glow        → V5: flat solid + 1px borders
+   - V4 font:       Inter + JetBrains + Orbitron → V5: Inter + JetBrains (no Orbitron)
+   ============================================================ */
+
+/* ============================================================
+   Web Font Imports — lighter weight, no Orbitron
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+/* ============================================================
+   :root — Design Tokens (dark-only, flat terminal style)
+   ============================================================ */
+:root {
+
+  /* ===========================================================
+     CORE PALETTE — Pure Black / Neutral Gray / Amber Accent
+     =========================================================== */
+
+  /* ---- background layers (pure black, NO blue tint) ---- */
+  --bg-base:      #050508;   /* pure near-black, not blue-tinted */
+  --bg-surface:   #0a0a0e;   /* panel/surface background           */
+  --bg-elevated:  #0f0f14;   /* elevated surface (dropdowns etc.)  */
+  --bg-overlay:   #08080c;   /* modal/overlay background           */
+  --bg-muted:     #121218;   /* muted/disabled background          */
+
+  /* ---- surface children ---- */
+  --surface-1:    #0f0f14;   /* primary surface                     */
+  --surface-2:    #14141c;   /* secondary surface                   */
+  --surface-3:    #1a1a24;   /* tertiary surface (hover state)      */
+
+  /* ---- borders (neutral gray, NO blue tint) ---- */
+  --border-1:     #1e1e28;   /* subtle border (default)             */
+  --border-2:     #2a2a38;   /* medium border                       */
+  --border-3:     #3a3a4c;   /* strong border (focus/active)        */
+  --border-focus: #D4A017;   /* focus ring (amber)                  */
+
+  /* ---- text hierarchy ---- */
+  --text-primary:   #d4d4d8;   /* primary text (near-white, not blue-white) */
+  --text-secondary: #8a8a9a;   /* secondary text                          */
+  --text-tertiary:  #5a5a6a;   /* tertiary/placeholder                     */
+  --text-disabled:  #4a4a5a;   /* disabled text                            */
+  --text-inverse:   #050508;   /* text on light/accent backgrounds        */
+
+  /* ---- accent: AMBER (professional, warm, serious) ---- */
+  --accent:          #D4A017;   /* primary amber — the ONLY accent color    */
+  --accent-light:    #E8B84B;   /* lighter amber (hover states)             */
+  --accent-dim:      #8B6D10;   /* dim amber (inactive indicators)          */
+  --accent-bg:       rgba(212, 160, 23, 0.08);   /* accent bg (very subtle) */
+  --accent-bg-hover: rgba(212, 160, 23, 0.15);   /* accent bg (hover)       */
+  --accent-border:   rgba(212, 160, 23, 0.25);   /* accent border            */
+
+  /* ---- market colors (vivid, high contrast) ---- */
+  --market-up:    #ff4444;   /* RED   = 涨 (Chinese market convention)   */
+  --market-down:  #00cc66;   /* GREEN = 跌                              */
+  --market-flat:  #8a8a9a;   /* FLAT = 平盘                            */
+
+  /* ---- semantic colors (flat, no glow) ---- */
+  --color-success: #00cc66;
+  --color-warning: #D4A017;
+  --color-error:   #ff4444;
+  --color-info:    #4a9eff;   /* only for links, not primary accent */
+
+  /* ===========================================================
+     TYPOGRAPHY — Clean, Monospace-Heavy (No Orbitron)
+     =========================================================== */
+  --font-sans:  'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:  'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
+  --font-display: 'Inter', system-ui, sans-serif;  /* NO Orbitron — too playful */
+
+  /* ---- font sizes (compact, terminal-style) ---- */
+  --text-xs:   11px;
+  --text-sm:   12px;
+  --text-base: 13px;
+  --text-md:   14px;
+  --text-lg:   16px;
+  --text-xl:   18px;
+  --text-2xl:  22px;
+  --text-3xl:  28px;
+
+  /* ---- font weights ---- */
+  --fw-normal:  400;
+  --fw-medium:  500;
+  --fw-semibold:600;
+  --fw-bold:    700;
+
+  /* ---- line heights ---- */
+  --lh-tight:    1.2;
+  --lh-normal:   1.5;
+  --lh-relaxed:  1.7;
+
+  /* ===========================================================
+     SPACING — 4px Grid (compact terminal layout)
+     =========================================================== */
+  --sp-0: 0;
+  --sp-1: 4px;    /* 1 unit */
+  --sp-2: 8px;    /* 2 units */
+  --sp-3: 12px;   /* 3 units */
+  --sp-4: 16px;   /* 4 units */
+  --sp-5: 20px;   /* 5 units */
+  --sp-6: 24px;   /* 6 units */
+  --sp-8: 32px;   /* 8 units */
+
+  /* ===========================================================
+     BORDER RADIUS — Sharp / Minimal (NO rounded glass)
+     =========================================================== */
+  --radius-none: 0px;
+  --radius-sm:   2px;    /* minimal rounding (input fields) */
+  --radius-md:   4px;    /* standard rounding               */
+  --radius-lg:   6px;    /* large rounding (cards)          */
+  --radius-xl:   8px;    /* max rounding (modals)           */
+
+  /* ===========================================================
+     SHADOWS — Flat / Subtle (NO colored glow)
+     =========================================================== */
+  --shadow-sm:  0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md:  0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg:  0 8px 32px rgba(0, 0, 0, 0.6);
+  --shadow-xl:  0 16px 48px rgba(0, 0, 0, 0.7);
+
+  /* ---- amber accent shadow (ONLY for active/focus states) ---- */
+  --shadow-accent: 0 0 0 1px var(--accent-border), 0 0 8px rgba(212, 160, 23, 0.12);
+
+  /* ===========================================================
+     LAYOUT DIMENSIONS — 5-Column Grid (per orange wireframe)
+     =========================================================== */
+  --layout-topbar:     44px;
+  --layout-left-sidebar:  220px;
+  --layout-domain-nav:    48px;
+  --layout-domain-panel:  300px;
+  --layout-right-panel:   280px;
+
+  /* ===========================================================
+     TRANSITIONS — Fast, Linear (terminal feel)
+     =========================================================== */
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast:   100ms;
+  --duration-normal: 150ms;
+  --duration-slow:   250ms;
+
+  --transition-fast:    all var(--duration-fast) var(--ease-out);
+  --transition-normal:  all var(--duration-normal) var(--ease-out);
+  --transition-colors:  background-color var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast);
+
+  /* ===========================================================
+     Z-INDEX SCALE
+     =========================================================== */
+  --z-base:     1;
+  --z-sidebar:  10;
+  --z-header:   100;
+  --z-dropdown: 200;
+  --z-modal:    300;
+  --z-tooltip:  400;
+  --z-toast:    500;
+}
+
+/* ============================================================
+   V4 Compatibility — Variable Aliases
+   Allow V4-era variable names to work with V5 values.
+   This lets HTML files that still reference V4 vars (--background,
+   --primary, etc.) render correctly without modification.
+   ============================================================ */
+:root {
+  --background:        var(--bg-base);
+  --foreground:        var(--text-primary);
+  --card:              var(--surface-1);
+  --popover:           var(--bg-elevated);
+  --muted:             var(--bg-muted);
+  --secondary:         var(--surface-2);
+  --border:            var(--border-1);
+  --input:             var(--border-2);
+  --primary:           var(--accent);
+  --primary-foreground:var(--text-inverse);
+  --destructive:       var(--color-error);
+  --success:           var(--color-success);
+
+  /* V4-era semantic names → V5 values */
+  --quantum-blue:      var(--accent);
+  --quantum-blue-light:var(--accent-light);
+  --quantum-green:     var(--color-success);
+  --quantum-loss:      var(--color-error);
+  --deep-space-2:      var(--bg-surface);
+  --deep-surface:      var(--surface-1);
+  --deep-border:       var(--border-1);
+  --up:                var(--market-up);
+  --down:              var(--market-down);
+  --text-secondary:    var(--text-secondary);
+  --text-tertiary:     var(--text-tertiary);
+}
+
+/* ============================================================
+   Global Styles — Terminal Reset
+   ============================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--lh-normal);
+  color: var(--text-primary);
+  background: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---- Monospace for data ---- */
+.data-text, .font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* ---- Scrollbar (flat, thin) ---- */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--border-2);
+  border-radius: 0;  /* sharp! */
+}
+::-webkit-scrollbar-thumb:hover { background: var(--border-3); }
+
+/* ---- Selection ---- */
+::selection {
+  background: rgba(212, 160, 23, 0.25);
+  color: var(--text-primary);
+}
+
+/* ---- Focus visible (amber outline, no glow) ---- */
+:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ============================================================
+   Utility Classes — Color
+   ============================================================ */
+.color-up   { color: var(--market-up); }
+.color-down { color: var(--market-down); }
+.color-flat { color: var(--market-flat); }
+
+.text-primary   { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.text-tertiary  { color: var(--text-tertiary); }
+.text-accent    { color: var(--accent); }
+
+.bg-accent { background: var(--accent); color: var(--text-inverse); }
+
+/* ============================================================
+   Utility Classes — Layout
+   ============================================================ */
+.flex-center {
+  display: flex; align-items: center; justify-content: center;
+}
+.flex-between {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.flex-col {
+  display: flex; flex-direction: column;
+}
+.gap-1 { gap: var(--sp-1); }
+.gap-2 { gap: var(--sp-2); }
+.gap-3 { gap: var(--sp-3); }
+.gap-4 { gap: var(--sp-4); }
+
+/* ============================================================
+   Animation — Subtle (no glowing pulses)
+   ============================================================ */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.2; }
+}
+
+.anim-fade-in {
+  animation: fade-in 0.2s var(--ease-out);
+}

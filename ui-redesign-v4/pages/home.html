@@ -2018,45 +2018,41 @@
       </div>
 
       <div class="sub-tab-content" data-subtab="corr-matrix">
-        <div class="data-table-wrap">
-          <div class="data-table-title">&#22239;&#23376;&#30456;&#20851;&#24615;&#30697;&#38453;</div>
-          <div class="data-table">
-            <div class="dt-row header">
-              <span></span>
-              <span>MA_Cross</span>
-              <span>MACD</span>
-              <span>RSI</span>
-              <span>Vol</span>
-            </div>
-            <div class="dt-row">
-              <span class="dt-cell name">MA_Cross</span>
-              <span class="dt-cell">1.00</span>
-              <span class="dt-cell up">0.72</span>
-              <span class="dt-cell">0.35</span>
-              <span class="dt-cell">0.18</span>
-            </div>
-            <div class="dt-row">
-              <span class="dt-cell name">MACD</span>
-              <span class="dt-cell up">0.72</span>
-              <span class="dt-cell">1.00</span>
-              <span class="dt-cell">0.41</span>
-              <span class="dt-cell">0.22</span>
-            </div>
-            <div class="dt-row">
-              <span class="dt-cell name">RSI</span>
-              <span class="dt-cell">0.35</span>
-              <span class="dt-cell">0.41</span>
-              <span class="dt-cell">1.00</span>
-              <span class="dt-cell">0.15</span>
-            </div>
-            <div class="dt-row">
-              <span class="dt-cell name">Vol</span>
-              <span class="dt-cell">0.18</span>
-              <span class="dt-cell">0.22</span>
-              <span class="dt-cell">0.15</span>
-              <span class="dt-cell">1.00</span>
-            </div>
-          </div>
+        <div class="matrix-header">
+          <span class="matrix-title">因子相关性矩阵</span>
+          <span class="matrix-link">点击查看完整矩阵 →</span>
+        </div>
+        <div class="matrix-grid">
+          <div class="matrix-corner"></div>
+          <div class="matrix-label">MA5</div>
+          <div class="matrix-label">RSI</div>
+          <div class="matrix-label">MOM</div>
+          <div class="matrix-label">VOL</div>
+          <div class="matrix-label">MA5</div>
+          <div class="matrix-cell diag" style="--val:1.00">1.00</div>
+          <div class="matrix-cell pos-mid" style="--val:0.45">0.45</div>
+          <div class="matrix-cell pos-high" style="--val:0.72">0.72</div>
+          <div class="matrix-cell pos-low" style="--val:0.12">0.12</div>
+          <div class="matrix-label">RSI</div>
+          <div class="matrix-cell pos-mid" style="--val:0.45">0.45</div>
+          <div class="matrix-cell diag" style="--val:1.00">1.00</div>
+          <div class="matrix-cell pos-low" style="--val:0.38">0.38</div>
+          <div class="matrix-cell neg" style="--val:-0.21">-0.21</div>
+          <div class="matrix-label">MOM</div>
+          <div class="matrix-cell pos-high" style="--val:0.72">0.72</div>
+          <div class="matrix-cell pos-low" style="--val:0.38">0.38</div>
+          <div class="matrix-cell diag" style="--val:1.00">1.00</div>
+          <div class="matrix-cell pos-low" style="--val:0.08">0.08</div>
+          <div class="matrix-label">VOL</div>
+          <div class="matrix-cell pos-low" style="--val:0.12">0.12</div>
+          <div class="matrix-cell neg" style="--val:-0.21">-0.21</div>
+          <div class="matrix-cell pos-low" style="--val:0.08">0.08</div>
+          <div class="matrix-cell diag" style="--val:1.00">1.00</div>
+        </div>
+        <div class="matrix-legend">
+          <span class="legend-item neg">-1.0</span>
+          <div class="legend-bar"></div>
+          <span class="legend-item pos-high">+1.0</span>
         </div>
       </div>
 
@@ -2875,36 +2871,36 @@
     <!-- K-line Panel (right 60%) -->
     <div class="kline-panel">
       <div class="kline-header">
-        <div class="kline-chart-type-toggle">
-          <div class="chart-type-btn active" data-chart="kline" onclick="switchChartType('kline')">K线</div>
-          <div class="chart-type-btn" data-chart="timeshare" onclick="switchChartType('timeshare')">分时</div>
-        </div>
         <div class="kline-stock-info">
-          <div>
-            <span class="kline-stock-name">贵州茅台</span>
-            <span class="kline-stock-code"> SH.600519</span>
-          </div>
+          <span class="kline-stock-name">贵州茅台</span>
+          <span class="kline-stock-code">SH.600519</span>
           <span class="kline-price">1,856.00</span>
-          <span class="kline-change">+28.50 (+1.56%)</span>
+          <span class="kline-change up">+28.50 (+1.56%)</span>
         </div>
-        <div class="kline-controls">
-          <div class="kline-period-btn">1分</div>
-          <div class="kline-period-btn">5分</div>
-          <div class="kline-period-btn active">日K</div>
-          <div class="kline-period-btn">周K</div>
-          <div class="kline-period-btn">月K</div>
+        <div class="kline-toolbar-right">
+          <!-- Period buttons (11) -->
+          <div class="kline-period-btn" data-period="K_1M" onclick="switchPeriod('K_1M')">1分</div>
+          <div class="kline-period-btn" data-period="K_3M" onclick="switchPeriod('K_3M')">3分</div>
+          <div class="kline-period-btn" data-period="K_5M" onclick="switchPeriod('K_5M')">5分</div>
+          <div class="kline-period-btn" data-period="K_15M" onclick="switchPeriod('K_15M')">15分</div>
+          <div class="kline-period-btn" data-period="K_30M" onclick="switchPeriod('K_30M')">30分</div>
+          <div class="kline-period-btn" data-period="K_60M" onclick="switchPeriod('K_60M')">60分</div>
+          <div class="kline-period-btn active" data-period="K_DAY" onclick="switchPeriod('K_DAY')">日K</div>
+          <div class="kline-period-btn" data-period="K_WEEK" onclick="switchPeriod('K_WEEK')">周K</div>
+          <div class="kline-period-btn" data-period="K_MON" onclick="switchPeriod('K_MON')">月K</div>
+          <div class="kline-period-btn" data-period="K_QUARTER" onclick="switchPeriod('K_QUARTER')">季K</div>
+          <div class="kline-period-btn" data-period="K_YEAR" onclick="switchPeriod('K_YEAR')">年K</div>
+          <!-- Chart type toggle -->
+          <div class="chart-type-sep"></div>
+          <div class="chart-type-btn active" data-ct="candle" onclick="switchChartType('candle')">K线</div>
+          <div class="chart-type-btn" data-ct="ts" onclick="switchChartType('ts')">分时</div>
+          <div class="chart-type-btn" data-ct="area" onclick="switchChartType('area')">面积</div>
+          <div class="chart-type-sep"></div>
+          <div class="chart-type-btn" data-ct="settings" onclick="void(0)">&#9881;</div>
         </div>
       </div>
 
-      <div class="kline-indicators">
-        <span class="indicator-tag active">MA5: 1,842.30</span>
-        <span class="indicator-tag active">MA10: 1,828.50</span>
-        <span class="indicator-tag active">MA20: 1,815.20</span>
-        <span class="indicator-tag inactive">BOLL</span>
-        <span class="indicator-tag inactive">MACD</span>
-        <span class="indicator-tag inactive">RSI</span>
-      </div>
-
+      <!-- Indicator toolbar (2 rows) -->
       <div class="indicator-toolbar">
         <div class="indicator-row">
           <span class="ind-btn active" data-ind="MA" onclick="toggleIndicator(this)">MA</span>
@@ -2928,13 +2924,26 @@
         </div>
       </div>
 
-      <div class="kline-orderbook">
-        <div class="ob-header"><span>卖盘</span><span>价格</span><span>买盘</span></div>
-        <div class="ob-row"><span class="ob-vol ask">25</span><span class="ob-price ask">1,858.00</span><span class="ob-vol bid">16</span><span class="ob-price bid">1,855.50</span></div>
-        <div class="ob-row"><span class="ob-vol ask">18</span><span class="ob-price ask">1,857.50</span><span class="ob-vol bid">22</span><span class="ob-price bid">1,855.00</span></div>
-        <div class="ob-row"><span class="ob-vol ask">8</span><span class="ob-price ask">1,857.00</span><span class="ob-vol bid">6</span><span class="ob-price bid">1,854.50</span></div>
-        <div class="ob-row"><span class="ob-vol ask">30</span><span class="ob-price ask">1,856.50</span><span class="ob-vol bid">30</span><span class="ob-price bid">1,854.00</span></div>
-        <div class="ob-row highlight"><span class="ob-vol ask">14</span><span class="ob-price ask">1,856.00</span><span class="ob-vol bid">19</span><span class="ob-price bid">1,853.50</span></div>
+      <!-- OHLCV Bar -->
+      <div class="kline-ohlcv-bar">
+        <div class="ohlcv-item"><span class="ohlcv-label">开</span><span class="ohlcv-val">1,840.00</span></div>
+        <div class="ohlcv-item"><span class="ohlcv-label">高</span><span class="ohlcv-val up">1,860.00</span></div>
+        <div class="ohlcv-item"><span class="ohlcv-label">低</span><span class="ohlcv-val down">1,835.00</span></div>
+        <div class="ohlcv-item"><span class="ohlcv-label">收</span><span class="ohlcv-val up">1,856.00</span></div>
+        <div class="ohlcv-item"><span class="ohlcv-label">昨收</span><span class="ohlcv-val">1,827.50</span></div>
+        <div class="ohlcv-item"><span class="ohlcv-label">成交量</span><span class="ohlcv-val">3.2万手</span></div>
+        <div class="ohlcv-item"><span class="ohlcv-label">成交额</span><span class="ohlcv-val">59.8亿</span></div>
+      </div>
+
+      <!-- K-LINE CHART (default visible) -->
+      <div class="kline-chart-area" id="kline-chart-area">
+      <div class="kline-indicators">
+        <span class="indicator-tag active">MA5: 1,842.30</span>
+        <span class="indicator-tag active">MA10: 1,828.50</span>
+        <span class="indicator-tag active">MA20: 1,815.20</span>
+        <span class="indicator-tag inactive">BOLL</span>
+        <span class="indicator-tag inactive">MACD</span>
+        <span class="indicator-tag inactive">RSI</span>
       </div>
 
       <div class="kline-body">
@@ -3044,47 +3053,111 @@
           <span class="macd-macd">MACD: 5.85</span>
         </div>
       </div>
+      </div><!-- end kline-chart-area -->
 
-      <!-- Timeshare chart (hidden by default) -->
-      <div class="kline-timeshare" id="timeshare-chart" style="display:none">
-        <div class="timeshare-header">
-          <span class="ts-price up">1,856.00</span>
-          <span class="ts-change up">+28.50 (+1.56%)</span>
-        </div>
-        <div class="timeshare-body">
-          <svg class="ts-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
-            <line x1="0" y1="100" x2="600" y2="100" stroke="rgba(255,255,255,0.08)" stroke-dasharray="2,2"/>
-            <defs><linearGradient id="tsGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="rgba(248,81,73,0.2)"/><stop offset="100%" stop-color="rgba(248,81,73,0)"/></linearGradient></defs>
-            <path d="M0,120 Q30,118 60,115 T120,108 T180,100 T240,95 T300,88 T360,82 T420,78 T480,85 T540,90 L600,92" fill="none" stroke="var(--up)" stroke-width="1.5"/>
-            <path d="M0,120 Q30,118 60,115 T120,108 T180,100 T240,95 T300,88 T360,82 T420,78 T480,85 T540,90 L600,92 L600,200 L0,200Z" fill="url(#tsGrad)"/>
-            <line x1="0" y1="112" x2="600" y2="112" stroke="rgba(255,255,255,0.15)" stroke-dasharray="4,4"/>
-          </svg>
-          <div class="ts-volumes">
-            <div class="ts-vol up" style="height:40%"></div>
-            <div class="ts-vol up" style="height:55%"></div>
-            <div class="ts-vol down" style="height:30%"></div>
-            <div class="ts-vol up" style="height:65%"></div>
-            <div class="ts-vol up" style="height:45%"></div>
-            <div class="ts-vol down" style="height:70%"></div>
-            <div class="ts-vol up" style="height:50%"></div>
-            <div class="ts-vol up" style="height:60%"></div>
-            <div class="ts-vol down" style="height:35%"></div>
-            <div class="ts-vol up" style="height:75%"></div>
-            <div class="ts-vol up" style="height:55%"></div>
-            <div class="ts-vol down" style="height:40%"></div>
-            <div class="ts-vol up" style="height:50%"></div>
-            <div class="ts-vol up" style="height:65%"></div>
-            <div class="ts-vol up" style="height:80%"></div>
-            <div class="ts-vol up" style="height:45%"></div>
-            <div class="ts-vol down" style="height:55%"></div>
-            <div class="ts-vol up" style="height:70%"></div>
-            <div class="ts-vol up" style="height:85%"></div>
-            <div class="ts-vol up" style="height:60%"></div>
+      <!-- TIMESHARE CHART (hidden by default) -->
+      <div class="kline-ts-area" id="kline-ts-area" style="display:none">
+        <!-- 东方财富 style timeshare: left chart + right orderbook -->
+        <div class="ts-main">
+          <div class="ts-chart-section">
+            <div class="ts-info-bar">
+              <span>均价 <span class="ts-avg-price">1,843.20</span></span>
+              <span>最新 <span class="ts-latest-price up">1,856.00</span></span>
+              <span class="ts-pct up">+1.56%</span>
+              <span>高 <span class="up">1,860.00</span></span>
+              <span>低 <span class="down">1,835.00</span></span>
+            </div>
+            <div class="ts-chart-area">
+              <svg class="ts-svg" viewBox="0 0 500 160" preserveAspectRatio="none">
+                <defs><linearGradient id="tsGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="rgba(248,81,73,0.15)"/><stop offset="100%" stop-color="rgba(248,81,73,0)"/></linearGradient></defs>
+                <line x1="0" y1="80" x2="500" y2="80" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2,2"/>
+                <line x1="0" y1="90" x2="500" y2="90" stroke="rgba(255,200,50,0.5)" stroke-width="0.8" stroke-dasharray="4,3"/>
+                <path d="M0,100 Q25,98 50,95 T100,88 T150,82 T200,78 T250,72 T300,68 T350,65 T400,70 T450,75 L500,78" fill="none" stroke="var(--up)" stroke-width="1.5"/>
+                <path d="M0,100 Q25,98 50,95 T100,88 T150,82 T200,78 T250,72 T300,68 T350,65 T400,70 T450,75 L500,78 L500,160 L0,160Z" fill="url(#tsGrad)"/>
+                <text x="502" y="92" fill="rgba(255,200,50,0.6)" font-size="7" font-family="monospace">1843</text>
+              </svg>
+              <div class="ts-time-labels">
+                <span>09:30</span><span>10:30</span><span>11:30/13:00</span><span>14:00</span><span>15:00</span>
+              </div>
+            </div>
           </div>
-          <div class="ts-time-labels">
-            <span>09:30</span><span>10:30</span><span>11:30</span><span>13:00</span><span>14:00</span><span>15:00</span>
+          <div class="ts-orderbook-section">
+            <div class="ts-ob-tabs">
+              <span class="ts-ob-tab active" onclick="switchObTab(this)">按数量</span>
+              <span class="ts-ob-tab" onclick="switchObTab(this)">按金额</span>
+            </div>
+            <table class="ts-ob-table">
+              <tr><td class="ts-ob-label">卖5</td><td class="ts-ob-ask-vol">25</td><td class="ts-ob-ask-price">1,858.00</td></tr>
+              <tr><td class="ts-ob-label">卖4</td><td class="ts-ob-ask-vol">18</td><td class="ts-ob-ask-price">1,857.50</td></tr>
+              <tr><td class="ts-ob-label">卖3</td><td class="ts-ob-ask-vol">8</td><td class="ts-ob-ask-price">1,857.00</td></tr>
+              <tr><td class="ts-ob-label">卖2</td><td class="ts-ob-ask-vol">30</td><td class="ts-ob-ask-price">1,856.50</td></tr>
+              <tr class="ts-ob-highlight"><td class="ts-ob-label">卖1</td><td class="ts-ob-ask-vol">14</td><td class="ts-ob-ask-price">1,856.00</td></tr>
+              <tr class="ts-ob-divider"><td colspan="3"><span class="up">1,855.50</span></td></tr>
+              <tr class="ts-ob-highlight"><td class="ts-ob-label">买1</td><td class="ts-ob-bid-vol">16</td><td class="ts-ob-bid-price">1,855.50</td></tr>
+              <tr><td class="ts-ob-label">买2</td><td class="ts-ob-bid-vol">22</td><td class="ts-ob-bid-price">1,855.00</td></tr>
+              <tr><td class="ts-ob-label">买3</td><td class="ts-ob-bid-vol">6</td><td class="ts-ob-bid-price">1,854.50</td></tr>
+              <tr><td class="ts-ob-label">买4</td><td class="ts-ob-bid-vol">30</td><td class="ts-ob-bid-price">1,854.00</td></tr>
+              <tr><td class="ts-ob-label">买5</td><td class="ts-ob-bid-vol">19</td><td class="ts-ob-bid-price">1,853.50</td></tr>
+            </table>
+            <div class="ts-ob-extra-tabs">
+              <span class="ts-ob-extra active">盘口</span>
+              <span class="ts-ob-extra">大单</span>
+              <span class="ts-ob-extra">分价</span>
+            </div>
           </div>
         </div>
+        <!-- Bottom: indicators + trades -->
+        <div class="ts-bottom">
+          <div class="ts-indicators">
+            <div class="ts-ind-group">
+              <div class="ts-ind-label">MACD</div>
+              <div class="ts-ind-values">
+                <span class="ts-ind-dif">DIF: -0.005↓</span>
+                <span class="ts-ind-dea">DEA: 0.018↓</span>
+                <span class="ts-ind-macd">M: -0.048↓</span>
+              </div>
+              <div class="ts-ind-bars">
+                <div class="ts-ind-hist down" style="height:30%"></div>
+                <div class="ts-ind-hist down" style="height:45%"></div>
+                <div class="ts-ind-hist up" style="height:20%"></div>
+                <div class="ts-ind-hist down" style="height:55%"></div>
+                <div class="ts-ind-hist down" style="height:35%"></div>
+                <div class="ts-ind-hist up" style="height:25%"></div>
+                <div class="ts-ind-hist up" style="height:40%"></div>
+                <div class="ts-ind-hist down" style="height:50%"></div>
+                <div class="ts-ind-hist up" style="height:30%"></div>
+                <div class="ts-ind-hist up" style="height:45%"></div>
+                <div class="ts-ind-hist down" style="height:60%"></div>
+              </div>
+            </div>
+            <div class="ts-ind-group">
+              <div class="ts-ind-label">KDJ</div>
+              <div class="ts-ind-values">
+                <span class="ts-ind-k">K: 22.109↓</span>
+                <span class="ts-ind-d">D: 34.189↓</span>
+                <span class="ts-ind-j">J: -2.051↓</span>
+              </div>
+            </div>
+          </div>
+          <div class="ts-trades-panel">
+            <div class="ts-trades-header">分时成交</div>
+            <div class="ts-trade-row"><span>14:32</span><span class="up">1,856.00</span><span>12</span><span class="buy">B</span></div>
+            <div class="ts-trade-row"><span>14:31</span><span class="up">1,856.50</span><span>5</span><span class="buy">B</span></div>
+            <div class="ts-trade-row"><span>14:30</span><span class="down">1,855.50</span><span>23</span><span class="sell">S</span></div>
+            <div class="ts-trade-row"><span>14:29</span><span class="up">1,856.00</span><span>8</span><span class="buy">B</span></div>
+            <div class="ts-trade-row"><span>14:28</span><span class="down">1,855.00</span><span>15</span><span class="sell">S</span></div>
+            <div class="ts-trade-row"><span>14:27</span><span class="up">1,856.00</span><span>3</span><span class="buy">B</span></div>
+            <div class="ts-trade-row"><span>14:26</span><span class="up">1,856.50</span><span>42</span><span class="buy">B</span></div>
+            <div class="ts-trade-row"><span>14:25</span><span class="down">1,855.50</span><span>18</span><span class="sell">S</span></div>
+          </div>
+        </div>
+      </div><!-- end kline-ts-area -->
+
+      <!-- Marker Legend -->
+      <div class="kline-marker-legend">
+        <span class="ml-item"><span class="ml-dot strategy"></span>策略信号</span>
+        <span class="ml-item"><span class="ml-dot trade"></span>成交记录</span>
+        <span class="ml-item"><span class="ml-dot alert"></span>告警触发</span>
       </div>
     </div>
   </div>
@@ -3133,140 +3206,73 @@
     </div>
   </div>
 
-  <!-- 智能上下文 (domain-aware) -->
-  <div class="rp-section" style="flex:1;min-height:0">
+  <!-- K线血缘 -->
+  <div class="rp-section" style="flex:1;min-height:0;display:flex;flex-direction:column">
     <div class="rp-section-title">
-      智能上下文
-      <span class="rp-context-badge" id="context-badge">market-data</span>
+      K线血缘
+      <span class="rp-context-badge" id="lineage-badge">kline:SH.600519:K_DAY</span>
     </div>
-    <div class="rp-context-content" id="smart-context">
-      <div class="ctx-card" id="ctx-market-data">
-        <div class="ctx-header">
-          <span class="ctx-icon" style="color:var(--quantum-blue)">📈</span>
-          <span class="ctx-title">SH.600519 贵州茅台</span>
+    <div class="rp-lineage-content">
+      <!-- Data Management -->
+      <div class="rp-data-mgmt">
+        <div class="rp-dm-group">
+          <div class="rp-dm-title"><span class="rp-dm-icon">🗄️</span> 全局数据</div>
+          <div class="rp-dm-grid">
+            <button class="rp-dm-btn"><span class="rp-dm-label">清理全部K线</span><span class="rp-dm-icon-sm">↻</span></button>
+            <button class="rp-dm-btn"><span class="rp-dm-label">清理全部因子</span><span class="rp-dm-icon-sm">↻</span></button>
+            <button class="rp-dm-btn"><span class="rp-dm-label">清理并重拉K线</span><span class="rp-dm-icon-sm">↻</span></button>
+            <button class="rp-dm-btn"><span class="rp-dm-label">清理并重算因子</span><span class="rp-dm-icon-sm">↻</span></button>
+          </div>
         </div>
-        <div class="ctx-metrics">
-          <div class="ctx-metric"><span class="ctx-label">最新价</span><span class="ctx-val up">1,856.00</span></div>
-          <div class="ctx-metric"><span class="ctx-label">涨跌幅</span><span class="ctx-val up">+1.56%</span></div>
-          <div class="ctx-metric"><span class="ctx-label">成交量</span><span class="ctx-val">3.2万手</span></div>
-          <div class="ctx-metric"><span class="ctx-label">周期</span><span class="ctx-val">日K</span></div>
-        </div>
-        <div class="ctx-actions">
-          <button class="ctx-btn">添加自选</button>
-          <button class="ctx-btn">查看财报</button>
-        </div>
-      </div>
-      <div class="ctx-card" id="ctx-factor" style="display:none">
-        <div class="ctx-header"><span class="ctx-icon" style="color:var(--quantum-purple)">🔬</span><span class="ctx-title">因子分析</span></div>
-        <div class="ctx-metrics">
-          <div class="ctx-metric"><span class="ctx-label">因子总数</span><span class="ctx-val">29</span></div>
-          <div class="ctx-metric"><span class="ctx-label">IC均值</span><span class="ctx-val up">0.045</span></div>
-          <div class="ctx-metric"><span class="ctx-label">IR比率</span><span class="ctx-val up">1.82</span></div>
-        </div>
-        <div class="ctx-top-list">
-          <div class="ctx-top-item"><span>MOM_20</span><span class="ctx-top-ic up">+0.082</span></div>
-          <div class="ctx-top-item"><span>MORN_STAR</span><span class="ctx-top-ic up">+0.071</span></div>
-          <div class="ctx-top-item"><span>ENGULF</span><span class="ctx-top-ic up">+0.056</span></div>
-        </div>
-        <div class="ctx-actions">
-          <button class="ctx-btn">叠加K线</button>
-          <button class="ctx-btn">批量回测</button>
+        <div class="rp-dm-group">
+          <div class="rp-dm-title"><span class="rp-dm-icon">📊</span> 当前: SH.600519</div>
+          <div class="rp-dm-grid">
+            <button class="rp-dm-btn"><span class="rp-dm-label">清理K线</span><span class="rp-dm-icon-sm">↻</span></button>
+            <button class="rp-dm-btn"><span class="rp-dm-label">清理因子</span><span class="rp-dm-icon-sm">↻</span></button>
+            <button class="rp-dm-btn"><span class="rp-dm-label">重拉K线</span><span class="rp-dm-icon-sm">↻</span></button>
+            <button class="rp-dm-btn"><span class="rp-dm-label">重算因子</span><span class="rp-dm-icon-sm">↻</span></button>
+          </div>
         </div>
       </div>
-      <div class="ctx-card" id="ctx-strategy" style="display:none">
-        <div class="ctx-header"><span class="ctx-icon" style="color:var(--quantum-cyan)">⚙️</span><span class="ctx-title">策略监控</span></div>
-        <div class="ctx-metrics">
-          <div class="ctx-metric"><span class="ctx-label">规则数</span><span class="ctx-val">8</span></div>
-          <div class="ctx-metric"><span class="ctx-label">信号总数</span><span class="ctx-val">23</span></div>
-          <div class="ctx-metric"><span class="ctx-label">已过滤</span><span class="ctx-val">5</span></div>
-        </div>
-        <div class="ctx-top-list">
-          <div class="ctx-top-item"><span>06-15 BUY</span><span class="ctx-top-badge buy">买入</span></div>
-          <div class="ctx-top-item"><span>06-12 SELL</span><span class="ctx-top-badge sell">卖出</span></div>
-          <div class="ctx-top-item"><span>06-08 BUY</span><span class="ctx-top-badge buy">买入</span></div>
-        </div>
-        <div class="ctx-actions">
-          <button class="ctx-btn">叠加K线</button>
-          <button class="ctx-btn">订阅告警</button>
-        </div>
-      </div>
-      <div class="ctx-card" id="ctx-backtest" style="display:none">
-        <div class="ctx-header"><span class="ctx-icon" style="color:var(--quantum-green)">🧪</span><span class="ctx-title">回测结果</span></div>
-        <div class="ctx-metrics">
-          <div class="ctx-metric"><span class="ctx-label">总收益</span><span class="ctx-val up">+42.6%</span></div>
-          <div class="ctx-metric"><span class="ctx-label">夏普</span><span class="ctx-val">2.31</span></div>
-          <div class="ctx-metric"><span class="ctx-label">最大回撤</span><span class="ctx-val down">-8.3%</span></div>
-          <div class="ctx-metric"><span class="ctx-label">胜率</span><span class="ctx-val up">68.5%</span></div>
-        </div>
-        <div class="ctx-actions">
-          <button class="ctx-btn">叠加K线</button>
-          <button class="ctx-btn">导出报告</button>
-        </div>
-      </div>
-      <div class="ctx-card" id="ctx-portfolio" style="display:none">
-        <div class="ctx-header"><span class="ctx-icon" style="color:var(--quantum-green)">💼</span><span class="ctx-title">持仓管理</span></div>
-        <div class="ctx-metrics">
-          <div class="ctx-metric"><span class="ctx-label">总资产</span><span class="ctx-val">¥2,345,678</span></div>
-          <div class="ctx-metric"><span class="ctx-label">持仓市值</span><span class="ctx-val">¥1,888,889</span></div>
-          <div class="ctx-metric"><span class="ctx-label">可用资金</span><span class="ctx-val">¥456,789</span></div>
-          <div class="ctx-metric"><span class="ctx-label">总盈亏</span><span class="ctx-val up">+¥12,345</span></div>
-        </div>
-        <div class="ctx-top-list">
-          <div class="ctx-top-item"><span>600519</span><span class="ctx-top-ic up">+3.11%</span></div>
-          <div class="ctx-top-item"><span>601318</span><span class="ctx-top-ic up">+4.00%</span></div>
-          <div class="ctx-top-item"><span>000858</span><span class="ctx-top-ic down">-1.00%</span></div>
-        </div>
-        <div class="ctx-actions">
-          <button class="ctx-btn">模拟下单</button>
-          <button class="ctx-btn">设置止损</button>
-        </div>
-      </div>
-      <div class="ctx-card" id="ctx-risk" style="display:none">
-        <div class="ctx-header"><span class="ctx-icon" style="color:var(--quantum-loss)">🛡️</span><span class="ctx-title">风险仪表盘</span></div>
-        <div class="ctx-metrics">
-          <div class="ctx-metric"><span class="ctx-label">止损线</span><span class="ctx-val down">-5%</span></div>
-          <div class="ctx-metric"><span class="ctx-label">止盈线</span><span class="ctx-val up">+10%</span></div>
-          <div class="ctx-metric"><span class="ctx-label">最大回撤</span><span class="ctx-val down">-8.32%</span></div>
-          <div class="ctx-metric"><span class="ctx-label">VaR(95%)</span><span class="ctx-val down">-2.1%</span></div>
-        </div>
-        <div class="ctx-actions">
-          <button class="ctx-btn">叠加K线</button>
-          <button class="ctx-btn">触发告警</button>
-        </div>
-      </div>
-      <div class="ctx-card" id="ctx-monitor" style="display:none">
-        <div class="ctx-header"><span class="ctx-icon" style="color:var(--quantum-orange)">🚨</span><span class="ctx-title">告警仪表盘</span></div>
-        <div class="ctx-metrics">
-          <div class="ctx-metric"><span class="ctx-label">总规则</span><span class="ctx-val">12</span></div>
-          <div class="ctx-metric"><span class="ctx-label">启用中</span><span class="ctx-val">8</span></div>
-          <div class="ctx-metric"><span class="ctx-label">今日触发</span><span class="ctx-val up">5</span></div>
-        </div>
-        <div class="ctx-top-list">
-          <div class="ctx-top-item"><span>14:32 价格突破</span><span class="ctx-top-badge warn">触发</span></div>
-          <div class="ctx-top-item"><span>13:15 量能异常</span><span class="ctx-top-badge warn">触发</span></div>
-          <div class="ctx-top-item"><span>11:20 跌幅止损</span><span class="ctx-top-badge crit">触发</span></div>
-        </div>
-        <div class="ctx-actions">
-          <button class="ctx-btn">新建规则</button>
-          <button class="ctx-btn">一键静默</button>
-        </div>
-      </div>
-      <div class="ctx-card" id="ctx-report" style="display:none">
-        <div class="ctx-header"><span class="ctx-icon" style="color:var(--quantum-pink)">📄</span><span class="ctx-title">报告库</span></div>
-        <div class="ctx-metrics">
-          <div class="ctx-metric"><span class="ctx-label">总报告</span><span class="ctx-val">12</span></div>
-          <div class="ctx-metric"><span class="ctx-label">PnL</span><span class="ctx-val">4</span></div>
-          <div class="ctx-metric"><span class="ctx-label">持仓</span><span class="ctx-val">3</span></div>
-          <div class="ctx-metric"><span class="ctx-label">交易</span><span class="ctx-val">5</span></div>
-        </div>
-        <div class="ctx-top-list">
-          <div class="ctx-top-item"><span>6月策略月报</span><span class="ctx-top-badge info">月度</span></div>
-          <div class="ctx-top-item"><span>MA回测报告</span><span class="ctx-top-badge info">回测</span></div>
-          <div class="ctx-top-item"><span>Q2组合分析</span><span class="ctx-top-badge info">季度</span></div>
-        </div>
-        <div class="ctx-actions">
-          <button class="ctx-btn">查看报告</button>
-          <button class="ctx-btn">导出PDF</button>
+
+      <!-- Lineage Detail -->
+      <div class="rp-lineage-detail">
+        <div class="rp-lineage-title">血缘溯源</div>
+        <div class="rp-lineage-asset">
+          <div class="rp-la-header">
+            <span class="rp-la-type">K线</span>
+            <span class="rp-la-id">kline:SH.600519:K_DAY</span>
+          </div>
+          <div class="rp-la-meta">
+            <div class="rp-la-field"><span class="rp-la-label">版本</span><span class="rp-la-val">v3</span></div>
+            <div class="rp-la-field"><span class="rp-la-label">来源</span><span class="rp-la-val">RAW_DATA</span></div>
+            <div class="rp-la-field"><span class="rp-la-label">引擎</span><span class="rp-la-val">futu-api</span></div>
+            <div class="rp-la-field"><span class="rp-la-label">耗时</span><span class="rp-la-val">1,245ms</span></div>
+          </div>
+          <div class="rp-la-quality">
+            <span class="rp-la-label">质量评分</span>
+            <div class="rp-la-score-bar"><div class="rp-la-score-fill" style="width:92%"></div></div>
+            <span class="rp-la-score-val">92</span>
+          </div>
+          <div class="rp-la-steps">
+            <div class="rp-la-step"><span class="rp-la-step-icon">📥</span><span>拉取原始K线</span><span class="rp-la-step-dur">890ms</span></div>
+            <div class="rp-la-step"><span class="rp-la-step-icon">🔄</span><span>复权计算</span><span class="rp-la-step-dur">210ms</span></div>
+            <div class="rp-la-step"><span class="rp-la-step-icon">✅</span><span>质量校验</span><span class="rp-la-step-dur">145ms</span></div>
+          </div>
+          <div class="rp-la-upstream">
+            <div class="rp-la-label">上游资产</div>
+            <div class="rp-la-upstream-list">
+              <span class="rp-la-tag">futu-api:SH.600519</span>
+            </div>
+          </div>
+          <div class="rp-la-downstream">
+            <div class="rp-la-label">下游影响</div>
+            <div class="rp-la-downstream-list">
+              <span class="rp-la-tag factor">factor:SH.600519:K_DAY:ma_cross</span>
+              <span class="rp-la-tag factor">factor:SH.600519:K_DAY:macd_signal</span>
+              <span class="rp-la-tag signal">signal:SH.600519:K_DAY</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -4009,12 +4015,6 @@ body {
 .sub-tab-content { display: none; }
 .sub-tab-content.active { display: block; }
 
-/* Chart type toggle */
-.kline-chart-type-toggle { display: flex; gap: 2px; margin-bottom: 6px; }
-.chart-type-btn { padding: 3px 10px; font-size: 11px; border-radius: var(--radius-sm); cursor: pointer; color: var(--muted-foreground); background: transparent; border: 1px solid transparent; transition: all .15s; }
-.chart-type-btn:hover { color: var(--foreground); background: rgba(255,255,255,.05); }
-.chart-type-btn.active { color: var(--quantum-blue-light); background: rgba(0,102,255,.15); border-color: rgba(0,102,255,.3); }
-
 /* Indicator toolbar */
 .indicator-toolbar { padding: 4px 8px; border-bottom: 1px solid var(--border); }
 .indicator-row { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 2px; }
@@ -4081,33 +4081,144 @@ body {
 .rp-note-del { color: var(--text-tertiary); cursor: pointer; font-size: 12px; }
 .rp-note-del:hover { color: var(--destructive); }
 
-/* Smart Context */
+/* Data management buttons */
+
+/* Data management buttons */
+.rp-data-mgmt { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.rp-dm-group { }
+.rp-dm-title { font-size: 10px; color: var(--text-secondary); margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+.rp-dm-icon { font-size: 11px; }
+.rp-dm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.rp-dm-btn { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; transition: all .15s; }
+.rp-dm-btn:hover { border-color: var(--quantum-blue); background: rgba(0,102,255,.06); }
+.rp-dm-label { font-size: 10px; color: var(--text-secondary); }
+.rp-dm-icon-sm { font-size: 10px; color: var(--quantum-blue-light); }
+
+/* Matrix heatmap */
+.matrix-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.matrix-title { font-size: 12px; font-weight: 600; color: var(--quantum-cyan); }
+.matrix-link { font-size: 10px; color: var(--quantum-blue-light); cursor: pointer; }
+.matrix-link:hover { text-decoration: underline; }
+.matrix-grid { display: grid; grid-template-columns: 40px repeat(4, 1fr); gap: 2px; }
+.matrix-corner { }
+.matrix-label { font-size: 10px; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); padding: 4px 0; }
+.matrix-cell { font-size: 11px; font-family: var(--font-mono); font-weight: 600; display: flex; align-items: center; justify-content: center; padding: 8px 4px; border-radius: 4px; transition: transform .15s; }
+.matrix-cell:hover { transform: scale(1.08); z-index: 1; }
+.matrix-cell.diag { background: rgba(0,200,83,.2); color: var(--quantum-green); }
+.matrix-cell.pos-high { background: rgba(0,102,255,.25); color: var(--quantum-blue-light); }
+.matrix-cell.pos-mid { background: rgba(0,102,255,.12); color: var(--quantum-blue-light); }
+.matrix-cell.pos-low { background: rgba(0,102,255,.05); color: var(--text-secondary); }
+.matrix-cell.neg { background: rgba(255,51,51,.2); color: var(--destructive); }
+.matrix-legend { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 9px; font-family: var(--font-mono); }
+.legend-item { color: var(--text-tertiary); }
+.legend-bar { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(to right, rgba(255,51,51,.4), rgba(255,255,255,.05), rgba(0,102,255,.4)); }
+
+/* Chart type buttons in toolbar */
+.kline-toolbar-right { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.chart-type-sep { width: 1px; height: 16px; background: var(--border); margin: 0 4px; }
+.chart-type-btn { padding: 2px 6px; font-size: 10px; border-radius: 3px; cursor: pointer; color: var(--muted-foreground); background: transparent; border: 1px solid transparent; transition: all .15s; }
+.chart-type-btn:hover { color: var(--foreground); background: rgba(255,255,255,.05); }
+.chart-type-btn.active { color: var(--quantum-blue-light); background: rgba(0,102,255,.12); border-color: rgba(0,102,255,.25); }
+/* OHLCV Bar */
+.kline-ohlcv-bar { display: flex; gap: 12px; padding: 3px 12px; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 10px; overflow-x: auto; }
+.ohlcv-item { display: flex; gap: 4px; white-space: nowrap; }
+.ohlcv-label { color: var(--text-tertiary); }
+.ohlcv-val { color: var(--text-secondary); }
+.ohlcv-val.up { color: var(--up); }
+.ohlcv-val.down { color: var(--down); }
+/* Chart area */
+.kline-chart-area { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.kline-ts-area { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+/* Marker Legend */
+.kline-marker-legend { display: flex; gap: 12px; padding: 4px 12px; border-top: 1px solid var(--border); font-size: 10px; }
+.ml-item { display: flex; align-items: center; gap: 4px; color: var(--text-tertiary); }
+.ml-dot { width: 8px; height: 8px; border-radius: 2px; }
+.ml-dot.strategy { background: var(--quantum-blue); }
+.ml-dot.trade { background: var(--quantum-green); }
+.ml-dot.alert { background: var(--destructive); }
+
+/* K-line mode vs Timeshare mode */
+.kline-kline-mode { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.kline-timeshare-mode { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+/* Timeshare main: left chart + right orderbook */
+.ts-main { display: flex; flex: 1; min-height: 0; }
+.ts-chart-section { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.ts-info-bar { display: flex; gap: 12px; padding: 4px 8px; font-size: 10px; color: var(--text-tertiary); font-family: var(--font-mono); border-bottom: 1px solid var(--border); }
+.ts-info-bar .up { color: var(--up); }
+.ts-info-bar .down { color: var(--down); }
+.ts-avg-price { color: rgba(255,200,50,.7); }
+.ts-latest-price { font-weight: 600; }
+.ts-pct { font-weight: 600; }
+.ts-chart-area { flex: 1; position: relative; display: flex; flex-direction: column; padding: 0 8px; }
+.ts-time-labels { display: flex; justify-content: space-between; font-size: 9px; color: var(--text-tertiary); font-family: var(--font-mono); padding: 2px 0; }
+/* Orderbook section */
+.ts-orderbook-section { width: 160px; border-left: 1px solid var(--border); display: flex; flex-direction: column; }
+.ts-ob-tabs { display: flex; gap: 2px; padding: 4px; border-bottom: 1px solid var(--border); }
+.ts-ob-tab { font-size: 9px; padding: 2px 6px; cursor: pointer; color: var(--text-tertiary); border-radius: 2px; }
+.ts-ob-tab.active { color: var(--quantum-blue-light); background: rgba(0,102,255,.1); }
+.ts-ob-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 10px; }
+.ts-ob-table td { padding: 1px 4px; }
+.ts-ob-label { color: var(--text-tertiary); font-size: 9px; width: 28px; }
+.ts-ob-ask-vol { color: var(--down); text-align: right; }
+.ts-ob-ask-price { color: var(--down); text-align: center; }
+.ts-ob-bid-price { color: var(--up); text-align: center; }
+.ts-ob-bid-vol { color: var(--up); text-align: left; }
+.ts-ob-highlight { background: rgba(0,102,255,.06); }
+.ts-ob-divider td { text-align: center; padding: 2px 0; border-top: 1px solid rgba(255,255,255,.1); border-bottom: 1px solid rgba(255,255,255,.1); font-weight: 600; font-size: 11px; }
+.ts-ob-extra-tabs { display: flex; gap: 2px; padding: 4px; margin-top: auto; border-top: 1px solid var(--border); }
+.ts-ob-extra { font-size: 9px; padding: 2px 6px; cursor: pointer; color: var(--text-tertiary); border-radius: 2px; }
+.ts-ob-extra.active { color: var(--quantum-blue-light); background: rgba(0,102,255,.1); }
+/* Bottom indicators + trades */
+.ts-bottom { display: flex; border-top: 1px solid var(--border); height: 80px; }
+.ts-indicators { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 2px 8px; }
+.ts-ind-group { flex: 1; }
+.ts-ind-label { font-size: 9px; color: var(--text-tertiary); font-weight: 600; }
+.ts-ind-values { display: flex; gap: 8px; font-size: 9px; font-family: var(--font-mono); color: var(--text-secondary); }
+.ts-ind-dif { color: var(--quantum-blue-light); }
+.ts-ind-dea { color: var(--quantum-orange); }
+.ts-ind-macd { color: var(--quantum-green); }
+.ts-ind-k { color: #c084fc; }
+.ts-ind-d { color: #facc15; }
+.ts-ind-j { color: var(--foreground); }
+.ts-ind-bars { display: flex; align-items: flex-end; gap: 1px; height: 16px; }
+.ts-ind-hist { flex: 1; min-width: 2px; border-radius: 1px 1px 0 0; }
+.ts-ind-hist.up { background: var(--up); opacity: .6; }
+.ts-ind-hist.down { background: var(--down); opacity: .6; }
+.ts-trades-panel { width: 200px; border-left: 1px solid var(--border); overflow-y: auto; }
+.ts-trades-header { font-size: 9px; color: var(--text-tertiary); padding: 2px 4px; border-bottom: 1px solid rgba(255,255,255,.05); }
+.ts-trade-row { display: flex; font-family: var(--font-mono); font-size: 9px; padding: 1px 4px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,.02); }
+.ts-trade-row span { flex: 1; }
+.ts-trade-row span:first-child { width: 36px; flex: none; }
+.ts-trade-row span:last-child { width: 16px; flex: none; text-align: center; font-weight: 600; }
+.ts-trade-row .buy { color: var(--up); }
+.ts-trade-row .sell { color: var(--down); }
+
+/* Lineage panel */
 .rp-context-badge { font-size: 9px; padding: 1px 6px; border-radius: 8px; background: rgba(0,102,255,.15); color: var(--quantum-blue-light); font-family: var(--font-mono); margin-left: 6px; }
-.rp-context-content { overflow-y: auto; flex: 1; }
-.ctx-card { display: flex; flex-direction: column; gap: 6px; }
-.ctx-header { display: flex; align-items: center; gap: 6px; }
-.ctx-icon { font-size: 14px; }
-.ctx-title { font-size: 12px; font-weight: 600; color: var(--foreground); }
-.ctx-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-.ctx-metric { display: flex; flex-direction: column; gap: 1px; padding: 4px 6px; background: rgba(255,255,255,.02); border-radius: var(--radius-sm); }
-.ctx-label { font-size: 9px; color: var(--text-tertiary); }
-.ctx-val { font-size: 12px; font-weight: 600; font-family: var(--font-mono); color: var(--foreground); }
-.ctx-val.up { color: var(--up); }
-.ctx-val.down { color: var(--down); }
-.ctx-top-list { display: flex; flex-direction: column; gap: 2px; }
-.ctx-top-item { display: flex; justify-content: space-between; align-items: center; padding: 3px 6px; font-size: 10px; border-radius: var(--radius-sm); background: rgba(255,255,255,.02); }
-.ctx-top-ic { font-family: var(--font-mono); font-size: 10px; }
-.ctx-top-ic.up { color: var(--up); }
-.ctx-top-ic.down { color: var(--down); }
-.ctx-top-badge { font-size: 9px; padding: 1px 4px; border-radius: 4px; }
-.ctx-top-badge.buy { background: rgba(248,81,73,.15); color: var(--up); }
-.ctx-top-badge.sell { background: rgba(63,185,80,.15); color: var(--down); }
-.ctx-top-badge.warn { background: rgba(255,140,0,.15); color: var(--quantum-orange); }
-.ctx-top-badge.crit { background: rgba(255,51,51,.15); color: var(--destructive); }
-.ctx-top-badge.info { background: rgba(107,0,255,.15); color: var(--quantum-purple-light); }
-.ctx-actions { display: flex; gap: 4px; }
-.ctx-btn { flex: 1; padding: 4px; font-size: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; color: var(--muted-foreground); cursor: pointer; transition: all .15s; }
-.ctx-btn:hover { color: var(--quantum-blue-light); border-color: var(--quantum-blue); background: rgba(0,102,255,.08); }
+.rp-lineage-content { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.rp-lineage-detail { flex: 1; min-height: 0; }
+.rp-lineage-title { font-size: 11px; font-weight: 600; color: var(--foreground); margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
+.rp-lineage-asset { background: rgba(255,255,255,.02); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; }
+.rp-la-header { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.rp-la-type { font-size: 9px; padding: 1px 6px; border-radius: 4px; background: rgba(0,102,255,.15); color: var(--quantum-blue-light); font-family: var(--font-mono); }
+.rp-la-id { font-size: 10px; color: var(--text-secondary); font-family: var(--font-mono); }
+.rp-la-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
+.rp-la-field { display: flex; justify-content: space-between; font-size: 10px; padding: 2px 4px; background: rgba(255,255,255,.02); border-radius: 3px; }
+.rp-la-label { color: var(--text-tertiary); }
+.rp-la-val { color: var(--text-secondary); font-family: var(--font-mono); }
+.rp-la-quality { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.rp-la-score-bar { flex: 1; height: 4px; background: rgba(255,255,255,.05); border-radius: 2px; overflow: hidden; }
+.rp-la-score-fill { height: 100%; background: var(--quantum-green); border-radius: 2px; }
+.rp-la-score-val { font-size: 11px; font-weight: 600; color: var(--quantum-green); font-family: var(--font-mono); width: 24px; text-align: right; }
+.rp-la-steps { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.rp-la-step { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--text-secondary); padding: 2px 4px; }
+.rp-la-step-icon { font-size: 10px; }
+.rp-la-step-dur { margin-left: auto; font-size: 9px; color: var(--text-tertiary); font-family: var(--font-mono); }
+.rp-la-upstream, .rp-la-downstream { margin-bottom: 4px; }
+.rp-la-upstream-list, .rp-la-downstream-list { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+.rp-la-tag { font-size: 9px; padding: 1px 6px; border-radius: 4px; background: rgba(0,102,255,.1); color: var(--quantum-blue-light); font-family: var(--font-mono); }
+.rp-la-tag.factor { background: rgba(107,0,255,.1); color: var(--quantum-purple-light); }
+.rp-la-tag.signal { background: rgba(0,200,83,.1); color: var(--quantum-green); }
 </style>
 
 <script>
@@ -4118,46 +4229,34 @@ function switchDomain(domain) {
   document.querySelectorAll('.domain-content').forEach(p => {
     p.style.display = p.dataset.domain === domain ? 'flex' : 'none';
   });
-  // Switch smart context
-  const ctxMap = {
-    'market-data': 'ctx-market-data',
-    'factor': 'ctx-factor',
-    'strategy': 'ctx-strategy',
-    'backtest': 'ctx-backtest',
-    'portfolio': 'ctx-portfolio',
-    'risk': 'ctx-risk',
-    'monitor': 'ctx-monitor',
-    'report': 'ctx-report'
-  };
-  document.querySelectorAll('.ctx-card').forEach(c => c.style.display = 'none');
-  const ctxCard = document.getElementById(ctxMap[domain]);
-  if (ctxCard) ctxCard.style.display = 'flex';
-  const badge = document.getElementById('context-badge');
-  if (badge) badge.textContent = domain;
 }
 
-// Chart type switching (K线 / 分时)
+// Chart type switching (K线/分时/面积)
 function switchChartType(type) {
-  document.querySelectorAll('.chart-type-btn').forEach(b => b.classList.remove('active'));
-  document.querySelector(`.chart-type-btn[data-chart="${type}"]`).classList.add('active');
-  const klineBody = document.querySelector('.kline-body');
-  const klineVol = document.querySelector('.kline-volumes');
-  const macdSub = document.getElementById('macd-subchart');
-  const tsChart = document.getElementById('timeshare-chart');
-  const ob = document.querySelector('.kline-orderbook');
-  if (type === 'timeshare') {
-    if (klineBody) klineBody.style.display = 'none';
-    if (klineVol) klineVol.style.display = 'none';
-    if (macdSub) macdSub.style.display = 'none';
-    if (ob) ob.style.display = 'none';
-    if (tsChart) tsChart.style.display = 'flex';
+  document.querySelectorAll('.chart-type-btn[data-ct]').forEach(b => {
+    if (b.dataset.ct !== 'settings') b.classList.toggle('active', b.dataset.ct === type);
+  });
+  const chartArea = document.getElementById('kline-chart-area');
+  const tsArea = document.getElementById('kline-ts-area');
+  if (type === 'ts') {
+    if (chartArea) chartArea.style.display = 'none';
+    if (tsArea) tsArea.style.display = 'flex';
   } else {
-    if (klineBody) klineBody.style.display = '';
-    if (klineVol) klineVol.style.display = '';
-    if (macdSub) macdSub.style.display = '';
-    if (ob) ob.style.display = '';
-    if (tsChart) tsChart.style.display = 'none';
+    if (chartArea) chartArea.style.display = 'flex';
+    if (tsArea) tsArea.style.display = 'none';
   }
+}
+
+// Period switching (just updates active button, no mode toggle)
+function switchPeriod(period) {
+  document.querySelectorAll('.kline-period-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.kline-period-btn[data-period="${period}"]`).classList.add('active');
+}
+
+// Orderbook tab switching
+function switchObTab(el) {
+  el.parentElement.querySelectorAll('.ts-ob-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
 }
 
 // Indicator toggle
@@ -4186,6 +4285,7 @@ function switchNewsTab(tab) {
   if (marketNews) marketNews.style.display = tab === 'market' ? 'block' : 'none';
   if (stockNews) stockNews.style.display = tab === 'stock' ? 'block' : 'none';
 }
+
 </script>
 
 </body>

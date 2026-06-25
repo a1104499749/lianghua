@@ -14,6 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
   <style>
+    html, body {
       height: 100%; overflow: hidden;
       font-family: var(--font-sans), system-ui, sans-serif;
       background: var(--background); color: var(--foreground);
@@ -36,7 +37,7 @@
       display: grid;
       grid-template-columns: 220px 48px 300px 1fr 280px;
       grid-template-rows: 44px 1fr;
-      height: 100vh; width: 100vw; overflow: hidden;
+      height: 100vh; min-width: 920px; overflow: auto;
     }
 
     /* ============================================================
@@ -196,51 +197,51 @@
        ============================================================ */
     .sidebar {
       grid-column: 1; grid-row: 2;
-      display: flex; flex-direction: column; background: var(--deep-space-2);
+      display: flex; flex-direction: column; background: var(--bg-elevated);
       border-right: 1px solid var(--border); overflow: hidden;
     }
 
     .sidebar-header {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px 8px; border-bottom: 1px solid rgba(255,255,255,0.04); flex-shrink: 0;
+      padding: 6px 8px; border-bottom: 1px solid var(--border); flex-shrink: 0;
     }
     .sb-tabs { display: flex; gap: 2px; }
     .sb-tab {
-      padding: 4px 12px; font-size: 13px; font-weight: 500; border: none;
-      border-radius: 4px; background: transparent; color: var(--text-secondary);
+      padding: 3px 10px; font-size: 11px; font-weight: 500; border: none;
+      border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary);
       cursor: pointer; transition: all 0.15s;
     }
-    .sb-tab.active { background: var(--quantum-blue); color: #fff; }
-    .sb-tab:hover:not(.active) { background: rgba(255,255,255,0.06); color: var(--foreground); }
+    .sb-tab.active { background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent); }
+    .sb-tab:hover:not(.active) { background: rgba(255,255,255,0.04); color: var(--text-primary); }
     .sb-actions { display: flex; gap: 2px; }
     .sb-icon-btn {
-      width: 26px; height: 26px; border: none; border-radius: 4px; background: transparent;
+      width: 24px; height: 22px; border: none; border-radius: var(--radius-sm); background: transparent;
       color: var(--text-tertiary); cursor: pointer; display: flex; align-items: center;
-      justify-content: center; font-size: 13px; transition: all 0.15s;
+      justify-content: center; font-size: 12px; transition: all 0.15s;
     }
-    .sb-icon-btn:hover { background: rgba(255,255,255,0.06); color: var(--foreground); }
+    .sb-icon-btn:hover { background: rgba(255,255,255,0.06); color: var(--text-primary); }
 
     /* Sub-tabs: 市场 / 个股 */
-    .sb-subtabs { display: flex; gap: 2px; padding: 6px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); flex-shrink: 0; }
+    .sb-subtabs { display: flex; gap: 2px; padding: 4px 8px; border-bottom: 1px solid rgba(255,255,255,0.03); flex-shrink: 0; }
     .sbt-btn {
-      padding: 3px 10px; font-size: 11px; font-weight: 500; border: none; border-radius: 3px;
+      padding: 2px 8px; font-size: 10px; font-weight: 500; border: none; border-radius: var(--radius-sm);
       background: transparent; color: var(--text-tertiary); cursor: pointer; transition: all 0.15s;
     }
-    .sbt-btn.active { background: rgba(0,102,255,0.1); color: var(--quantum-blue-light); }
-    .sbt-btn:hover:not(.active) { color: var(--foreground); }
+    .sbt-btn.active { background: var(--accent-bg); color: var(--accent); }
+    .sbt-btn:hover:not(.active) { color: var(--text-primary); }
 
     /* Stock list */
-    .stock-list { flex: 1; overflow-y: auto; padding: 6px 8px; }
-    .stock-list::-webkit-scrollbar { width: 4px; }
+    .stock-list { overflow-y: auto; padding: 4px 4px; }
+    .stock-list::-webkit-scrollbar { width: 3px; }
     .stock-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
     .si-item {
-      padding: 9px 10px; border-radius: var(--radius); margin-bottom: 2px; cursor: pointer;
-      transition: all 0.15s; border: 1px solid transparent; border-left: 3px solid transparent;
+      padding: 6px 8px; border-radius: var(--radius-sm); margin-bottom: 1px; cursor: pointer;
+      transition: all 0.12s; border: 1px solid transparent; border-left: 3px solid transparent;
     }
-    .si-item:hover { background: rgba(255,255,255,0.04); }
+    .si-item:hover { background: rgba(212,160,23,0.05); }
     .si-item.active {
-      background: rgba(0,102,255,0.07); border-color: rgba(0,102,255,0.2);
-      border-left-color: var(--quantum-blue);
+      background: rgba(212,160,23,0.08); border-color: rgba(212,160,23,0.15);
+      border-left-color: var(--accent);
     }
     .si-code-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
     .si-code { font-family: var(--font-mono); font-size: 10px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.01em; }
@@ -251,34 +252,29 @@
     .si-price.down, .si-chg.down { color: var(--down); }
     .si-chg { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
 
-    /* Market News Section at bottom of sidebar */
+    /* Market News Section — Section 4 of left sidebar */
     .sidebar-news {
-      flex-shrink: 0; border-top: 1px solid rgba(255,255,255,0.06);
-      background: rgba(0,0,0,0.2); max-height: 200px;
-      display: flex; flex-direction: column;
+      flex: 2; border-top: 1px solid var(--border);
+      background: var(--bg-elevated); max-height: 40%;
+      display: flex; flex-direction: column; overflow: hidden;
     }
     .sn-header {
-      display: flex; align-items: center; gap: 6px; padding: 8px 12px 6px;
-      flex-shrink: 0;
+      display: flex; align-items: center; gap: 6px; padding: 5px 8px;
+      flex-shrink: 0; border-bottom: 1px solid rgba(255,255,255,0.03);
     }
-    .sn-icon { font-size: 13px; }
-    .sn-title { font-size: 12px; font-weight: 600; color: var(--foreground); }
-    .sn-body { flex: 1; overflow-y: auto; padding: 0 8px 8px; display: flex; flex-direction: column; gap: 4px; }
+    .sn-icon { font-size: 11px; }
+    .sn-title { font-size: 10px; font-weight: 600; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.5px; }
+    .sn-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0; }
     .sn-body::-webkit-scrollbar { width: 3px; }
     .sn-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
     .sn-item {
-      padding: 8px 10px; border-radius: var(--radius-sm); background: var(--glass-bg);
-      backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-      border: 1px solid var(--glass-border); cursor: pointer; transition: all 0.18s;
+      padding: 6px 8px; cursor: pointer; transition: background 0.12s; border-bottom: 1px solid rgba(255,255,255,0.02);
     }
     .sn-item:hover {
-      background: rgba(42,47,74,0.55); border-color: rgba(0,102,255,0.2);
-      transform: translateY(-1px);
+      background: rgba(212,160,23,0.04);
     }
-    .sn-text { font-size: 11.5px; line-height: 1.45; color: var(--foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .sn-meta { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
-    .sn-src { font-size: 10px; color: var(--text-tertiary); }
-    .sn-time { font-size: 10px; color: var(--text-tertiary); font-family: var(--font-mono); margin-left: auto; }
+    .sn-text { font-size: 11px; line-height: 1.35; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .sn-time { font-size: 10px; color: var(--accent); font-family: var(--font-mono); flex-shrink: 0; min-width: 32px; }
 
     /* ============================================================
        COLUMN 2: DOMAIN NAV STRIP (vertical icon bar)
@@ -419,7 +415,7 @@
        ============================================================ */
     .kline-main {
       grid-column: 4;
-      grid-row: 2 / span 2;
+      grid-row: 2;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -428,27 +424,19 @@
     }
 
     /* ============================================================
-       COLUMN 5: RIGHT PANEL — Settings / Notes / Context
-       ============================================================ */
-    .right-panel {
-      grid-column: 5; grid-row: 2;
-      display: flex; flex-direction: column; background: var(--deep-space-2);
-      border-left: 1px solid var(--border); overflow-y: auto; padding: 12px; gap: 12px;
-    }
-    .right-panel::-webkit-scrollbar { width: 4px; }
-    .right-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-    /* ============================================================
        COLUMN 5: RIGHT PANEL (Vertical 3-Section)
        详细样式在 components.css
        ============================================================ */
     .right-panel {
-      grid-column: 5; grid-row: 2 / span 2;
+      grid-column: 5; grid-row: 2;
       display: flex; flex-direction: column;
       overflow-y: auto;
       background: var(--bg-surface);
       border-left: 1px solid var(--border-1);
       min-width: 240px;
       max-width: 280px;
+      padding: 12px;
+      gap: 12px;
     }
 
     /* ============================================================
@@ -639,96 +627,267 @@
   </header>
 
   <!-- ==============================================================
-       COL 1: LEFT SIDEBAR — Stock List + Market News (bottom)
+       COL 1: LEFT SIDEBAR — 四段式（导航 / 大盘 / 股票列表 / 市场资讯）
        ============================================================== -->
   <aside class="sidebar">
 
-    <div class="sidebar-header">
-      <div class="sb-tabs">
-        <button class="sb-tab active">自选</button>
-        <button class="sb-tab">持仓</button>
+    <!-- ═══ Section 1: 顶部导航栏 ═══ -->
+    <div class="sb-top-nav">
+      <div class="sb-brand">
+        <div class="sb-logo"></div>
+        <span class="sb-brand-text">梁华量化</span>
       </div>
-      <div class="sb-actions">
-        <button class="sb-icon-btn" title="设置">⚙</button>
-        <button class="sb-icon-btn" title="收起">‹</button>
+      <div class="sb-nav-tabs">
+        <button class="sb-tab active" id="tabHoldings">持仓</button>
+        <button class="sb-tab" id="tabWatchlist">自选</button>
       </div>
-    </div>
-
-    <div class="sb-subtabs">
-      <button class="sbt-btn active">市场</button>
-      <button class="sbt-btn">个股</button>
-    </div>
-
-    <!-- Stock Watchlist -->
-    <div class="stock-list no-scrollbar">
-      <div class="si-item active">
-        <div class="si-code-row"><span class="si-code">SH.600519</span><span class="si-name">贵州茅台</span></div>
-        <div class="si-price-row"><span class="si-price up">1,856.00</span><span class="si-chg up">+2.36%</span></div>
-      </div>
-      <div class="si-item">
-        <div class="si-code-row"><span class="si-code">SH.000001</span><span class="si-name">上证指数</span></div>
-        <div class="si-price-row"><span class="si-price up">3,218.36</span><span class="si-chg up">+0.82%</span></div>
-      </div>
-      <div class="si-item">
-        <div class="si-code-row"><span class="si-code">SZ.000858</span><span class="si-name">五粮液</span></div>
-        <div class="si-price-row"><span class="si-price down">152.30</span><span class="si-chg down">-1.12%</span></div>
-      </div>
-      <div class="si-item">
-        <div class="si-code-row"><span class="si-code">SZ.300750</span><span class="si-name">宁德时代</span></div>
-        <div class="si-price-row"><span class="si-price up">218.50</span><span class="si-chg up">+3.67%</span></div>
-      </div>
-      <div class="si-item">
-        <div class="si-code-row"><span class="si-code">SH.601318</span><span class="si-name">中国平安</span></div>
-        <div class="si-price-row"><span class="si-price down">45.20</span><span class="si-chg down">-0.66%</span></div>
-      </div>
-      <div class="si-item">
-        <div class="si-code-row"><span class="si-code">SZ.002594</span><span class="si-name">比亚迪</span></div>
-        <div class="si-price-row"><span class="si-price up">267.88</span><span class="si-chg up">+1.45%</span></div>
-      </div>
-      <div class="si-item">
-        <div class="si-code-row"><span class="si-code">SZ.159755</span><span class="si-name">电池ETF</span></div>
-        <div class="si-price-row"><span class="si-price up">1.13</span><span class="si-chg up">+1.43%</span></div>
-      </div>
-      <div class="si-item">
-        <div class="si-code-row"><span class="si-code">SZ.300059</span><span class="si-name">东方财富</span></div>
-        <div class="si-price-row"><span class="si-price down">20.18</span><span class="si-chg down">-3.44%</span></div>
-      </div>
-      <div class="si-item">
-        <div class="si-code-row"><span class="si-code">SZ.300405</span><span class="si-name">光导智能</span></div>
-        <div class="si-price-row"><span class="si-price up">45.28</span><span class="si-chg up">+2.19%</span></div>
-      </div>
-      <div class="si-item">
-        <div class="si-code-row"><span class="si-code">SZ.300666</span><span class="si-name">江苏雷利</span></div>
-        <div class="si-price-row"><span class="si-price up">38.50</span><span class="si-chg up">+3.22%</span></div>
+      <div class="sb-nav-actions">
+        <button class="sb-icon-btn" id="btnMarketIndexSettings" title="切换大盘显示">⚙</button>
+        <button class="sb-icon-btn" title="收起侧栏">‹</button>
       </div>
     </div>
 
-    <!-- Market News (at bottom of sidebar) -->
-    <div class="sidebar-news">
+    <!-- ═══ Section 2: 大盘指数 ═══ -->
+    <div class="sb-market-indices" id="marketIndicesPanel">
+      <div class="mi-header">
+        <span class="mi-title">大盘指数</span>
+        <div class="mi-actions">
+          <button class="mi-action-btn active" data-mi="main" title="主要指数">📊</button>
+          <button class="mi-action-btn" data-mi="sector" title="板块指数">🏭</button>
+          <button class="mi-action-btn" data-mi="funds" title="资金流向">💰</button>
+          <button class="mi-action-btn" data-mi="news" title="市场资讯">📰</button>
+        </div>
+      </div>
+      <!-- 主要指数面板（默认） -->
+      <div class="mi-panel mi-panel-active" id="miMainPanel">
+        <div class="mi-row">
+          <div class="mi-item">
+            <div class="mi-name">上证指数</div>
+            <div class="mi-price up">4125.76</div>
+            <div class="mi-detail"><span class="up">+14.95</span><span class="up">+0.36%</span></div>
+          </div>
+          <div class="mi-item">
+            <div class="mi-name">创业板指</div>
+            <div class="mi-price up">4336.74</div>
+            <div class="mi-detail"><span class="up">+85.32</span><span class="up">+2.01%</span></div>
+          </div>
+        </div>
+        <div class="mi-row">
+          <div class="mi-item">
+            <div class="mi-name">科创50</div>
+            <div class="mi-price up">2072.50</div>
+            <div class="mi-detail"><span class="up">+83.07</span><span class="up">+4.18%</span></div>
+          </div>
+          <div class="mi-item mi-more">
+            <div class="mi-more-label">沪深300</div>
+            <div class="mi-price up">3892.45</div>
+            <div class="mi-detail"><span class="up">+0.82%</span></div>
+          </div>
+        </div>
+        <div class="mi-summary">
+          <div class="ms-item"><span class="ms-label">上涨</span><span class="ms-value up">3,256</span></div>
+          <div class="ms-item"><span class="ms-label">下跌</span><span class="ms-value down">1,623</span></div>
+          <div class="ms-item"><span class="ms-label">平盘</span><span class="ms-value">387</span></div>
+          <div class="ms-item"><span class="ms-label">成交额</span><span class="ms-value">9,856亿</div></div>
+        </div>
+      </div>
+      <!-- 板块指数面板（隐藏） -->
+      <div class="mi-panel" id="miSectorPanel" style="display:none;">
+        <div class="sec-list">
+          <div class="sec-row"><span class="sec-name">白酒</span><span class="sec-val up">+2.35%</span><span class="sec-bar" style="width:78%;background:var(--green)"></span></div>
+          <div class="sec-row"><span class="sec-name">半导体</span><span class="sec-val up">+3.12%</span><span class="sec-bar" style="width:92%;background:var(--green)"></span></div>
+          <div class="sec-row"><span class="sec-name">新能源车</span><span class="sec-val down">-0.85%</span><span class="sec-bar" style="width:35%;background:var(--red)"></span></div>
+          <div class="sec-row"><span class="sec-name">医药生物</span><span class="sec-val up">+1.20%</span><span class="sec-bar" style="width:55%;background:var(--green)"></span></div>
+          <div class="sec-row"><span class="sec-name">银行</span><span class="sec-val down">-0.42%</span><span class="sec-bar" style="width:22%;background:var(--red)"></span></div>
+          <div class="sec-row"><span class="sec-name">证券</span><span class="sec-val up">+1.88%</span><span class="sec-bar" style="width:65%;background:var(--green)"></span></div>
+        </div>
+      </div>
+      <!-- 资金流向面板（隐藏） -->
+      <div class="mi-panel" id="miFundsPanel" style="display:none;">
+        <div class="fund-list">
+          <div class="fund-row">
+            <span class="fund-label">北向资金</span>
+            <span class="fund-val up">净买入 +42.6亿</span>
+          </div>
+          <div class="fund-row">
+            <span class="fund-label">主力资金</span>
+            <span class="fund-val down">净流出 -18.3亿</span>
+          </div>
+          <div class="fund-row">
+            <span class="fund-label">超大单</span>
+            <span class="fund-val up">+25.8亿</span>
+          </div>
+          <div class="fund-row">
+            <span class="fund-label">大单</span>
+            <span class="fund-val down">-44.1亿</span>
+          </div>
+          <div class="fund-row">
+            <span class="fund-label">中单</span>
+            <span class="fund-val down">-12.6亿</span>
+          </div>
+          <div class="fund-row">
+            <span class="fund-label">小单</span>
+            <span class="fund-val up">+49.4亿</span>
+          </div>
+        </div>
+      </div>
+    <!-- ═══ Section 3: 股票列表（持仓/自选） ═══ -->
+    <div class="sb-stock-area" id="stockListArea">
+      <div class="sb-subtabs">
+        <button class="sbt-btn active" data-stab="market">市场</button>
+        <button class="sbt-btn" data-stab="individual">个股</button>
+      </div>
+      <div class="stock-list no-scrollbar" id="holdingsList">
+        <div class="si-item active" data-code="SH.600519" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SH.600519</span><span class="si-name">贵州茅台</span></div>
+          <div class="si-price-row"><span class="si-price up">1,856.00</span><span class="si-chg up">+2.36%</span></div>
+        </div>
+        <div class="si-item" data-code="SZ.000858" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SZ.000858</span><span class="si-name">五粮液</span></div>
+          <div class="si-price-row"><span class="si-price down">152.30</span><span class="si-chg down">-1.12%</span></div>
+        </div>
+        <div class="si-item" data-code="SZ.300750" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SZ.300750</span><span class="si-name">宁德时代</span></div>
+          <div class="si-price-row"><span class="si-price up">218.50</span><span class="si-chg up">+3.67%</span></div>
+        </div>
+        <div class="si-item" data-code="SH.601318" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SH.601318</span><span class="si-name">中国平安</span></div>
+          <div class="si-price-row"><span class="si-price down">45.20</span><span class="si-chg down">-0.66%</span></div>
+        </div>
+        <div class="si-item" data-code="SZ.002594" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SZ.002594</span><span class="si-name">比亚迪</span></div>
+          <div class="si-price-row"><span class="si-price up">267.88</span><span class="si-chg up">+1.45%</span></div>
+        </div>
+        <div class="si-item" data-code="SZ.159755" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SZ.159755</span><span class="si-name">电池ETF</span></div>
+          <div class="si-price-row"><span class="si-price up">1.13</span><span class="si-chg up">+1.43%</span></div>
+        </div>
+        <div class="si-item" data-code="SZ.300059" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SZ.300059</span><span class="si-name">东方财富</span></div>
+          <div class="si-price-row"><span class="si-price down">20.18</span><span class="si-chg down">-3.44%</span></div>
+        </div>
+        <div class="si-item" data-code="SZ.300405" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SZ.300405</span><span class="si-name">光导智能</span></div>
+          <div class="si-price-row"><span class="si-price up">45.28</span><span class="si-chg up">+2.19%</span></div>
+        </div>
+        <div class="si-item" data-code="SZ.300666" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SZ.300666</span><span class="si-name">江苏雷利</span></div>
+          <div class="si-price-row"><span class="si-price up">38.50</span><span class="si-chg up">+3.22%</span></div>
+        </div>
+      </div>
+      <!-- 自选列表（默认隐藏，与持仓切换） -->
+      <div class="stock-list no-scrollbar" id="watchlistList" style="display:none;">
+        <div class="si-item" data-code="SH.000001" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SH.000001</span><span class="si-name">上证指数</span></div>
+          <div class="si-price-row"><span class="si-price up">3,218.36</span><span class="si-chg up">+0.82%</span></div>
+        </div>
+        <div class="si-item" data-code="SZ.399001" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SZ.399001</span><span class="si-name">深证成指</span></div>
+          <div class="si-price-row"><span class="si-price up">10,586.92</span><span class="si-chg up">+1.15%</span></div>
+        </div>
+        <div class="si-item" data-code="SZ.399006" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SZ.399006</span><span class="si-name">创业板指</span></div>
+          <div class="si-price-row"><span class="si-price up">2,245.80</span><span class="si-chg up">+1.68%</span></div>
+        </div>
+        <div class="si-item" data-code="SH.000688" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SH.000688</span><span class="si-name">科创50</span></div>
+          <div class="si-price-row"><span class="si-price up">986.42</span><span class="si-chg up">+2.34%</span></div>
+        </div>
+        <div class="si-item" data-code="SH.000300" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SH.000300</span><span class="si-name">沪深300</span></div>
+          <div class="si-price-row"><span class="si-price up">3,892.45</span><span class="si-chg up">+0.72%</span></div>
+        </div>
+        <div class="si-item" data-code="SZ.399303" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SZ.399303</span><span class="si-name">国证2000</span></div>
+          <div class="si-price-row"><span class="si-price down">7,856.30</span><span class="si-chg down">-0.45%</span></div>
+        </div>
+        <div class="si-item" data-code="SH.000905" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SH.000905</span><span class="si-name">中证500</span></div>
+          <div class="si-price-row"><span class="si-price up">5,628.10</span><span class="si-chg up">+0.56%</span></div>
+        </div>
+        <div class="si-item" data-code="SH.000852" title="点击查看K线">
+          <div class="si-code-row"><span class="si-code">SH.000852</span><span class="si-name">中证1000</span></div>
+          <div class="si-price-row"><span class="si-price down">6,412.85</span><span class="si-chg down">-0.33%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Section 4: 市场资讯（占2/5高度） ═══ -->
+    <div class="sidebar-news" id="sidebarNewsSection">
       <div class="sn-header">
         <span class="sn-icon">📰</span>
         <span class="sn-title">市场资讯</span>
+        <div class="sn-tabs">
+          <button class="sn-tab active" data-ntab="market">市场</button>
+          <button class="sn-tab" data-ntab="stock">个股</button>
+        </div>
       </div>
-      <div class="sn-body no-scrollbar">
+      <div class="sn-body no-scrollbar" id="newsMarketBody">
         <div class="sn-item">
-          <div class="sn-text">白酒板块午后拉升，贵州茅台涨超2%</div>
-          <div class="sn-meta"><span class="sn-src">财联社</span><span class="sn-time">14:25</span></div>
+          <div class="sn-time">09:32</div>
+          <div class="sn-text">央行宣布降准50个基点，海外落于刺激政策得面</div>
         </div>
         <div class="sn-item">
-          <div class="sn-text">北向资金今日净买入42.6亿元，连续3日净流入</div>
-          <div class="sn-meta"><span class="sn-src">东方财富</span><span class="sn-time">13:50</span></div>
+          <div class="sn-time">09:28</div>
+          <div class="sn-text">A股三大指数集体高开，券金刻版股强势上涨</div>
         </div>
         <div class="sn-item">
-          <div class="sn-text">央行开展1500亿元7天期逆回购操作</div>
-          <div class="sn-meta"><span class="sn-src">新浪财经</span><span class="sn-time">10:00</span></div>
+          <div class="sn-time">09:15</div>
+          <div class="sn-text">新能源车上锂资源强动，野生动榜涨跌达3.2%</div>
         </div>
         <div class="sn-item">
-          <div class="sn-text">新能源车6月销量数据出炉，渗透率突破50%</div>
-          <div class="sn-meta"><span class="sn-src">中国汽车工业协会</span><span class="sn-time">09:30</span></div>
+          <div class="sn-time">09:02</div>
+          <div class="sn-text">国常会获批地企业积极政策攻策用旧设施</div>
         </div>
         <div class="sn-item">
-          <div class="sn-text">半导体设备国产替代加速，刻蚀机订单创历史新高</div>
-          <div class="sn-meta"><span class="sn-src">证券时报</span><span class="sn-time">09:15</span></div>
+          <div class="sn-time">08:45</div>
+          <div class="sn-text">隔夜美股收跌，道琼斯跌120点，纳斯达克跌0.8%</div>
+        </div>
+        <div class="sn-item">
+          <div class="sn-time">08:30</div>
+          <div class="sn-text">富时中国A50期指夜盘微涨0.15%，外围情绪偏暖</div>
+        </div>
+        <div class="sn-item">
+          <div class="sn-time">08:15</div>
+          <div class="sn-text">人民币中间价报7.0892，较上日上调126点</div>
+        </div>
+        <div class="sn-item">
+          <div class="sn-time">08:00</div>
+          <div class="sn-text">今日有3只新股申购：科创板2只、创业板1只</div>
+        </div>
+      </div>
+      <div class="sn-body no-scrollbar" id="newsStockBody" style="display:none;">
+        <div class="sn-item">
+          <div class="sn-time">14:28</div>
+          <div class="sn-text sn-stock-news"><span class="sn-stock-tag">贵州茅台</span>突破1850元压力位，北向资金连续加仓</div>
+        </div>
+        <div class="sn-item">
+          <div class="sn-time">14:15</div>
+          <div class="sn-text sn-stock-news"><span class="sn-stock-tag">宁德时代</span>获机构调研，固态电池进展超预期</div>
+        </div>
+        <div class="sn-item">
+          <div class="sn-time">14:02</div>
+          <div class="sn-text sn-stock-news"><span class="sn-stock-tag">比亚迪</span>欧洲工厂产能爬坡，出口订单创历史新高</div>
+        </div>
+        <div class="sn-item">
+          <div class="sn-time">13:45</div>
+          <div class="sn-text sn-stock-news"><span class="sn-stock-tag">中国平安</span>发布半年报预告，净利润同比增15%</div>
+        </div>
+        <div class="sn-item">
+          <div class="sn-time">13:30</div>
+          <div class="sn-text sn-stock-news"><span class="sn-stock-tag">五粮液</span>提价方案落地，出厂价上调3%</div>
+        </div>
+        <div class="sn-item">
+          <div class="sn-time">11:30</div>
+          <div class="sn-text sn-stock-news"><span class="sn-stock-tag">东方财富</span>午间公告：拟回购不超过10亿元股份</div>
+        </div>
+        <div class="sn-item">
+          <div class="sn-time">10:20</div>
+          <div class="sn-text sn-stock-news"><span class="sn-stock-tag">光导智能</span>中标华为光模块大单，金额约2.3亿元</div>
+        </div>
+        <div class="sn-item">
+          <div class="sn-time">09:35</div>
+          <div class="sn-text sn-stock-news"><span class="sn-stock-tag">江苏雷利</span>开盘涨停，微电机订单饱满</div>
         </div>
       </div>
     </div>
@@ -871,6 +1030,62 @@
           <div class="dp-row"><span class="dp-rlabel">#3 锤子线</span><span class="dp-rvalue dp-rval-up">+3.9%</span></div>
           <div class="dp-row"><span class="dp-rlabel">#4 成交量比</span><span class="dp-rvalue">+3.2%</span></div>
           <div class="dp-row"><span class="dp-rlabel">#5 MACD_DIF</span><span class="dp-rvalue">+2.8%</span></div>
+        </div>
+      </div>
+
+      <!-- ═══ 因子阵列图（相关性矩阵热力图） ═══ -->
+      <div class="dp-section">
+        <div class="dp-sectitle">
+          相关性矩阵预览
+          <span class="fa-link">点击查看完整矩阵 →</span>
+        </div>
+        <div class="factor-matrix">
+          <!-- 表头（列标签） -->
+          <div class="fm-header">
+            <div class="fm-corner"></div>
+            <div class="fm-col-label">MA5</div>
+            <div class="fm-col-label">RSI</div>
+            <div class="fm-col-label">MOM</div>
+            <div class="fm-col-label">VOL</div>
+          </div>
+          <!-- 行1: MA5 -->
+          <div class="fm-row">
+            <div class="fm-row-label">MA5</div>
+            <div class="fm-cell fm-strong-pos" style="--v:1.00" title="MA5↔MA5 = 1.00">1.00</div>
+            <div class="fm-cell fm-weak-pos" style="--v:0.45" title="MA5↔RSI = 0.45">0.45</div>
+            <div class="fm-cell fm-med-pos" style="--v:0.72" title="MA5↔MOM = 0.72">0.72</div>
+            <div class="fm-cell fm-neutral" style="--v:0.12" title="MA5↔VOL = 0.12">0.12</div>
+          </div>
+          <!-- 行2: RSI -->
+          <div class="fm-row">
+            <div class="fm-row-label">RSI</div>
+            <div class="fm-cell fm-weak-pos" style="--v:0.45" title="RSI↔MA5 = 0.45">0.45</div>
+            <div class="fm-cell fm-strong-pos" style="--v:1.00" title="RSI↔RSI = 1.00">1.00</div>
+            <div class="fm-cell fm-weak-pos" style="--v:0.38" title="RSI↔MOM = 0.38">0.38</div>
+            <div class="fm-cell fm-weak-neg" style="--v:-0.21" title="RSI↔VOL = -0.21">-0.21</div>
+          </div>
+          <!-- 行3: MOM -->
+          <div class="fm-row">
+            <div class="fm-row-label">MOM</div>
+            <div class="fm-cell fm-med-pos" style="--v:0.72" title="MOM↔MA5 = 0.72">0.72</div>
+            <div class="fm-cell fm-weak-pos" style="--v:0.38" title="MOM↔RSI = 0.38">0.38</div>
+            <div class="fm-cell fm-strong-pos" style="--v:1.00" title="MOM↔MOM = 1.00">1.00</div>
+            <div class="fm-cell fm-neutral" style="--v:0.08" title="MOM↔VOL = 0.08">0.08</div>
+          </div>
+          <!-- 行4: VOL -->
+          <div class="fm-row">
+            <div class="fm-row-label">VOL</div>
+            <div class="fm-cell fm-neutral" style="--v:0.12" title="VOL↔MA5 = 0.12">0.12</div>
+            <div class="fm-cell fm-weak-neg" style="--v:-0.21" title="VOL↔RSI = -0.21">-0.21</div>
+            <div class="fm-cell fm-neutral" style="--v:0.08" title="VOL↔MOM = 0.08">0.08</div>
+            <div class="fm-cell fm-strong-pos" style="--v:1.00" title="VOL↔VOL = 1.00">1.00</div>
+          </div>
+        </div>
+        <!-- 图例 -->
+        <div class="fm-legend">
+          <span class="fm-leg-item"><i class="fm-leg-dot fm-strong-pos"></i> 强正相关 (&gt;0.7)</span>
+          <span class="fm-leg-item"><i class="fm-leg-dot fm-med-pos"></i> 中等 (0.3~0.7)</span>
+          <span class="fm-leg-item"><i class="fm-leg-dot fm-weak-neg"></i> 负相关 (&lt;0)</span>
         </div>
       </div>
     </div>
@@ -1374,31 +1589,85 @@
 
       <!-- ═══ MODE 2: 分时图模式 ═══ -->
       <div id="mode-intraday" class="kl-body" style="display:none;">
-        <!-- 五档盘口（分时图里同样显示） -->
-        <div class="order-book-panel">
-          <div class="obp-header">盘口 <span class="obp-live-dot"></span></div>
-          <!-- 卖盘 -->
-          <div class="obp-asks">
-            <div class="obp-row"><span class="obp-lv">卖5</span><span class="obp-px down">473.80</span><span class="obp-vol">86</span><div class="obp-bar obp-bar-down" style="width:35%"></div></div>
-            <div class="obp-row"><span class="obp-lv">卖4</span><span class="obp-px down">473.50</span><span class="obp-vol">64</span><div class="obp-bar obp-bar-down" style="width:26%"></div></div>
-            <div class="obp-row"><span class="obp-lv">卖3</span><span class="obp-px down">473.20</span><span class="obp-vol">112</span><div class="obp-bar obp-bar-down" style="width:45%"></div></div>
-            <div class="obp-row"><span class="obp-lv">卖2</span><span class="obp-px down">473.00</span><span class="obp-vol">198</span><div class="obp-bar obp-bar-down" style="width:78%"></div></div>
-            <div class="obp-row"><span class="obp-lv">卖1</span><span class="obp-px down">472.80</span><span class="obp-vol">156</span><div class="obp-bar obp-bar-down" style="width:62%"></div></div>
+
+        <!-- 盘口区域（带Tab切换：五档 | 大单 | 分价） -->
+        <div class="order-book-panel obp-tabbed">
+
+          <!-- Tab栏 -->
+          <div class="obp-tabs">
+            <button class="obp-tab active" data-obt="book">五档</button>
+            <button class="obp-tab" data-obt="bigorder">大单</button>
+            <button class="obp-tab" data-obt="pricelevel">分价</button>
           </div>
-          <!-- 最新价 + 均价线 -->
-          <div class="obp-spread">
-            <span class="obp-now up" id="intraday-price">472.65</span>
-            <span class="obp-avg" id="intraday-avg">均:472.30</span>
-          </div>
-          <!-- 买盘 -->
-          <div class="obp-bids">
-            <div class="obp-row"><span class="obp-lv">买1</span><span class="obp-px up">472.60</span><span class="obp-vol">234</span><div class="obp-bar obp-bar-up" style="width:82%"></div></div>
-            <div class="obp-row"><span class="obp-lv">买2</span><span class="obp-px up">472.40</span><span class="obp-vol">98</span><div class="obp-bar obp-bar-up" style="width:38%"></div></div>
-            <div class="obp-row"><span class="obp-lv">买3</span><span class="obp-px up">472.20</span><span class="obp-vol">76</span><div class="obp-bar obp-bar-up" style="width:30%"></div></div>
-            <div class="obp-row"><span class="obp-lv">买4</span><span class="obp-px up">472.00</span><span class="obp-vol">142</span><div class="obp-bar obp-bar-up" style="width:56%"></div></div>
-            <div class="obp-row"><span class="obp-lv">买5</span><span class="obp-px up">471.80</span><span class="obp-vol">55</span><div class="obp-bar obp-bar-up" style="width:22%"></div></div>
-          </div>
-          <!-- 统计信息 -->
+
+          <!-- ══ Tab 1: 五档盘口 ══ -->
+          <div class="obp-content" id="obt-book">
+            <div class="obp-asks">
+              <div class="obp-row"><span class="obp-lv">卖5</span><span class="obp-px down">473.80</span><span class="obp-vol">86</span><div class="obp-bar obp-bar-down" style="width:35%"></div></div>
+              <div class="obp-row"><span class="obp-lv">卖4</span><span class="obp-px down">473.50</span><span class="obp-vol">64</span><div class="obp-bar obp-bar-down" style="width:26%"></div></div>
+              <div class="obp-row"><span class="obp-lv">卖3</span><span class="obp-px down">473.20</span><span class="obp-vol">112</span><div class="obp-bar obp-bar-down" style="width:45%"></div></div>
+              <div class="obp-row"><span class="obp-lv">卖2</span><span class="obp-px down">473.00</span><span class="obp-vol">198</span><div class="obp-bar obp-bar-down" style="width:78%"></div></div>
+              <div class="obp-row"><span class="obp-lv">卖1</span><span class="obp-px down">472.80</span><span class="obp-vol">156</span><div class="obp-bar obp-bar-down" style="width:62%"></div></div>
+            </div>
+            <div class="obp-spread">
+              <span class="obp-now up" id="intraday-price">472.65</span>
+              <span class="obp-avg" id="intraday-avg">均:472.30</span>
+            </div>
+            <div class="obp-bids">
+              <div class="obp-row"><span class="obp-lv">买1</span><span class="obp-px up">472.60</span><span class="obp-vol">234</span><div class="obp-bar obp-bar-up" style="width:82%"></div></div>
+              <div class="obp-row"><span class="obp-lv">买2</span><span class="obp-px up">472.40</span><span class="obp-vol">98</span><div class="obp-bar obp-bar-up" style="width:38%"></div></div>
+              <div class="obp-row"><span class="obp-lv">买3</span><span class="obp-px up">472.20</span><span class="obp-vol">76</span><div class="obp-bar obp-bar-up" style="width:30%"></div></div>
+              <div class="obp-row"><span class="obp-lv">买4</span><span class="obp-px up">472.00</span><span class="obp-vol">142</span><div class="obp-bar obp-bar-up" style="width:56%"></div></div>
+              <div class="obp-row"><span class="obp-lv">买5</span><span class="obp-px up">471.80</span><span class="obp-vol">55</span><div class="obp-bar obp-bar-up" style="width:22%"></div></div>
+            </div>
+          </div><!-- end obt-book -->
+
+          <!-- ══ Tab 2: 大单追踪 ══ -->
+          <div class="obp-content" id="obt-bigorder" style="display:none;">
+            <div class="bo-header-row">
+              <span>时间</span><span>方向</span><span>价格</span><span>手数</span><span>金额</span>
+            </div>
+            <div class="bo-list">
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:42</span><span class="bo-dir buy">买入</span><span class="bo-p">21.20</span><span class="bo-v">796</span><span class="bo-a">↑1.69万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:38</span><span class="bo-dir buy">买入</span><span class="bo-p">21.20</span><span class="bo-v">429</span><span class="bo-a">↑0.91万</span></div>
+              <div class="bo-row bo-sell"><span class="bo-t">11:29:35</span><span class="bo-dir sell">卖出</span><span class="bo-p">21.18</span><span class="bo-v">586</span><span class="bo-a">↓1.24万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:31</span><span class="bo-dir buy">买入</span><span class="bo-p">21.18</span><span class="bo-v">326</span><span class="bo-a">↑0.69万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:28</span><span class="bo-dir buy">买入</span><span class="bo-p">21.18</span><span class="bo-v">339</span><span class="bo-a">↑0.72万</span></div>
+              <div class="bo-row bo-sell"><span class="bo-t">11:29:25</span><span class="bo-dir sell">卖出</span><span class="bo-p">21.17</span><span class="bo-v">993</span><span class="bo-a">↓2.10万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:22</span><span class="bo-dir buy">买入</span><span class="bo-p">21.21</span><span class="bo-v">123</span><span class="bo-a">↑0.26万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:19</span><span class="bo-dir buy">买入</span><span class="bo-p">21.21</span><span class="bo-v">187</span><span class="bo-a">↑0.40万</span></div>
+              <div class="bo-row bo-sell"><span class="bo-t">11:29:15</span><span class="bo-dir sell">卖出</span><span class="bo-p">21.20</span><span class="bo-v">283</span><span class="bo-a">↓0.60万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:12</span><span class="bo-dir buy">买入</span><span class="bo-p">21.22</span><span class="bo-v">288</span><span class="bo-a">↑0.61万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:08</span><span class="bo-dir buy">买入</span><span class="bo-p">21.20</span><span class="bo-v">437</span><span class="bo-a">↑0.93万</span></div>
+              <div class="bo-row bo-buy"><span class="bo-t">11:29:05</span><span class="bo-dir buy">买入</span><span class="bo-p">21.19</span><span class="bo-v">185</span><span class="bo-a">↑0.39万</span></div>
+            </div>
+            <div class="bo-summary">
+              <div class="bo-sum-item"><span class="bo-sum-l">主动买入</span><span class="bo-sum-v buy">+5.00万</span></div>
+              <div class="bo-sum-item"><span class="bo-sum-l">主动卖出</span><span class="bo-sum-v sell">-3.94万</span></div>
+              <div class="bo-sum-item"><span class="bo-sum-l">净流入</span><span class="bo-sum-v buy">+1.06万</span></div>
+            </div>
+          </div><!-- end obt-bigorder -->
+
+          <!-- ══ Tab 3: 分价成交 ══ -->
+          <div class="obp-content" id="obt-pricelevel" style="display:none;">
+            <div class="pl-header-row">
+              <span>价格</span><span>成交量</span><span>占比</span><span>买卖比</span>
+            </div>
+            <div class="pl-list">
+              <div class="pl-row pl-top"><span class="pl-p up">473.80</span><span class="pl-v">1,242</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-buy" style="width:92%"></div></div><span class="pl-ratio buy">92%</span></div>
+              <div class="pl-row pl-top2"><span class="pl-p up">473.50</span><span class="pl-v">986</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-buy" style="width:78%"></div></div><span class="pl-ratio buy">78%</span></div>
+              <div class="pl-row"><span class="pl-p up">473.20</span><span class="pl-v">1,568</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-mix" style="width:65%"></div></div><span class="pl-ratio mix">65%</span></div>
+              <div class="pl-row"><span class="pl-p up">473.00</span><span class="pl-v">2,104</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-sell" style="width:55%"></div></div><span class="pl-ratio sell">45%</span></div>
+              <div class="pl-row pl-active"><span class="pl-p up">472.80</span><span class="pl-v">3,256</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-sell" style="width:82%"></div></div><span class="pl-ratio sell">32%</span></div>
+              <div class="pl-row pl-active"><span class="pl-p up">472.60</span><span class="pl-v">4,128</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-mix" style="width:95%"></div></div><span class="pl-ratio mix">51%</span></div>
+              <div class="pl-row pl-active"><span class="pl-p up">472.40</span><span class="pl-v">2,869</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-buy" style="width:72%"></div></div><span class="pl-ratio buy">68%</span></div>
+              <div class="pl-row"><span class="pl-p up">472.20</span><span class="pl-v">1,534</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-buy" style="width:48%"></div></div><span class="pl-ratio buy">74%</span></div>
+              <div class="pl-row"><span class="pl-p up">472.00</span><span class="pl-v">892</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-buy" style="width:32%"></div></div><span class="pl-ratio buy">81%</span></div>
+              <div class="pl-row"><span class="pl-p up">471.80</span><span class="pl-v">456</span><div class="pl-bar-wrap"><div class="pl-bar pl-bar-buy" style="width:18%"></div></div><span class="pl-ratio buy">88%</span></div>
+            </div>
+          </div><!-- end obt-pricelevel -->
+
+          <!-- 统计信息（跨Tab显示） -->
           <div class="obp-stats">
             <div class="obp-stat-row"><span>最高</span><span class="up">475.20</span></div>
             <div class="obp-stat-row"><span>最低</span><span class="down">469.80</span></div>
@@ -1407,7 +1676,7 @@
             <div class="obp-stat-row"><span>换手</span><span>2.84%</span></div>
             <div class="obp-stat-row"><span>PE</span><span>24.6</span></div>
           </div>
-          <!-- 快速交易 -->
+          <!-- 快速交易（跨Tab显示） -->
           <div class="obp-trade">
             <input type="number" value="100" min="100" step="100" class="obp-input">
             <button class="obp-buy">买</button>
@@ -1495,30 +1764,84 @@
   </main>
 
   <!-- ==============================================================
-       COL 5: RIGHT PANEL — Settings / Notes / Context (Vertical 3-Section)
+       COL 5: RIGHT PANEL — 设置 / 笔记 / K线血缘（三段式）
        ============================================================== -->
   <aside class="right-panel">
 
-    <!-- ═══ Section 1: 全局设置 ═══ -->
+    <!-- ═══ Section 1: 设置面板（主题+数据管理） ═══ -->
     <div class="rp-section">
-      <div class="rp-sectitle">全局设置</div>
-      <div class="settings-grid">
-        <div class="set-row">
-          <span class="set-label">深色模式</span>
-          <div class="set-toggle on" data-setting="darkMode"></div>
+      <div class="rp-sectitle">设置</div>
+
+      <!-- ── 主题外观 ── -->
+      <div class="dm-group">
+        <div class="dm-group-label">🎨 主题外观</div>
+        <div class="theme-settings-grid">
+          <div class="ts-row">
+            <span class="ts-label">深色模式</span>
+            <div class="set-toggle on" id="toggleDarkMode" title="切换深色/浅色模式"></div>
+          </div>
+          <div class="ts-row">
+            <span class="ts-label">字体大小</span>
+            <select class="ts-select" id="fontSizeSelect" title="字体大小">
+              <option value="12">小</option>
+              <option value="14" selected>中</option>
+              <option value="16">大</option>
+            </select>
+          </div>
+          <div class="ts-row">
+            <span class="ts-label">K线样式</span>
+            <select class="ts-select" id="klineStyleSelect" title="K线蜡烛图样式">
+              <option value="classic" selected>经典</option>
+              <option value="solid">实心</option>
+              <option value="ohlc">OHLC</option>
+            </select>
+          </div>
+          <div class="ts-row">
+            <span class="ts-label">涨跌颜色</span>
+            <div class="color-scheme-btns">
+              <button class="cs-btn active" data-scheme="cn" title="红涨绿跌(中国)">红涨绿</button>
+              <button class="cs-btn" data-scheme="us" title="绿涨红跌(美国)">绿涨红</button>
+            </div>
+          </div>
+          <div class="ts-row">
+            <span class="ts-label">价格精度</span>
+            <select class="ts-select" id="pricePrecisionSelect" title="价格小数位数">
+              <option value="2" selected>2位</option>
+              <option value="3">3位</option>
+              <option value="4">4位</option>
+            </select>
+          </div>
         </div>
-        <div class="set-row">
-          <span class="set-label">实时推送</span>
-          <div class="set-toggle on" data-setting="realtimePush"></div>
+      </div>
+
+      <!-- ── 数据管理 ── -->
+      <div class="dm-group">
+        <div class="dm-group-label">📦 数据管理</div>
+        <!-- 全局数据操作 -->
+        <div class="dm-sublabel">全局数据</div>
+        <div class="dm-btn-grid">
+          <button class="dm-btn" data-action="clearAllKline"><span class="dm-icon">🗑</span>清理全部K线</button>
+          <button class="dm-btn" data-action="clearAllFactor"><span class="dm-icon">🗑</span>清理全部因子</button>
+          <button class="dm-btn" data-action="resetAllKline"><span class="dm-icon">↻</span>重算全部K线</button>
+          <button class="dm-btn" data-action="resetAllFactor"><span class="dm-icon">↻</span>重算全部因子</button>
         </div>
-        <div class="set-row">
-          <span class="set-label">声音提醒</span>
-          <div class="set-toggle" data-setting="soundAlert"></div>
+        <!-- 当前股票操作 -->
+        <div class="dm-sublabel">当前: SZ.300750</div>
+        <div class="dm-btn-grid dm-btn-grid-2">
+          <button class="dm-btn dm-btn-primary" data-action="clearStockKline"><span class="dm-icon">🗑</span>清理K线</button>
+          <button class="dm-btn dm-btn-primary" data-action="clearStockFactor"><span class="dm-icon">🗑</span>清理因子</button>
+          <button class="dm-btn dm-btn-accent" data-action="refetchKline"><span class="dm-icon">⬇</span>重拉K线</button>
+          <button class="dm-btn dm-btn-accent" data-action="recalcFactor"><span class="dm-icon">⚡</span>重算因子</button>
         </div>
-        <div class="set-row">
-          <span class="set-label">OpenD 连接</span>
-          <div class="set-toggle on" data-setting="openDConn"></div>
-        </div>
+      </div>
+
+      <!-- ── 数据溯源 ── -->
+      <div class="dm-group dm-source">
+        <div class="dm-group-label">🔗 数据溯源</div>
+        <button class="dm-lineage-btn" id="btnLineage" title="查看K线血缘关系">
+          <span class="dm-icon">⊞</span>
+          查看 K 线血缘
+        </button>
       </div>
     </div>
 
@@ -1549,43 +1872,75 @@
       </div>
     </div>
 
-    <!-- ═══ Section 3: 智能上下文 ═══ -->
-    <div class="rp-section rp-section-flex">
+    <!-- ═══ Section 3: K线血缘 ═══ -->
+    <div class="rp-section rp-section-flex" id="klineLineageSection">
       <div class="rp-sectitle">
-        智能上下文
-        <span class="ctx-domain-tag">market-data</span>
+        K线血缘
+        <span class="ctx-domain-tag" id="lineageCodeTag">SZ.300750 K_DAY</span>
+        <button class="kl-close-btn" id="closeLineage" title="收起">✕</button>
       </div>
-      <div class="ctx-list">
-        <div class="ctx-item">
-          <div class="ctx-title">白酒板块午后拉升，贵州茅台涨超2%</div>
-          <div class="ctx-meta">
-            <span class="ctx-src">财联社</span>
-            <span class="ctx-tag ct-blue">行业</span>
-            <span class="ctx-timestamp">14:25</span>
+
+      <!-- 数据源标识 -->
+      <div class="ll-source-card">
+        <div class="ll-src-icon">📄</div>
+        <div class="ll-src-text">kline:SZ_300750:K_DAY</div>
+      </div>
+
+      <!-- 上游血缘 -->
+      <div class="ll-block">
+        <div class="ll-block-title">
+          <span class="ll-arrow ll-up">↑</span>
+          上游血缘
+        </div>
+        <div class="ll-nodes">
+          <div class="ll-node ll-node-active">
+            <div class="ll-node-dots">
+              <span class="ll-dot"></span><span class="ll-dot"></span><span class="ll-dot"></span><span class="ll-dot"></span>
+            </div>
+            <div class="ll-node-bar"></div>
+            <div class="ll-node-sub"></div>
+          </div>
+          <div class="ll-node">
+            <div class="ll-node-dots">
+              <span class="ll-dot"></span><span class="ll-dot"></span><span class="ll-dot"></span><span class="ll-dot"></span>
+            </div>
+            <div class="ll-node-bar"></div>
+            <div class="ll-node-sub"></div>
           </div>
         </div>
-        <div class="ctx-item">
-          <div class="ctx-title">北向资金今日净买入42.6亿元，连续3日净流入</div>
-          <div class="ctx-meta">
-            <span class="ctx-src">东方财富</span>
-            <span class="ctx-tag ct-purple">资金</span>
-            <span class="ctx-timestamp">13:50</span>
-          </div>
+      </div>
+
+      <!-- 下游影响 -->
+      <div class="ll-block">
+        <div class="ll-block-title">
+          <span class="ll-arrow ll-down">↓</span>
+          下游影响
         </div>
-        <div class="ctx-item">
-          <div class="ctx-title">面板显示半导体设备国产替代加速</div>
-          <div class="ctx-meta">
-            <span class="ctx-src">证券时报</span>
-            <span class="ctx-tag ct-blue">科技</span>
-            <span class="ctx-timestamp">09:15</span>
+        <div class="ll-downstream-list">
+          <div class="ll-ds-item">
+            <div class="ll-ds-tag">factor</div>
+            <div class="ll-ds-name">MA5 / MA10 / MA20 计算</div>
+            <div class="ll-ds-detail">依赖 K线 OHLCV → 输出均线序列</div>
           </div>
-        </div>
-        <div class="ctx-item">
-          <div class="ctx-title">央行开展1500亿MLF操作，利率维持不变</div>
-          <div class="ctx-meta">
-            <span class="ctx-src">新华财经</span>
-            <span class="ctx-tag ct-orange">宏观</span>
-            <span class="ctx-timestamp">09:02</span>
+          <div class="ll-ds-item">
+            <div class="ll-ds-tag">factor</div>
+            <div class="ll-ds-name">RSI(14) 指标计算</div>
+            <div class="ll-ds-detail">依赖 K线 Close → 输出 RSI 序列</div>
+          </div>
+          <div class="ll-ds-item">
+            <div class="ll-ds-tag">factor</div>
+            <div class="ll-ds-name">MACD DIF/DEA/柱</div>
+            <div class="ll-ds-detail">依赖 K线 → EMA12/EMA26 → MACD</div>
+          </div>
+          <div class="ll-ds-item">
+            <div class="ll-ds-tag">signal</div>
+            <div class="ll-ds-name">MA金叉/死叉信号</div>
+            <div class="ll-ds-detail">依赖 MA5×MA20 → 交叉事件</div>
+          </div>
+          <div class="ll-ds-item">
+            <div class="ll-ds-tag">signal</div>
+            <div class="ll-ds-name">缠论中枢定位</div>
+            <div class="ll-ds-detail">依赖 K线分型→笔→段→中枢</div>
           </div>
         </div>
       </div>
@@ -1735,6 +2090,73 @@
   });
 
   // ── 分时图模拟数据生成 ──
+
+  // ── 分时窗口：盘口 Tab 切换（五档 / 大单 / 分价）──
+  document.querySelectorAll('.obp-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      // 更新 tab active 状态
+      this.parentElement.querySelectorAll('.obp-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      // 切换内容面板
+      const targetId = 'obt-' + this.dataset.obt;
+      document.querySelectorAll('.obp-content').forEach(c => c.style.display = 'none');
+      const target = document.getElementById(targetId);
+      if (target) target.style.display = 'flex';
+    });
+  });
+
+  // ── 数据管理按钮事件 ──
+  document.querySelectorAll('.dm-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const action = this.dataset.action;
+      const actionNames = {
+        clearAllKline: '清理全部K线',
+        clearAllFactor: '清理全部因子',
+        resetAllKline: '清理并重算K线',
+        resetAllFactor: '清理并重算因子',
+        clearStockKline: '清理当前股票K线',
+        clearStockFactor: '清理当前股票因子',
+        refetchKline: '重拉K线数据',
+        recalcFactor: '重算因子'
+      };
+      const name = actionNames[action] || action;
+      this.textContent = '✓ 已执行';
+      this.style.color = '#17C96B';
+      this.style.borderColor = '#17C96B';
+      setTimeout(() => {
+        this.innerHTML = `<span class="dm-icon">${this.dataset.icon || '⚡'}</span>${name}`;
+        this.style.color = '';
+        this.style.borderColor = '';
+      }, 1500);
+    });
+  });
+
+  // ── 查看K线血缘按钮 ──
+  const btnLineage = document.getElementById('btnLineage');
+  const lineageSection = document.getElementById('klineLineageSection');
+  const closeLineageBtn = document.getElementById('closeLineage');
+
+  if (btnLineage && lineageSection) {
+    btnLineage.addEventListener('click', function() {
+      lineageSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
+
+  if (closeLineageBtn) {
+    closeLineageBtn.addEventListener('click', function() {
+      lineageSection.classList.toggle('collapsed');
+      this.textContent = lineageSection.classList.contains('collapsed') ? '▼' : '✕';
+    });
+  }
+
+  // ── 因子阵列图：点击单元格高亮 ──
+  document.querySelectorAll('.fm-cell').forEach(cell => {
+    cell.addEventListener('click', function() {
+      document.querySelectorAll('.fm-cell').forEach(c => c.classList.remove('fm-cell-hl'));
+      this.classList.add('fm-cell-hl');
+    });
+  });
+
   function generateIntradayData() {
     const openPrice = 470.00;  // 今开
     const preClose = 470.00;   // 昨收
@@ -1967,6 +2389,147 @@
 
     noteInput.addEventListener('keydown', function(e) {
       if (e.key === 'Enter') { noteAddBtn.click(); }
+    });
+  }
+
+  // ════════════════════════════════════════════════════════
+  //  LEFT SIDEBAR — 4-SECTION INTERACTIONS
+  // ════════════════════════════════════════════════════════
+
+  // ── 持仓/自选 Tab 切换 ──
+  const tabHoldings = document.getElementById('tabHoldings');
+  const tabWatchlist = document.getElementById('tabWatchlist');
+  const holdingsList = document.getElementById('holdingsList');
+  const watchlistList = document.getElementById('watchlistList');
+
+  if (tabHoldings && tabWatchlist && holdingsList && watchlistList) {
+    tabHoldings.addEventListener('click', function() {
+      this.classList.add('active'); tabWatchlist.classList.remove('active');
+      holdingsList.style.display = ''; watchlistList.style.display = 'none';
+    });
+    tabWatchlist.addEventListener('click', function() {
+      this.classList.add('active'); tabHoldings.classList.remove('active');
+      holdingsList.style.display = 'none'; watchlistList.style.display = '';
+    });
+  }
+
+  // ── 股票列表项点击 ──
+  document.querySelectorAll('.si-item[data-code]').forEach(item => {
+    item.addEventListener('click', function() {
+      // 高亮当前选中
+      this.closest('.stock-list')?.querySelectorAll('.si-item').forEach(i => i.classList.remove('active'));
+      this.classList.add('active');
+      // TODO: 触发 K 线图切换到该股票
+      const code = this.dataset.code;
+      console.log('[Sidebar] 选择股票:', code);
+    });
+  });
+
+  // ── 大盘指数面板切换（主要 / 板块 / 资金）──
+  document.querySelectorAll('.mi-action-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      // 更新按钮状态
+      document.querySelectorAll('.mi-action-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      // 切换面板
+      const miType = this.dataset.mi;
+      document.querySelectorAll('.mi-panel').forEach(p => p.style.display = 'none');
+      if (miType === 'main') {
+        document.getElementById('miMainPanel').style.display = '';
+      } else if (miType === 'sector') {
+        document.getElementById('miSectorPanel').style.display = '';
+      } else if (miType === 'funds') {
+        document.getElementById('miFundsPanel').style.display = '';
+      } else if (miType === 'news') {
+        // 点击资讯按钮时，滚动到新闻区域
+        const newsSection = document.getElementById('sidebarNewsSection');
+        if (newsSection) newsSection.scrollIntoView({ behavior: 'smooth' });
+        // 恢复主面板显示
+        document.getElementById('miMainPanel').style.display = '';
+      }
+    });
+  });
+
+  // ── 市场资讯 Tab 切换（市场 / 个股）──
+  document.querySelectorAll('.sn-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      this.parentElement.querySelectorAll('.sn-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      const ntab = this.dataset.ntab;
+      document.getElementById('newsMarketBody').style.display = ntab === 'market' ? '' : 'none';
+      document.getElementById('newsStockBody').style.display = ntab === 'stock' ? '' : 'none';
+    });
+  });
+
+  // ── 股票子Tab（市场/个股）切换 ──
+  document.querySelectorAll('.sbt-btn[data-stab]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      this.parentElement.querySelectorAll('.sbt-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // ════════════════════════════════════════════════════════
+  //  RIGHT PANEL — THEME SETTINGS INTERACTIONS
+  // ════════════════════════════════════════════════════════
+
+  // ── 深色模式 Toggle ──
+  const toggleDarkMode = document.getElementById('toggleDarkMode');
+  if (toggleDarkMode) {
+    toggleDarkMode.addEventListener('click', function() {
+      this.classList.toggle('on');
+      const isDark = this.classList.contains('on');
+      // 实际项目中这里会切换 CSS 变量或 class
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      console.log('[Theme] 深色模式:', isDark ? '开启' : '关闭');
+    });
+  }
+
+  // ── 字体大小 ──
+  const fontSizeSelect = document.getElementById('fontSizeSelect');
+  if (fontSizeSelect) {
+    fontSizeSelect.addEventListener('change', function() {
+      document.body.style.fontSize = this.value + 'px';
+      console.log('[Theme] 字体大小:', this.value + 'px');
+    });
+  }
+
+  // ── K线样式 ──
+  const klineStyleSelect = document.getElementById('klineStyleSelect');
+  if (klineStyleSelect) {
+    klineStyleSelect.addEventListener('change', function() {
+      console.log('[Theme] K线样式:', this.value);
+    });
+  }
+
+  // ── 涨跌颜色方案 ──
+  document.querySelectorAll('.cs-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.cs-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      const scheme = this.dataset.scheme;
+      // 切换 CSS 变量实现红涨绿跌 / 绿涨红跌
+      const root = document.documentElement;
+      if (scheme === 'us') {
+        root.style.setProperty('--market-up', '#17C96B');
+        root.style.setProperty('--market-down', '#E23C28');
+        root.style.setProperty('--green', '#17C96B');
+        root.style.setProperty('--red', '#E23C28');
+      } else {
+        root.style.setProperty('--market-up', '#E23C28');
+        root.style.setProperty('--market-down', '#17C96B');
+        root.style.setProperty('--green', '#E23C28');
+        root.style.setProperty('--red', '#17C96B');
+      }
+      console.log('[Theme] 涨跌颜色方案:', scheme);
+    });
+  });
+
+  // ── 价格精度 ──
+  const pricePrecisionSelect = document.getElementById('pricePrecisionSelect');
+  if (pricePrecisionSelect) {
+    pricePrecisionSelect.addEventListener('change', function() {
+      console.log('[Theme] 价格精度:', this.value + '位');
     });
   }
 

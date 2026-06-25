@@ -1350,6 +1350,22 @@
     1fr
     var(--layout-right-panel);
   grid-template-rows: var(--layout-topbar) 1fr;
+  min-width: 900px;
+}
+
+/* ============================================================
+   COLUMN 4: K-LINE MAIN PANEL
+   ============================================================ */
+.kline-main {
+  grid-column: 4;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-base);
+  min-width: 0;
+}
+
 /* ============================================================
    V4 COMPATIBILITY LAYER
    Maps V4-era class names to V5 component styles.
@@ -2817,4 +2833,852 @@ input, textarea, select,
 #current-dot {
   animation: price-pulse 2s ease-in-out infinite;
 }
+
+/* ================================================================
+   分时窗口 — 盘口 Tab 切换（五档 / 大单 / 分价）
+   ================================================================ */
+
+.obp-tabbed {
+  display: flex;
+  flex-direction: column;
+}
+
+.obp-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+  flex-shrink: 0;
+}
+
+.obp-tab {
+  flex: 1;
+  padding: 5px 0;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.obp-tab:hover { color: var(--text-secondary); background: rgba(255,255,255,0.03); }
+.obp-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  background: rgba(212,160,23,0.06);
+}
+
+.obp-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.obp-content:not([style*="none"]) {
+  display: flex;
+}
+
+/* ── Tab 2: 大单追踪 ── */
+.bo-header-row {
+  display: flex;
+  padding: 4px 6px;
+  font-size: 9px;
+  color: var(--text-tertiary);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+}
+.bo-header-row span { flex: 1; text-align: center; }
+
+.bo-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.bo-row {
+  display: flex;
+  align-items: center;
+  padding: 3px 6px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: background 0.1s;
+}
+.bo-row:hover { background: rgba(255,255,255,0.04); }
+
+.bo-row .bo-t { flex: 0 0 52px; color: var(--text-tertiary); }
+.bo-row .bo-dir { flex: 0 0 28px; text-align: center; font-weight: 600; }
+.bo-row .bo-dir.buy { color: #E23C28; }
+.bo-row .bo-dir.sell { color: #17C96B; }
+.bo-row .bo-p { flex: 0 0 40px; text-align: right; }
+.bo-row .bo-v { flex: 0 0 36px; text-align: right; color: var(--text-secondary); }
+.bo-row .bo-a { flex: 1; text-align: right; font-weight: 600; }
+.bo-buy .bo-a { color: #E23C28; }
+.bo-sell .bo-a { color: #17C96B; }
+
+.bo-summary {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-top: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+}
+.bo-sum-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.bo-sum-l { font-size: 9px; color: var(--text-tertiary); }
+.bo-sum-v { font-size: 11px; font-weight: 700; font-family: var(--font-mono); }
+.bo-sum-v.buy { color: #E23C28; }
+.bo-sum-v.sell { color: #17C96B; }
+
+/* ── Tab 3: 分价成交 ── */
+.pl-header-row {
+  display: flex;
+  padding: 4px 8px;
+  font-size: 9px;
+  color: var(--text-tertiary);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+}
+.pl-header-row span { flex: 1; text-align: center; }
+.pl-header-row span:first-child { flex: 0 0 44px; text-align: left; }
+.pl-header-row span:last-child { flex: 0 0 36px; }
+
+.pl-list { flex: 1; overflow-y: auto; }
+
+.pl-row {
+  display: flex;
+  align-items: center;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: background 0.1s;
+}
+.pl-row:hover { background: rgba(255,255,255,0.04); }
+.pl-row.pl-active { background: rgba(212,160,23,0.08); }
+.pl-top, .pl-top2 { background: rgba(212,160,23,0.05); }
+
+.pl-row .pl-p { flex: 0 0 48px; font-weight: 600; }
+.pl-row .pl-v { flex: 0 0 42px; text-align: right; color: var(--text-secondary); }
+.pl-row .pl-ratio { flex: 0 0 32px; text-align: right; font-weight: 600; }
+.pl-ratio.buy { color: #E23C28; }
+.pl-ratio.sell { color: #17C96B; }
+.pl-ratio.mix { color: var(--accent); }
+
+.pl-bar-wrap {
+  flex: 1;
+  height: 14px;
+  background: rgba(255,255,255,0.04);
+  margin: 0 6px;
+  position: relative;
+}
+.pl-bar {
+  height: 100%;
+  transition: width 0.3s;
+}
+.pl-bar-buy { background: linear-gradient(90deg, rgba(229,57,40,0.6), rgba(229,57,40,0.2)); }
+.pl-bar-sell { background: linear-gradient(90deg, rgba(23,201,107,0.2), rgba(23,201,107,0.6)); }
+.pl-bar-mix { background: linear-gradient(90deg, rgba(229,57,40,0.25), rgba(23,201,107,0.25)); }
+
+
+/* ================================================================
+   右侧栏 — 数据管理按钮
+   ================================================================ */
+
+.dm-group {
+  margin-bottom: 12px;
+}
+
+.dm-group-label {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  margin-bottom: 6px;
+  letter-spacing: 0.5px;
+}
+
+.dm-btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.dm-btn-grid-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.dm-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 6px;
+  font-size: 10px;
+  color: var(--text-secondary);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: all 0.15s;
+  line-height: 1;
+}
+.dm-btn:hover {
+  background: rgba(255,255,255,0.08);
+  color: var(--text-primary);
+  border-color: rgba(255,255,255,0.15);
+}
+.dm-btn:active { transform: scale(0.97); }
+
+.dm-btn .dm-icon { font-size: 11px; }
+
+.dm-btn-primary { border-left: 2px solid #3B82F6; }
+.dm-btn-accent { border-left: 2px solid var(--accent); }
+
+.dm-source {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  margin-top: 2px;
+}
+
+.dm-lineage-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  font-size: 11px;
+  color: var(--accent-light);
+  background: rgba(212,160,23,0.08);
+  border: 1px dashed rgba(212,160,23,0.35);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: all 0.2s;
+}
+.dm-lineage-btn:hover {
+  background: rgba(212,160,23,0.15);
+  border-style: solid;
+}
+
+
+/* ================================================================
+   右侧栏 — K线血缘面板
+   ================================================================ */
+
+.kl-close-btn {
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--text-tertiary);
+  background: none;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  line-height: 1;
+}
+.kl-close-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.06); }
+
+/* 数据源卡片 */
+.ll-source-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(59,130,246,0.08);
+  border: 1px solid rgba(59,130,246,0.2);
+  margin-bottom: 10px;
+}
+.ll-src-icon { font-size: 13px; }
+.ll-src-text {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: #60A5FA;
+  letter-spacing: 0.3px;
+}
+
+/* 血缘区块 */
+.ll-block {
+  margin-bottom: 10px;
+}
+.ll-block-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.ll-arrow { font-size: 12px; }
+.ll-up { color: #17C96B; }
+.ll-down { color: #E23C28; }
+
+/* 上游节点 */
+.ll-nodes {
+  display: flex;
+  gap: 6px;
+}
+.ll-node {
+  flex: 1;
+  padding: 8px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+}
+.ll-node-active {
+  border-color: rgba(59,130,246,0.3);
+  background: rgba(59,130,246,0.05);
+}
+.ll-node-dots {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.ll-dot {
+  width: 20px;
+  height: 6px;
+  background: rgba(255,255,255,0.1);
+}
+.ll-node-active .ll-dot:nth-child(1) { background: #60A5FA; }
+.ll-node-active .ll-dot:nth-child(2) { background: #34D399; }
+.ll-node-active .ll-dot:nth-child(3) { background: #FBBF24; }
+.ll-node-active .ll-dot:nth-child(4) { background: #F472B6; }
+
+.ll-node-bar {
+  height: 16px;
+  background: rgba(255,255,255,0.06);
+  margin-bottom: 4px;
+}
+.ll-node-sub {
+  height: 8px;
+  background: rgba(255,255,255,0.04);
+}
+.ll-node-active .ll-node-bar { background: linear-gradient(90deg, #60A5FA, #34D399); opacity: 0.4; }
+
+/* 下游影响列表 */
+.ll-downstream-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ll-ds-item {
+  padding: 7px 9px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  transition: background 0.15s;
+}
+.ll-ds-item:hover { background: rgba(255,255,255,0.05); }
+
+.ll-ds-tag {
+  display: inline-block;
+  font-size: 8px;
+  padding: 1px 5px;
+  margin-bottom: 3px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.ll-ds-item:nth-child(odd) .ll-ds-tag,
+.ll-ds-item:nth-child(even) .ll-ds-tag:nth-of-type(odd) { /* factor */ }
+.ll-ds-tag { background: rgba(139,92,246,0.2); color: #A78BFA; font-size: 8px; padding: 1px 5px; border-radius: 2px; display: inline-block; margin-bottom: 3px; }
+
+/* Override for signal tags in downstream */
+.ll-ds-item:nth-child(n+4) .ll-ds-tag {
+  background: rgba(34,197,94,0.15);
+  color: #4ADE80;
+}
+
+.ll-ds-name {
+  font-size: 11px;
+  color: var(--text-primary);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+.ll-ds-detail {
+  font-size: 9px;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+}
+
+/* K线血缘面板折叠状态 */
+#klineLineageSection.collapsed .ll-block:nth-child(n+2),
+#klineLineageSection.collapsed .ll-source-card {
+  display: none;
+}
+
+
+/* ================================================================
+   因子阵列图（相关性矩阵热力图）
+   ================================================================ */
+
+.factor-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+}
+
+.fm-header {
+  display: flex;
+  gap: 2px;
+}
+.fm-corner { width: 38px; flex-shrink: 0; }
+.fm-col-label {
+  flex: 1;
+  text-align: center;
+  font-size: 10px;
+  color: var(--text-tertiary);
+  padding: 4px 0;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.fm-row {
+  display: flex;
+  gap: 2px;
+}
+.fm-row-label {
+  width: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  font-size: 10px;
+  color: var(--text-tertiary);
+  font-weight: 600;
+  padding-right: 4px;
+  letter-spacing: 0.5px;
+}
+
+.fm-cell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+  font-weight: 700;
+  font-size: 12px;
+  transition: transform 0.15s;
+}
+.fm-cell:hover { transform: scale(1.1); z-index: 1; }
+.fm-cell-hl { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* 热力图颜色 — 基于相关系数值 */
+.fm-strong-pos { background: rgba(22,101,52,0.75); color: #4ADE80; }    /* > 0.7 深绿 */
+.fm-med-pos { background: rgba(30,64,175,0.65); color: #93C5FD; }      /* 0.3~0.7 蓝 */
+.fm-weak-pos { background: rgba(30,58,138,0.45); color: #93C5FD; }       /* 0~0.3 浅蓝 */
+.fm-neutral { background: rgba(255,255,255,0.06); color: var(--text-tertiary); }  /* ~0 灰 */
+.fm-weak-neg { background: rgba(127,29,29,0.55); color: #FCA5A5; }      /* -0.3~0 浅红 */
+.fm-med-neg { background: rgba(127,29,29,0.75); color: #FCA5A5; }       /* < -0.7 深红 */
+
+/* 图例 */
+.fm-legend {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.fm-leg-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  color: var(--text-tertiary);
+}
+.fm-leg-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+}
 .tick-ask { color: var(--market-down); }
+
+/* ================================================================
+   LEFT SIDEBAR — 4-SECTION LAYOUT (导航 / 大盘 / 股票列表 / 资讯)
+   ================================================================ */
+
+/* ── Section 1: 顶部导航栏 ── */
+.sb-top-nav {
+  display: flex;
+  align-items: center;
+  padding: 6px 8px;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+  flex-shrink: 0;
+}
+.sb-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sb-logo {
+  width: 22px; height: 22px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  border-radius: var(--radius-sm);
+}
+.sb-brand-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.5px;
+}
+.sb-nav-tabs {
+  display: flex;
+  margin-left: 4px;
+}
+.sb-nav-tabs .sb-tab {
+  font-size: 10px;
+  padding: 2px 8px;
+  background: transparent;
+  color: var(--text-tertiary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sb-nav-tabs .sb-tab.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+.sb-nav-tabs .sb-tab:hover { color: var(--text-primary); }
+.sb-nav-actions {
+  display: flex;
+  margin-left: auto;
+  gap: 2px;
+}
+
+/* ── Section 2: 大盘指数面板 ── */
+.sb-market-indices {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+.mi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.mi-title {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.mi-actions {
+  display: flex;
+  gap: 2px;
+}
+.mi-action-btn {
+  width: 24px; height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 11px;
+  opacity: 0.45;
+  transition: all 0.15s;
+}
+.mi-action-btn:hover { opacity: 0.75; }
+.mi-action-btn.active {
+  opacity: 1;
+  border-color: var(--border);
+  background: rgba(212,160,23,0.08);
+}
+
+/* 指数卡片 */
+.mi-panel { padding: 6px 8px; }
+.mi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.mi-item {
+  padding: 5px 6px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.mi-item:hover { border-color: var(--accent); }
+.mi-name {
+  font-size: 9px;
+  color: var(--text-tertiary);
+  margin-bottom: 2px;
+}
+.mi-price {
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  line-height: 1.2;
+}
+.mi-detail {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  gap: 4px;
+  display: flex;
+  margin-top: 1px;
+}
+.mi-more-label {
+  font-size: 9px;
+  color: var(--text-tertiary);
+}
+
+/* 市场汇总 */
+.mi-summary {
+  display: flex;
+  justify-content: space-around;
+  padding-top: 5px;
+  border-top: 1px dashed var(--border);
+  margin-top: 4px;
+}
+.ms-item {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.ms-label {
+  font-size: 8px;
+  color: var(--text-tertiary);
+}
+.ms-value {
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+/* 板块列表 */
+.sec-list, .fund-list { display: flex; flex-direction: column; gap: 3px; }
+.sec-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  border-radius: var(--radius-sm);
+  transition: background 0.12s;
+}
+.sec-row:hover { background: rgba(255,255,255,0.04); }
+.sec-name { font-size: 10px; color: var(--text-secondary); width: 52px; flex-shrink: 0; }
+.sec-val { font-size: 10px; font-weight: 600; font-family: var(--font-mono); width: 48px; flex-shrink: 0; text-align: right; }
+.sec-bar {
+  height: 4px;
+  border-radius: 2px;
+  flex: 1;
+  min-width: 0;
+  transition: width 0.3s ease;
+}
+
+/* 资金流向 */
+.fund-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  transition: background 0.12s;
+}
+.fund-row:hover { background: rgba(255,255,255,0.03); }
+.fund-label { font-size: 10px; color: var(--text-secondary); }
+.fund-val { font-size: 10px; font-weight: 600; font-family: var(--font-mono); }
+
+/* ── Section 3: 股票列表区域 ── */
+.sb-stock-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.stock-list {
+  flex: 1;
+  overflow-y: auto;
+}
+/* 可点击股票项 - hover 效果 */
+.si-item { cursor: pointer; transition: background-color 0.15s, border-color 0.15s; }
+.si-item:hover { background-color: rgba(212,160,23,0.06) !important; border-left-color: var(--accent) !important; }
+
+/* ── Section 4: 市场资讯（占2/5高度） ═══ */
+.sidebar-news {
+  flex: 2;
+  min-height: 200px;
+  max-height: 40%;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.sn-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  flex-shrink: 0;
+}
+.sn-tabs {
+  display: flex;
+  margin-left: auto;
+  gap: 2px;
+}
+.sn-tab {
+  font-size: 9px;
+  padding: 2px 8px;
+  background: transparent;
+  color: var(--text-tertiary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sn-tab.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+.sn-tab:hover { color: var(--text-primary); }
+.sn-body { flex: 1; overflow-y: auto; }
+.sn-item {
+  padding: 5px 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.02);
+  display: flex;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.sn-item:hover { background: rgba(255,255,255,0.02); }
+.sn-time {
+  font-size: 10px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  flex-shrink: 0;
+  min-width: 32px;
+}
+.sn-text {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sn-stock-news { font-size: 11px; }
+.sn-stock-tag {
+  display: inline-block;
+  font-size: 9px;
+  padding: 0 4px;
+  background: var(--accent-bg);
+  color: var(--accent-light);
+  border-radius: var(--radius-sm);
+  margin-right: 4px;
+  font-weight: 600;
+}
+
+/* ================================================================
+   RIGHT PANEL — THEME SETTINGS & FRONTEND CONFIG
+   ================================================================ */
+
+.theme-settings-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ts-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ts-label {
+  font-size: 10px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.ts-select {
+  font-size: 10px;
+  padding: 3px 6px;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  outline: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  width: 72px;
+}
+.ts-select:focus { border-color: var(--accent); }
+.color-scheme-btns {
+  display: flex;
+  gap: 3px;
+}
+.cs-btn {
+  font-size: 9px;
+  padding: 2px 8px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.cs-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+.cs-btn:hover { border-color: var(--text-secondary); }
+
+/* Toggle switch */
+.set-toggle {
+  width: 30px; height: 16px;
+  position: relative;
+  border-radius: 8px;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.set-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+  transition: all 0.2s;
+}
+.set-toggle.on { border-color: var(--accent); background: var(--accent-bg); }
+.set-toggle.on::after { left: 16px; background: var(--accent); }
+
+/* 数据管理子标题 */
+.dm-sublabel {
+  font-size: 9px;
+  color: var(--text-tertiary);
+  margin-bottom: 4px;
+  margin-top: 6px;
+  padding-bottom: 2px;
+  border-bottom: 1px dashed rgba(255,255,255,0.06);
+}
+.dm-sublabel:first-of-type { margin-top: 0; }
