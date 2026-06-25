@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quant Terminal V4 — UI 架构概览</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --bg-base:      #0a0e27;
+  --bg-surface:   #0f1338;
+  --bg-elevated:  #161b45;
+  --bg-overlay:   #0c1030;
+  --bg-muted:     #1a1f4a;
+  --surface-1:    #131840;
+  --surface-2:    #1a2050;
+  --surface-3:    #222860;
+  --border-1:     rgba(100,120,255,0.12);
+  --border-2:     rgba(100,120,255,0.2);
+  --border-3:     rgba(100,120,255,0.35);
+  --border-focus: #0066FF;
+  --text-primary:   #e8eaf6;
+  --text-secondary: #9ea3c8;
+  --text-tertiary:  #6b70a0;
+  --text-disabled:  #4a4f78;
+  --text-inverse:   #0a0e27;
+  --accent:          #0066FF;
+  --accent-light:    #4d94ff;
+  --accent-dim:      #003d99;
+  --accent-bg:       rgba(0,102,255,0.08);
+  --accent-bg-hover: rgba(0,102,255,0.15);
+  --accent-border:   rgba(0,102,255,0.25);
+  --purple:          #6B00FF;
+  --purple-light:    #9b5cff;
+  --purple-bg:       rgba(107,0,255,0.1);
+  --purple-border:   rgba(107,0,255,0.2);
+  --market-up:    #ff4444;
+  --market-down:  #00cc66;
+  --market-flat:  #9ea3c8;
+  --color-success: #00c853;
+  --color-warning: #ff9100;
+  --color-error:   #ff5252;
+  --color-info:    #448aff;
+  --quantum-blue:       #0066FF;
+  --quantum-blue-light: #4d94ff;
+  --quantum-purple:     #6B00FF;
+  --quantum-purple-light:#9b5cff;
+  --quantum-green:      #00c853;
+  --quantum-orange:     #ff9100;
+  --quantum-loss:       #ff5252;
+  --quantum-cyan:       #00d4ff;
+  --quantum-pink:       #d400ff;
+  --quantum-yellow:     #eab308;
+  --font-sans:    'Inter', system-ui, sans-serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Orbitron', sans-serif;
+  --text-xs:   11px; --text-sm:   12px; --text-base: 13px;
+  --text-md:   14px; --text-lg:   16px; --text-xl:   18px;
+  --text-2xl:  22px; --text-3xl:  28px;
+  --fw-normal: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+  --lh-tight: 1.2; --lh-normal: 1.5; --lh-relaxed: 1.7;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+  --radius-xs:  4px; --radius-sm:  6px; --radius-md:  8px;
+  --radius-lg:  12px; --radius-xl:  16px; --radius-full: 9999px;
+  --duration-fast: 0.12s; --duration-slow: 0.22s;
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-colors: color var(--duration-fast) var(--ease-in-out),
+                        background-color var(--duration-fast) var(--ease-in-out),
+                        border-color var(--duration-fast) var(--ease-in-out);
+  --shadow-sm:  0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md:  0 4px 16px rgba(0,0,0,0.4);
+  --shadow-lg:  0 8px 32px rgba(0,0,0,0.5);
+  --shadow-glow: 0 0 20px rgba(0,102,255,0.15);
+  --shadow-glow-purple: 0 0 20px rgba(107,0,255,0.15);
+  --glass-bg:     rgba(15,19,56,0.8);
+  --glass-border: rgba(100,120,255,0.15);
+  --glass-blur:   blur(20px);
+  --gradient-primary: linear-gradient(135deg, #0066FF, #6B00FF);
+  --gradient-surface: linear-gradient(135deg, rgba(0,102,255,0.05), rgba(107,0,255,0.05));
+  --scrollbar-width: 4px;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(100,120,255,0.2);
+  --scrollbar-thumb-hover: rgba(100,120,255,0.35);
+  --layout-topbar: 44px;
+  --layout-left-sidebar: 220px;
+  --layout-domain-nav: 48px;
+  --layout-domain-panel: 300px;
+  --layout-right-panel: 280px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans); font-size: var(--text-base);
+  line-height: var(--lh-normal); color: var(--text-primary);
+  background: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+}
+.font-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.font-display { font-family: var(--font-display); }
+::-webkit-scrollbar { width: var(--scrollbar-width); height: var(--scrollbar-width); }
+::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+::selection { background: rgba(0,102,255,0.25); color: var(--text-primary); }
+
+.page-wrapper { max-width: 1400px; margin: 0 auto; padding: var(--sp-8) var(--sp-6); }
+
+/* Header */
+.page-header { text-align: center; padding: var(--sp-8) 0 var(--sp-6); margin-bottom: var(--sp-8); position: relative; }
+.page-header::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 200px; height: 1px; background: var(--gradient-primary); opacity: 0.5; }
+.header-logo { display: inline-flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.logo-icon { width: 48px; height: 48px; background: var(--gradient-primary); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-glow); font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #fff; }
+.logo-text { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.version-tag { display: inline-block; padding: 2px 10px; font-size: var(--text-xs); font-weight: var(--fw-semibold); font-family: var(--font-mono); background: var(--accent-bg); border: 1px solid var(--accent-border); border-radius: var(--radius-full); color: var(--accent-light); margin-left: var(--sp-2); }
+.page-title { font-family: var(--font-display); font-size: 32px; font-weight: 700; color: var(--text-primary); margin-bottom: var(--sp-3); letter-spacing: 0.02em; }
+.page-subtitle { font-size: var(--text-md); color: var(--text-secondary); font-weight: var(--fw-normal); }
+
+/* Section */
+.section { margin-bottom: var(--sp-8); }
+.section-header { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-5); }
+.section-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: var(--accent-bg); border: 1px solid var(--accent-border); border-radius: var(--radius-md); font-size: 16px; box-shadow: var(--shadow-glow); }
+.section-title { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--fw-semibold); color: var(--text-primary); }
+.section-desc { font-size: var(--text-sm); color: var(--text-tertiary); margin-left: auto; }
+
+/* Glass Card */
+.glass-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--shadow-glow); overflow: hidden; }
+.glass-card:hover { border-color: rgba(100,120,255,0.25); box-shadow: var(--shadow-glow), 0 0 30px rgba(0,102,255,0.1); }
+.glass-card-body { padding: var(--sp-5); }
+
+/* Layout Diagram */
+.layout-diagram { background: var(--bg-surface); border: 1px solid var(--border-2); border-radius: var(--radius-lg); padding: var(--sp-5); overflow-x: auto; }
+.layout-diagram pre { font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.45; color: var(--text-secondary); white-space: pre; margin: 0; }
+.ld-border { color: var(--accent); }
+.ld-label { color: var(--quantum-cyan); font-weight: 600; }
+.ld-size { color: var(--quantum-purple-light); }
+.ld-content { color: var(--text-tertiary); }
+.ld-accent { color: var(--accent-light); }
+
+/* Tables */
+.data-table-wrapper { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--glass-border); }
+.data-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.data-table thead th { background: rgba(0,102,255,0.08); color: var(--accent-light); font-weight: var(--fw-semibold); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em; padding: var(--sp-3) var(--sp-4); text-align: left; border-bottom: 1px solid var(--border-2); white-space: nowrap; }
+.data-table tbody td { padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--border-1); color: var(--text-secondary); vertical-align: top; line-height: var(--lh-relaxed); }
+.data-table tbody tr:nth-child(even) { background: rgba(0,102,255,0.03); }
+.data-table tbody tr:hover { background: rgba(0,102,255,0.06); }
+.data-table tbody tr:last-child td { border-bottom: none; }
+.table-api { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--quantum-cyan); background: rgba(0,212,255,0.06); padding: 1px 6px; border-radius: var(--radius-xs); white-space: nowrap; }
+
+/* Domain Badges */
+.domain-badge { display: inline-flex; align-items: center; gap: var(--sp-1); padding: 2px 8px; font-size: var(--text-xs); font-weight: var(--fw-semibold); border-radius: var(--radius-sm); white-space: nowrap; }
+.domain-badge--market { background: rgba(0,212,255,0.1); color: var(--quantum-cyan); border: 1px solid rgba(0,212,255,0.2); }
+.domain-badge--factor { background: rgba(107,0,255,0.1); color: var(--quantum-purple-light); border: 1px solid rgba(107,0,255,0.2); }
+.domain-badge--strategy { background: rgba(0,200,83,0.1); color: var(--quantum-green); border: 1px solid rgba(0,200,83,0.2); }
+.domain-badge--backtest { background: rgba(255,145,0,0.1); color: var(--quantum-orange); border: 1px solid rgba(255,145,0,0.2); }
+.domain-badge--portfolio { background: rgba(0,102,255,0.1); color: var(--quantum-blue-light); border: 1px solid rgba(0,102,255,0.2); }
+.domain-badge--alert { background: rgba(255,82,82,0.1); color: var(--quantum-loss); border: 1px solid rgba(255,82,82,0.2); }
+.domain-badge--report { background: rgba(212,0,255,0.1); color: var(--quantum-pink); border: 1px solid rgba(212,0,255,0.2); }
+.domain-badge--risk { background: rgba(234,179,8,0.1); color: var(--quantum-yellow); border: 1px solid rgba(234,179,8,0.2); }
+
+/* Feature Grid */
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--sp-4); }
+.feature-card { background: rgba(0,102,255,0.04); border: 1px solid rgba(100,120,255,0.1); border-radius: var(--radius-md); padding: var(--sp-4); transition: var(--transition-colors); }
+.feature-card:hover { background: rgba(0,102,255,0.08); border-color: rgba(100,120,255,0.2); box-shadow: var(--shadow-glow); }
+.feature-card-title { font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--text-primary); margin-bottom: var(--sp-2); display: flex; align-items: center; gap: var(--sp-2); }
+.feature-card-desc { font-size: var(--text-xs); color: var(--text-tertiary); line-height: var(--lh-relaxed); }
+
+/* Comparison */
+.compare-table .col-v3 { color: var(--text-tertiary); }
+.compare-table .col-v4 { color: var(--accent-light); font-weight: var(--fw-medium); }
+.compare-table .col-change { color: var(--quantum-green); font-size: var(--text-xs); }
+
+/* Visual Compare */
+.visual-compare { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); }
+.visual-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); overflow: hidden; }
+.visual-card-header { padding: var(--sp-3) var(--sp-4); font-size: var(--text-sm); font-weight: var(--fw-semibold); text-align: center; border-bottom: 1px solid var(--border-1); }
+.visual-card--v3 .visual-card-header { background: rgba(100,120,255,0.06); color: var(--text-tertiary); }
+.visual-card--v4 .visual-card-header { background: rgba(0,102,255,0.1); color: var(--accent-light); }
+.visual-card-body { padding: var(--sp-4); }
+.visual-swatch { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px solid var(--border-1); font-size: var(--text-xs); color: var(--text-secondary); }
+.visual-swatch:last-child { border-bottom: none; }
+.visual-swatch-label { width: 60px; flex-shrink: 0; color: var(--text-tertiary); }
+.visual-swatch-value { display: flex; align-items: center; gap: var(--sp-2); }
+.swatch-dot { width: 16px; height: 16px; border-radius: var(--radius-xs); border: 1px solid var(--border-2); flex-shrink: 0; }
+.swatch-text { font-family: var(--font-mono); font-size: var(--text-xs); }
+
+/* Priority */
+.priority-list { display: flex; flex-direction: column; gap: var(--sp-3); }
+.priority-item { display: flex; align-items: flex-start; gap: var(--sp-4); background: rgba(0,102,255,0.04); border: 1px solid rgba(100,120,255,0.1); border-radius: var(--radius-md); padding: var(--sp-4); transition: var(--transition-colors); }
+.priority-item:hover { background: rgba(0,102,255,0.08); border-color: rgba(100,120,255,0.2); }
+.priority-level { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 28px; font-family: var(--font-display); font-size: var(--text-xs); font-weight: 700; border-radius: var(--radius-sm); flex-shrink: 0; }
+.priority-level--p0 { background: rgba(255,82,82,0.15); color: var(--quantum-loss); border: 1px solid rgba(255,82,82,0.3); }
+.priority-level--p1 { background: rgba(255,145,0,0.15); color: var(--quantum-orange); border: 1px solid rgba(255,145,0,0.3); }
+.priority-level--p2 { background: rgba(0,102,255,0.15); color: var(--quantum-blue-light); border: 1px solid rgba(0,102,255,0.3); }
+.priority-level--p3 { background: rgba(107,0,255,0.15); color: var(--quantum-purple-light); border: 1px solid rgba(107,0,255,0.3); }
+.priority-content { flex: 1; }
+.priority-label { font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--text-primary); margin-bottom: var(--sp-1); }
+.priority-desc { font-size: var(--text-xs); color: var(--text-tertiary); }
+
+/* API Status */
+.api-status-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); }
+.api-status-card { background: rgba(0,102,255,0.04); border: 1px solid rgba(100,120,255,0.1); border-radius: var(--radius-md); padding: var(--sp-5); text-align: center; transition: var(--transition-colors); }
+.api-status-card:hover { background: rgba(0,102,255,0.08); border-color: rgba(100,120,255,0.2); box-shadow: var(--shadow-glow); }
+.api-status-number { font-family: var(--font-display); font-size: 36px; font-weight: 700; margin-bottom: var(--sp-2); }
+.api-status-number--ready { color: var(--quantum-green); }
+.api-status-number--extend { color: var(--quantum-orange); }
+.api-status-number--new { color: var(--quantum-cyan); }
+.api-status-label { font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--sp-1); }
+.api-status-desc { font-size: var(--text-xs); color: var(--text-tertiary); }
+
+/* Tags */
+.tag-group { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.tag { display: inline-flex; align-items: center; gap: var(--sp-1); padding: 3px 10px; font-size: var(--text-xs); font-weight: var(--fw-medium); border-radius: var(--radius-full); white-space: nowrap; }
+.tag--primary { background: var(--accent-bg); color: var(--accent-light); border: 1px solid var(--accent-border); }
+.tag--purple { background: var(--purple-bg); color: var(--purple-light); border: 1px solid var(--purple-border); }
+.tag--cyan { background: rgba(0,212,255,0.08); color: var(--quantum-cyan); border: 1px solid rgba(0,212,255,0.2); }
+.tag--green { background: rgba(0,200,83,0.08); color: var(--quantum-green); border: 1px solid rgba(0,200,83,0.2); }
+.tag--orange { background: rgba(255,145,0,0.08); color: var(--quantum-orange); border: 1px solid rgba(255,145,0,0.2); }
+
+/* Status Badge */
+.status-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; font-size: var(--text-xs); font-weight: var(--fw-medium); border-radius: var(--radius-full); }
+.status-badge--ready { background: rgba(0,200,83,0.12); color: var(--quantum-green); border: 1px solid rgba(0,200,83,0.25); }
+.status-badge--extend { background: rgba(255,145,0,0.12); color: var(--quantum-orange); border: 1px solid rgba(255,145,0,0.25); }
+.status-badge--new { background: rgba(0,212,255,0.12); color: var(--quantum-cyan); border: 1px solid rgba(0,212,255,0.25); }
+.status-badge--todo { background: rgba(107,0,255,0.12); color: var(--quantum-purple-light); border: 1px solid rgba(107,0,255,0.25); }
+
+/* Layout CSS Grid Demo */
+.layout-grid-demo {
+  display: grid;
+  grid-template-columns: 220px 48px 300px 1fr 280px;
+  grid-template-rows: 44px 1fr;
+  gap: 2px;
+  height: 420px;
+  background: var(--border-1);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-2);
+}
+.lgd-topbar {
+  grid-column: 1 / -1;
+  background: var(--surface-1);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--sp-4);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+.lgd-topbar-left { display: flex; align-items: center; gap: var(--sp-3); }
+.lgd-topbar-logo { font-family: var(--font-display); font-weight: 700; font-size: var(--text-sm); background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.lgd-topbar-status { display: flex; align-items: center; gap: var(--sp-3); }
+.lgd-topbar-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--quantum-green); animation: pulse-dot 2s infinite; }
+.lgd-sidebar {
+  background: var(--surface-1);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.lgd-nav-strip {
+  background: var(--bg-elevated);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-start; gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+}
+.lgd-nav-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); font-size: 14px; color: var(--text-tertiary); background: transparent; transition: var(--transition-colors); cursor: default; }
+.lgd-nav-icon:hover { background: var(--accent-bg); color: var(--accent-light); }
+.lgd-nav-icon.active { background: var(--accent-bg); color: var(--accent-light); box-shadow: 0 0 8px rgba(0,102,255,0.15); }
+.lgd-domain-panel {
+  background: var(--surface-1);
+  padding: var(--sp-3);
+  overflow: hidden;
+}
+.lgd-kline-main {
+  background: var(--bg-surface);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.lgd-right-panel {
+  background: var(--surface-1);
+  padding: var(--sp-3);
+  overflow: hidden;
+}
+.lgd-section-title {
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: var(--sp-2) var(--sp-2);
+  border-bottom: 1px solid var(--border-1);
+  margin-bottom: var(--sp-2);
+}
+.lgd-section-item {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-xs);
+}
+.lgd-section-item:hover { background: rgba(0,102,255,0.05); }
+.lgd-kline-toolbar {
+  display: flex; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--border-1);
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+}
+.lgd-kline-chart {
+  flex: 1;
+  background: linear-gradient(180deg, rgba(0,102,255,0.02) 0%, rgba(107,0,255,0.02) 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--text-sm);
+  color: var(--text-disabled);
+}
+.lgd-kline-sub {
+  height: 80px;
+  background: rgba(0,102,255,0.02);
+  border-top: 1px solid var(--border-1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--text-xs);
+  color: var(--text-disabled);
+}
+.lgd-sidebar-section { padding: var(--sp-2); border-bottom: 1px solid var(--border-1); }
+.lgd-sidebar-section:last-child { border-bottom: none; }
+.lgd-sidebar-label { font-size: 10px; font-weight: var(--fw-semibold); color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: var(--sp-1); }
+.lgd-sidebar-item { font-size: var(--text-xs); color: var(--text-secondary); padding: 2px 0; }
+.lgd-right-section { margin-bottom: var(--sp-3); }
+.lgd-right-section:last-child { margin-bottom: 0; }
+.lgd-domain-tab {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; font-size: var(--text-xs); font-weight: var(--fw-medium);
+  border-radius: var(--radius-sm); color: var(--text-tertiary);
+  border: 1px solid transparent; cursor: default;
+}
+.lgd-domain-tab.active { background: var(--accent-bg); color: var(--accent-light); border-color: var(--accent-border); }
+.lgd-domain-tab:hover:not(.active) { background: rgba(0,102,255,0.04); }
+.lgd-domain-content { margin-top: var(--sp-3); }
+.lgd-domain-item { font-size: var(--text-xs); color: var(--text-secondary); padding: 3px 0; }
+
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.3} }
+@keyframes fade-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.section { animation: fade-in 0.3s ease-out; }
+
+@media (max-width: 900px) {
+  .visual-compare { grid-template-columns: 1fr; }
+  .api-status-grid { grid-template-columns: 1fr; }
+  .feature-grid { grid-template-columns: 1fr; }
+  .page-title { font-size: 24px; }
+  .layout-grid-demo { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; }
+}
+  </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <!-- ==================== 1. Page Header ==================== -->
+  <header class="page-header">
+    <div class="header-logo">
+      <div class="logo-icon">Q</div>
+      <span class="logo-text">Quant Terminal</span>
+      <span class="version-tag">V4</span>
+    </div>
+    <h1 class="page-title">UI 架构概览</h1>
+    <p class="page-subtitle">V5 布局 + V4 视觉风格 &nbsp;|&nbsp; V3 &rarr; V4 升级路线图</p>
+  </header>
+
+  <!-- ==================== 2. V5 Layout Architecture ==================== -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-icon">&#9638;</div>
+      <h2 class="section-title">V5 整体布局架构</h2>
+      <span class="section-desc">5 列布局 &mdash; Top Bar + Sidebar + Nav Strip + Domain Panel + K-Line Main + Right Panel</span>
+    </div>
+
+    <!-- CSS Grid Visual Demo -->
+    <div class="layout-grid-demo" style="margin-bottom: var(--sp-5);">
+      <!-- Top Bar -->
+      <div class="lgd-topbar">
+        <div class="lgd-topbar-left">
+          <span class="lgd-topbar-logo">&lambda; lianghua v2.0</span>
+        </div>
+        <div class="lgd-topbar-status">
+          <span style="display:flex;align-items:center;gap:4px;"><span class="lgd-topbar-dot"></span> 行情运行中</span>
+          <span class="font-mono">14:58</span>
+          <span style="color:var(--quantum-cyan);">WS&#9679;</span>
+          <span class="font-mono">DH92</span>
+        </div>
+        <span style="color:var(--accent-light);">&#128276; 通知(5)</span>
+      </div>
+      <!-- Left Sidebar -->
+      <div class="lgd-sidebar">
+        <div class="lgd-sidebar-section">
+          <div class="lgd-sidebar-label">导航</div>
+          <div class="lgd-sidebar-item" style="color:var(--accent-light);">&#9679; 市场数据</div>
+          <div class="lgd-sidebar-item">因子研究</div>
+          <div class="lgd-sidebar-item">策略配置</div>
+          <div class="lgd-sidebar-item">回测引擎</div>
+          <div class="lgd-sidebar-item">投资组合</div>
+          <div class="lgd-sidebar-item">实时监控</div>
+          <div class="lgd-sidebar-item">分析报告</div>
+          <div class="lgd-sidebar-item">风险管理</div>
+        </div>
+        <div class="lgd-sidebar-section">
+          <div class="lgd-sidebar-label">大盘指数</div>
+          <div class="lgd-sidebar-item" style="color:var(--market-up);">上证 3,284.52 +1.2%</div>
+          <div class="lgd-sidebar-item" style="color:var(--market-up);">创业板 2,156.78 +0.8%</div>
+          <div class="lgd-sidebar-item" style="color:var(--market-down);">科创50 968.34 -0.3%</div>
+        </div>
+        <div class="lgd-sidebar-section">
+          <div class="lgd-sidebar-label">股票列表</div>
+          <div class="lgd-sidebar-item" style="color:var(--accent-light);">SH.600519 贵州茅台</div>
+          <div class="lgd-sidebar-item">SZ.000858 五粮液</div>
+          <div class="lgd-sidebar-item">SH.601318 中国平安</div>
+          <div class="lgd-sidebar-item">SZ.300750 宁德时代</div>
+        </div>
+        <div class="lgd-sidebar-section">
+          <div class="lgd-sidebar-label">市场资讯</div>
+          <div class="lgd-sidebar-item">央行发布最新政策...</div>
+          <div class="lgd-sidebar-item">半导体板块资金流入...</div>
+        </div>
+      </div>
+      <!-- Nav Strip -->
+      <div class="lgd-nav-strip">
+        <div class="lgd-nav-icon active">&#128200;</div>
+        <div class="lgd-nav-icon">&#128300;</div>
+        <div class="lgd-nav-icon">&#9881;</div>
+        <div class="lgd-nav-icon">&#129514;</div>
+        <div class="lgd-nav-icon">&#128188;</div>
+        <div class="lgd-nav-icon">&#128680;</div>
+        <div class="lgd-nav-icon">&#128196;</div>
+        <div class="lgd-nav-icon">&#128737;</div>
+      </div>
+      <!-- Domain Panel -->
+      <div class="lgd-domain-panel">
+        <div class="lgd-section-title">市场数据</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:var(--sp-3);">
+          <span class="lgd-domain-tab active">快照</span>
+          <span class="lgd-domain-tab">K线</span>
+          <span class="lgd-domain-tab">板块</span>
+        </div>
+        <div class="lgd-domain-content">
+          <div class="lgd-domain-item">主要指数</div>
+          <div class="lgd-domain-item">个股快照</div>
+          <div class="lgd-domain-item">板块热度 TOP5</div>
+          <div class="lgd-domain-item">涨跌统计</div>
+          <div class="lgd-domain-item">资金流向</div>
+        </div>
+      </div>
+      <!-- K-Line Main -->
+      <div class="lgd-kline-main">
+        <div class="lgd-kline-toolbar">
+          <span style="color:var(--accent-light);font-weight:600;">SH.600519</span>
+          <span>贵州茅台</span>
+          <span style="margin-left:auto;display:flex;gap:4px;">
+            <span style="padding:2px 6px;background:var(--accent-bg);border-radius:var(--radius-xs);color:var(--accent-light);">1分</span>
+            <span style="padding:2px 6px;border-radius:var(--radius-xs);">5分</span>
+            <span style="padding:2px 6px;border-radius:var(--radius-xs);">15分</span>
+            <span style="padding:2px 6px;border-radius:var(--radius-xs);">60分</span>
+            <span style="padding:2px 6px;border-radius:var(--radius-xs);">日K</span>
+            <span style="padding:2px 6px;border-radius:var(--radius-xs);">周K</span>
+          </span>
+        </div>
+        <div class="lgd-kline-chart">
+          <span style="font-family:var(--font-display);font-size:var(--text-lg);color:var(--text-tertiary);">K 线 图 表 区 域</span>
+          <span style="font-size:var(--text-xs);margin-top:var(--sp-2);">Lightweight Charts v5 &mdash; 始终可见</span>
+        </div>
+        <div class="lgd-kline-sub">MACD / KDJ / RSI 副图指标</div>
+      </div>
+      <!-- Right Panel -->
+      <div class="lgd-right-panel">
+        <div class="lgd-right-section">
+          <div class="lgd-section-title">设置</div>
+          <div class="lgd-section-item">主题切换</div>
+          <div class="lgd-section-item">K线参数</div>
+          <div class="lgd-section-item">指标配置</div>
+        </div>
+        <div class="lgd-right-section">
+          <div class="lgd-section-title">笔记</div>
+          <div class="lgd-section-item" style="color:var(--text-disabled);font-style:italic;">暂无笔记...</div>
+        </div>
+        <div class="lgd-right-section">
+          <div class="lgd-section-title">K线血缘</div>
+          <div class="lgd-section-item">数据源: Futu API</div>
+          <div class="lgd-section-item">复权: 前复权</div>
+          <div class="lgd-section-item">缓存: DH92</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ASCII Diagram -->
+    <div class="layout-diagram">
+<pre>
+<span class="ld-border">+-----------------------------------------------------------------------+</span>
+<span class="ld-border">|</span>                     <span class="ld-label">TOP BAR (44px)</span>                          <span class="ld-border">|</span>
+<span class="ld-border">|</span>  [<span class="ld-accent">&lambda; lianghua v2.0</span>]  [<span class="ld-label">&#9679; 行情&#9679;运行中</span> | <span class="ld-size">14:58</span> | <span class="ld-label">WS&#9679;</span> | <span class="ld-label">DH92</span>]  [<span class="ld-accent">&#128276;通知(5)</span>]  <span class="ld-border">|</span>
+<span class="ld-border">+--------+----+----------+------------------+--------+</span>
+<span class="ld-border">|</span> <span class="ld-label">LEFT</span>   <span class="ld-border">|</span><span class="ld-label">NAV</span> <span class="ld-border">|</span> <span class="ld-label">DOMAIN</span>   <span class="ld-border">|</span>  <span class="ld-label">K-LINE MAIN</span>     <span class="ld-border">|</span> <span class="ld-label">RIGHT</span>  <span class="ld-border">|</span>
+<span class="ld-border">|</span> <span class="ld-label">SIDEBAR</span> <span class="ld-border">|</span><span class="ld-label">STRIP</span><span class="ld-border">|</span> <span class="ld-label">PANEL</span>   <span class="ld-border">|</span>  <span class="ld-size">(always visible)</span> <span class="ld-border">|</span> <span class="ld-label">PANEL</span>  <span class="ld-border">|</span>
+<span class="ld-border">|</span>  <span class="ld-size">220px</span>  <span class="ld-border">|</span><span class="ld-size">48px</span><span class="ld-border">|</span>  <span class="ld-size">300px</span>    <span class="ld-border">|</span>  <span class="ld-size">flex:1</span>           <span class="ld-border">|</span>  <span class="ld-size">280px</span>  <span class="ld-border">|</span>
+<span class="ld-border">|</span>        <span class="ld-border">|</span>    <span class="ld-border">|</span>          <span class="ld-border">|</span>                   <span class="ld-border">|</span>        <span class="ld-border">|</span>
+<span class="ld-border">|</span> <span class="ld-content">导航栏</span> <span class="ld-border">|</span><span class="ld-content">&#128200;</span>  <span class="ld-border">|</span> <span class="ld-content">[8个领域</span>  <span class="ld-border">|</span>  <span class="ld-content">指标工具栏</span>        <span class="ld-border">|</span> <span class="ld-content">设置</span>   <span class="ld-border">|</span>
+<span class="ld-border">|</span> <span class="ld-content">大盘</span>   <span class="ld-border">|</span><span class="ld-content">&#128300;</span>  <span class="ld-border">|</span> <span class="ld-content"> 面板切换]</span> <span class="ld-border">|</span>  <span class="ld-content">周期选择器</span>        <span class="ld-border">|</span> <span class="ld-content">笔记</span>   <span class="ld-border">|</span>
+<span class="ld-border">|</span> <span class="ld-content">指数</span>   <span class="ld-border">|</span><span class="ld-content">&#9881;</span>  <span class="ld-border">|</span>          <span class="ld-border">|</span>  <span class="ld-content">[K线/分时模式]</span>    <span class="ld-border">|</span> <span class="ld-content">K线血缘</span><span class="ld-border">|</span>
+<span class="ld-border">|</span>        <span class="ld-border">|</span><span class="ld-content">&#129514;</span>  <span class="ld-border">|</span>          <span class="ld-border">|</span>                   <span class="ld-border">|</span>        <span class="ld-border">|</span>
+<span class="ld-border">|</span> <span class="ld-content">股票</span>   <span class="ld-border">|</span><span class="ld-content">&#128188;</span>  <span class="ld-border">|</span>          <span class="ld-border">|</span>  <span class="ld-content">盘口面板</span>          <span class="ld-border">|</span>        <span class="ld-border">|</span>
+<span class="ld-border">|</span> <span class="ld-content">列表</span>   <span class="ld-border">|</span><span class="ld-content">&#128680;</span>  <span class="ld-border">|</span>          <span class="ld-border">|</span>  <span class="ld-content">[五档/大单/分价]</span>   <span class="ld-border">|</span>        <span class="ld-border">|</span>
+<span class="ld-border">|</span> <span class="ld-content">(持仓/</span> <span class="ld-border">|</span><span class="ld-content">&#128196;</span>  <span class="ld-border">|</span>          <span class="ld-border">|</span>  <span class="ld-content">分时成交</span>          <span class="ld-border">|</span>        <span class="ld-border">|</span>
+<span class="ld-border">|</span> <span class="ld-content"> 自选)</span> <span class="ld-border">|</span><span class="ld-content">&#128737;</span>  <span class="ld-border">|</span>          <span class="ld-border">|</span>  <span class="ld-content">K线图表</span>           <span class="ld-border">|</span>        <span class="ld-border">|</span>
+<span class="ld-border">|</span>        <span class="ld-border">|</span>    <span class="ld-border">|</span>          <span class="ld-border">|</span>  <span class="ld-content">成交量</span>            <span class="ld-border">|</span>        <span class="ld-border">|</span>
+<span class="ld-border">|</span> <span class="ld-content">市场</span>   <span class="ld-border">|</span>    <span class="ld-border">|</span>          <span class="ld-border">|</span>  <span class="ld-content">MACD副图</span>          <span class="ld-border">|</span>        <span class="ld-border">|</span>
+<span class="ld-border">|</span> <span class="ld-content">资讯</span>   <span class="ld-border">|</span>    <span class="ld-border">|</span>          <span class="ld-border">|</span>  <span class="ld-content">标注图例</span>          <span class="ld-border">|</span>        <span class="ld-border">|</span>
+<span class="ld-border">|</span> <span class="ld-content">(市场/</span> <span class="ld-border">|</span>    <span class="ld-border">|</span>          <span class="ld-border">|</span>                   <span class="ld-border">|</span>        <span class="ld-border">|</span>
+<span class="ld-border">|</span> <span class="ld-content"> 个股)</span> <span class="ld-border">|</span>    <span class="ld-border">|</span>          <span class="ld-border">|</span>                   <span class="ld-border">|</span>        <span class="ld-border">|</span>
+<span class="ld-border">+--------+----+----------+------------------+--------+</span>
+</pre>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 8 Domain Panels ==================== -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-icon">&#9670;</div>
+      <h2 class="section-title">8 个领域面板详细内容</h2>
+      <span class="section-desc">每个领域面板的子功能与后端 API 映射</span>
+    </div>
+    <div class="data-table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>领域</th>
+            <th>面板内容</th>
+            <th>后端 API</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="domain-badge domain-badge--market">&#128200; 市场数据</span></td>
+            <td>主要指数、个股快照、板块热度 TOP5</td>
+            <td>
+              <span class="table-api">GET /api/v1/market-data/kline</span><br>
+              <span class="table-api">GET /api/v1/market-data/summary</span>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="domain-badge domain-badge--factor">&#128300; 因子研究</span></td>
+            <td>综合评价(IC/IR/衰减)、因子列表(A/B类)、TOP5排名、相关性矩阵</td>
+            <td>
+              <span class="table-api">GET /api/v1/factors/list</span><br>
+              <span class="table-api">GET /api/v1/factors/evaluate</span>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="domain-badge domain-badge--strategy">&#9881; 策略配置</span></td>
+            <td>当前策略、参数配置、胜率矩阵、关键指标、最近信号</td>
+            <td>
+              <span class="table-api">GET /api/v1/strategies/list</span><br>
+              <span class="table-api">POST /api/v1/strategies/signals</span>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="domain-badge domain-badge--backtest">&#128188; 回测引擎</span></td>
+            <td>回测参数、核心指标、近期交易记录</td>
+            <td>
+              <span class="table-api">POST /api/v1/backtests/run</span><br>
+              <span class="table-api">GET /api/v1/backtests/multi</span>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="domain-badge domain-badge--portfolio">&#128176; 投资组合</span></td>
+            <td>持仓明细/交易记录/盈亏统计(3tab)、快速下单</td>
+            <td>
+              <span class="table-api">GET /api/v1/portfolio/positions</span><br>
+              <span class="table-api">POST /api/v1/portfolio/submit-order</span>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="domain-badge domain-badge--alert">&#128680; 实时监控</span></td>
+            <td>今日概况、活跃告警规则、实时日志流</td>
+            <td>
+              <span class="table-api">GET /api/v1/alerts/rules</span><br>
+              <span class="table-api">GET /api/v1/alerts/logs</span>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="domain-badge domain-badge--report">&#128196; 分析报告</span></td>
+            <td>报告类型(PnL/持仓/交易/风险)、已有报告列表</td>
+            <td>
+              <span class="table-api">GET /api/v1/reports/list</span><br>
+              <span class="table-api">GET /api/v1/reports/html</span>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="domain-badge domain-badge--risk">&#128737; 风险管理</span></td>
+            <td>风险仪表盘、风控参数、检查状态</td>
+            <td>
+              <span class="table-api">GET /api/v1/risks/profile</span><br>
+              <span class="table-api">GET /api/v1/risks/metrics</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== 4. K-Line Panel Features ==================== -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-icon">&#128200;</div>
+      <h2 class="section-title">K线面板功能清单</h2>
+      <span class="section-desc">数据中枢 &mdash; 跨领域共享，始终可见</span>
+    </div>
+
+    <div class="feature-grid">
+      <!-- Technical Indicators -->
+      <div class="feature-card">
+        <div class="feature-card-title">
+          <span class="tag tag--primary">19 个技术指标</span>
+        </div>
+        <div class="feature-card-desc">
+          <strong>7 主图叠加:</strong> MA(5/10/20/60)、BOLL、SAR、EMA<br>
+          <strong>12 独立副图:</strong> MACD、KDJ、RSI、WR、CCI、OBV、DMI、ATR、BIAS、VWAP、EMV、ROC
+        </div>
+      </div>
+      <!-- Period Buttons -->
+      <div class="feature-card">
+        <div class="feature-card-title">
+          <span class="tag tag--purple">12 个周期按钮</span>
+        </div>
+        <div class="feature-card-desc">
+          分时 + 11个K线周期: 1分 / 5分 / 15分 / 30分 / 60分 / 日K / 周K / 月K / 季K / 年K / 多日
+        </div>
+      </div>
+      <!-- K-Line Mode -->
+      <div class="feature-card">
+        <div class="feature-card-title">
+          <span class="tag tag--cyan">K线模式</span>
+        </div>
+        <div class="feature-card-desc">
+          蜡烛图 + MA均线叠加 + 成交量柱状图 + MACD副图 + 信号标注标记（买卖点/策略信号/回测标记）
+        </div>
+      </div>
+      <!-- Timeline Mode -->
+      <div class="feature-card">
+        <div class="feature-card-title">
+          <span class="tag tag--green">分时模式</span>
+        </div>
+        <div class="feature-card-desc">
+          价格线 + 均价线 + 渐变填充面积 + MACD/KDJ副图 + 盘口(五档/大单/分价) + 分时成交明细
+        </div>
+      </div>
+      <!-- Order Book -->
+      <div class="feature-card">
+        <div class="feature-card-title">
+          <span class="tag tag--orange">盘口折叠/展开</span>
+        </div>
+        <div class="feature-card-desc">
+          五档买卖盘 + 大单追踪 + 分价成交统计<br>
+          支持折叠/展开切换，折叠时显示简要买卖档位
+        </div>
+      </div>
+      <!-- Quick Trade -->
+      <div class="feature-card">
+        <div class="feature-card-title">
+          <span class="tag tag--primary">快速交易</span>
+        </div>
+        <div class="feature-card-desc">
+          K线面板底部买/卖按钮<br>
+          快速下单弹窗：数量/价格/类型选择
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. V3 -> V4 Upgrade Comparison ==================== -->
+
+  <!-- 5.1 Layout Changes -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-icon">&#128640;</div>
+      <h2 class="section-title">V3 &rarr; V4 升级对比</h2>
+      <span class="section-desc">核心变化 &mdash; 布局 / 功能 / 视觉 / API</span>
+    </div>
+
+    <h3 style="font-size:var(--text-md);color:var(--accent-light);margin-bottom:var(--sp-4);font-weight:var(--fw-semibold);">5.1 布局变化</h3>
+    <div class="data-table-wrapper compare-table" style="margin-bottom: var(--sp-6);">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>维度</th>
+            <th>V3 (当前)</th>
+            <th>V4 (目标)</th>
+            <th>变化说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:var(--fw-medium);color:var(--text-primary);">整体布局</td>
+            <td class="col-v3">3列 (sidebar + content + right)</td>
+            <td class="col-v4">5列 (sidebar + nav + domain + kline + right)</td>
+            <td class="col-change">新增独立的 domain-nav 和 domain-panel 列</td>
+          </tr>
+          <tr>
+            <td style="font-weight:var(--fw-medium);color:var(--text-primary);">K线面板</td>
+            <td class="col-v3">嵌入在市场数据页面内</td>
+            <td class="col-v4">独立列，始终可见</td>
+            <td class="col-change">K线作为数据中枢，跨领域共享</td>
+          </tr>
+          <tr>
+            <td style="font-weight:var(--fw-medium);color:var(--text-primary);">左侧栏</td>
+            <td class="col-v3">简单股票列表</td>
+            <td class="col-v4">4段式（导航/大盘/股票/资讯）</td>
+            <td class="col-change">新增大盘指数和市场资讯</td>
+          </tr>
+          <tr>
+            <td style="font-weight:var(--fw-medium);color:var(--text-primary);">右侧栏</td>
+            <td class="col-v3">智能上下文</td>
+            <td class="col-v4">设置 + 笔记 + K线血缘</td>
+            <td class="col-change">去掉智能上下文，新增K线血缘</td>
+          </tr>
+          <tr>
+            <td style="font-weight:var(--fw-medium);color:var(--text-primary);">领域切换</td>
+            <td class="col-v3">页面级路由</td>
+            <td class="col-v4">面板级切换（无刷新）</td>
+            <td class="col-change">SPA 式交互，更流畅</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 5.2 New Features -->
+    <h3 style="font-size:var(--text-md);color:var(--accent-light);margin-bottom:var(--sp-4);font-weight:var(--fw-semibold);">5.2 新增功能</h3>
+    <div class="data-table-wrapper" style="margin-bottom: var(--sp-6);">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>功能</th>
+            <th>描述</th>
+            <th>后端支持</th>
+            <th>前端状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:var(--fw-medium);color:var(--text-primary);">分时图</td>
+            <td>完整的分时图（价格线+均价线+盘口+分时成交）</td>
+            <td><span class="table-api">WS 实时推送</span></td>
+            <td><span class="status-badge status-badge--todo">需新增</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:var(--fw-medium);color:var(--text-primary);">五档盘口</td>
+            <td>五档买卖盘 + 大单追踪 + 分价成交</td>
+            <td><span class="table-api">WS 实时推送</span></td>
+            <td><span class="status-badge status-badge--todo">需新增</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:var(--fw-medium);color:var(--text-primary);">大盘指数</td>
+            <td>上证/创业板/科创50 + 板块指数 + 资金流向</td>
+            <td><span class="status-badge status-badge--new">需新增 API</span></td>
+            <td><span class="status-badge status-badge--todo">需新增</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:var(--fw-medium);color:var(--text-primary);">市场资讯</td>
+            <td>市场/个股新闻流</td>
+            <td><span class="status-badge status-badge--new">需新增 API</span></td>
+            <td><span class="status-badge status-badge--todo">需新增</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:var(--fw-medium);color:var(--text-primary);">K线血缘</td>
+            <td>数据溯源面板（上下游依赖关系）</td>
+            <td><span class="table-api">GET /api/v1/data-health/lineage</span></td>
+            <td><span class="status-badge status-badge--todo">需新增</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:var(--fw-medium);color:var(--text-primary);">因子矩阵</td>
+            <td>相关性矩阵热力图</td>
+            <td><span class="table-api">GET /api/v1/signals/correlation</span></td>
+            <td><span class="status-badge status-badge--todo">需新增</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:var(--fw-medium);color:var(--text-primary);">通知系统</td>
+            <td>进度/健康度/通知三tab下拉</td>
+            <td><span class="status-badge status-badge--extend">聚合多个 API</span></td>
+            <td><span class="status-badge status-badge--todo">需新增</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:var(--fw-medium);color:var(--text-primary);">组合交易记录</td>
+            <td>交易记录筛选 + 盈亏统计</td>
+            <td><span class="table-api">GET /api/v1/portfolio/trades</span></td>
+            <td><span class="status-badge status-badge--todo">需新增</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:var(--fw-medium);color:var(--text-primary);">数据管理</td>
+            <td>全局/个股 K线和因子清理重算</td>
+            <td><span class="table-api">POST /api/v1/data-health/*</span></td>
+            <td><span class="status-badge status-badge--todo">需新增</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 5.3 Visual Style Changes -->
+    <h3 style="font-size:var(--text-md);color:var(--accent-light);margin-bottom:var(--sp-4);font-weight:var(--fw-semibold);">5.3 视觉风格变化</h3>
+    <div class="visual-compare" style="margin-bottom: var(--sp-6);">
+      <!-- V3 -->
+      <div class="visual-card visual-card--v3">
+        <div class="visual-card-header">V3 (当前)</div>
+        <div class="visual-card-body">
+          <div class="visual-swatch">
+            <span class="visual-swatch-label">背景色</span>
+            <span class="visual-swatch-value">
+              <span class="swatch-dot" style="background:#f5f5f5;"></span>
+              <span class="swatch-text">#f5f5f5 浅灰/白色</span>
+            </span>
+          </div>
+          <div class="visual-swatch">
+            <span class="visual-swatch-label">面板色</span>
+            <span class="visual-swatch-value">
+              <span class="swatch-dot" style="background:#ffffff;"></span>
+              <span class="swatch-text">#ffffff 白色卡片</span>
+            </span>
+          </div>
+          <div class="visual-swatch">
+            <span class="visual-swatch-label">强调色</span>
+            <span class="visual-swatch-value">
+              <span class="swatch-dot" style="background:#0066FF;"></span>
+              <span class="swatch-text">#0066FF 蓝色</span>
+            </span>
+          </div>
+          <div class="visual-swatch">
+            <span class="visual-swatch-label">圆角</span>
+            <span class="visual-swatch-value"><span class="swatch-text">8px</span></span>
+          </div>
+          <div class="visual-swatch">
+            <span class="visual-swatch-label">效果</span>
+            <span class="visual-swatch-value"><span class="swatch-text">box-shadow 阴影</span></span>
+          </div>
+          <div class="visual-swatch">
+            <span class="visual-swatch-label">字体</span>
+            <span class="visual-swatch-value"><span class="swatch-text">Inter + JetBrains Mono</span></span>
+          </div>
+        </div>
+      </div>
+      <!-- V4 -->
+      <div class="visual-card visual-card--v4">
+        <div class="visual-card-header">V4 "Deep Space Quantum"</div>
+        <div class="visual-card-body">
+          <div class="visual-swatch">
+            <span class="visual-swatch-label">背景色</span>
+            <span class="visual-swatch-value">
+              <span class="swatch-dot" style="background:#0a0e27;"></span>
+              <span class="swatch-text">#0a0e27 深空蓝紫</span>
+            </span>
+          </div>
+          <div class="visual-swatch">
+            <span class="visual-swatch-label">面板色</span>
+            <span class="visual-swatch-value">
+              <span class="swatch-dot" style="background:rgba(15,19,56,0.8);border-color:rgba(100,120,255,0.15);"></span>
+              <span class="swatch-text">glass morphism 半透明</span>
+            </span>
+          </div>
+          <div class="visual-swatch">
+            <span class="visual-swatch-label">强调色</span>
+            <span class="visual-swatch-value">
+              <span class="swatch-dot" style="background:linear-gradient(135deg,#0066FF,#6B00FF);"></span>
+              <span class="swatch-text">#0066FF &rarr; #6B00FF 蓝紫渐变</span>
+            </span>
+          </div>
+          <div class="visual-swatch">
+            <span class="visual-swatch-label">圆角</span>
+            <span class="visual-swatch-value"><span class="swatch-text">6-12px</span></span>
+          </div>
+          <div class="visual-swatch">
+            <span class="visual-swatch-label">效果</span>
+            <span class="visual-swatch-value"><span class="swatch-text">glow + glass morphism</span></span>
+          </div>
+          <div class="visual-swatch">
+            <span class="visual-swatch-label">字体</span>
+            <span class="visual-swatch-value"><span class="swatch-text">Inter + JetBrains Mono + Orbitron</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5.4 API Coverage -->
+    <h3 style="font-size:var(--text-md);color:var(--accent-light);margin-bottom:var(--sp-4);font-weight:var(--fw-semibold);">5.4 后端 API 覆盖情况</h3>
+    <div class="api-status-grid">
+      <div class="api-status-card">
+        <div class="api-status-number api-status-number--ready">38</div>
+        <div class="api-status-label">已有 API</div>
+        <div class="api-status-desc">可直接对接前端</div>
+      </div>
+      <div class="api-status-card">
+        <div class="api-status-number api-status-number--extend">6</div>
+        <div class="api-status-label">需扩展</div>
+        <div class="api-status-desc">现有 API 需增加字段</div>
+      </div>
+      <div class="api-status-card">
+        <div class="api-status-number api-status-number--new">4</div>
+        <div class="api-status-label">需新增</div>
+        <div class="api-status-desc">大盘指数、板块数据、市场资讯、自定义因子注册</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. Upgrade Priority ==================== -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-icon">&#9889;</div>
+      <h2 class="section-title">升级优先级建议</h2>
+      <span class="section-desc">分阶段实施路线图</span>
+    </div>
+
+    <div class="priority-list">
+      <div class="priority-item">
+        <span class="priority-level priority-level--p0">P0</span>
+        <div class="priority-content">
+          <div class="priority-label">核心：K线面板独立化 + 领域面板切换</div>
+          <div class="priority-desc">将 K线从市场数据页面中独立为全局共享面板；实现 8 个领域面板的无刷新切换机制。这是 V5 布局的骨架，所有后续功能依赖此基础。</div>
+        </div>
+      </div>
+      <div class="priority-item">
+        <span class="priority-level priority-level--p1">P1</span>
+        <div class="priority-content">
+          <div class="priority-label">重要：分时图 + 五档盘口 + 左侧栏4段式</div>
+          <div class="priority-desc">新增分时图模式（价格线+均价线+渐变填充）；实现五档买卖盘口面板（含大单追踪和分价成交）；重构左侧栏为4段式布局（导航/大盘指数/股票列表/市场资讯）。</div>
+        </div>
+      </div>
+      <div class="priority-item">
+        <span class="priority-level priority-level--p2">P2</span>
+        <div class="priority-content">
+          <div class="priority-label">增强：通知系统 + K线血缘 + 因子矩阵</div>
+          <div class="priority-desc">实现进度/健康度/通知三tab下拉通知系统；K线数据溯源面板展示上下游依赖关系；因子相关性矩阵热力图可视化。</div>
+        </div>
+      </div>
+      <div class="priority-item">
+        <span class="priority-level priority-level--p3">P3</span>
+        <div class="priority-content">
+          <div class="priority-label">完善：大盘指数 + 市场资讯 + 数据管理</div>
+          <div class="priority-desc">大盘指数实时行情（上证/创业板/科创50 + 板块指数 + 资金流向）；市场/个股新闻流接入；全局和个股级别的K线及因子数据清理重算功能。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+</body>
+</html>
