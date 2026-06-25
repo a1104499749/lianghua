@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantTerminal Pro V4 - 监控</title>
+    <style id="theme-vars">
+/* @dark-only */
+/* Source: structured-spec */
+
+/* ============================================================
+   Web Font Imports
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@400;500;600;700&display=swap');
+
+/* ============================================================
+   :root — Design Tokens (dark-only, all values resolved)
+   ============================================================ */
+:root {
+
+  /* ---- bg ---- */
+  --background: #0c1030;
+  --card: #1e2340;
+  --popover: #1e2340;
+  --muted: #222840;
+  --secondary: #2a2f4a;
+
+  /* ---- text ---- */
+  --foreground: #e8eaff;
+  --card-foreground: #e8eaff;
+  --popover-foreground: #e8eaff;
+  --secondary-foreground: #e8eaff;
+  --muted-foreground: #8b92b0;
+  --primary-foreground: #ffffff;
+  --accent-foreground: #ffffff;
+  --destructive-foreground: #ffffff;
+  --success-foreground: #ffffff;
+
+  /* ---- accent ---- */
+  --primary: #0066ff;
+  --accent: #6b00ff;
+  --ring: #0066ff;
+
+  /* ---- border ---- */
+  --border: #2a2f4a;
+  --input: #2a2f4a;
+
+  /* ---- status ---- */
+  --destructive: #ff3333;
+  --success: #00c853;
+
+  /* ---- quantum ---- */
+  --quantum-blue: #0066FF;
+  --quantum-blue-light: #00D4FF;
+  --quantum-cyan: #00D4FF;
+  --quantum-purple: #6B00FF;
+  --quantum-purple-light: #D400FF;
+  --quantum-pink: #D400FF;
+  --quantum-orange: #FF8C00;
+  --quantum-green: #00C853;
+  --quantum-growth: #00C853;
+  --quantum-loss: #FF5252;
+
+  /* ---- deep ---- */
+  --deep-space: #0A0E27;
+  --deep-space-2: #1A1F3A;
+  --deep-surface: #1E2340;
+  --deep-border: #2A2F4A;
+
+  /* ---- market ---- */
+  --up: #f85149;
+  --down: #3fb950;
+
+  /* ---- text hierarchy ---- */
+  --text-primary: #E8EAFF;
+  --text-secondary: #8B92B0;
+  --text-tertiary: #6B7299;
+
+  /* ---- radius ---- */
+  --radius: 8px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* ---- shadows ---- */
+  --shadow-glow-blue: 0 0 20px rgba(0, 102, 255, 0.3), 0 0 40px rgba(0, 102, 255, 0.1);
+  --shadow-glow-purple: 0 0 20px rgba(107, 0, 255, 0.3), 0 0 40px rgba(107, 0, 255, 0.1);
+  --shadow-glow-green: 0 0 20px rgba(0, 200, 83, 0.3), 0 0 40px rgba(0, 200, 83, 0.1);
+  --shadow-glow-red: 0 0 20px rgba(255, 82, 82, 0.3), 0 0 40px rgba(255, 82, 82, 0.1);
+  --shadow-card: 0 4px 24px rgba(0, 102, 255, 0.08);
+  --shadow-hover: 0 8px 32px rgba(0, 102, 255, 0.15), 0 0 20px rgba(0, 102, 255, 0.1);
+  --shadow-modal: 0 16px 48px rgba(0, 102, 255, 0.2), 0 0 40px rgba(0, 102, 255, 0.15);
+
+  /* ---- gradients ---- */
+  --gradient-primary: linear-gradient(135deg, #0066FF 0%, #00D4FF 100%);
+  --gradient-secondary: linear-gradient(135deg, #6B00FF 0%, #D400FF 100%);
+  --gradient-quantum: linear-gradient(135deg, #0066FF 0%, #6B00FF 50%, #D400FF 100%);
+  --gradient-dark: linear-gradient(180deg, #1E2340 0%, #0A0E27 100%);
+
+  /* ---- glass morphism ---- */
+  --glass-bg: rgba(30, 35, 64, 0.7);
+  --glass-blur: blur(10px) saturate(150%);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-strong-bg: rgba(30, 35, 64, 0.85);
+  --glass-strong-blur: blur(20px) saturate(180%);
+  --glass-strong-border: rgba(255, 255, 255, 0.15);
+
+  /* ---- typography ---- */
+  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: Orbitron, monospace;
+
+  /* ---- spacing (layout dimensions) ---- */
+  --spacing-topbar: 56px;
+  --spacing-statusbar: 32px;
+  --spacing-sidebar: 64px;
+  --spacing-sidebar-expanded: 240px;
+  --spacing-rightpanel: 320px;
+
+  /* ============================================================
+     Portable Alias Layer
+     Consumers (component JSON, preview pages, docs, UI Kit)
+     MUST prefer these aliases over source-specific names.
+     ============================================================ */
+
+  /* -- Portable Color Aliases -- */
+  --color-bg-base: var(--background);
+  --color-bg-surface: var(--card);
+  --color-bg-popover: var(--popover);
+  --color-bg-muted: var(--muted);
+  --color-bg-secondary: var(--secondary);
+
+  --color-text-primary: var(--foreground);
+  --color-text-secondary: var(--muted-foreground);
+  --color-text-on-primary: var(--primary-foreground);
+  --color-text-on-accent: var(--accent-foreground);
+  --color-text-on-destructive: var(--destructive-foreground);
+  --color-text-on-success: var(--success-foreground);
+  --color-text-on-surface: var(--card-foreground);
+  --color-text-on-popover: var(--popover-foreground);
+  --color-text-on-secondary: var(--secondary-foreground);
+
+  --color-accent-primary: var(--primary);
+  --color-accent-secondary: var(--accent);
+  --color-accent-ring: var(--ring);
+
+  --color-border-default: var(--border);
+  --color-border-input: var(--input);
+
+  --color-status-error: var(--destructive);
+  --color-status-success: var(--success);
+
+  --color-quant-blue: var(--quantum-blue);
+  --color-quant-blue-light: var(--quantum-blue-light);
+  --color-quant-cyan: var(--quantum-cyan);
+  --color-quant-purple: var(--quantum-purple);
+  --color-quant-purple-light: var(--quantum-purple-light);
+  --color-quant-pink: var(--quantum-pink);
+  --color-quant-orange: var(--quantum-orange);
+  --color-quant-green: var(--quantum-green);
+  --color-quant-growth: var(--quantum-growth);
+  --color-quant-loss: var(--quantum-loss);
+
+  --color-deep-space: var(--deep-space);
+  --color-deep-space-2: var(--deep-space-2);
+  --color-deep-surface: var(--deep-surface);
+  --color-deep-border: var(--deep-border);
+
+  --color-market-up: var(--up);
+  --color-market-down: var(--down);
+
+  --color-text-hierarchy-primary: var(--text-primary);
+  --color-text-hierarchy-secondary: var(--text-secondary);
+  --color-text-hierarchy-tertiary: var(--text-tertiary);
+
+  /* -- Portable Radius Aliases -- */
+  --radius-default: var(--radius);
+  --radius-small: var(--radius-sm);
+  --radius-medium: var(--radius-md);
+  --radius-large: var(--radius-lg);
+  --radius-extra-large: var(--radius-xl);
+
+  /* -- Portable Typography Aliases -- */
+  --type-sans: var(--font-sans);
+  --type-mono: var(--font-mono);
+  --type-display: var(--font-display);
+}
+
+/* ============================================================
+   Typography Utility Classes
+   ============================================================ */
+.text-data,
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.color-up {
+  color: var(--up);
+}
+
+.color-down {
+  color: var(--down);
+}
+
+    </style>
+    <style id="component-vars">
+/* ═══════════════════════════════════════════════════════════════
+   components.css — Design System Component Definitions
+   Auto-extracted from preview/component-*.html
+   DO NOT EDIT MANUALLY — regenerate via extract-components-css.mjs
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Badge ─────────────────────────────────────────────────── */
+/* @anatomy
+   <div class="glass-panel"> <h1 class="panel-title">Badge</h1> <p class="panel-subtitle">用于状态标记、分类标签和简要信息展示的轻量级组件。</p> <h2 style="font-size:14px; font-weight:600; color:#e8eaff; margin-bottom:16px;">徽章变体</h2> <div class="variant-row"> <span class="badge badge--default">Default</span> <span class="badge badge--secondary">Secondary</span> <span class="badge badge--destructive">Destructive</span> <s...
+*/
+/* ── Glass Panel ── */
+    .glass-panel {
+      background: rgba(42, 47, 74, 0.35);
+      border: 1px solid rgba(138, 147, 191, 0.12);
+      border-radius: 16px;
+      padding: 40px 36px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      max-width: 960px;
+      margin: 0 auto 32px;
+    }
+
+    .panel-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #e8eaff;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-subtitle {
+      font-size: 13px;
+      color: #8b92b0;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    /* ── Badge Base ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.6;
+      transition: filter 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .badge:hover {
+      filter: brightness(1.2);
+    }
+
+    /* ── Variants ── */
+    .badge--default {
+      background: #0066FF;
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .badge--secondary {
+      background: #2a2f4a;
+      color: #e8eaff;
+      border-color: transparent;
+    }
+
+    .badge--destructive {
+      background: #ff3333;
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .badge--outline {
+      background: transparent;
+      color: #e8eaff;
+      border-color: #2a2f4a;
+    }
+
+    .badge--success {
+      background: rgba(0, 200, 83, 0.2);
+      color: #00C853;
+      border-color: transparent;
+    }
+
+    .badge--warning {
+      background: rgba(234, 179, 8, 0.2);
+      color: #eab308;
+      border-color: transparent;
+    }
+
+    /* ── Layout Helpers ── */
+    .variant-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .usage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .usage-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(12, 16, 48, 0.5);
+      border: 1px solid rgba(138, 147, 191, 0.08);
+      border-radius: 10px;
+    }
+
+    .usage-label {
+      font-size: 14px;
+      color: #8b92b0;
+      flex-shrink: 0;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: rgba(138, 147, 191, 0.1);
+      margin: 32px 0;
+    }
+
+/* ── Button ────────────────────────────────────────────────── */
+/* @anatomy
+   <div class="page-header"> <h1>BUTTON</h1> <p>quant-terminal-pro / components / button</p> </div>
+*/
+/* ============================================================
+       Reset & Base
+       ============================================================ */
+
+
+    /* ============================================================
+       Page Header
+       ============================================================ */
+    .page-header {
+      margin-bottom: 48px;
+    }
+    .page-header h1 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--foreground);
+      margin-bottom: 8px;
+    }
+    .page-header p {
+      font-size: 14px;
+      color: var(--muted-foreground);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       Glass Panel Container
+       ============================================================ */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 32px;
+    }
+
+    /* ============================================================
+       Section Headers
+       ============================================================ */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--quantum-blue-light);
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ============================================================
+       Button Row Layout
+       ============================================================ */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* ============================================================
+       Button Base
+       ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 14px;
+      line-height: 1;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn:focus-visible {
+      box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--quantum-blue);
+    }
+
+    /* ============================================================
+       Sizes
+       ============================================================ */
+    .btn-sm {
+      height: 36px;
+      padding: 0 12px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+    .btn-default-size {
+      height: 40px;
+      padding: 0 16px;
+    }
+    .btn-lg {
+      height: 44px;
+      padding: 0 32px;
+      font-size: 15px;
+      border-radius: var(--radius-md);
+    }
+    .btn-icon {
+      height: 40px;
+      width: 40px;
+      padding: 0;
+    }
+
+    /* ============================================================
+       Variant: default
+       ============================================================ */
+    .btn-default {
+      background: var(--quantum-blue);
+      color: #ffffff;
+      border-color: var(--quantum-blue);
+    }
+    .btn-default:hover {
+      box-shadow: var(--shadow-glow-blue);
+      transform: translateY(-0.5px);
+      background: #1a7aff;
+      border-color: #1a7aff;
+    }
+    .btn-default:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       Variant: secondary
+       ============================================================ */
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border-color: var(--secondary);
+    }
+    .btn-secondary:hover {
+      background: #363d5e;
+      border-color: #363d5e;
+    }
+    .btn-secondary:active {
+      background: var(--secondary);
+    }
+
+    /* ============================================================
+       Variant: outline
+       ============================================================ */
+    .btn-outline {
+      background: transparent;
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+    .btn-outline:hover {
+      background: rgba(0, 102, 255, 0.1);
+      border-color: var(--quantum-blue);
+      color: var(--quantum-blue-light);
+    }
+    .btn-outline:active {
+      background: rgba(0, 102, 255, 0.15);
+    }
+
+    /* ============================================================
+       Variant: ghost
+       ============================================================ */
+    .btn-ghost {
+      background: transparent;
+      color: var(--foreground);
+      border-color: transparent;
+    }
+    .btn-ghost:hover {
+      background: rgba(107, 0, 255, 0.1);
+    }
+    .btn-ghost:active {
+      background: rgba(107, 0, 255, 0.15);
+    }
+
+    /* ============================================================
+       Variant: destructive
+       ============================================================ */
+    .btn-destructive {
+      background: var(--destructive);
+      color: #ffffff;
+      border-color: var(--destructive);
+    }
+    .btn-destructive:hover {
+      box-shadow: var(--shadow-glow-red);
+      transform: translateY(-0.5px);
+      background: #ff4d4d;
+      border-color: #ff4d4d;
+    }
+    .btn-destructive:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       Variant: quantum
+       ============================================================ */
+    .btn-quantum {
+      background: var(--gradient-quantum);
+      color: #ffffff;
+      border-color: transparent;
+      background-size: 200% 200%;
+      background-position: 0% 50%;
+    }
+    .btn-quantum:hover {
+      box-shadow: var(--shadow-glow-purple);
+      transform: translateY(-0.5px);
+      background-position: 100% 50%;
+    }
+    .btn-quantum:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       Variant: link
+       ============================================================ */
+    .btn-link {
+      background: transparent;
+      color: var(--quantum-blue);
+      border-color: transparent;
+      text-underline-offset: 4px;
+      padding: 0 4px;
+      height: auto;
+    }
+    .btn-link:hover {
+      text-decoration: underline;
+      color: var(--quantum-blue-light);
+    }
+
+    /* ============================================================
+       Size Label Badges
+       ============================================================ */
+    .size-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted-foreground);
+      text-align: center;
+      margin-top: 8px;
+    }
+    .size-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ============================================================
+       SVG Icon placeholder (inline)
+       ============================================================ */
+    .icon-svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+/* ── Card ──────────────────────────────────────────────────── */
+/* @anatomy
+   <span class="label">总市值</span> <span class="value">¥ 1,284,530.00</span>
+*/
+/* ---- Reset & Base ---- */
+
+
+    /* ---- Page Layout ---- */
+    .preview-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .preview-header h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .preview-header p {
+      color: var(--muted-foreground);
+      font-size: 14px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* ---- Card Component ---- */
+    .card {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+      overflow: hidden;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+      border-color: rgba(0, 102, 255, 0.3);
+    }
+
+    /* Glow Variants */
+    .card.glow-blue {
+      box-shadow: var(--shadow-glow-blue);
+    }
+    .card.glow-blue:hover {
+      box-shadow: 0 0 30px rgba(0, 102, 255, 0.45), 0 8px 32px rgba(0, 102, 255, 0.2);
+      border-color: rgba(0, 102, 255, 0.5);
+    }
+    .card.glow-purple {
+      box-shadow: var(--shadow-glow-purple);
+    }
+    .card.glow-purple:hover {
+      box-shadow: 0 0 30px rgba(107, 0, 255, 0.45), 0 8px 32px rgba(107, 0, 255, 0.2);
+      border-color: rgba(107, 0, 255, 0.5);
+    }
+
+    /* Card Parts */
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 24px;
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--foreground);
+    }
+    .card-description {
+      font-size: 13px;
+      color: var(--muted-foreground);
+      line-height: 1.5;
+    }
+    .card-content {
+      padding: 0 24px 24px;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      padding: 0 24px 24px;
+    }
+
+    /* ---- Data Table inside Card ---- */
+    .data-table {
+      width: 100%;
+      font-size: 13px;
+    }
+    .data-table .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .data-table .row:last-child {
+      border-bottom: none;
+    }
+    .data-table .label {
+      color: var(--muted-foreground);
+    }
+    .data-table .value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--foreground);
+      font-weight: 500;
+    }
+    .data-table .value.up { color: var(--quantum-growth); }
+    .data-table .value.down { color: var(--quantum-loss); }
+
+    /* ---- Signal Badge ---- */
+    .signal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .signal-badge.buy {
+      background: rgba(0, 200, 83, 0.15);
+      color: var(--quantum-green);
+      border: 1px solid rgba(0, 200, 83, 0.3);
+    }
+    .signal-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    /* ---- Button ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 20px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: var(--gradient-primary);
+      color: #ffffff;
+      box-shadow: 0 2px 12px rgba(0, 102, 255, 0.3);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 4px 20px rgba(0, 102, 255, 0.5);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      color: var(--foreground);
+      border-color: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* ---- Price Ticker ---- */
+    .ticker {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .ticker .price {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--quantum-growth);
+      font-variant-numeric: tabular-nums;
+    }
+    .ticker .change {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+    }
+    .ticker .change.up {
+      color: var(--quantum-growth);
+      background: rgba(0, 200, 83, 0.12);
+    }
+    .ticker .change.down {
+      color: var(--quantum-loss);
+      background: rgba(255, 82, 82, 0.12);
+    }
+
+    /* ---- Mini Bar Chart (CSS only) ---- */
+    .mini-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 40px;
+      margin-top: 12px;
+    }
+    .mini-bars .bar {
+      flex: 1;
+      border-radius: 2px 2px 0 0;
+      background: var(--gradient-primary);
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+    .mini-bars .bar:hover { opacity: 1; }
+
+    /* ---- Risk Gauge ---- */
+    .risk-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .risk-item {
+      padding: 12px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .risk-item .risk-label {
+      font-size: 11px;
+      color: var(--muted-foreground);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .risk-item .risk-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .risk-item .risk-value.safe { color: var(--quantum-green); }
+    .risk-item .risk-value.warn { color: var(--quantum-orange); }
+    .risk-item .risk-value.danger { color: var(--quantum-loss); }
+
+    .risk-bar {
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .risk-bar .fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.6s ease;
+    }
+    .risk-bar .fill.green { background: var(--quantum-green); }
+    .risk-bar .fill.orange { background: var(--quantum-orange); }
+    .risk-bar .fill.red { background: var(--quantum-loss); }
+
+    /* ---- Variant Label ---- */
+    .variant-label {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+    .variant-label.default {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .variant-label.blue {
+      background: rgba(0, 102, 255, 0.15);
+      color: var(--quantum-blue-light);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+    }
+    .variant-label.purple {
+      background: rgba(107, 0, 255, 0.15);
+      color: var(--quantum-purple-light);
+      border: 1px solid rgba(107, 0, 255, 0.3);
+    }
+
+/* ── Glass Panel ───────────────────────────────────────────── */
+/* @anatomy
+   <div class="page"> <!-- Header --> <header class="page-header"> <h1>GLASS PANEL</h1> <p>玻璃态面板 -- 强度 x 辉光 变体展示。基于 backdrop-filter 模糊与饱和度实现毛玻璃效果，搭配四种辉光色用于状态强调。</p> </header> <!-- Subtle row --> <div class="section-label">Subtle / 基础面板</div>
+*/
+/* ---- Reset ---- */
+
+
+    /* ---- Dot grid background ---- */
+
+    /* ---- Page layout ---- */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 32px 64px;
+    }
+
+    /* ---- Header ---- */
+    .page-header {
+      margin-bottom: 48px;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--foreground);
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: var(--muted-foreground);
+      line-height: 1.6;
+    }
+
+    /* ---- Section label ---- */
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--quantum-blue-light);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--quantum-blue) 0%, transparent 100%);
+      opacity: 0.3;
+    }
+
+    /* ---- Grid ---- */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+
+    /* ---- Glass Panel base ---- */
+    .glass-panel {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-panel:hover {
+      transform: translateY(-4px);
+    }
+
+    /* ---- Intensity: subtle ---- */
+    .glass-panel--subtle {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+    }
+
+    /* ---- Intensity: strong ---- */
+    .glass-panel--strong {
+      background: var(--glass-strong-bg);
+      backdrop-filter: var(--glass-strong-blur);
+      -webkit-backdrop-filter: var(--glass-strong-blur);
+      border: 1px solid var(--glass-strong-border);
+    }
+
+    /* ---- Glow: none ---- */
+    .glass-panel--glow-none {
+      box-shadow: var(--shadow-card);
+    }
+    .glass-panel--glow-none:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* ---- Glow: blue ---- */
+    .glass-panel--glow-blue {
+      box-shadow: var(--shadow-glow-blue);
+    }
+    .glass-panel--glow-blue:hover {
+      box-shadow: 0 0 30px rgba(0,102,255,0.45), 0 0 60px rgba(0,102,255,0.15);
+    }
+
+    /* ---- Glow: purple ---- */
+    .glass-panel--glow-purple {
+      box-shadow: var(--shadow-glow-purple);
+    }
+    .glass-panel--glow-purple:hover {
+      box-shadow: 0 0 30px rgba(107,0,255,0.45), 0 0 60px rgba(107,0,255,0.15);
+    }
+
+    /* ---- Glow: green ---- */
+    .glass-panel--glow-green {
+      box-shadow: var(--shadow-glow-green);
+    }
+    .glass-panel--glow-green:hover {
+      box-shadow: 0 0 30px rgba(0,200,83,0.45), 0 0 60px rgba(0,200,83,0.15);
+    }
+
+    /* ---- Glow: red ---- */
+    .glass-panel--glow-red {
+      box-shadow: var(--shadow-glow-red);
+    }
+    .glass-panel--glow-red:hover {
+      box-shadow: 0 0 30px rgba(255,82,82,0.45), 0 0 60px rgba(255,82,82,0.15);
+    }
+
+    /* ---- Panel content ---- */
+    .panel-title {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--foreground);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot--blue   { background: var(--quantum-blue); box-shadow: 0 0 6px rgba(0,102,255,0.6); }
+    .dot--purple { background: var(--quantum-purple); box-shadow: 0 0 6px rgba(107,0,255,0.6); }
+    .dot--green  { background: var(--quantum-green); box-shadow: 0 0 6px rgba(0,200,83,0.6); }
+    .dot--red    { background: var(--quantum-loss); box-shadow: 0 0 6px rgba(255,82,82,0.6); }
+    .dot--neutral { background: var(--muted-foreground); }
+
+    .panel-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .panel-row:last-child {
+      border-bottom: none;
+    }
+
+    .panel-row .label {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .panel-row .value {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--foreground);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel-row .value.up   { color: var(--up); }
+    .panel-row .value.down { color: var(--down); }
+
+    /* ---- Variant tag ---- */
+    .variant-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.06);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* ---- Legend ---- */
+    .legend {
+      margin-top: 40px;
+      padding: 20px 24px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+    }
+
+    .legend h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--foreground);
+      margin-bottom: 12px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 32px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .legend-swatch {
+      width: 32px;
+      height: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+
+    .legend-swatch--subtle {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+    }
+
+    .legend-swatch--strong {
+      background: var(--glass-strong-bg);
+      backdrop-filter: var(--glass-strong-blur);
+    }
+
+    .legend-swatch--glow-blue {
+      box-shadow: 0 0 10px rgba(0,102,255,0.4);
+      background: var(--glass-bg);
+    }
+
+    .legend-swatch--glow-purple {
+      box-shadow: 0 0 10px rgba(107,0,255,0.4);
+      background: var(--glass-bg);
+    }
+
+    .legend-swatch--glow-green {
+      box-shadow: 0 0 10px rgba(0,200,83,0.4);
+      background: var(--glass-bg);
+    }
+
+    .legend-swatch--glow-red {
+      box-shadow: 0 0 10px rgba(255,82,82,0.4);
+      background: var(--glass-bg);
+    }
+
+    /* ---- Responsive ---- */
+
+/* ── Input ─────────────────────────────────────────────────── */
+/* @anatomy
+   <div class="page-header"> <h1>INPUT</h1> <p>Quant Terminal Pro - 输入框组件预览</p> </div>
+*/
+/* ---- Reset & Base ---- */
+
+
+    /* ---- Page Header ---- */
+    .page-header {
+      margin-bottom: 48px;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--foreground);
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: var(--muted-foreground);
+      line-height: 1.6;
+    }
+
+    /* ---- Section ---- */
+    .section {
+      margin-bottom: 48px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--quantum-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 20px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ---- Glass Panel Container ---- */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ---- Input Component ---- */
+    .qt-input {
+      display: block;
+      width: 100%;
+      height: 40px;
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--foreground);
+      background: rgba(12, 16, 48, 0.5);
+      border: 1px solid var(--input);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: all 150ms ease;
+      -webkit-appearance: none;
+    }
+
+    .qt-input::placeholder {
+      color: var(--muted-foreground);
+    }
+
+    .qt-input:focus {
+      border-color: var(--quantum-blue);
+      box-shadow: 0 0 10px rgba(0, 102, 255, 0.3);
+      outline: none;
+    }
+
+    .qt-input:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    /* ---- Showcase Grid ---- */
+    .showcase-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .showcase-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .showcase-item .label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      letter-spacing: 0.05em;
+    }
+
+    .showcase-item .input-wrapper {
+      max-width: 400px;
+    }
+
+    /* ---- Form Layout ---- */
+    .form-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      max-width: 800px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--foreground);
+    }
+
+    /* ---- Responsive ---- */
+
+/* ── Tabs ──────────────────────────────────────────────────── */
+/* @anatomy
+   <span class="label">策略名称</span> <span class="value">双均线交叉</span>
+*/
+/* ---- Reset & Base ---- */
+
+
+    /* ---- Page Layout ---- */
+    .preview-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .preview-header h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .preview-header p {
+      color: var(--muted-foreground);
+      font-size: 14px;
+    }
+
+    .showcase {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    .showcase-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ---- Variant Label ---- */
+    .variant-label {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+    }
+    .variant-label.default {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .variant-label.blue {
+      background: rgba(0, 102, 255, 0.15);
+      color: var(--quantum-blue-light);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+    }
+    .variant-label.purple {
+      background: rgba(107, 0, 255, 0.15);
+      color: var(--quantum-purple-light);
+      border: 1px solid rgba(107, 0, 255, 0.3);
+    }
+
+    /* ---- Glass Panel Container ---- */
+    .glass-panel {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+    }
+
+    /* ============================================================
+       Tabs Component
+       ============================================================ */
+
+    /* TabsList — tab bar container */
+    .tabs-list {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--muted);
+      padding: 4px;
+      color: var(--muted-foreground);
+    }
+
+    /* TabsTrigger — individual tab button */
+    .tabs-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      color: var(--muted-foreground);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+    .tabs-trigger:hover {
+      color: var(--foreground);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* TabsTrigger — Active state */
+    .tabs-trigger.active {
+      background: var(--background);
+      color: var(--foreground);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), var(--shadow-glow-blue);
+    }
+
+    /* TabsTrigger — Focus state (visual only, no real focus) */
+    .tabs-trigger.focus-ring {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+    }
+
+    /* TabsTrigger — Disabled state */
+    .tabs-trigger.disabled {
+      pointer-events: none;
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* TabsContent — panel content */
+    .tabs-content {
+      margin-top: 8px;
+    }
+
+    /* ---- Mock Data Table inside content ---- */
+    .data-table {
+      width: 100%;
+      font-size: 13px;
+    }
+    .data-table .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .data-table .row:last-child {
+      border-bottom: none;
+    }
+    .data-table .label {
+      color: var(--muted-foreground);
+    }
+    .data-table .value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--foreground);
+      font-weight: 500;
+    }
+    .data-table .value.up { color: var(--quantum-growth); }
+    .data-table .value.down { color: var(--quantum-loss); }
+
+    /* ---- Mini K-line placeholder ---- */
+    .kline-placeholder {
+      height: 120px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(0, 102, 255, 0.05) 0%, rgba(0, 102, 255, 0.02) 100%);
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-tertiary);
+      font-size: 13px;
+      gap: 8px;
+    }
+
+    /* ---- Indicator Tags ---- */
+    .indicator-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .indicator-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+    .indicator-tag.active {
+      background: rgba(0, 102, 255, 0.15);
+      color: var(--quantum-blue-light);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+    }
+    .indicator-tag.inactive {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* ---- Strategy List ---- */
+    .strategy-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 8px;
+    }
+    .strategy-item:last-child { margin-bottom: 0; }
+    .strategy-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--foreground);
+    }
+    .strategy-meta {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+    }
+    .strategy-status {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .strategy-status.running {
+      background: rgba(0, 200, 83, 0.12);
+      color: var(--quantum-green);
+    }
+    .strategy-status.paused {
+      background: rgba(255, 140, 0, 0.12);
+      color: var(--quantum-orange);
+    }
+
+    /* ---- Section Title ---- */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+      margin-bottom: 4px;
+    }
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      margin-bottom: 16px;
+    }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-foreground: var(--card-foreground);
+  }
+  @layer base {
+    body { background: var(--card-background); color: var(--card-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-icon">&lambda;</div>
+        <div class="logo-text">
+          <span class="logo-title">QuantTerminal</span>
+          <span class="logo-subtitle">lianghua</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-indicator">
+          <span class="status-dot"></span>
+          <span>WS 已连接</span>
+        </div>
+        <div class="topbar-indicator">
+          <span>监控运行中</span>
+        </div>
+        <div class="topbar-indicator">
+          <span>&#9829;</span>
+          <span class="health-score">DH 92</span>
+        </div>
+        <div class="notification-bell">
+          &#x1F514;
+          <span class="notification-badge">5</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- LEFT SIDEBAR (200px) -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active">自选</button>
+          <button class="sidebar-tab">持仓</button>
+        </div>
+        <div class="sidebar-actions">
+          <button class="sidebar-icon-btn" title="设置">&#9881;</button>
+          <button class="sidebar-icon-btn" title="收起">&#171;</button>
+        </div>
+      </div>
+      <div class="stock-list">
+        <div class="stock-item active">
+          <span class="stock-code">SH.600519</span>
+          <span class="stock-name">贵州茅台</span>
+          <div class="stock-price-row">
+            <span class="stock-price up">1,856.00</span>
+            <span class="stock-change up">+2.35%</span>
+          </div>
+        </div>
+        <div class="stock-item">
+          <span class="stock-code">SH.000001</span>
+          <span class="stock-name">上证指数</span>
+          <div class="stock-price-row">
+            <span class="stock-price up">3,218.36</span>
+            <span class="stock-change up">+0.82%</span>
+          </div>
+        </div>
+        <div class="stock-item">
+          <span class="stock-code">SZ.000858</span>
+          <span class="stock-name">五粮液</span>
+          <div class="stock-price-row">
+            <span class="stock-price down">152.30</span>
+            <span class="stock-change down">-1.12%</span>
+          </div>
+        </div>
+        <div class="stock-item">
+          <span class="stock-code">SZ.300750</span>
+          <span class="stock-name">宁德时代</span>
+          <div class="stock-price-row">
+            <span class="stock-price up">218.50</span>
+            <span class="stock-change up">+3.67%</span>
+          </div>
+        </div>
+        <div class="stock-item">
+          <span class="stock-code">SH.601318</span>
+          <span class="stock-name">中国平安</span>
+          <div class="stock-price-row">
+            <span class="stock-price down">45.20</span>
+            <span class="stock-change down">-0.66%</span>
+          </div>
+        </div>
+        <div class="stock-item">
+          <span class="stock-code">SZ.002594</span>
+          <span class="stock-name">比亚迪</span>
+          <div class="stock-price-row">
+            <span class="stock-price up">267.80</span>
+            <span class="stock-change up">+1.45%</span>
+          </div>
+        </div>
+      </div>
+      <!-- 市场资讯 section -->
+      <div class="sidebar-news-divider"></div>
+      <div class="sidebar-section-header">
+        <span>市场资讯</span>
+        <div class="sidebar-tabs" style="gap:2px;">
+          <button class="sidebar-tab active" style="font-size:10px;padding:2px 8px;">市场</button>
+          <button class="sidebar-tab" style="font-size:10px;padding:2px 8px;">个股</button>
+        </div>
+      </div>
+      <div class="news-list">
+        <div class="news-item">
+          <span class="news-title">央行开展1500亿逆回购</span>
+          <span class="news-time">10:00</span>
+        </div>
+        <div class="news-item">
+          <span class="news-title">北向资金净买入42.6亿</span>
+          <span class="news-time">13:50</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- DOMAIN TABS (48px vertical) -->
+    <nav class="domain-tabs">
+      <a class="domain-tab" href="#" title="市场数据">
+        <span class="domain-tab-icon">&#x1F4CA;</span>
+        <span class="domain-tab-label">市场</span>
+      </a>
+      <a class="domain-tab" href="#" title="因子研究">
+        <span class="domain-tab-icon">&#x1F52C;</span>
+        <span class="domain-tab-label">因子</span>
+      </a>
+      <a class="domain-tab" href="#" title="策略">
+        <span class="domain-tab-icon">&#x2699;&#xFE0F;</span>
+        <span class="domain-tab-label">策略</span>
+      </a>
+      <a class="domain-tab" href="#" title="回测">
+        <span class="domain-tab-icon">&#x1F9EA;</span>
+        <span class="domain-tab-label">回测</span>
+      </a>
+      <a class="domain-tab" href="#" title="组合">
+        <span class="domain-tab-icon">&#x1F4BC;</span>
+        <span class="domain-tab-label">组合</span>
+      </a>
+      <a class="domain-tab active" href="#" title="监控">
+        <span class="domain-tab-icon">&#x1F6A8;</span>
+        <span class="domain-tab-label">监控</span>
+      </a>
+      <a class="domain-tab" href="#" title="报告">
+        <span class="domain-tab-icon">&#x1F4C4;</span>
+        <span class="domain-tab-label">报告</span>
+      </a>
+      <a class="domain-tab" href="#" title="风控">
+        <span class="domain-tab-icon">&#x1F6E1;&#xFE0F;</span>
+        <span class="domain-tab-label">风控</span>
+      </a>
+    </nav>
+
+    <!-- CENTER PANEL -->
+    <main class="center">
+
+      <!-- LEFT: Domain Content (~40%) -->
+      <div class="domain-content">
+
+        <div class="domain-content-header">
+          <span class="domain-content-header-icon">&#x1F6A8;</span>
+          <span class="domain-content-header-title">监控中心</span>
+        </div>
+
+        <!-- Sub-tabs -->
+        <div class="sub-tabs">
+          <button class="sub-tab active">告警统计</button>
+          <button class="sub-tab">告警规则</button>
+          <button class="sub-tab">实时告警</button>
+          <button class="sub-tab">异常检测</button>
+        </div>
+
+        <!-- Alert Stat Cards -->
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">总规则</div>
+            <div class="metric-value" style="color:var(--quantum-blue-light);">12</div>
+            <div class="metric-sub" style="color:var(--text-tertiary);">已配置规则数</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">启用中</div>
+            <div class="metric-value" style="color:var(--quantum-green);">8</div>
+            <div class="metric-sub" style="color:var(--text-tertiary);">活跃监控</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">今日触发</div>
+            <div class="metric-value" style="color:var(--quantum-orange);">5</div>
+            <div class="metric-sub" style="color:var(--text-tertiary);">告警次数</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">累计触发</div>
+            <div class="metric-value" style="color:var(--foreground);">23</div>
+            <div class="metric-sub" style="color:var(--text-tertiary);">本月总计</div>
+          </div>
+        </div>
+
+        <!-- Alert Rules (2x2 grid) -->
+        <div class="alert-rules-panel">
+          <div class="rules-title">&#x26A0;&#xFE0F; 告警规则</div>
+          <div class="alert-rules-grid">
+            <div class="alert-rule-card">
+              <div class="alert-rule-header">
+                <span class="alert-rule-icon" style="color:var(--destructive);">&#x1F534;</span>
+                <span class="alert-rule-name">价格突破预警</span>
+              </div>
+              <div class="alert-rule-desc">股价突破设定价格区间时触发</div>
+              <div class="alert-rule-meta">
+                <span class="alert-rule-badge enabled">启用</span>
+                <span class="alert-rule-count">今日 2 次</span>
+              </div>
+            </div>
+            <div class="alert-rule-card">
+              <div class="alert-rule-header">
+                <span class="alert-rule-icon" style="color:var(--quantum-orange);">&#x1F7E0;</span>
+                <span class="alert-rule-name">成交量异常</span>
+              </div>
+              <div class="alert-rule-desc">成交量超过均值2倍标准差</div>
+              <div class="alert-rule-meta">
+                <span class="alert-rule-badge enabled">启用</span>
+                <span class="alert-rule-count">今日 1 次</span>
+              </div>
+            </div>
+            <div class="alert-rule-card">
+              <div class="alert-rule-header">
+                <span class="alert-rule-icon" style="color:var(--quantum-purple);">&#x1F535;</span>
+                <span class="alert-rule-name">跌幅止损</span>
+              </div>
+              <div class="alert-rule-desc">单日跌幅超过止损线时触发</div>
+              <div class="alert-rule-meta">
+                <span class="alert-rule-badge enabled">启用</span>
+                <span class="alert-rule-count">今日 1 次</span>
+              </div>
+            </div>
+            <div class="alert-rule-card">
+              <div class="alert-rule-header">
+                <span class="alert-rule-icon" style="color:var(--quantum-cyan);">&#x1F7E1;</span>
+                <span class="alert-rule-name">RSI超买超卖</span>
+              </div>
+              <div class="alert-rule-desc">RSI &gt; 80 或 &lt; 20 时触发</div>
+              <div class="alert-rule-meta">
+                <span class="alert-rule-badge enabled">启用</span>
+                <span class="alert-rule-count">今日 1 次</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Alerts Timeline -->
+        <div class="timeline-panel">
+          <div class="rules-title">&#x1F552; 最近告警</div>
+          <div class="timeline-list">
+            <div class="timeline-item">
+              <span class="timeline-dot" style="background:var(--destructive);box-shadow:0 0 6px rgba(255,51,51,0.5);"></span>
+              <div class="timeline-content">
+                <div class="timeline-title">贵州茅台 突破 1850 压力位</div>
+                <div class="timeline-meta">
+                  <span class="timeline-rule">价格突破预警</span>
+                  <span class="timeline-time">14:32:15</span>
+                </div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-dot" style="background:var(--quantum-orange);box-shadow:0 0 6px rgba(255,140,0,0.5);"></span>
+              <div class="timeline-content">
+                <div class="timeline-title">宁德时代 成交量异常放大</div>
+                <div class="timeline-meta">
+                  <span class="timeline-rule">成交量异常</span>
+                  <span class="timeline-time">13:15:42</span>
+                </div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-dot" style="background:var(--quantum-purple);box-shadow:0 0 6px rgba(107,0,255,0.5);"></span>
+              <div class="timeline-content">
+                <div class="timeline-title">五粮液 触发 -5% 止损线</div>
+                <div class="timeline-meta">
+                  <span class="timeline-rule">跌幅止损</span>
+                  <span class="timeline-time">11:08:33</span>
+                </div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-dot" style="background:var(--quantum-cyan);box-shadow:0 0 6px rgba(0,212,255,0.5);"></span>
+              <div class="timeline-content">
+                <div class="timeline-title">比亚迪 RSI 达到 82 (超买)</div>
+                <div class="timeline-meta">
+                  <span class="timeline-rule">RSI超买超卖</span>
+                  <span class="timeline-time">10:45:21</span>
+                </div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-dot" style="background:var(--destructive);box-shadow:0 0 6px rgba(255,51,51,0.5);"></span>
+              <div class="timeline-content">
+                <div class="timeline-title">中国平安 跌破 46 支撑位</div>
+                <div class="timeline-meta">
+                  <span class="timeline-rule">价格突破预警</span>
+                  <span class="timeline-time">09:32:08</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: K-Line Panel (ALWAYS VISIBLE, ~60%) -->
+      <div class="kline-panel">
+        <div class="kline-header">
+          <div class="kline-stock-info">
+            <span class="kline-stock-code">SH.600519</span>
+            <span class="kline-stock-name">贵州茅台</span>
+          </div>
+          <div class="kline-period-tabs">
+            <button class="period-tab">1分</button>
+            <button class="period-tab">5分</button>
+            <button class="period-tab">15分</button>
+            <button class="period-tab">60分</button>
+            <button class="period-tab active">日K</button>
+            <button class="period-tab">周K</button>
+          </div>
+        </div>
+
+        <div class="kline-indicator-labels">
+          <span class="kline-indicator-label">MA(5,10,20,60)</span>
+          <span class="kline-indicator-label macd">MACD(12,26,9)</span>
+        </div>
+
+        <div class="kline-body">
+          <div class="chart-grid">
+            <div class="candles-container">
+              <div class="candle down"><div class="candle-wick" style="height:28px"></div><div class="candle-body" style="height:18px"></div><div class="candle-wick" style="height:14px"></div></div>
+              <div class="candle up"><div class="candle-wick" style="height:16px"></div><div class="candle-body" style="height:22px"></div><div class="candle-wick" style="height:20px"></div></div>
+              <div class="candle up"><div class="candle-wick" style="height:12px"></div><div class="candle-body" style="height:30px"></div><div class="candle-wick" style="height:10px"></div></div>
+              <div class="candle down"><div class="candle-wick" style="height:22px"></div><div class="candle-body" style="height:14px"></div><div class="candle-wick" style="height:18px"></div></div>
+              <div class="candle down"><div class="candle-wick" style="height:18px"></div><div class="candle-body" style="height:20px"></div><div class="candle-wick" style="height:12px"></div></div>
+              <div class="candle up"><div class="candle-wick" style="height:14px"></div><div class="candle-body" style="height:26px"></div><div class="candle-wick" style="height:16px"></div></div>
+              <div class="candle up"><div class="candle-wick" style="height:10px"></div><div class="candle-body" style="height:34px"></div><div class="candle-wick" style="height:8px"></div></div>
+              <div class="candle up"><div class="candle-wick" style="height:8px"></div><div class="candle-body" style="height:38px"></div><div class="candle-wick" style="height:12px"></div></div>
+              <div class="candle down"><div class="candle-wick" style="height:20px"></div><div class="candle-body" style="height:16px"></div><div class="candle-wick" style="height:22px"></div></div>
+              <div class="candle down"><div class="candle-wick" style="height:24px"></div><div class="candle-body" style="height:12px"></div><div class="candle-wick" style="height:16px"></div></div>
+              <div class="candle up"><div class="candle-wick" style="height:16px"></div><div class="candle-body" style="height:28px"></div><div class="candle-wick" style="height:14px"></div></div>
+              <div class="candle up"><div class="candle-wick" style="height:12px"></div><div class="candle-body" style="height:32px"></div><div class="candle-wick" style="height:10px"></div></div>
+              <div class="candle down"><div class="candle-wick" style="height:18px"></div><div class="candle-body" style="height:18px"></div><div class="candle-wick" style="height:20px"></div></div>
+              <div class="candle up"><div class="candle-wick" style="height:10px"></div><div class="candle-body" style="height:36px"></div><div class="candle-wick" style="height:8px"></div></div>
+              <div class="candle up"><div class="candle-wick" style="height:6px"></div><div class="candle-body" style="height:42px"></div><div class="candle-wick" style="height:6px"></div></div>
+            </div>
+          </div>
+
+          <div class="volume-section">
+            <div class="volume-bars">
+              <div class="volume-bar down" style="height:40%"></div>
+              <div class="volume-bar up" style="height:55%"></div>
+              <div class="volume-bar up" style="height:70%"></div>
+              <div class="volume-bar down" style="height:35%"></div>
+              <div class="volume-bar down" style="height:50%"></div>
+              <div class="volume-bar up" style="height:60%"></div>
+              <div class="volume-bar up" style="height:80%"></div>
+              <div class="volume-bar up" style="height:90%"></div>
+              <div class="volume-bar down" style="height:45%"></div>
+              <div class="volume-bar down" style="height:30%"></div>
+              <div class="volume-bar up" style="height:65%"></div>
+              <div class="volume-bar up" style="height:75%"></div>
+              <div class="volume-bar down" style="height:40%"></div>
+              <div class="volume-bar up" style="height:85%"></div>
+              <div class="volume-bar up" style="height:95%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- RIGHT PANEL (280px) -->
+    <aside class="right-panel">
+
+      <div class="rp-section">
+        <div class="rp-section-title">&#9881; 全局设置</div>
+        <div class="settings-grid">
+          <div class="setting-row">
+            <span class="setting-label">主题</span>
+            <button class="setting-btn active">深色</button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">语言</span>
+            <button class="setting-btn active">中文</button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">数据源</span>
+            <button class="setting-btn active">OpenD</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rp-section">
+        <div class="rp-section-title">&#x1F4DD; 快速笔记</div>
+        <div class="note-input-row">
+          <input class="note-input" type="text" placeholder="添加笔记..." />
+          <button class="note-add-btn">+</button>
+        </div>
+        <div class="note-list">
+          <div class="note-item">
+            茅台突破1850，告警已触发
+            <div class="note-time">14:32</div>
+          </div>
+          <div class="note-item">
+            宁德时代成交量异常，需关注
+            <div class="note-time">13:15</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rp-section">
+        <div class="rp-section-title">
+          &#x1F9E0; 智能上下文
+          <span class="context-badge">monitor</span>
+        </div>
+        <div class="context-list">
+          <div class="context-item">
+            <div class="context-item-title">白酒板块午后拉升，贵州茅台涨超2%</div>
+            <div class="context-item-meta">
+              <span>财联社</span>
+              <span class="context-item-tag">行业</span>
+              <span>14:25</span>
+            </div>
+          </div>
+          <div class="context-item">
+            <div class="context-item-title">北向资金今日净买入42.6亿元，连续3日净流入</div>
+            <div class="context-item-meta">
+              <span>东方财富</span>
+              <span class="context-item-tag">资金</span>
+              <span>13:50</span>
+            </div>
+          </div>
+          <div class="context-item">
+            <div class="context-item-title">央行开展1500亿元7天期逆回购操作</div>
+            <div class="context-item-meta">
+              <span>新浪财经</span>
+              <span class="context-item-tag">宏观</span>
+              <span>10:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+    <style>
+    /* ============================================================
+       V4 Monitor Page — Corrected 4-Column Layout
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: 200px 48px 1fr 280px;
+      grid-template-rows: 48px 1fr;
+      grid-template-areas:
+        "topbar  topbar  topbar  topbar"
+        "sidebar dtabs  center  right";
+      height: 100vh; width: 100vw;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      grid-area: topbar;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px;
+      background: rgba(10, 14, 39, 0.92);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border); z-index: 10;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .logo-icon { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: var(--gradient-primary); border-radius: 6px; font-family: var(--font-display); font-size: 14px; font-weight: 700; color: #fff; }
+    .logo-text { display: flex; flex-direction: column; line-height: 1.2; }
+    .logo-title { font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: var(--foreground); }
+    .logo-subtitle { font-size: 10px; color: var(--text-tertiary); letter-spacing: 0.04em; }
+    .topbar-right { display: flex; align-items: center; gap: 20px; }
+    .topbar-indicator { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--quantum-green); box-shadow: 0 0 6px rgba(0,200,83,0.6); animation: pulse-dot 2s ease-in-out infinite; }
+    @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .health-score { font-family: var(--font-mono); font-weight: 600; color: var(--quantum-blue-light); }
+    .notification-bell { position: relative; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius); background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text-secondary); font-size: 15px; cursor: pointer; transition: all 0.2s ease; }
+    .notification-bell:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.15); color: var(--foreground); }
+    .notification-badge { position: absolute; top: -3px; right: -3px; min-width: 16px; height: 16px; border-radius: 999px; background: var(--destructive); color: #fff; font-size: 10px; font-weight: 700; font-family: var(--font-mono); display: flex; align-items: center; justify-content: center; padding: 0 4px; box-shadow: 0 0 8px rgba(255,51,51,0.4); }
+
+    /* LEFT SIDEBAR */
+    .sidebar { grid-area: sidebar; display: flex; flex-direction: column; background: rgba(10,14,39,0.6); border-right: 1px solid var(--border); overflow: hidden; }
+    .sidebar-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .sidebar-tabs { display: flex; gap: 4px; }
+    .sidebar-tab { padding: 4px 12px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; color: var(--text-secondary); background: transparent; border: none; cursor: pointer; transition: all 0.2s ease; }
+    .sidebar-tab:hover { color: var(--foreground); background: rgba(255,255,255,0.05); }
+    .sidebar-tab.active { color: #fff; background: var(--quantum-blue); box-shadow: 0 0 10px rgba(0,102,255,0.3); }
+    .sidebar-actions { display: flex; gap: 4px; }
+    .sidebar-icon-btn { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); background: transparent; border: none; color: var(--text-tertiary); font-size: 12px; cursor: pointer; transition: all 0.15s ease; }
+    .sidebar-icon-btn:hover { color: var(--foreground); background: rgba(255,255,255,0.06); }
+    .stock-list { flex: 1; overflow-y: auto; padding: 4px 0; }
+    .stock-item { display: flex; flex-direction: column; padding: 10px 12px; cursor: pointer; transition: background 0.15s ease; border-left: 2px solid transparent; }
+    .stock-item:hover { background: rgba(255,255,255,0.04); }
+    .stock-item.active { background: rgba(0,102,255,0.08); border-left-color: var(--quantum-blue); }
+    .stock-code { font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0.02em; }
+    .stock-name { font-size: 13px; font-weight: 500; color: var(--foreground); margin: 1px 0 2px; }
+    .stock-price-row { display: flex; align-items: baseline; gap: 8px; }
+    .stock-price { font-family: var(--font-mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .stock-change { font-family: var(--font-mono); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .stock-price.up, .stock-change.up { color: var(--up); }
+    .stock-price.down, .stock-change.down { color: var(--down); }
+    .sidebar-news-divider { height: 1px; background: var(--border); margin: 4px 12px; }
+    .sidebar-section-header { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; font-size: 11px; font-weight: 600; color: var(--text-tertiary); }
+    .news-list { padding: 0 4px; flex-shrink: 0; }
+    .news-item { padding: 6px 12px; cursor: pointer; transition: background 0.15s ease; border-left: 2px solid transparent; }
+    .news-item:hover { background: rgba(255,255,255,0.04); }
+    .news-title { font-size: 12px; color: var(--text-secondary); display: block; line-height: 1.3; }
+    .news-time { font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); margin-top: 2px; display: block; }
+
+    /* DOMAIN TABS */
+    .domain-tabs { grid-area: dtabs; display: flex; flex-direction: column; background: rgba(10,14,39,0.4); border-right: 1px solid var(--border); padding: 4px 0; gap: 2px; }
+    .domain-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px 4px; border-left: 2px solid transparent; background: transparent; border-top: none; border-right: none; border-bottom: none; cursor: pointer; transition: all 0.2s ease; text-decoration: none; }
+    .domain-tab:hover { background: rgba(255,255,255,0.04); }
+    .domain-tab.active { background: rgba(0,102,255,0.1); border-left-color: var(--quantum-blue); box-shadow: inset 0 0 20px rgba(0,102,255,0.06); }
+    .domain-tab-icon { font-size: 16px; line-height: 1; }
+    .domain-tab-label { font-size: 9px; font-weight: 500; color: var(--text-tertiary); white-space: nowrap; }
+    .domain-tab.active .domain-tab-label { color: var(--quantum-blue-light); }
+    .domain-tab.active .domain-tab-icon { filter: drop-shadow(0 0 4px rgba(0,102,255,0.5)); }
+
+    /* CENTER PANEL */
+    .center { grid-area: center; display: grid; grid-template-columns: 40% 60%; overflow: hidden; }
+    .domain-content { display: flex; flex-direction: column; overflow-y: auto; padding: 12px; gap: 12px; border-right: 1px solid var(--border); }
+    .domain-content-header { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .domain-content-header-icon { font-size: 16px; }
+    .domain-content-header-title { font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: 0.04em; color: var(--foreground); }
+
+    /* Sub-tabs */
+    .sub-tabs { display: flex; gap: 2px; background: var(--muted); border-radius: var(--radius-sm); padding: 2px; }
+    .sub-tab { padding: 5px 12px; border-radius: 3px; font-size: 12px; font-weight: 500; color: var(--text-secondary); background: transparent; border: none; cursor: pointer; transition: all 0.15s ease; white-space: nowrap; }
+    .sub-tab:hover { color: var(--foreground); }
+    .sub-tab.active { background: var(--quantum-blue); color: #fff; box-shadow: 0 0 8px rgba(0,102,255,0.3); }
+
+    /* Metric Cards */
+    .metric-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .metric-card { background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 12px 14px; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .metric-card:hover { border-color: rgba(0,102,255,0.25); box-shadow: 0 0 12px rgba(0,102,255,0.08); }
+    .metric-label { font-size: 11px; color: var(--text-tertiary); margin-bottom: 4px; letter-spacing: 0.02em; }
+    .metric-value { font-family: var(--font-mono); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .metric-sub { font-family: var(--font-mono); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+    /* Alert Rules Panel */
+    .alert-rules-panel { background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 14px; }
+    .rules-title { font-size: 12px; font-weight: 600; color: var(--foreground); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .alert-rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .alert-rule-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: var(--radius-sm); padding: 10px 12px; transition: all 0.15s ease; cursor: pointer; }
+    .alert-rule-card:hover { background: rgba(0,102,255,0.06); border-color: rgba(0,102,255,0.15); }
+    .alert-rule-header { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .alert-rule-icon { font-size: 12px; }
+    .alert-rule-name { font-size: 12px; font-weight: 600; color: var(--foreground); }
+    .alert-rule-desc { font-size: 11px; color: var(--text-tertiary); line-height: 1.3; margin-bottom: 6px; }
+    .alert-rule-meta { display: flex; align-items: center; justify-content: space-between; }
+    .alert-rule-badge { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 3px; }
+    .alert-rule-badge.enabled { background: rgba(0,200,83,0.15); color: var(--quantum-green); }
+    .alert-rule-badge.disabled { background: rgba(255,255,255,0.06); color: var(--text-tertiary); }
+    .alert-rule-count { font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); }
+
+    /* Timeline Panel */
+    .timeline-panel { background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 14px; }
+    .timeline-list { display: flex; flex-direction: column; gap: 8px; }
+    .timeline-item { display: flex; align-items: flex-start; gap: 10px; }
+    .timeline-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+    .timeline-content { flex: 1; }
+    .timeline-title { font-size: 12px; font-weight: 500; color: var(--foreground); line-height: 1.3; }
+    .timeline-meta { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+    .timeline-rule { font-size: 10px; padding: 1px 6px; border-radius: 3px; background: rgba(0,102,255,0.1); color: var(--quantum-blue-light); border: 1px solid rgba(0,102,255,0.2); }
+    .timeline-time { font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); }
+
+    /* K-LINE PANEL */
+    .kline-panel { display: flex; flex-direction: column; background: rgba(8,11,28,0.6); overflow: hidden; }
+    .kline-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .kline-stock-info { display: flex; align-items: baseline; gap: 12px; }
+    .kline-stock-code { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--foreground); }
+    .kline-stock-name { font-size: 13px; color: var(--text-secondary); }
+    .kline-period-tabs { display: flex; gap: 2px; background: var(--muted); border-radius: var(--radius-sm); padding: 2px; }
+    .period-tab { padding: 4px 10px; border-radius: 3px; font-size: 11px; font-weight: 500; color: var(--text-secondary); background: transparent; border: none; cursor: pointer; transition: all 0.15s ease; }
+    .period-tab:hover { color: var(--foreground); }
+    .period-tab.active { background: var(--quantum-blue); color: #fff; box-shadow: 0 0 8px rgba(0,102,255,0.3); }
+    .kline-indicator-labels { display: flex; align-items: center; gap: 12px; padding: 6px 16px; border-bottom: 1px solid rgba(255,255,255,0.03); flex-shrink: 0; }
+    .kline-indicator-label { font-family: var(--font-mono); font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 3px; background: rgba(0,102,255,0.1); color: var(--quantum-blue-light); border: 1px solid rgba(0,102,255,0.2); }
+    .kline-indicator-label.macd { background: rgba(107,0,255,0.1); color: var(--quantum-purple-light); border-color: rgba(107,0,255,0.2); }
+    .kline-body { flex: 1; position: relative; overflow: hidden; min-height: 0; padding: 12px 16px; }
+    .chart-grid { position: absolute; inset: 12px 16px 52px 16px; border: 1px solid rgba(255,255,255,0.04); border-radius: var(--radius); background: rgba(12,16,48,0.4); overflow: hidden; }
+    .chart-grid::before { content: ''; position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, transparent, transparent calc(100%/6 - 1px), rgba(255,255,255,0.03) calc(100%/6 - 1px), rgba(255,255,255,0.03) calc(100%/6)); pointer-events: none; }
+    .chart-grid::after { content: ''; position: absolute; inset: 0; background-image: repeating-linear-gradient(90deg, transparent, transparent calc(100%/8 - 1px), rgba(255,255,255,0.03) calc(100%/8 - 1px), rgba(255,255,255,0.03) calc(100%/8)); pointer-events: none; }
+    .candles-container { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 20px 40px; }
+    .candle { display: flex; flex-direction: column; align-items: center; flex: 1; max-width: 24px; position: relative; }
+    .candle-wick { width: 1px; background: currentColor; opacity: 0.7; }
+    .candle-body { width: 100%; border-radius: 1px; min-height: 4px; }
+    .candle.up { color: var(--up); }
+    .candle.up .candle-body { background: var(--up); }
+    .candle.down { color: var(--down); }
+    .candle.down .candle-body { background: var(--down); }
+    .volume-section { position: absolute; bottom: 0; left: 16px; right: 16px; height: 48px; border: 1px solid rgba(255,255,255,0.04); border-radius: var(--radius); background: rgba(12,16,48,0.3); overflow: hidden; }
+    .volume-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: 8px; padding: 4px 40px; }
+    .volume-bar { flex: 1; max-width: 24px; border-radius: 1px 1px 0 0; min-height: 3px; opacity: 0.6; }
+    .volume-bar.up { background: var(--up); }
+    .volume-bar.down { background: var(--down); }
+
+    /* RIGHT PANEL */
+    .right-panel { grid-area: right; display: flex; flex-direction: column; gap: 10px; padding: 12px; background: rgba(10,14,39,0.4); border-left: 1px solid var(--border); overflow-y: auto; }
+    .rp-section { background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 14px; }
+    .rp-section-title { font-size: 12px; font-weight: 600; color: var(--foreground); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .settings-grid { display: flex; flex-direction: column; gap: 6px; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.02); transition: background 0.15s ease; }
+    .setting-row:hover { background: rgba(255,255,255,0.04); }
+    .setting-label { font-size: 12px; color: var(--text-secondary); }
+    .setting-btn { padding: 3px 10px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 500; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; transition: all 0.15s ease; }
+    .setting-btn:hover { background: rgba(0,102,255,0.1); border-color: rgba(0,102,255,0.3); color: var(--quantum-blue-light); }
+    .setting-btn.active { background: rgba(0,102,255,0.15); border-color: rgba(0,102,255,0.3); color: var(--quantum-blue-light); }
+    .note-input-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .note-input { flex: 1; height: 30px; padding: 0 8px; font-size: 12px; font-family: var(--font-sans); color: var(--foreground); background: rgba(12,16,48,0.5); border: 1px solid var(--input); border-radius: var(--radius-sm); outline: none; transition: border-color 0.15s ease; }
+    .note-input::placeholder { color: var(--text-tertiary); }
+    .note-input:focus { border-color: var(--quantum-blue); box-shadow: 0 0 8px rgba(0,102,255,0.2); }
+    .note-add-btn { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); background: var(--quantum-blue); border: none; color: #fff; font-size: 16px; cursor: pointer; transition: all 0.15s ease; }
+    .note-add-btn:hover { box-shadow: 0 0 10px rgba(0,102,255,0.4); }
+    .note-list { display: flex; flex-direction: column; gap: 6px; }
+    .note-item { padding: 8px 10px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); font-size: 12px; color: var(--text-secondary); line-height: 1.4; transition: background 0.15s ease; }
+    .note-item:hover { background: rgba(255,255,255,0.04); }
+    .note-time { font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); margin-top: 4px; }
+    .context-badge { font-family: var(--font-mono); font-size: 10px; padding: 1px 6px; border-radius: var(--radius-sm); background: rgba(0,102,255,0.15); color: var(--quantum-blue-light); border: 1px solid rgba(0,102,255,0.25); }
+    .context-list { display: flex; flex-direction: column; gap: 8px; }
+    .context-item { padding: 8px 10px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); cursor: pointer; transition: all 0.15s ease; }
+    .context-item:hover { background: rgba(0,102,255,0.06); border-color: rgba(0,102,255,0.15); }
+    .context-item-title { font-size: 12px; font-weight: 500; color: var(--foreground); margin-bottom: 3px; line-height: 1.3; }
+    .context-item-meta { font-size: 10px; color: var(--text-tertiary); display: flex; align-items: center; gap: 8px; }
+    .context-item-tag { padding: 1px 5px; border-radius: 3px; background: rgba(255,255,255,0.05); font-size: 10px; color: var(--text-tertiary); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+  </style>
+</body>
+</html>

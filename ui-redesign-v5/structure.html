@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantTerminal Pro V5 — UI 结构图</title>
+
+  <!-- V5 Design System -->
+  <link rel="stylesheet" href="design-tokens.css" />
+  <link rel="stylesheet" href="components.css" />
+
+  <style>
+    /* ============================================================
+       V5 — UI Structure Overview Page
+       "Professional Trading Terminal" Theme
+       Pure black / Amber accent / Sharp corners / Flat solid
+       ============================================================ */
+    <link rel="stylesheet" href="design-tokens.css">
+  <link rel="stylesheet" href="components.css">
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background: #050508;
+      color: #d4d4d8;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Page container */
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 32px 80px;
+    }
+
+    /* ============================================================
+       HEADER
+    ============================================================ */
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 14px;
+      border: 1px solid #D4A017;
+      background: rgba(212,160,23,0.08);
+      color: #D4A017;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+
+    .header-title {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #d4d4d8;
+      margin-bottom: 10px;
+    }
+
+    .header-subtitle {
+      font-size: 15px;
+      color: #8a8a9a;
+      font-weight: 400;
+    }
+
+    /* ============================================================
+       SECTION TITLES
+    ============================================================ */
+    .section {
+      margin-bottom: 48px;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: #8a8a9a;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 20px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #1e1e28;
+    }
+
+    .section-label-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      background: #D4A017;
+      color: #050508;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ============================================================
+       LAYOUT WIREFRAME
+    ============================================================ */
+    .wireframe-container {
+      background: #0f0f14;
+      border: 1px solid #1e1e28;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    .wireframe {
+      display: grid;
+      grid-template-rows: 44px 1fr;
+      grid-template-columns: 220px 1fr 280px;
+      grid-template-areas:
+        "topbar topbar topbar"
+        "sidebar center right";
+      height: 520px;
+      border: 1px dashed #2a2a38;
+      overflow: hidden;
+    }
+
+    /* Wireframe box base */
+    .wf-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px dashed;
+      position: relative;
+      transition: all 0.2s ease;
+      cursor: default;
+    }
+
+    .wf-box-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .wf-box-size {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      opacity: 0.5;
+      margin-top: 3px;
+    }
+
+    /* Top Bar */
+    .wf-topbar {
+      grid-area: topbar;
+      border-color: #D4A017;
+      background: rgba(212,160,23,0.06);
+      flex-direction: row;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+    }
+
+    .wf-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wf-topbar-logo {
+      width: 22px;
+      height: 22px;
+      background: #D4A017;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #050508;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .wf-topbar-center {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 10px;
+      color: #8a8a9a;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .wf-topbar-dot {
+      width: 6px;
+      height: 6px;
+      background: #4ade80;
+    }
+
+    .wf-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      color: #8a8a9a;
+    }
+
+    /* Left Sidebar */
+    .wf-sidebar {
+      grid-area: sidebar;
+      border-color: #8a8a9a;
+      background: rgba(255,255,255,0.02);
+      gap: 6px;
+      padding: 8px;
+    }
+
+    .wf-sidebar-tabs {
+      display: flex;
+      gap: 4px;
+      width: 100%;
+      margin-bottom: 6px;
+    }
+
+    .wf-sidebar-tab {
+      flex: 1;
+      padding: 3px 0;
+      text-align: center;
+      font-size: 9px;
+      font-weight: 600;
+      background: #0f0f14;
+      color: #8a8a9a;
+      border: 1px solid #1e1e28;
+    }
+
+    .wf-sidebar-tab.active {
+      background: #D4A017;
+      color: #050508;
+      border-color: #D4A017;
+    }
+
+    .wf-sidebar-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .wf-sidebar-item {
+      padding: 5px 8px;
+      font-size: 10px;
+      color: #8a8a9a;
+      background: #0f0f14;
+      border: 1px solid #1e1e28;
+      text-align: left;
+      width: 100%;
+    }
+
+    /* Center Panel */
+    .wf-center {
+      grid-area: center;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Domain Nav Strip */
+    .wf-domain-nav {
+      width: 48px;
+      border-color: #4ade80;
+      background: rgba(74,222,128,0.04);
+      gap: 2px;
+      padding: 4px 2px;
+    }
+
+    .wf-domain-nav-item {
+      width: 100%;
+      padding: 4px 2px;
+      text-align: center;
+      font-size: 13px;
+      background: transparent;
+      transition: background 0.15s;
+    }
+
+    .wf-domain-nav-item.active {
+      background: rgba(212,160,23,0.1);
+      border-left: 2px solid #D4A017;
+    }
+
+    /* Domain Content */
+    .wf-domain-content {
+      flex: 1;
+      border-color: #D4A017;
+      background: rgba(212,160,23,0.03);
+      gap: 4px;
+      padding: 8px;
+      min-width: 0;
+    }
+
+    /* K-Line Panel */
+    .wf-kline {
+      flex: 1;
+      border-color: #4ade80;
+      background: rgba(74,222,128,0.03);
+      gap: 4px;
+      padding: 8px;
+      min-width: 0;
+    }
+
+    .wf-kline-chart {
+      width: 100%;
+      flex: 1;
+      border: 1px solid #1e1e28;
+      background: #0a0a0e;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 3px;
+      padding: 12px 8px;
+    }
+
+    .wf-candle {
+      width: 6px;
+      min-height: 8px;
+      opacity: 0.7;
+    }
+
+    .wf-candle.up { background: #4ade80; }
+    .wf-candle.down { background: #f87171; }
+
+    /* Right Panel */
+    .wf-right {
+      grid-area: right;
+      border-color: #8a8a9a;
+      background: rgba(255,255,255,0.02);
+      gap: 6px;
+      padding: 8px;
+    }
+
+    .wf-right-item {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 10px;
+      color: #8a8a9a;
+      background: #0f0f14;
+      border: 1px solid #1e1e28;
+      text-align: left;
+    }
+
+    /* Wireframe legend */
+    .wireframe-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #1e1e28;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #8a8a9a;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border: 1.5px dashed;
+    }
+
+    /* ============================================================
+       DOMAIN TABLE
+    ============================================================ */
+    .domain-table-container {
+      background: #0f0f14;
+      border: 1px solid #1e1e28;
+      overflow: hidden;
+    }
+
+    .domain-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .domain-table thead th {
+      padding: 12px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #8a8a9a;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: left;
+      border-bottom: 1px solid #1e1e28;
+      background: #0a0a0e;
+    }
+
+    .domain-table tbody tr:hover {
+      background: rgba(212,160,23,0.04);
+    }
+
+    .domain-table tbody tr:not(:last-child) td {
+      border-bottom: 1px solid #1e1e28;
+    }
+
+    .domain-table td {
+      padding: 10px 16px;
+      font-size: 13px;
+      vertical-align: top;
+    }
+
+    .domain-table .col-domain {
+      font-weight: 600;
+      color: #d4d4d8;
+    }
+
+    .domain-table .col-menu {
+      color: #8a8a9a;
+    }
+
+    .menu-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      margin: 2px 3px 2px 0;
+      background: #0f0f14;
+      border: 1px solid #1e1e28;
+      color: #8a8a9a;
+      font-size: 11px;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+
+    .menu-tag:hover {
+      background: rgba(212,160,23,0.08);
+      border-color: #D4A017;
+      color: #D4A017;
+    }
+
+    /* ============================================================
+       CHANGE CARDS
+    ============================================================ */
+    .change-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .change-card {
+      background: #0f0f14;
+      border: 1px solid #1e1e28;
+      padding: 24px;
+      transition: all 0.2s ease;
+    }
+
+    .change-card:hover {
+      border-color: #D4A017;
+      background: #1a1a24;
+    }
+
+    .change-card-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: #D4A017;
+      color: #050508;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 14px;
+    }
+
+    .change-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #d4d4d8;
+      margin-bottom: 10px;
+    }
+
+    .change-card-desc {
+      font-size: 13px;
+      color: #8a8a9a;
+      line-height: 1.7;
+    }
+
+    .change-card-arrow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #1e1e28;
+      font-size: 11px;
+      color: #5a5a6a;
+    }
+
+    .change-card-arrow .arrow-old {
+      color: #f87171;
+      text-decoration: line-through;
+      opacity: 0.7;
+    }
+
+    .change-card-arrow .arrow-new {
+      color: #4ade80;
+    }
+
+    /* ============================================================
+       INTERACTION NOTES
+    ============================================================ */
+    .notes-container {
+      background: #0f0f14;
+      border: 1px solid #1e1e28;
+      padding: 24px;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .note-item {
+      padding: 16px;
+      background: #0a0a0e;
+      border: 1px solid #1e1e28;
+    }
+
+    .note-item-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #d4d4d8;
+      margin-bottom: 8px;
+    }
+
+    .note-item-title-icon {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      background: rgba(212,160,23,0.12);
+      color: #D4A017;
+    }
+
+    .note-item-desc {
+      font-size: 12px;
+      color: #8a8a9a;
+      line-height: 1.7;
+    }
+
+    /* ============================================================
+       SCROLLBAR
+    ============================================================ */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2a2a38; }
+    ::-webkit-scrollbar-thumb:hover { background: #3a3a4c; }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 900px) {
+      .change-cards,
+      .notes-grid {
+        grid-template-columns: 1fr;
+      }
+      .wireframe {
+        height: 400px;
+        grid-template-columns: 140px 1fr 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- ============================================================
+         HEADER
+    ============================================================ -->
+    <div class="header">
+      <div class="header-badge">V5</div>
+      <h1 class="header-title">Quant Terminal Pro V5</h1>
+      <p class="header-subtitle">UI 结构图 — 布局重构总览（专业终端风格）</p>
+    </div>
+
+    <!-- ============================================================
+         1. LAYOUT WIREFRAME
+    ============================================================ -->
+    <div class="section">
+      <div class="section-label">
+        <span class="section-label-num">1</span>
+        布局线框图
+      </div>
+
+      <div class="wireframe-container">
+        <div class="wireframe">
+
+          <!-- TOP BAR -->
+          <div class="wf-box wf-topbar">
+            <div class="wf-topbar-left">
+              <div class="wf-topbar-logo">Q</div>
+              <span style="font-weight:600;color:#d4d4d8;font-size:11px;font-family:'Inter',sans-serif;">QuantTerminal</span>
+            </div>
+            <div class="wf-topbar-center">
+              <div class="wf-topbar-dot"></div>
+              <span>WS</span>
+              <span style="color:#5a5a6a;">|</span>
+              <span>进度 DH92%</span>
+            </div>
+            <div class="wf-topbar-right">
+              <span>&#x1F514;</span>
+              <span>通知</span>
+            </div>
+          </div>
+
+          <!-- LEFT SIDEBAR -->
+          <div class="wf-box wf-sidebar">
+            <div class="wf-sidebar-tabs">
+              <div class="wf-sidebar-tab active">&#x2606; 自选</div>
+              <div class="wf-sidebar-tab">&#x2606; 持仓</div>
+            </div>
+            <div class="wf-sidebar-items">
+              <div class="wf-sidebar-item">SH.600519 贵州茅台</div>
+              <div class="wf-sidebar-item">SZ.000858 五粮液</div>
+              <div class="wf-sidebar-item">SH.601318 中国平安</div>
+              <div class="wf-sidebar-item">SZ.300750 宁德时代</div>
+            </div>
+          </div>
+
+          <!-- CENTER PANEL -->
+          <div class="wf-center">
+
+            <!-- Domain Nav Strip -->
+            <div class="wf-box wf-domain-nav">
+              <div class="wf-domain-nav-item active">&#x1F4C8;<div style="font-size:7px;color:#5a5a6a;margin-top:1px;">市场</div></div>
+              <div class="wf-domain-nav-item">&#x1F52C;<div style="font-size:7px;color:#5a5a6a;margin-top:1px;">因子</div></div>
+              <div class="wf-domain-nav-item">&#x2699;&#xFE0F;<div style="font-size:7px;color:#5a5a6a;margin-top:1px;">策略</div></div>
+              <div class="wf-domain-nav-item">&#x1F9EA;<div style="font-size:7px;color:#5a5a6a;margin-top:1px;">回测</div></div>
+              <div class="wf-domain-nav-item">&#x1F4BC;<div style="font-size:7px;color:#5a5a6a;margin-top:1px;">组合</div></div>
+              <div class="wf-domain-nav-item">&#x1F6A8;<div style="font-size:7px;color:#5a5a6a;margin-top:1px;">监控</div></div>
+              <div class="wf-domain-nav-item">&#x1F4C4;<div style="font-size:7px;color:#5a5a6a;margin-top:1px;">报告</div></div>
+              <div class="wf-domain-nav-item">&#x1F6E1;&#xFE0F;<div style="font-size:7px;color:#5a5a6a;margin-top:1px;">风控</div></div>
+            </div>
+
+            <!-- Domain Content Panel -->
+            <div class="wf-box wf-domain-content">
+              <span class="wf-box-label" style="color:#D4A017;">领域面板内容</span>
+              <span style="font-size:9px;color:#8a8a9a;">每个领域的详细 UI</span>
+            </div>
+
+            <!-- K-Line Panel -->
+            <div class="wf-box wf-kline">
+              <span class="wf-box-label" style="color:#4ade80;">K线面板 (始终可见)</span>
+              <div class="wf-kline-chart">
+                <div class="wf-candle up" style="height:40%"></div>
+                <div class="wf-candle up" style="height:55%"></div>
+                <div class="wf-candle down" style="height:35%"></div>
+                <div class="wf-candle up" style="height:65%"></div>
+                <div class="wf-candle up" style="height:70%"></div>
+                <div class="wf-candle down" style="height:45%"></div>
+                <div class="wf-candle up" style="height:60%"></div>
+                <div class="wf-candle down" style="height:30%"></div>
+                <div class="wf-candle up" style="height:75%"></div>
+                <div class="wf-candle up" style="height:80%"></div>
+                <div class="wf-candle down" style="height:50%"></div>
+                <div class="wf-candle up" style="height:68%"></div>
+                <div class="wf-candle up" style="height:72%"></div>
+                <div class="wf-candle down" style="height:42%"></div>
+                <div class="wf-candle up" style="height:58%"></div>
+              </div>
+              <span style="font-size:9px;color:#8a8a9a;">成交量</span>
+            </div>
+
+          </div>
+
+          <!-- RIGHT PANEL -->
+          <div class="wf-box wf-right">
+            <span class="wf-box-label">右侧面板</span>
+            <span class="wf-box-size">280px</span>
+            <div class="wf-right-item">&#x2699;&#xFE0F; 全局设置</div>
+            <div class="wf-right-item">&#x1F4DD; 快速笔记</div>
+            <div class="wf-right-item">&#x1F9E0; 智能上下文</div>
+          </div>
+
+        </div>
+
+        <!-- Legend -->
+        <div class="wireframe-legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="border-color:#D4A017;background:rgba(212,160,23,0.15);"></div>
+            <span>顶部栏 TopBar</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="border-color:#8a8a9a;background:rgba(255,255,255,0.03);"></div>
+            <span>左侧栏 Sidebar</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="border-color:#4ade80;background:rgba(74,222,128,0.1);"></div>
+            <span>领域导航 DomainNav</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="border-color:#D4A017;background:rgba(212,160,23,0.08);"></div>
+            <span>领域内容 DomainContent</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="border-color:#4ade80;background:rgba(74,222,128,0.1);"></div>
+            <span>K线面板 KLine</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="border-color:#8a8a9a;background:rgba(255,255,255,0.03);"></div>
+            <span>右侧面板 RightPanel</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         2. 8 DOMAINS SUB-MENU TABLE
+    ============================================================ -->
+    <div class="section">
+      <div class="section-label">
+        <span class="section-label-num">2</span>
+        8 领域二级菜单
+      </div>
+
+      <div class="domain-table-container">
+        <table class="domain-table">
+          <thead>
+            <tr>
+              <th style="width:50px;text-align:center;">图标</th>
+              <th style="width:120px;">领域</th>
+              <th>二级菜单</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align:center;font-size:20px;">&#x1F4C8;</td>
+              <td class="col-domain">市场数据</td>
+              <td class="col-menu">
+                <span class="menu-tag">实时行情</span>
+                <span class="menu-tag">技术信号</span>
+                <span class="menu-tag">资金面</span>
+                <span class="menu-tag">板块同行</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center;font-size:20px;">&#x1F52C;</td>
+              <td class="col-domain">因子研究</td>
+              <td class="col-menu">
+                <span class="menu-tag">因子列表</span>
+                <span class="menu-tag">因子评价</span>
+                <span class="menu-tag">相关性矩阵</span>
+                <span class="menu-tag">创建因子</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center;font-size:20px;">&#x2699;&#xFE0F;</td>
+              <td class="col-domain">策略</td>
+              <td class="col-menu">
+                <span class="menu-tag">策略列表</span>
+                <span class="menu-tag">信号生成</span>
+                <span class="menu-tag">信号规则</span>
+                <span class="menu-tag">因子评分</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center;font-size:20px;">&#x1F9EA;</td>
+              <td class="col-domain">回测</td>
+              <td class="col-menu">
+                <span class="menu-tag">回测配置</span>
+                <span class="menu-tag">回测结果</span>
+                <span class="menu-tag">多策略对比</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center;font-size:20px;">&#x1F4BC;</td>
+              <td class="col-domain">组合</td>
+              <td class="col-menu">
+                <span class="menu-tag">持仓总览</span>
+                <span class="menu-tag">交易记录</span>
+                <span class="menu-tag">模拟下单</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center;font-size:20px;">&#x1F6A8;</td>
+              <td class="col-domain">监控</td>
+              <td class="col-menu">
+                <span class="menu-tag">告警统计</span>
+                <span class="menu-tag">告警规则</span>
+                <span class="menu-tag">实时告警</span>
+                <span class="menu-tag">异常检测</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center;font-size:20px;">&#x1F4C4;</td>
+              <td class="col-domain">报告</td>
+              <td class="col-menu">
+                <span class="menu-tag">报告列表</span>
+                <span class="menu-tag">生成报告</span>
+                <span class="menu-tag">HTML预览</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center;font-size:20px;">&#x1F6E1;&#xFE0F;</td>
+              <td class="col-domain">风控</td>
+              <td class="col-menu">
+                <span class="menu-tag">风控配置</span>
+                <span class="menu-tag">风险指标</span>
+                <span class="menu-tag">开仓检查</span>
+                <span class="menu-tag">集中度检查</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         3. V3 -> V5 CHANGES
+    ============================================================ -->
+    <div class="section">
+      <div class="section-label">
+        <span class="section-label-num">3</span>
+        V3 &#x2192; V5 变更说明
+      </div>
+
+      <div class="change-cards">
+        <div class="change-card">
+          <div class="change-card-num">01</div>
+          <div class="change-card-title">顶部导航精简</div>
+          <div class="change-card-desc">
+            去掉 8 个领域导航 Tab，将通知、数据健康度、进度指示器统一移入顶部栏。顶部栏从"领域切换器"变为"全局状态中心"，释放中间面板空间。
+          </div>
+          <div class="change-card-arrow">
+            <span class="arrow-old">8个领域Tab</span>
+            <span style="color:#5a5a6a;">&#x27A1;</span>
+            <span class="arrow-new">状态 + 通知 + 进度</span>
+          </div>
+        </div>
+
+        <div class="change-card">
+          <div class="change-card-num">02</div>
+          <div class="change-card-title">左侧栏重构</div>
+          <div class="change-card-desc">
+            去掉原有的快捷导航区域，新增市场资讯模块（市场/个股两个子Tab）。左侧栏聚焦于自选股列表和市场资讯，职责更清晰。
+          </div>
+          <div class="change-card-arrow">
+            <span class="arrow-old">快捷导航按钮</span>
+            <span style="color:#5a5a6a;">&#x27A1;</span>
+            <span class="arrow-new">市场资讯 (市场/个股)</span>
+          </div>
+        </div>
+
+        <div class="change-card">
+          <div class="change-card-num">03</div>
+          <div class="change-card-title">底部状态栏移除</div>
+          <div class="change-card-desc">
+            底部状态栏的所有功能（WebSocket 状态、数据健康度、系统信息）整合至顶部栏，释放垂直空间，K 线图表获得更大展示区域。
+          </div>
+          <div class="change-card-arrow">
+            <span class="arrow-old">底部状态栏 28px</span>
+            <span style="color:#5a5a6a;">&#x27A1;</span>
+            <span class="arrow-new">功能合并至顶部</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         4. V4 vs V5 风格对比
+    ============================================================ -->
+    <div class="section">
+      <div class="section-label">
+        <span class="section-label-num">4</span>
+        V4 vs V5 视觉风格对比
+      </div>
+
+      <div class="domain-table-container">
+        <table class="domain-table">
+          <thead>
+            <tr>
+              <th>特征</th>
+              <th>V4「深空量子」</th>
+              <th>V5「专业终端」</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-domain">背景</td><td>#0c1030 蓝黑色</td><td>#050508 纯黑色</td></tr>
+            <tr><td class="col-domain">强调色</td><td>蓝色 + 紫色辉光</td><td>琥珀金 #D4A017</td></tr>
+            <tr><td class="col-domain">圆角</td><td>8-16px 圆润</td><td>0-4px 犀利</td></tr>
+            <tr><td class="col-domain">表面效果</td><td>毛玻璃 + 模糊</td><td>纯平实色</td></tr>
+            <tr><td class="col-domain">阴影</td><td>彩色辉光</td><td>深色无光</td></tr>
+            <tr><td class="col-domain">字体</td><td>Inter+JetBrains+Orbitron</td><td>Inter+JetBrains</td></tr>
+            <tr><td class="col-domain">视觉感受</td><td>科幻/量子/未来感</td><td>专业/严肃/交易员</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantTerminal Pro V5 — Unified Workspace</title>
+  <link rel="stylesheet" href="design-tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <style>
+    /* ============================================================
+       V5 — Unified Single-Screen Layout
+       变更点：
+       ① 顶部导航精简：去掉8领域导航，移入底部状态信息（行情/时间/WS/DH/通知）
+       ② 左侧栏瘦身：只保留自选股列表，去掉"快捷导航"区
+       ③ 中间面板内嵌导航：8领域导航 + 策略监控 放到K线左侧
+       ④ 去掉底部StatusBar和FeatureContent，所有操作一屏可见
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ---- App Shell Grid ---- */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-rows: 44px 1fr;
+      grid-template-columns: 200px 1fr 280px;
+      grid-template-areas:
+        "topbar   topbar   topbar"
+        "sidebar  center  right";
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* ============================================================
+       TOP BAR — 精简版（Logo + 状态信息）
+       原来的 8 领域导航已移除，替换为 StatusBar 内容
+    ============================================================ */
+    .topbar {
+      grid-area: topbar;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: rgba(10, 14, 39, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .logo-icon {
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--gradient-primary);
+      border-radius: 6px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .logo-title {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--foreground);
+    }
+
+    .logo-subtitle {
+      font-size: 9px;
+      color: var(--text-tertiary);
+      letter-spacing: 0.04em;
+    }
+
+    /* ---- Topbar Center: Status Info (from old StatusBar) ---- */
+    .topbar-status {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex: 1;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--quantum-green);
+      box-shadow: 0 0 6px rgba(0, 200, 83, 0.6);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    .status-dot.warning { background: #eab308; box-shadow: 0 0 6px rgba(234, 179, 8, 0.6); animation: none; }
+    .status-dot.error { background: var(--quantum-loss); box-shadow: 0 0 6px rgba(255, 82, 82, 0.6); animation: none; }
+
+    @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .status-value-mono {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-value-up { color: var(--quantum-green); }
+    .status-value-warn { color: #eab308; }
+    .status-value-error { color: var(--quantum-loss); }
+
+    .topbar-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    /* Progress bar in topbar */
+    .topbar-progress {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 120px;
+      max-width: 220px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 4px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 2px;
+      overflow: hidden;
+      min-width: 60px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 68%;
+      background: var(--gradient-primary);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+    }
+
+    /* ---- Topbar Right: Notifications ---- */
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .notification-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 102, 255, 0.1);
+      border: 1px solid rgba(0, 102, 255, 0.2);
+      color: var(--quantum-blue-light);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .notification-btn:hover {
+      background: rgba(0, 102, 255, 0.18);
+      border-color: rgba(0, 102, 255, 0.35);
+    }
+
+    .notif-badge {
+      min-width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--destructive);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+    }
+
+    /* ============================================================
+       LEFT SIDEBAR — 仅自选股列表（去掉快捷导航）
+    ============================================================ */
+    .sidebar {
+      grid-area: sidebar;
+      display: flex;
+      flex-direction: column;
+      background: rgba(10, 14, 39, 0.55);
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .sidebar-tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .sidebar-tab {
+      padding: 3px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .sidebar-tab:hover { color: var(--foreground); background: rgba(255,255,255,0.05); }
+    .sidebar-tab.active {
+      color: #fff;
+      background: var(--quantum-blue);
+      box-shadow: 0 0 10px rgba(0, 102, 255, 0.3);
+    }
+
+    .sidebar-actions {
+      display: flex;
+      gap: 3px;
+    }
+
+    .sidebar-icon-btn {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: none;
+      color: var(--text-tertiary);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sidebar-icon-btn:hover { color: var(--foreground); background: rgba(255,255,255,0.06); }
+
+    .stock-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 0;
+    }
+
+    .stock-item {
+      display: flex;
+      flex-direction: column;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+      border-left: 2px solid transparent;
+    }
+    .stock-item:hover { background: rgba(255,255,255,0.03); }
+    .stock-item.active {
+      background: rgba(0, 102, 255, 0.07);
+      border-left-color: var(--quantum-blue);
+    }
+
+    .stock-code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+    .stock-name { font-size: 12px; font-weight: 500; color: var(--foreground); margin: 1px 0 2px; }
+
+    .stock-price-row { display: flex; align-items: baseline; gap: 7px; }
+    .stock-price {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .stock-change {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .stock-price.up, .stock-change.up { color: var(--up); }
+    .stock-price.down, .stock-change.down { color: var(--down); }
+
+    /* ============================================================
+       CENTER PANEL — K线 + 内嵌导航（无底部FeatureContent）
+       
+       新布局：
+       ┌──────────┬──────────────────────────────┐
+       │ DomainNav│     K-Line Chart             │
+       │ (8按钮)  │                              │
+       ├──────────┤                              │
+       │ Strategy │                              │
+       │ Monitor  │                              │
+       │ Panel    │                              │
+       └──────────┴──────────────────────────────┘
+    ============================================================ */
+    .center {
+      grid-area: center;
+      display: flex;
+      overflow: hidden;
+      gap: 0;
+    }
+
+    /* ---- 左侧导航条 (52px) —— 从原来的"快捷导航"迁移过来 ---- */
+    .center-left-nav {
+      width: 52px;
+      display: flex;
+      flex-direction: column;
+      background: rgba(10, 14, 39, 0.35);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    /* Domain Nav Buttons */
+    .domain-nav-section {
+      display: flex;
+      flex-direction: column;
+      padding: 4px 0;
+      gap: 1px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .domain-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 3px;
+      border-left: 2px solid transparent;
+      background: transparent;
+      border-top: none;
+      border-right: none;
+      border-bottom: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      position: relative;
+    }
+    .domain-nav-btn:hover { background: rgba(255,255,255,0.04); }
+    .domain-nav-btn.active {
+      background: rgba(0, 102, 255, 0.1);
+      border-left-color: var(--quantum-blue);
+      box-shadow: inset 0 0 20px rgba(0, 102, 255, 0.06);
+    }
+
+    .domain-nav-icon { font-size: 15px; line-height: 1; }
+    .domain-nav-label {
+      font-size: 8px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+    .domain-nav-btn.active .domain-nav-label { color: var(--quantum-blue-light); }
+    .domain-nav-btn.active .domain-nav-icon { filter: drop-shadow(0 0 4px rgba(0,102,255,0.5)); }
+
+    /* Refresh button at bottom of nav */
+    .nav-refresh-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 3px;
+      margin-top: auto;
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .nav-refresh-btn:hover { color: var(--quantum-blue-light); background: rgba(255,255,255,0.04); }
+
+    /* ---- 策略监控面板 (160px) ---- */
+    .strategy-monitor-panel {
+      width: 180px;
+      display: flex;
+      flex-direction: column;
+      background: rgba(10, 14, 39, 0.35);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .sm-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--quantum-blue-light);
+      letter-spacing: 0.04em;
+    }
+
+    .sm-header svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* 胜率矩阵 */
+    .sm-matrix {
+      padding: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      flex-shrink: 0;
+    }
+
+    .sm-matrix-title {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .sm-matrix-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+    }
+
+    .sm-matrix-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 5px 2px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.02);
+    }
+
+    .sm-matrix-label {
+      font-size: 8px;
+      color: var(--text-tertiary);
+      margin-bottom: 2px;
+    }
+
+    .sm-matrix-value {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .sm-matrix-value.bull { color: var(--up); }
+    .sm-matrix-value.bear { color: var(--down); }
+    .sm-matrix-value.neutral { color: var(--quantum-orange); }
+
+    /* 关键指标 */
+    .sm-metrics {
+      padding: 8px;
+      flex-shrink: 0;
+    }
+
+    .sm-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      font-size: 10px;
+    }
+    .sm-row:last-child { border-bottom: none; }
+
+    .sm-row-label { color: var(--text-secondary); }
+    .sm-row-value {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--foreground);
+    }
+    .sm-row-value.up { color: var(--up); }
+    .sm-row-value.down { color: var(--down); }
+
+    /* 预警提示 */
+    .sm-alerts {
+      padding: 6px 8px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      flex-shrink: 0;
+    }
+
+    .sm-alerts-title {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 5px;
+    }
+    .sm-alerts-title svg { width: 10px; height: 10px; }
+
+    .sm-alert-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 0;
+      font-size: 9px;
+      color: var(--text-secondary);
+    }
+    .sm-alert-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .sm-alert-dot.error { background: var(--destructive); }
+    .sm-alert-dot.warn { background: #eab308; }
+    .sm-alert-dot.info { background: var(--quantum-blue); }
+
+    /* 最近信号 */
+    .sm-signals {
+      padding: 6px 8px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .sm-signals-title {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      letter-spacing: 0.06em;
+      margin-bottom: 5px;
+    }
+
+    .sm-signal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 0;
+      font-size: 9px;
+    }
+
+    .sm-signal-date {
+      font-family: var(--font-mono);
+      color: var(--text-tertiary);
+    }
+
+    .sm-signal-action {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+    }
+    .sm-signal-action.buy { color: var(--up); }
+    .sm-signal-action.sell { color: var(--down); }
+
+    .sm-signal-pct {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .sm-signal-pct.positive { color: var(--up); }
+    .sm-signal-pct.negative { color: var(--down); }
+
+    /* ---- 主K线图区域 ---- */
+    .chart-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .chart-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .chart-stock-info {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .chart-stock-code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    .chart-stock-name { font-size: 12px; color: var(--text-secondary); }
+
+    .chart-period-tabs {
+      display: flex;
+      gap: 2px;
+      background: var(--muted);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .period-tab {
+      padding: 3px 9px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .period-tab:hover { color: var(--foreground); }
+    .period-tab.active {
+      background: var(--quantum-blue);
+      color: #fff;
+      box-shadow: 0 0 8px rgba(0, 102, 255, 0.3);
+    }
+
+    .chart-body {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* CSS-only K-line simulation */
+    .kline-chart {
+      position: absolute;
+      inset: 0;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chart-grid {
+      flex: 1;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: var(--radius);
+      background: rgba(12, 16, 48, 0.35);
+      overflow: hidden;
+    }
+    .chart-grid::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(0deg, transparent, transparent calc(100%/6 - 1px), rgba(255,255,255,0.025) calc(100%/6 - 1px), rgba(255,255,255,0.025) calc(100%/6));
+      pointer-events: none;
+    }
+    .chart-grid::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(90deg, transparent, transparent calc(100%/10 - 1px), rgba(255,255,255,0.025) calc(100%/10 - 1px), rgba(255,255,255,0.025) calc(100%/10));
+      pointer-events: none;
+    }
+
+    .candles-container {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 30px 60px;
+    }
+
+    .candle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      max-width: 16px;
+    }
+
+    .candle-wick { width: 1px; background: currentColor; opacity: 0.65; }
+    .candle-body { width: 100%; border-radius: 1px; min-height: 3px; }
+
+    .candle.up { color: var(--up); }
+    .candle.up .candle-body { background: var(--up); }
+    .cable.down { color: var(--down); }
+    .candle.down .candle-body { background: var(--down); }
+
+    .volume-section {
+      height: 36px;
+      margin-top: 4px;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: var(--radius);
+      background: rgba(12, 16, 48, 0.25);
+      overflow: hidden;
+    }
+
+    .volume-bars {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      gap: 5px;
+      padding: 3px 60px;
+    }
+
+    .volume-bar {
+      flex: 1;
+      max-width: 16px;
+      border-radius: 1px 1px 0 0;
+      min-height: 3px;
+      opacity: 0.55;
+    }
+    .volume-bar.up { background: var(--up); }
+    .volume-bar.down { background: var(--down); }
+
+    /* Market Insight mini bar (compact) inside chart area */
+    .insight-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(107, 0, 255, 0.06);
+      border: 1px solid rgba(107, 0, 255, 0.12);
+      border-radius: var(--radius-md);
+      flex-shrink: 0;
+      margin: 6px 14px 0;
+    }
+
+    .insight-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 600;
+      background: rgba(0, 200, 83, 0.12);
+      color: var(--quantum-green);
+      border: 1px solid rgba(0, 200, 83, 0.25);
+    }
+
+    .insight-text {
+      font-size: 10px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ============================================================
+       RIGHT PANEL (unchanged)
+    ============================================================ */
+    .right-panel {
+      grid-area: right;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      background: rgba(10, 14, 39, 0.35);
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+    }
+
+    .rp-section {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      flex-shrink: 0;
+    }
+
+    .rp-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--foreground);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .settings-grid { display: flex; flex-direction: column; gap: 5px; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 7px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.02);
+      transition: background 0.15s;
+    }
+    .setting-row:hover { background: rgba(255,255,255,0.04); }
+
+    .setting-label { font-size: 11px; color: var(--text-secondary); }
+
+    .setting-btn {
+      padding: 2px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 10px;
+      font-weight: 500;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .setting-btn:hover { background: rgba(0,102,255,0.1); border-color: rgba(0,102,255,0.25); color: var(--quantum-blue-light); }
+    .setting-btn.active { background: rgba(0,102,255,0.15); border-color: rgba(0,102,255,0.3); color: var(--quantum-blue-light); }
+
+    .note-input-row { display: flex; gap: 5px; margin-bottom: 6px; }
+
+    .note-input {
+      flex: 1;
+      height: 26px;
+      padding: 0 7px;
+      font-size: 11px;
+      font-family: var(--font-sans);
+      color: var(--foreground);
+      background: rgba(12,16,48,0.5);
+      border: 1px solid var(--input);
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+    .note-input::placeholder { color: var(--text-tertiary); }
+    .note-input:focus { border-color: var(--quantum-blue); box-shadow: 0 0 8px rgba(0,102,255,0.2); }
+
+    .note-add-btn {
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      background: var(--quantum-blue);
+      border: none;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .note-add-btn:hover { box-shadow: 0 0 10px rgba(0,102,255,0.4); }
+
+    .note-list { display: flex; flex-direction: column; gap: 5px; }
+
+    .note-item {
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.04);
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      transition: background 0.15s;
+    }
+    .note-item:hover { background: rgba(255,255,255,0.04); }
+
+    .note-time { font-family: var(--font-mono); font-size: 9px; color: var(--text-tertiary); margin-top: 3px; }
+
+    .context-badge {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: var(--radius-sm);
+      background: rgba(0,102,255,0.15);
+      color: var(--quantum-blue-light);
+      border: 1px solid rgba(0,102,255,0.25);
+    }
+
+    .context-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .context-item {
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.04);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .context-item:hover { background: rgba(0,102,255,0.06); border-color: rgba(0,102,255,0.12); }
+
+    .context-item-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--foreground);
+      margin-bottom: 2px;
+      line-height: 1.35;
+    }
+
+    .context-item-meta {
+      font-size: 9px;
+      color: var(--text-tertiary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .context-item-tag {
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.05);
+      font-size: 9px;
+      color: var(--text-tertiary);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+    /* Glow utilities */
+    .glow-blue { box-shadow: var(--shadow-glow-blue); }
+    .glow-purple { box-shadow: var(--shadow-glow-purple); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ============================================================
+         TOP BAR — Logo + 状态信息（从StatusBar上移）
+         ============================================================ -->
+    <header class="topbar">
+      <!-- Logo -->
+      <div class="topbar-left">
+        <div class="logo-icon">&lambda;</div>
+        <div class="logo-text">
+          <span class="logo-title">QuantTerminal</span>
+          <span class="logo-subtitle">lianghua</span>
+        </div>
+      </div>
+
+      <!-- Status Info (原 StatusBar 内容) -->
+      <div class="topbar-status">
+        <!-- 行情状态 -->
+        <div class="status-group">
+          <span class="status-dot"></span>
+          <span style="color:var(--quantum-green);">市场开盘</span>
+        </div>
+
+        <span class="topbar-divider"></span>
+
+        <!-- 时间 -->
+        <span class="status-value-mono">21:28:17</span>
+
+        <span class="topbar-divider"></span>
+
+        <!-- 版本 -->
+        <span class="status-value-mono" style="color:var(--text-tertiary)">v0.1.0</span>
+
+        <span class="topbar-divider"></span>
+
+        <!-- WS 连接状态 -->
+        <div class="status-group">
+          <span class="status-dot"></span>
+          <span class="status-value-mono status-value-up">WS</span>
+        </div>
+
+        <span class="topbar-divider"></span>
+
+        <!-- 数据健康度 -->
+        <div class="status-group">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--quantum-green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+          <span class="status-value-mono status-value-up">DH 92</span>
+        </div>
+
+        <span class="topbar-divider"></span>
+
+        <!-- 因子计算进度 -->
+        <div class="topbar-progress">
+          <div class="progress-track"><div class="progress-fill"></div></div>
+          <span class="progress-label">因子 68%</span>
+        </div>
+      </div>
+
+      <!-- 通知入口 -->
+      <div class="topbar-right">
+        <button class="notification-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span>3</span>
+        </button>
+      </div>
+    </header>
+
+
+    <!-- ============================================================
+         LEFT SIDEBAR — 仅自选股列表
+         ============================================================ -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active">自选</button>
+          <button class="sidebar-tab">持仓</button>
+        </div>
+        <div class="sidebar-actions">
+          <button class="sidebar-icon-btn" title="组合设置">&#9881;</button>
+          <button class="sidebar-icon-btn" title="收起">&#171;</button>
+        </div>
+      </div>
+      <div class="stock-list">
+        <div class="stock-item active">
+          <span class="stock-code">SH.600519</span>
+          <span class="stock-name">贵州茅台</span>
+          <div class="stock-price-row">
+            <span class="stock-price up">1,856.00</span>
+            <span class="stock-change up">+2.35%</span>
+          </div>
+        </div>
+        <div class="stock-item">
+          <span class="stock-code">SH.000001</span>
+          <span class="stock-name">上证指数</span>
+          <div class="stock-price-row">
+            <span class="stock-price up">3,218.36</span>
+            <span class="stock-change up">+0.82%</span>
+          </div>
+        </div>
+        <div class="stock-item">
+          <span class="stock-code">SZ.000858</span>
+          <span class="stock-name">五粮液</span>
+          <div class="stock-price-row">
+            <span class="stock-price down">152.30</span>
+            <span class="stock-change down">-1.12%</span>
+          </div>
+        </div>
+        <div class="stock-item">
+          <span class="stock-code">SZ.300750</span>
+          <span class="stock-name">宁德时代</span>
+          <div class="stock-price-row">
+            <span class="stock-price up">218.50</span>
+            <span class="stock-change up">+3.67%</span>
+          </div>
+        </div>
+        <div class="stock-item">
+          <span class="stock-code">SH.601318</span>
+          <span class="stock-name">中国平安</span>
+          <div class="stock-price-row">
+            <span class="stock-price down">45.20</span>
+            <span class="stock-change down">-0.66%</span>
+          </div>
+        </div>
+        <div class="stock-item">
+          <span class="stock-code">SZ.002594</span>
+          <span class="stock-name">比亚迪</span>
+          <div class="stock-price-row">
+            <span class="stock-price up">267.80</span>
+            <span class="stock-change up">+1.45%</span>
+          </div>
+        </div>
+        <div class="stock-item">
+          <span class="stock-code">SZ.300059</span>
+          <span class="stock-name">东方财富</span>
+          <div class="stock-price-row">
+            <span class="stock-price up">17.23</span>
+            <span class="stock-change up">+0.93%</span>
+          </div>
+        </div>
+        <div class="stock-item">
+          <span class="stock-code">SH.600036</span>
+          <span class="stock-name">招商银行</span>
+          <div class="stock-price-row">
+            <span class="stock-price down">34.56</span>
+            <span class="stock-change down">-0.45%</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+
+    <!-- ============================================================
+         CENTER PANEL — 导航 + 策略监控 + K线（一屏到底）
+         ============================================================ -->
+    <main class="center">
+
+      <!-- ====== 左侧：8 领域导航（从左栏"快捷导航"迁移过来）====== -->
+      <nav class="center-left-nav">
+        <div class="domain-nav-section">
+          <a href="#" class="domain-nav-btn active" title="市场数据">
+            <span class="domain-nav-icon">&#x1F4CA;</span>
+            <span class="domain-nav-label">市场</span>
+          </a>
+          <a href="#" class="domain-nav-btn" title="因子研究">
+            <span class="domain-nav-icon">&#x1F52C;</span>
+            <span class="domain-nav-label">因子</span>
+          </a>
+          <a href="#" class="domain-nav-btn" title="策略">
+            <span class="domain-nav-icon">&#x2699;&#xFE0F;</span>
+            <span class="domain-nav-label">策略</span>
+          </a>
+          <a href="#" class="domain-nav-btn" title="回测">
+            <span class="domain-nav-icon">&#x1F9EA;</span>
+            <span class="domain-nav-label">回测</span>
+          </a>
+          <a href="#" class="domain-nav-btn" title="组合">
+            <span class="domain-nav-icon">&#x1F4BC;</span>
+            <span class="domain-nav-label">组合</span>
+          </a>
+          <a href="#" class="domain-nav-btn" title="监控">
+            <span class="domain-nav-icon">&#x1F6A8;</span>
+            <span class="domain-nav-label">监控</span>
+          </a>
+          <a href="#" class="domain-nav-btn" title="报告">
+            <span class="domain-nav-icon">&#x1F4C4;</span>
+            <span class="domain-nav-label">报告</span>
+          </a>
+          <a href="#" class="domain-nav-btn" title="风控">
+            <span class="domain-nav-icon">&#x1F6E1;&#xFE0F;</span>
+            <span class="domain-nav-label">风控</span>
+          </a>
+        </div>
+        <button class="nav-refresh-btn" title="刷新数据">
+          &#x21BB;
+          <span style="font-size:8px;">刷新</span>
+        </button>
+      </nav>
+
+
+      <!-- ====== 策略监控面板（原来在中间底部）====== -->
+      <aside class="strategy-monitor-panel">
+        <div class="sm-header">
+          <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          策略监控
+        </div>
+
+        <!-- 胜率矩阵 -->
+        <div class="sm-matrix">
+          <div class="sm-matrix-title">胜率矩阵</div>
+          <div class="sm-matrix-grid">
+            <div class="sm-matrix-cell">
+              <span class="sm-matrix-label">多头</span>
+              <span class="sm-matrix-value bull">74.0%</span>
+            </div>
+            <div class="sm-matrix-cell">
+              <span class="sm-matrix-label">空头</span>
+              <span class="sm-matrix-value bear">49.0%</span>
+            </div>
+            <div class="sm-matrix-cell">
+              <span class="sm-matrix-label">震荡</span>
+              <span class="sm-matrix-value neutral">64.0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 关键指标 -->
+        <div class="sm-metrics">
+          <div class="sm-row">
+            <span class="sm-row-label">Sharpe</span>
+            <span class="sm-row-value">1.14</span>
+          </div>
+          <div class="sm-row">
+            <span class="sm-row-label">MaxDD</span>
+            <span class="sm-row-value down">-1.4%</span>
+          </div>
+          <div class="sm-row">
+            <span class="sm-row-label">总胜率</span>
+            <span class="sm-row-value up">69.8%</span>
+          </div>
+          <div class="sm-row">
+            <span class="sm-row-label">年化</span>
+            <span class="sm-row-value up">16.4%</span>
+          </div>
+          <div class="sm-row">
+            <span class="sm-row-label">盈亏比</span>
+            <span class="sm-row-value">1.78</span>
+          </div>
+        </div>
+
+        <!-- 预警提示 -->
+        <div class="sm-alerts">
+          <div class="sm-alerts-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            预警提示
+          </div>
+          <div class="sm-alert-item">
+            <span class="sm-alert-dot error"></span>
+            MACD金叉信号触发
+          </div>
+          <div class="sm-alert-item">
+            <span class="sm-alert-dot warn"></span>
+            RSI超买警告 &gt;80
+          </div>
+          <div class="sm-alert-item">
+            <span class="sm-alert-dot info"></span>
+            成交量异常放大
+          </div>
+        </div>
+
+        <!-- 最近信号 -->
+        <div class="sm-signals">
+          <div class="sm-signals-title">最近信号</div>
+          <div class="sm-signal-row">
+            <span class="sm-signal-date">06-15</span>
+            <span class="sm-signal-action buy">BUY</span>
+            <span class="sm-signal-pct positive">+2.3%</span>
+          </div>
+          <div class="sm-signal-row">
+            <span class="sm-signal-date">06-12</span>
+            <span class="sm-signal-action sell">SELL</span>
+            <span class="sm-signal-pct negative">-0.8%</span>
+          </div>
+          <div class="sm-signal-row">
+            <span class="sm-signal-date">06-08</span>
+            <span class="sm-signal-action buy">BUY</span>
+            <span class="sm-signal-pct positive">+1.5%</span>
+          </div>
+          <div class="sm-signal-row">
+            <span class="sm-signal-date">06-05</span>
+            <span class="sm-signal-action sell">SELL</span>
+            <span class="sm-signal-pct positive">+0.6%</span>
+          </div>
+        </div>
+      </aside>
+
+
+      <!-- ====== K线主图区域（占满剩余空间）====== -->
+      <div class="chart-area">
+
+        <!-- Market Insight 微型条 -->
+        <div class="insight-bar">
+          <span class="insight-tag">
+            <span style="width:5px;height:5px;border-radius:50%;background:var(--quantum-green);display:inline-block;"></span>
+            洞察
+          </span>
+          <span class="insight-text">白酒板块午后拉升，贵州茅台涨超2%；央行开展1500亿逆回购操作；北向资金净买入42.6亿元</span>
+        </div>
+
+        <section class="chart-section">
+          <div class="chart-header">
+            <div class="chart-stock-info">
+              <span class="chart-stock-code">SZ.300750</span>
+              <span class="chart-stock-name">宁德时代 · 创业板</span>
+            </div>
+            <div class="chart-period-tabs">
+              <button class="period-tab">1分</button>
+              <button class="period-tab">5分</button>
+              <button class="period-tab">15分</button>
+              <button class="period-tab">60分</button>
+              <button class="period-tab active">日K</button>
+              <button class="period-tab">周K</button>
+            </div>
+          </div>
+          <div class="chart-body">
+            <div class="kline-chart">
+              <div class="chart-grid">
+                <div class="candles-container">
+                  <!-- 20 simulated candles for realistic look -->
+                  <div class="candle down"><div class="candle-wick" style="height:24px"></div><div class="candle-body" style="height:14px"></div><div class="candle-wick" style="height:10px"></div></div>
+                  <div class="cable up"><div class="candle-wick" style="height:14px"></div><div class="candle-body" style="height:20px"></div><div class="candle-wick" style="height:16px"></div></div>
+                  <div class="candle up"><div class="candle-wick" style="height:10px"></div><div class="candle-body" style="height:28px"></div><div class="candle-wick" style="height:8px"></div></div>
+                  <div class="candle down"><div class="candle-wick" style="height:20px"></div><div class="candle-body" style="height:12px"></div><div class="candle-wick" style="height:16px"></div></div>
+                  <div class="candle down"><div class="candle-wick" style="height:16px"></div><div class="candle-body" style="height:18px"></div><div class="candle-wick" style="height:10px"></div></div>
+                  <div class="candle up"><div class="candle-wick" style="height:12px"></div><div class="candle-body" style="height:24px"></div><div class="candle-wick" style="height:14px"></div></div>
+                  <div class="candle up"><div class="candle-wick" style="height:8px"></div><div class="candle-body" style="height:32px"></div><div class="candle-wick" style="height:6px"></div></div>
+                  <div class="candle up"><div class="candle-wick" style="height:6px"></div><div class="candle-body" style="height:36px"></div><div class="candle-wick" style="height:10px"></div></div>
+                  <div class="candle down"><div class="candle-wick" style="height:18px"></div><div class="candle-body" style="height:14px"></div><div class="candle-wick" style="height:20px"></div></div>
+                  <div class="candle down"><div class="candle-wick" style="height:22px"></div><div class="candle-body" style="height:10px"></div><div class="candle-wick" style="height:14px"></div></div>
+                  <div class="candle up"><div class="candle-wick" style="height:14px"></div><div class="candle-body" style="height:26px"></div><div class="candle-wick" style="height:12px"></div></div>
+                  <div class="candle up"><div class="candle-wick" style="height:10px"></div><div class="candle-body" style="height:30px"></div><div class="candle-wick" style="height:8px"></div></div>
+                  <div class="candle down"><div class="candle-wick" style="height:16px"></div><div class="candle-body" style="height:16px"></div><div class="candle-wick" style="height:18px"></div></div>
+                  <div class="candle up"><div class="candle-wick" style="height:8px"></div><div class="candle-body" style="height:34px"></div><div class="candle-wick" style="height:6px"></div></div>
+                  <div class="cable up"><div class="candle-wick" style="height:6px"></div><div class="candle-body" style="height:38px"></div><div class="candle-wick" style="height:8px"></div></div>
+                  <div class="candle up"><div class="candle-wick" style="height:4px"></div><div class="candle-body" style="height:42px"></div><div class="candle-wick" style="height:6px"></div></div>
+                  <div class="candle down"><div class="candle-wick" style="height:20px"></div><div class="candle-body" style="height:14px"></div><div class="candle-wick" style="height:16px"></div></div>
+                  <div class="candle up"><div class="candle-wick" style="height:12px"></div><div class="candle-body" style="height:28px"></div><div class="candle-wick" style="height:10px"></div></div>
+                  <div class="candle up"><div class="candle-wick" style="height:8px"></div><div class="candle-body" style="height:36px"></div><div class="candle-wick" style="height:6px"></div></div>
+                  <div class="cable down"><div class="candle-wick" style="height:18px"></div><div class="candle-body" style="height:18px"></div><div class="candle-wick" style="height:14px"></div></div>
+                  <div class="candle up"><div class="candle-wick" style="height:10px"></div><div class="candle-body" style="height:32px"></div><div class="candle-wick" style="height:8px"></div></div>
+                </div>
+              </div>
+              <div class="volume-section">
+                <div class="volume-bars">
+                  <div class="volume-bar down" style="height:40%"></div>
+                  <div class="volume-bar up" style="height:55%"></div>
+                  <div class="volume-bar up" style="height:70%"></div>
+                  <div class="volume-bar down" style="height:35%"></div>
+                  <div class="volume-bar down" style="height:48%"></div>
+                  <div class="volume-bar up" style="height:62%"></div>
+                  <div class="volume-bar up" style="height:80%"></div>
+                  <div class="volume-bar up" style="height:90%"></div>
+                  <div class="volume-bar down" style="height:42%"></div>
+                  <div class="volume-bar down" style="height:30%"></div>
+                  <div class="volume-bar up" style="height:65%"></div>
+                  <div class="volume-bar up" style="height:75%"></div>
+                  <div class="volume-bar down" style="height:38%"></div>
+                  <div class="volume-bar up" style="height:85%"></div>
+                  <div class="volume-bar up" style="height:95%"></div>
+                  <div class="volume-bar down" style="height:45%"></div>
+                  <div class="volume-bar up" style="height:72%"></div>
+                  <div class="volume-bar up" style="height:88%"></div>
+                  <div class="volume-bar down" style="height:33%"></div>
+                  <div class="volume-bar up" style="height:78%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </main>
+
+
+    <!-- ============================================================
+         RIGHT PANEL — 全局设置 + 笔记 + 智能上下文
+         ============================================================ -->
+    <aside class="right-panel">
+
+      <!-- Global Settings -->
+      <div class="rp-section">
+        <div class="rp-section-title">&#9881; 全局设置</div>
+        <div class="settings-grid">
+          <div class="setting-row">
+            <span class="setting-label">主题</span>
+            <button class="setting-btn active">深色</button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">语言</span>
+            <button class="setting-btn active">中文</button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">数据源</span>
+            <button class="setting-btn active">OpenD</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Notes -->
+      <div class="rp-section">
+        <div class="rp-section-title">&#x1F4DD; 快速笔记</div>
+        <div class="note-input-row">
+          <input class="note-input" type="text" placeholder="添加笔记..." />
+          <button class="note-add-btn">+</button>
+        </div>
+        <div class="note-list">
+          <div class="note-item">
+            茅台突破1850压力位，关注量能变化
+            <div class="note-time">14:32</div>
+          </div>
+          <div class="note-item">
+            宁德时代Q2业绩预告超预期
+            <div class="note-time">11:15</div>
+          </div>
+          <div class="note-item">
+            上证指数回踩3200支撑，观察反弹力度
+            <div class="note-time">09:48</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Smart Context -->
+      <div class="rp-section">
+        <div class="rp-section-title">
+          &#x1F9E0; 智能上下文
+          <span class="context-badge">market-data</span>
+        </div>
+        <div class="context-list">
+          <div class="context-item">
+            <div class="context-item-title">白酒板块午后拉升，贵州茅台涨超2%</div>
+            <div class="context-item-meta">
+              <span>财联社</span>
+              <span class="context-item-tag">行业</span>
+              <span>14:25</span>
+            </div>
+          </div>
+          <div class="context-item">
+            <div class="context-item-title">北向资金今日净买入42.6亿元，连续3日净流入</div>
+            <div class="context-item-meta">
+              <span>东方财富</span>
+              <span class="context-item-tag">资金</span>
+              <span>13:50</span>
+            </div>
+          </div>
+          <div class="context-item">
+            <div class="context-item-title">央行开展1500亿元7天期逆回购操作</div>
+            <div class="context-item-meta">
+              <span>新浪财经</span>
+              <span class="context-item-tag">宏观</span>
+              <span>10:00</span>
+            </div>
+          </div>
+          <div class="context-item">
+            <div class="context-item-title">新能源车6月销量数据出炉，渗透率突破50%</div>
+            <div class="context-item-meta">
+              <span>中国汽车工业协会</span>
+              <span class="context-item-tag">数据</span>
+              <span>09:30</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+</body>
+</html>

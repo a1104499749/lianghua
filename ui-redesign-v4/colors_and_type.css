@@ -1,0 +1,198 @@
+/* @dark-only */
+/* Source: structured-spec */
+
+/* ============================================================
+   Web Font Imports
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@400;500;600;700&display=swap');
+
+/* ============================================================
+   :root — Design Tokens (dark-only, all values resolved)
+   ============================================================ */
+:root {
+
+  /* ---- bg ---- */
+  --background: #0c1030;
+  --card: #1e2340;
+  --popover: #1e2340;
+  --muted: #222840;
+  --secondary: #2a2f4a;
+
+  /* ---- text ---- */
+  --foreground: #e8eaff;
+  --card-foreground: #e8eaff;
+  --popover-foreground: #e8eaff;
+  --secondary-foreground: #e8eaff;
+  --muted-foreground: #8b92b0;
+  --primary-foreground: #ffffff;
+  --accent-foreground: #ffffff;
+  --destructive-foreground: #ffffff;
+  --success-foreground: #ffffff;
+
+  /* ---- accent ---- */
+  --primary: #0066ff;
+  --accent: #6b00ff;
+  --ring: #0066ff;
+
+  /* ---- border ---- */
+  --border: #2a2f4a;
+  --input: #2a2f4a;
+
+  /* ---- status ---- */
+  --destructive: #ff3333;
+  --success: #00c853;
+
+  /* ---- quantum ---- */
+  --quantum-blue: #0066FF;
+  --quantum-blue-light: #00D4FF;
+  --quantum-cyan: #00D4FF;
+  --quantum-purple: #6B00FF;
+  --quantum-purple-light: #D400FF;
+  --quantum-pink: #D400FF;
+  --quantum-orange: #FF8C00;
+  --quantum-green: #00C853;
+  --quantum-growth: #00C853;
+  --quantum-loss: #FF5252;
+
+  /* ---- deep ---- */
+  --deep-space: #0A0E27;
+  --deep-space-2: #1A1F3A;
+  --deep-surface: #1E2340;
+  --deep-border: #2A2F4A;
+
+  /* ---- market ---- */
+  --up: #f85149;
+  --down: #3fb950;
+
+  /* ---- text hierarchy ---- */
+  --text-primary: #E8EAFF;
+  --text-secondary: #8B92B0;
+  --text-tertiary: #6B7299;
+
+  /* ---- radius ---- */
+  --radius: 8px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* ---- shadows ---- */
+  --shadow-glow-blue: 0 0 20px rgba(0, 102, 255, 0.3), 0 0 40px rgba(0, 102, 255, 0.1);
+  --shadow-glow-purple: 0 0 20px rgba(107, 0, 255, 0.3), 0 0 40px rgba(107, 0, 255, 0.1);
+  --shadow-glow-green: 0 0 20px rgba(0, 200, 83, 0.3), 0 0 40px rgba(0, 200, 83, 0.1);
+  --shadow-glow-red: 0 0 20px rgba(255, 82, 82, 0.3), 0 0 40px rgba(255, 82, 82, 0.1);
+  --shadow-card: 0 4px 24px rgba(0, 102, 255, 0.08);
+  --shadow-hover: 0 8px 32px rgba(0, 102, 255, 0.15), 0 0 20px rgba(0, 102, 255, 0.1);
+  --shadow-modal: 0 16px 48px rgba(0, 102, 255, 0.2), 0 0 40px rgba(0, 102, 255, 0.15);
+
+  /* ---- gradients ---- */
+  --gradient-primary: linear-gradient(135deg, #0066FF 0%, #00D4FF 100%);
+  --gradient-secondary: linear-gradient(135deg, #6B00FF 0%, #D400FF 100%);
+  --gradient-quantum: linear-gradient(135deg, #0066FF 0%, #6B00FF 50%, #D400FF 100%);
+  --gradient-dark: linear-gradient(180deg, #1E2340 0%, #0A0E27 100%);
+
+  /* ---- glass morphism ---- */
+  --glass-bg: rgba(30, 35, 64, 0.7);
+  --glass-blur: blur(10px) saturate(150%);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-strong-bg: rgba(30, 35, 64, 0.85);
+  --glass-strong-blur: blur(20px) saturate(180%);
+  --glass-strong-border: rgba(255, 255, 255, 0.15);
+
+  /* ---- typography ---- */
+  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: Orbitron, monospace;
+
+  /* ---- spacing (layout dimensions) ---- */
+  --spacing-topbar: 56px;
+  --spacing-statusbar: 32px;
+  --spacing-sidebar: 64px;
+  --spacing-sidebar-expanded: 240px;
+  --spacing-rightpanel: 320px;
+
+  /* ============================================================
+     Portable Alias Layer
+     Consumers (component JSON, preview pages, docs, UI Kit)
+     MUST prefer these aliases over source-specific names.
+     ============================================================ */
+
+  /* -- Portable Color Aliases -- */
+  --color-bg-base: var(--background);
+  --color-bg-surface: var(--card);
+  --color-bg-popover: var(--popover);
+  --color-bg-muted: var(--muted);
+  --color-bg-secondary: var(--secondary);
+
+  --color-text-primary: var(--foreground);
+  --color-text-secondary: var(--muted-foreground);
+  --color-text-on-primary: var(--primary-foreground);
+  --color-text-on-accent: var(--accent-foreground);
+  --color-text-on-destructive: var(--destructive-foreground);
+  --color-text-on-success: var(--success-foreground);
+  --color-text-on-surface: var(--card-foreground);
+  --color-text-on-popover: var(--popover-foreground);
+  --color-text-on-secondary: var(--secondary-foreground);
+
+  --color-accent-primary: var(--primary);
+  --color-accent-secondary: var(--accent);
+  --color-accent-ring: var(--ring);
+
+  --color-border-default: var(--border);
+  --color-border-input: var(--input);
+
+  --color-status-error: var(--destructive);
+  --color-status-success: var(--success);
+
+  --color-quant-blue: var(--quantum-blue);
+  --color-quant-blue-light: var(--quantum-blue-light);
+  --color-quant-cyan: var(--quantum-cyan);
+  --color-quant-purple: var(--quantum-purple);
+  --color-quant-purple-light: var(--quantum-purple-light);
+  --color-quant-pink: var(--quantum-pink);
+  --color-quant-orange: var(--quantum-orange);
+  --color-quant-green: var(--quantum-green);
+  --color-quant-growth: var(--quantum-growth);
+  --color-quant-loss: var(--quantum-loss);
+
+  --color-deep-space: var(--deep-space);
+  --color-deep-space-2: var(--deep-space-2);
+  --color-deep-surface: var(--deep-surface);
+  --color-deep-border: var(--deep-border);
+
+  --color-market-up: var(--up);
+  --color-market-down: var(--down);
+
+  --color-text-hierarchy-primary: var(--text-primary);
+  --color-text-hierarchy-secondary: var(--text-secondary);
+  --color-text-hierarchy-tertiary: var(--text-tertiary);
+
+  /* -- Portable Radius Aliases -- */
+  --radius-default: var(--radius);
+  --radius-small: var(--radius-sm);
+  --radius-medium: var(--radius-md);
+  --radius-large: var(--radius-lg);
+  --radius-extra-large: var(--radius-xl);
+
+  /* -- Portable Typography Aliases -- */
+  --type-sans: var(--font-sans);
+  --type-mono: var(--font-mono);
+  --type-display: var(--font-display);
+}
+
+/* ============================================================
+   Typography Utility Classes
+   ============================================================ */
+.text-data,
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.color-up {
+  color: var(--up);
+}
+
+.color-down {
+  color: var(--down);
+}

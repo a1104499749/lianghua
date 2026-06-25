@@ -1,0 +1,4192 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>市场数据 - Quant Terminal</title>
+    <style id="theme-vars">
+/* @dark-only */
+/* Source: structured-spec */
+
+/* ============================================================
+   Web Font Imports
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@400;500;600;700&display=swap');
+
+/* ============================================================
+   :root — Design Tokens (dark-only, all values resolved)
+   ============================================================ */
+:root {
+
+  /* ---- bg ---- */
+  --background: #0c1030;
+  --card: #1e2340;
+  --popover: #1e2340;
+  --muted: #222840;
+  --secondary: #2a2f4a;
+
+  /* ---- text ---- */
+  --foreground: #e8eaff;
+  --card-foreground: #e8eaff;
+  --popover-foreground: #e8eaff;
+  --secondary-foreground: #e8eaff;
+  --muted-foreground: #8b92b0;
+  --primary-foreground: #ffffff;
+  --accent-foreground: #ffffff;
+  --destructive-foreground: #ffffff;
+  --success-foreground: #ffffff;
+
+  /* ---- accent ---- */
+  --primary: #0066ff;
+  --accent: #6b00ff;
+  --ring: #0066ff;
+
+  /* ---- border ---- */
+  --border: #2a2f4a;
+  --input: #2a2f4a;
+
+  /* ---- status ---- */
+  --destructive: #ff3333;
+  --success: #00c853;
+
+  /* ---- quantum ---- */
+  --quantum-blue: #0066FF;
+  --quantum-blue-light: #00D4FF;
+  --quantum-cyan: #00D4FF;
+  --quantum-purple: #6B00FF;
+  --quantum-purple-light: #D400FF;
+  --quantum-pink: #D400FF;
+  --quantum-orange: #FF8C00;
+  --quantum-green: #00C853;
+  --quantum-growth: #00C853;
+  --quantum-loss: #FF5252;
+
+  /* ---- deep ---- */
+  --deep-space: #0A0E27;
+  --deep-space-2: #1A1F3A;
+  --deep-surface: #1E2340;
+  --deep-border: #2A2F4A;
+
+  /* ---- market ---- */
+  --up: #f85149;
+  --down: #3fb950;
+
+  /* ---- text hierarchy ---- */
+  --text-primary: #E8EAFF;
+  --text-secondary: #8B92B0;
+  --text-tertiary: #6B7299;
+
+  /* ---- radius ---- */
+  --radius: 8px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* ---- shadows ---- */
+  --shadow-glow-blue: 0 0 20px rgba(0, 102, 255, 0.3), 0 0 40px rgba(0, 102, 255, 0.1);
+  --shadow-glow-purple: 0 0 20px rgba(107, 0, 255, 0.3), 0 0 40px rgba(107, 0, 255, 0.1);
+  --shadow-glow-green: 0 0 20px rgba(0, 200, 83, 0.3), 0 0 40px rgba(0, 200, 83, 0.1);
+  --shadow-glow-red: 0 0 20px rgba(255, 82, 82, 0.3), 0 0 40px rgba(255, 82, 82, 0.1);
+  --shadow-card: 0 4px 24px rgba(0, 102, 255, 0.08);
+  --shadow-hover: 0 8px 32px rgba(0, 102, 255, 0.15), 0 0 20px rgba(0, 102, 255, 0.1);
+  --shadow-modal: 0 16px 48px rgba(0, 102, 255, 0.2), 0 0 40px rgba(0, 102, 255, 0.15);
+
+  /* ---- gradients ---- */
+  --gradient-primary: linear-gradient(135deg, #0066FF 0%, #00D4FF 100%);
+  --gradient-secondary: linear-gradient(135deg, #6B00FF 0%, #D400FF 100%);
+  --gradient-quantum: linear-gradient(135deg, #0066FF 0%, #6B00FF 50%, #D400FF 100%);
+  --gradient-dark: linear-gradient(180deg, #1E2340 0%, #0A0E27 100%);
+
+  /* ---- glass morphism ---- */
+  --glass-bg: rgba(30, 35, 64, 0.7);
+  --glass-blur: blur(10px) saturate(150%);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-strong-bg: rgba(30, 35, 64, 0.85);
+  --glass-strong-blur: blur(20px) saturate(180%);
+  --glass-strong-border: rgba(255, 255, 255, 0.15);
+
+  /* ---- typography ---- */
+  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: Orbitron, monospace;
+
+  /* ---- spacing (layout dimensions) ---- */
+  --spacing-topbar: 56px;
+  --spacing-statusbar: 32px;
+  --spacing-sidebar: 64px;
+  --spacing-sidebar-expanded: 240px;
+  --spacing-rightpanel: 320px;
+
+  /* ============================================================
+     Portable Alias Layer
+     Consumers (component JSON, preview pages, docs, UI Kit)
+     MUST prefer these aliases over source-specific names.
+     ============================================================ */
+
+  /* -- Portable Color Aliases -- */
+  --color-bg-base: var(--background);
+  --color-bg-surface: var(--card);
+  --color-bg-popover: var(--popover);
+  --color-bg-muted: var(--muted);
+  --color-bg-secondary: var(--secondary);
+
+  --color-text-primary: var(--foreground);
+  --color-text-secondary: var(--muted-foreground);
+  --color-text-on-primary: var(--primary-foreground);
+  --color-text-on-accent: var(--accent-foreground);
+  --color-text-on-destructive: var(--destructive-foreground);
+  --color-text-on-success: var(--success-foreground);
+  --color-text-on-surface: var(--card-foreground);
+  --color-text-on-popover: var(--popover-foreground);
+  --color-text-on-secondary: var(--secondary-foreground);
+
+  --color-accent-primary: var(--primary);
+  --color-accent-secondary: var(--accent);
+  --color-accent-ring: var(--ring);
+
+  --color-border-default: var(--border);
+  --color-border-input: var(--input);
+
+  --color-status-error: var(--destructive);
+  --color-status-success: var(--success);
+
+  --color-quant-blue: var(--quantum-blue);
+  --color-quant-blue-light: var(--quantum-blue-light);
+  --color-quant-cyan: var(--quantum-cyan);
+  --color-quant-purple: var(--quantum-purple);
+  --color-quant-purple-light: var(--quantum-purple-light);
+  --color-quant-pink: var(--quantum-pink);
+  --color-quant-orange: var(--quantum-orange);
+  --color-quant-green: var(--quantum-green);
+  --color-quant-growth: var(--quantum-growth);
+  --color-quant-loss: var(--quantum-loss);
+
+  --color-deep-space: var(--deep-space);
+  --color-deep-space-2: var(--deep-space-2);
+  --color-deep-surface: var(--deep-surface);
+  --color-deep-border: var(--deep-border);
+
+  --color-market-up: var(--up);
+  --color-market-down: var(--down);
+
+  --color-text-hierarchy-primary: var(--text-primary);
+  --color-text-hierarchy-secondary: var(--text-secondary);
+  --color-text-hierarchy-tertiary: var(--text-tertiary);
+
+  /* -- Portable Radius Aliases -- */
+  --radius-default: var(--radius);
+  --radius-small: var(--radius-sm);
+  --radius-medium: var(--radius-md);
+  --radius-large: var(--radius-lg);
+  --radius-extra-large: var(--radius-xl);
+
+  /* -- Portable Typography Aliases -- */
+  --type-sans: var(--font-sans);
+  --type-mono: var(--font-mono);
+  --type-display: var(--font-display);
+}
+
+/* ============================================================
+   Typography Utility Classes
+   ============================================================ */
+.text-data,
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.color-up {
+  color: var(--up);
+}
+
+.color-down {
+  color: var(--down);
+}
+
+    </style>
+    <style id="component-vars">
+/* ═══════════════════════════════════════════════════════════════
+   components.css — Design System Component Definitions
+   Auto-extracted from preview/component-*.html
+   DO NOT EDIT MANUALLY — regenerate via extract-components-css.mjs
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Badge ─────────────────────────────────────────────────── */
+/* @anatomy
+   <div class="glass-panel"> <h1 class="panel-title">Badge</h1> <p class="panel-subtitle">用于状态标记、分类标签和简要信息展示的轻量级组件。</p> <h2 style="font-size:14px; font-weight:600; color:#e8eaff; margin-bottom:16px;">徽章变体</h2> <div class="variant-row"> <span class="badge badge--default">Default</span> <span class="badge badge--secondary">Secondary</span> <span class="badge badge--destructive">Destructive</span> <s...
+*/
+/* ── Glass Panel ── */
+    .glass-panel {
+      background: rgba(42, 47, 74, 0.35);
+      border: 1px solid rgba(138, 147, 191, 0.12);
+      border-radius: 16px;
+      padding: 40px 36px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      max-width: 960px;
+      margin: 0 auto 32px;
+    }
+
+    .panel-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #e8eaff;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-subtitle {
+      font-size: 13px;
+      color: #8b92b0;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    /* ── Badge Base ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.6;
+      transition: filter 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .badge:hover {
+      filter: brightness(1.2);
+    }
+
+    /* ── Variants ── */
+    .badge--default {
+      background: #0066FF;
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .badge--secondary {
+      background: #2a2f4a;
+      color: #e8eaff;
+      border-color: transparent;
+    }
+
+    .badge--destructive {
+      background: #ff3333;
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .badge--outline {
+      background: transparent;
+      color: #e8eaff;
+      border-color: #2a2f4a;
+    }
+
+    .badge--success {
+      background: rgba(0, 200, 83, 0.2);
+      color: #00C853;
+      border-color: transparent;
+    }
+
+    .badge--warning {
+      background: rgba(234, 179, 8, 0.2);
+      color: #eab308;
+      border-color: transparent;
+    }
+
+    /* ── Layout Helpers ── */
+    .variant-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .usage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .usage-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(12, 16, 48, 0.5);
+      border: 1px solid rgba(138, 147, 191, 0.08);
+      border-radius: 10px;
+    }
+
+    .usage-label {
+      font-size: 14px;
+      color: #8b92b0;
+      flex-shrink: 0;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: rgba(138, 147, 191, 0.1);
+      margin: 32px 0;
+    }
+
+/* ── Button ────────────────────────────────────────────────── */
+/* @anatomy
+   <div class="page-header"> <h1>BUTTON</h1> <p>quant-terminal-pro / components / button</p> </div>
+*/
+/* ============================================================
+       Reset & Base
+       ============================================================ */
+
+
+    /* ============================================================
+       Page Header
+       ============================================================ */
+    .page-header {
+      margin-bottom: 48px;
+    }
+    .page-header h1 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--foreground);
+      margin-bottom: 8px;
+    }
+    .page-header p {
+      font-size: 14px;
+      color: var(--muted-foreground);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       Glass Panel Container
+       ============================================================ */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 32px;
+    }
+
+    /* ============================================================
+       Section Headers
+       ============================================================ */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--quantum-blue-light);
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ============================================================
+       Button Row Layout
+       ============================================================ */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* ============================================================
+       Button Base
+       ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 14px;
+      line-height: 1;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn:focus-visible {
+      box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--quantum-blue);
+    }
+
+    /* ============================================================
+       Sizes
+       ============================================================ */
+    .btn-sm {
+      height: 36px;
+      padding: 0 12px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+    .btn-default-size {
+      height: 40px;
+      padding: 0 16px;
+    }
+    .btn-lg {
+      height: 44px;
+      padding: 0 32px;
+      font-size: 15px;
+      border-radius: var(--radius-md);
+    }
+    .btn-icon {
+      height: 40px;
+      width: 40px;
+      padding: 0;
+    }
+
+    /* ============================================================
+       Variant: default
+       ============================================================ */
+    .btn-default {
+      background: var(--quantum-blue);
+      color: #ffffff;
+      border-color: var(--quantum-blue);
+    }
+    .btn-default:hover {
+      box-shadow: var(--shadow-glow-blue);
+      transform: translateY(-0.5px);
+      background: #1a7aff;
+      border-color: #1a7aff;
+    }
+    .btn-default:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       Variant: secondary
+       ============================================================ */
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border-color: var(--secondary);
+    }
+    .btn-secondary:hover {
+      background: #363d5e;
+      border-color: #363d5e;
+    }
+    .btn-secondary:active {
+      background: var(--secondary);
+    }
+
+    /* ============================================================
+       Variant: outline
+       ============================================================ */
+    .btn-outline {
+      background: transparent;
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+    .btn-outline:hover {
+      background: rgba(0, 102, 255, 0.1);
+      border-color: var(--quantum-blue);
+      color: var(--quantum-blue-light);
+    }
+    .btn-outline:active {
+      background: rgba(0, 102, 255, 0.15);
+    }
+
+    /* ============================================================
+       Variant: ghost
+       ============================================================ */
+    .btn-ghost {
+      background: transparent;
+      color: var(--foreground);
+      border-color: transparent;
+    }
+    .btn-ghost:hover {
+      background: rgba(107, 0, 255, 0.1);
+    }
+    .btn-ghost:active {
+      background: rgba(107, 0, 255, 0.15);
+    }
+
+    /* ============================================================
+       Variant: destructive
+       ============================================================ */
+    .btn-destructive {
+      background: var(--destructive);
+      color: #ffffff;
+      border-color: var(--destructive);
+    }
+    .btn-destructive:hover {
+      box-shadow: var(--shadow-glow-red);
+      transform: translateY(-0.5px);
+      background: #ff4d4d;
+      border-color: #ff4d4d;
+    }
+    .btn-destructive:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       Variant: quantum
+       ============================================================ */
+    .btn-quantum {
+      background: var(--gradient-quantum);
+      color: #ffffff;
+      border-color: transparent;
+      background-size: 200% 200%;
+      background-position: 0% 50%;
+    }
+    .btn-quantum:hover {
+      box-shadow: var(--shadow-glow-purple);
+      transform: translateY(-0.5px);
+      background-position: 100% 50%;
+    }
+    .btn-quantum:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       Variant: link
+       ============================================================ */
+    .btn-link {
+      background: transparent;
+      color: var(--quantum-blue);
+      border-color: transparent;
+      text-underline-offset: 4px;
+      padding: 0 4px;
+      height: auto;
+    }
+    .btn-link:hover {
+      text-decoration: underline;
+      color: var(--quantum-blue-light);
+    }
+
+    /* ============================================================
+       Size Label Badges
+       ============================================================ */
+    .size-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted-foreground);
+      text-align: center;
+      margin-top: 8px;
+    }
+    .size-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ============================================================
+       SVG Icon placeholder (inline)
+       ============================================================ */
+    .icon-svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+/* ── Card ──────────────────────────────────────────────────── */
+/* @anatomy
+   <span class="label">总市值</span> <span class="value">¥ 1,284,530.00</span>
+*/
+/* ---- Reset & Base ---- */
+
+
+    /* ---- Page Layout ---- */
+    .preview-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .preview-header h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .preview-header p {
+      color: var(--muted-foreground);
+      font-size: 14px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* ---- Card Component ---- */
+    .card {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+      overflow: hidden;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+      border-color: rgba(0, 102, 255, 0.3);
+    }
+
+    /* Glow Variants */
+    .card.glow-blue {
+      box-shadow: var(--shadow-glow-blue);
+    }
+    .card.glow-blue:hover {
+      box-shadow: 0 0 30px rgba(0, 102, 255, 0.45), 0 8px 32px rgba(0, 102, 255, 0.2);
+      border-color: rgba(0, 102, 255, 0.5);
+    }
+    .card.glow-purple {
+      box-shadow: var(--shadow-glow-purple);
+    }
+    .card.glow-purple:hover {
+      box-shadow: 0 0 30px rgba(107, 0, 255, 0.45), 0 8px 32px rgba(107, 0, 255, 0.2);
+      border-color: rgba(107, 0, 255, 0.5);
+    }
+
+    /* Card Parts */
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 24px;
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--foreground);
+    }
+    .card-description {
+      font-size: 13px;
+      color: var(--muted-foreground);
+      line-height: 1.5;
+    }
+    .card-content {
+      padding: 0 24px 24px;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      padding: 0 24px 24px;
+    }
+
+    /* ---- Data Table inside Card ---- */
+    .data-table {
+      width: 100%;
+      font-size: 13px;
+    }
+    .data-table .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .data-table .row:last-child {
+      border-bottom: none;
+    }
+    .data-table .label {
+      color: var(--muted-foreground);
+    }
+    .data-table .value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--foreground);
+      font-weight: 500;
+    }
+    .data-table .value.up { color: var(--quantum-growth); }
+    .data-table .value.down { color: var(--quantum-loss); }
+
+    /* ---- Signal Badge ---- */
+    .signal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .signal-badge.buy {
+      background: rgba(0, 200, 83, 0.15);
+      color: var(--quantum-green);
+      border: 1px solid rgba(0, 200, 83, 0.3);
+    }
+    .signal-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    /* ---- Button ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 20px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: var(--gradient-primary);
+      color: #ffffff;
+      box-shadow: 0 2px 12px rgba(0, 102, 255, 0.3);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 4px 20px rgba(0, 102, 255, 0.5);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      color: var(--foreground);
+      border-color: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* ---- Price Ticker ---- */
+    .ticker {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .ticker .price {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--quantum-growth);
+      font-variant-numeric: tabular-nums;
+    }
+    .ticker .change {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+    }
+    .ticker .change.up {
+      color: var(--quantum-growth);
+      background: rgba(0, 200, 83, 0.12);
+    }
+    .ticker .change.down {
+      color: var(--quantum-loss);
+      background: rgba(255, 82, 82, 0.12);
+    }
+
+    /* ---- Mini Bar Chart (CSS only) ---- */
+    .mini-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 40px;
+      margin-top: 12px;
+    }
+    .mini-bars .bar {
+      flex: 1;
+      border-radius: 2px 2px 0 0;
+      background: var(--gradient-primary);
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+    .mini-bars .bar:hover { opacity: 1; }
+
+    /* ---- Risk Gauge ---- */
+    .risk-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .risk-item {
+      padding: 12px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .risk-item .risk-label {
+      font-size: 11px;
+      color: var(--muted-foreground);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .risk-item .risk-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .risk-item .risk-value.safe { color: var(--quantum-green); }
+    .risk-item .risk-value.warn { color: var(--quantum-orange); }
+    .risk-item .risk-value.danger { color: var(--quantum-loss); }
+
+    .risk-bar {
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .risk-bar .fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.6s ease;
+    }
+    .risk-bar .fill.green { background: var(--quantum-green); }
+    .risk-bar .fill.orange { background: var(--quantum-orange); }
+    .risk-bar .fill.red { background: var(--quantum-loss); }
+
+    /* ---- Variant Label ---- */
+    .variant-label {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+    .variant-label.default {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .variant-label.blue {
+      background: rgba(0, 102, 255, 0.15);
+      color: var(--quantum-blue-light);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+    }
+    .variant-label.purple {
+      background: rgba(107, 0, 255, 0.15);
+      color: var(--quantum-purple-light);
+      border: 1px solid rgba(107, 0, 255, 0.3);
+    }
+
+/* ── Glass Panel ───────────────────────────────────────────── */
+/* @anatomy
+   <div class="page"> <!-- Header --> <header class="page-header"> <h1>GLASS PANEL</h1> <p>玻璃态面板 -- 强度 x 辉光 变体展示。基于 backdrop-filter 模糊与饱和度实现毛玻璃效果，搭配四种辉光色用于状态强调。</p> </header> <!-- Subtle row --> <div class="section-label">Subtle / 基础面板</div>
+*/
+/* ---- Reset ---- */
+
+
+    /* ---- Dot grid background ---- */
+
+    /* ---- Page layout ---- */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 32px 64px;
+    }
+
+    /* ---- Header ---- */
+    .page-header {
+      margin-bottom: 48px;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--foreground);
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: var(--muted-foreground);
+      line-height: 1.6;
+    }
+
+    /* ---- Section label ---- */
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--quantum-blue-light);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--quantum-blue) 0%, transparent 100%);
+      opacity: 0.3;
+    }
+
+    /* ---- Grid ---- */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+
+    /* ---- Glass Panel base ---- */
+    .glass-panel {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-panel:hover {
+      transform: translateY(-4px);
+    }
+
+    /* ---- Intensity: subtle ---- */
+    .glass-panel--subtle {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+    }
+
+    /* ---- Intensity: strong ---- */
+    .glass-panel--strong {
+      background: var(--glass-strong-bg);
+      backdrop-filter: var(--glass-strong-blur);
+      -webkit-backdrop-filter: var(--glass-strong-blur);
+      border: 1px solid var(--glass-strong-border);
+    }
+
+    /* ---- Glow: none ---- */
+    .glass-panel--glow-none {
+      box-shadow: var(--shadow-card);
+    }
+    .glass-panel--glow-none:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* ---- Glow: blue ---- */
+    .glass-panel--glow-blue {
+      box-shadow: var(--shadow-glow-blue);
+    }
+    .glass-panel--glow-blue:hover {
+      box-shadow: 0 0 30px rgba(0,102,255,0.45), 0 0 60px rgba(0,102,255,0.15);
+    }
+
+    /* ---- Glow: purple ---- */
+    .glass-panel--glow-purple {
+      box-shadow: var(--shadow-glow-purple);
+    }
+    .glass-panel--glow-purple:hover {
+      box-shadow: 0 0 30px rgba(107,0,255,0.45), 0 0 60px rgba(107,0,255,0.15);
+    }
+
+    /* ---- Glow: green ---- */
+    .glass-panel--glow-green {
+      box-shadow: var(--shadow-glow-green);
+    }
+    .glass-panel--glow-green:hover {
+      box-shadow: 0 0 30px rgba(0,200,83,0.45), 0 0 60px rgba(0,200,83,0.15);
+    }
+
+    /* ---- Glow: red ---- */
+    .glass-panel--glow-red {
+      box-shadow: var(--shadow-glow-red);
+    }
+    .glass-panel--glow-red:hover {
+      box-shadow: 0 0 30px rgba(255,82,82,0.45), 0 0 60px rgba(255,82,82,0.15);
+    }
+
+    /* ---- Panel content ---- */
+    .panel-title {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--foreground);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot--blue   { background: var(--quantum-blue); box-shadow: 0 0 6px rgba(0,102,255,0.6); }
+    .dot--purple { background: var(--quantum-purple); box-shadow: 0 0 6px rgba(107,0,255,0.6); }
+    .dot--green  { background: var(--quantum-green); box-shadow: 0 0 6px rgba(0,200,83,0.6); }
+    .dot--red    { background: var(--quantum-loss); box-shadow: 0 0 6px rgba(255,82,82,0.6); }
+    .dot--neutral { background: var(--muted-foreground); }
+
+    .panel-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .panel-row:last-child {
+      border-bottom: none;
+    }
+
+    .panel-row .label {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .panel-row .value {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--foreground);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel-row .value.up   { color: var(--up); }
+    .panel-row .value.down { color: var(--down); }
+
+    /* ---- Variant tag ---- */
+    .variant-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.06);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* ---- Legend ---- */
+    .legend {
+      margin-top: 40px;
+      padding: 20px 24px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+    }
+
+    .legend h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--foreground);
+      margin-bottom: 12px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 32px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .legend-swatch {
+      width: 32px;
+      height: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+
+    .legend-swatch--subtle {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+    }
+
+    .legend-swatch--strong {
+      background: var(--glass-strong-bg);
+      backdrop-filter: var(--glass-strong-blur);
+    }
+
+    .legend-swatch--glow-blue {
+      box-shadow: 0 0 10px rgba(0,102,255,0.4);
+      background: var(--glass-bg);
+    }
+
+    .legend-swatch--glow-purple {
+      box-shadow: 0 0 10px rgba(107,0,255,0.4);
+      background: var(--glass-bg);
+    }
+
+    .legend-swatch--glow-green {
+      box-shadow: 0 0 10px rgba(0,200,83,0.4);
+      background: var(--glass-bg);
+    }
+
+    .legend-swatch--glow-red {
+      box-shadow: 0 0 10px rgba(255,82,82,0.4);
+      background: var(--glass-bg);
+    }
+
+    /* ---- Responsive ---- */
+
+/* ── Input ─────────────────────────────────────────────────── */
+/* @anatomy
+   <div class="page-header"> <h1>INPUT</h1> <p>Quant Terminal Pro - 输入框组件预览</p> </div>
+*/
+/* ---- Reset & Base ---- */
+
+
+    /* ---- Page Header ---- */
+    .page-header {
+      margin-bottom: 48px;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--foreground);
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: var(--muted-foreground);
+      line-height: 1.6;
+    }
+
+    /* ---- Section ---- */
+    .section {
+      margin-bottom: 48px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--quantum-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 20px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ---- Glass Panel Container ---- */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ---- Input Component ---- */
+    .qt-input {
+      display: block;
+      width: 100%;
+      height: 40px;
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--foreground);
+      background: rgba(12, 16, 48, 0.5);
+      border: 1px solid var(--input);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: all 150ms ease;
+      -webkit-appearance: none;
+    }
+
+    .qt-input::placeholder {
+      color: var(--muted-foreground);
+    }
+
+    .qt-input:focus {
+      border-color: var(--quantum-blue);
+      box-shadow: 0 0 10px rgba(0, 102, 255, 0.3);
+      outline: none;
+    }
+
+    .qt-input:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    /* ---- Showcase Grid ---- */
+    .showcase-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .showcase-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .showcase-item .label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      letter-spacing: 0.05em;
+    }
+
+    .showcase-item .input-wrapper {
+      max-width: 400px;
+    }
+
+    /* ---- Form Layout ---- */
+    .form-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      max-width: 800px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--foreground);
+    }
+
+    /* ---- Responsive ---- */
+
+/* ── Tabs ──────────────────────────────────────────────────── */
+/* @anatomy
+   <span class="label">策略名称</span> <span class="value">双均线交叉</span>
+*/
+/* ---- Reset & Base ---- */
+
+
+    /* ---- Page Layout ---- */
+    .preview-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .preview-header h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .preview-header p {
+      color: var(--muted-foreground);
+      font-size: 14px;
+    }
+
+    .showcase {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    .showcase-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ---- Variant Label ---- */
+    .variant-label {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+    }
+    .variant-label.default {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .variant-label.blue {
+      background: rgba(0, 102, 255, 0.15);
+      color: var(--quantum-blue-light);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+    }
+    .variant-label.purple {
+      background: rgba(107, 0, 255, 0.15);
+      color: var(--quantum-purple-light);
+      border: 1px solid rgba(107, 0, 255, 0.3);
+    }
+
+    /* ---- Glass Panel Container ---- */
+    .glass-panel {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+    }
+
+    /* ============================================================
+       Tabs Component
+       ============================================================ */
+
+    /* TabsList — tab bar container */
+    .tabs-list {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--muted);
+      padding: 4px;
+      color: var(--muted-foreground);
+    }
+
+    /* TabsTrigger — individual tab button */
+    .tabs-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      color: var(--muted-foreground);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+    .tabs-trigger:hover {
+      color: var(--foreground);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* TabsTrigger — Active state */
+    .tabs-trigger.active {
+      background: var(--background);
+      color: var(--foreground);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), var(--shadow-glow-blue);
+    }
+
+    /* TabsTrigger — Focus state (visual only, no real focus) */
+    .tabs-trigger.focus-ring {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+    }
+
+    /* TabsTrigger — Disabled state */
+    .tabs-trigger.disabled {
+      pointer-events: none;
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* TabsContent — panel content */
+    .tabs-content {
+      margin-top: 8px;
+    }
+
+    /* ---- Mock Data Table inside content ---- */
+    .data-table {
+      width: 100%;
+      font-size: 13px;
+    }
+    .data-table .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .data-table .row:last-child {
+      border-bottom: none;
+    }
+    .data-table .label {
+      color: var(--muted-foreground);
+    }
+    .data-table .value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--foreground);
+      font-weight: 500;
+    }
+    .data-table .value.up { color: var(--quantum-growth); }
+    .data-table .value.down { color: var(--quantum-loss); }
+
+    /* ---- Mini K-line placeholder ---- */
+    .kline-placeholder {
+      height: 120px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(0, 102, 255, 0.05) 0%, rgba(0, 102, 255, 0.02) 100%);
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-tertiary);
+      font-size: 13px;
+      gap: 8px;
+    }
+
+    /* ---- Indicator Tags ---- */
+    .indicator-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .indicator-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+    .indicator-tag.active {
+      background: rgba(0, 102, 255, 0.15);
+      color: var(--quantum-blue-light);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+    }
+    .indicator-tag.inactive {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* ---- Strategy List ---- */
+    .strategy-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 8px;
+    }
+    .strategy-item:last-child { margin-bottom: 0; }
+    .strategy-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--foreground);
+    }
+    .strategy-meta {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+    }
+    .strategy-status {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .strategy-status.running {
+      background: rgba(0, 200, 83, 0.12);
+      color: var(--quantum-green);
+    }
+    .strategy-status.paused {
+      background: rgba(255, 140, 0, 0.12);
+      color: var(--quantum-orange);
+    }
+
+    /* ---- Section Title ---- */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+      margin-bottom: 4px;
+    }
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      margin-bottom: 16px;
+    }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-foreground: var(--card-foreground);
+  }
+  @layer base {
+    body { background: var(--card-background); color: var(--card-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- ========== TOP BAR ========== -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-logo">&#955;</span>
+      <span class="topbar-title">QuantTerminal</span>
+      <span class="topbar-subtitle">lianghua</span>
+    </div>
+    <div class="topbar-center">
+      <span class="topbar-status"><span class="ws-dot"></span> WS &#24050;&#36830;&#25509;</span>
+      <span class="topbar-status">&#31995;&#32479;&#31354;&#38386;</span>
+      <span class="topbar-status">DH <strong>92</strong></span>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-notification">&#128276; <span class="notif-badge">3</span></span>
+    </div>
+  </div>
+
+  <!-- ========== LEFT SIDEBAR (200px) ========== -->
+  <div class="left-sidebar">
+    <div class="sidebar-logo">QUANT TERMINAL</div>
+
+    <div class="sidebar-tabs">
+      <div class="sidebar-tab active">&#9733; &#26087;&#36873;&#32929;</div>
+      <div class="sidebar-tab">&#25345;&#20179;</div>
+    </div>
+
+    <div class="stock-list">
+      <div class="sidebar-stock-item selected">
+        <div class="stock-info">
+          <div class="stock-name">&#36149;&#24030;&#33521;&#33758;</div>
+          <div class="stock-code">SH.600519</div>
+        </div>
+        <div class="stock-price up">1,856.00</div>
+      </div>
+      <div class="sidebar-stock-item">
+        <div class="stock-info">
+          <div class="stock-name">&#23457;&#38134;&#34892;</div>
+          <div class="stock-code">SH.601398</div>
+        </div>
+        <div class="stock-price down">34.25</div>
+      </div>
+      <div class="sidebar-stock-item">
+        <div class="stock-info">
+          <div class="stock-name">&#20046;&#27874;&#32929;&#20225;</div>
+          <div class="stock-code">SZ.000001</div>
+        </div>
+        <div class="stock-price up">12.68</div>
+      </div>
+      <div class="sidebar-stock-item">
+        <div class="stock-info">
+          <div class="stock-name">&#27700;&#28082;&#21457;&#30005;</div>
+          <div class="stock-code">SH.600900</div>
+        </div>
+        <div class="stock-price down">28.15</div>
+      </div>
+      <div class="sidebar-stock-item">
+        <div class="stock-info">
+          <div class="stock-name">&#20013;&#22269;&#24179;&#23433;</div>
+          <div class="stock-code">SH.601318</div>
+        </div>
+        <div class="stock-price up">48.92</div>
+      </div>
+      <div class="sidebar-stock-item">
+        <div class="stock-info">
+          <div class="stock-name">&#27494;&#27801;&#20116;&#20116;</div>
+          <div class="stock-code">SZ.002475</div>
+        </div>
+        <div class="stock-price up">326.80</div>
+      </div>
+      <div class="sidebar-stock-item">
+        <div class="stock-info">
+          <div class="stock-name">&#19978;&#28023;&#30005;&#28895;</div>
+          <div class="stock-code">SH.601985</div>
+        </div>
+        <div class="stock-price down">7.82</div>
+      </div>
+    </div>
+
+    <!-- News Section -->
+    <div class="sidebar-news-section">
+      <div class="news-section-title">&#24066;&#22330;&#36164;&#35759;</div>
+      <div class="news-sub-tabs">
+        <div class="news-sub-tab active" data-news="market" onclick="switchNewsTab('market')">&#24066;&#22330;</div>
+        <div class="news-sub-tab" data-news="stock" onclick="switchNewsTab('stock')">&#20010;&#32929;</div>
+      </div>
+      <div class="news-list" id="news-market">
+        <div class="news-item"><span class="news-time">09:32</span> &#22830;&#34892;&#23459;&#24067;&#38477;&#20934;50&#20010;&#22522;&#28857;&#65292;&#28023;&#22806;&#36164;&#20110;&#21010;&#25915;&#30861;&#21457;&#38754;</div>
+        <div class="news-item"><span class="news-time">09:28</span> A&#32929;&#19977;&#22823;&#25351;&#25968;&#38598;&#20307;&#39640;&#24320;&#65292;&#21048;&#37329;&#21010;&#29256;&#32929;&#39564;&#19978;&#28048;</div>
+        <div class="news-item"><span class="news-time">09:15</span> &#26032;&#33021;&#28304;&#26477;&#19978;&#32487;&#32493;&#24378;&#21170;&#65292;&#37326;&#29983;&#21160;&#29289;&#25351;&#25968;&#28072;3.2%</div>
+        <div class="news-item"><span class="news-time">09:02</span> &#22269;&#21153;&#38498;&#21457;&#24067;&#25209;&#22320;&#20225;&#19994;&#31215;&#26497;&#25919;&#31574;&#25915;&#31574;&#26087;&#35774;&#26045;</div>
+      </div>
+      <div class="news-list" id="news-stock" style="display:none">
+        <div class="news-item"><span class="news-time">10:20</span> 宁德时代Q2业绩预告超预期，净利润同比增长30%</div>
+        <div class="news-item"><span class="news-time">09:45</span> 贵州茅台: 6月营收同比增长15%，直销渠道持续发力</div>
+        <div class="news-item"><span class="news-time">09:30</span> 比亚迪: 计划在匈牙利建设欧洲第二座工厂</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== DOMAIN TABS (48px) ========== -->
+  <div class="domain-tabs">
+    <div class="domain-tab active" data-domain="market-data" onclick="switchDomain('market-data')">&#128202;</div><div class="domain-tab-label">&#24066;&#22330;</div>
+    <div class="domain-tab" data-domain="factor" onclick="switchDomain('factor')">&#128300;</div><div class="domain-tab-label">&#22239;&#23376;</div>
+    <div class="domain-tab" data-domain="strategy" onclick="switchDomain('strategy')">&#9878;&#65039;</div><div class="domain-tab-label">&#31574;&#30053;</div>
+    <div class="domain-tab" data-domain="backtest" onclick="switchDomain('backtest')">&#9201;&#65039;</div><div class="domain-tab-label">&#22238;&#27979;</div>
+    <div class="domain-tab" data-domain="portfolio" onclick="switchDomain('portfolio')">&#128200;</div><div class="domain-tab-label">&#32452;&#21512;</div>
+    <div class="domain-tab" data-domain="risk" onclick="switchDomain('risk')">&#128737;&#65039;</div><div class="domain-tab-label">&#39118;&#25511;</div>
+    <div class="domain-tab" data-domain="monitor" onclick="switchDomain('monitor')">&#128225;</div><div class="domain-tab-label">&#30417;&#25511;</div>
+    <div class="domain-tab" data-domain="report" onclick="switchDomain('report')">&#128196;</div><div class="domain-tab-label">&#25253;&#21578;</div>
+  </div>
+
+  <!-- ========== CENTER CONTENT ========== -->
+  <div class="center-content">
+
+    <!-- Domain Content (left 40%) -->
+    <div class="domain-content" id="panel-market-data" data-domain="market-data">
+      <!-- Sub-tabs -->
+      <div class="sub-tabs-bar">
+        <div class="sub-tab active" data-subtab="realtime" onclick="switchSubTab('panel-market-data','realtime')">&#23454;&#26102;&#34892;&#24773;</div>
+        <div class="sub-tab" data-subtab="signal" onclick="switchSubTab('panel-market-data','signal')">&#25216;&#26415;&#20449;&#21495;</div>
+        <div class="sub-tab" data-subtab="capital" onclick="switchSubTab('panel-market-data','capital')">&#36164;&#37329;&#38754;</div>
+        <div class="sub-tab" data-subtab="sector" onclick="switchSubTab('panel-market-data','sector')">&#26495;&#22359;&#21516;&#34892;</div>
+      </div>
+
+      <div class="sub-tab-content active" data-subtab="realtime">
+      <!-- Metric Cards -->
+      <div class="metric-cards">
+        <div class="metric-card">
+          <div class="metric-label">&#26368;&#26032;&#20215;</div>
+          <div class="metric-value up">1,856.00</div>
+          <div class="metric-change up">+28.50 (+1.56%)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">&#28072;&#33829;&#24133;</div>
+          <div class="metric-value up">+1.56%</div>
+          <div class="metric-change up">&#19978;&#27934; 1,827.50</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">&#25104;&#20132;&#37327;</div>
+          <div class="metric-value">3.2&#19975;&#25105;</div>
+          <div class="metric-change">&#36793; 2.8&#19975;&#25105;</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">&#25104;&#20132;&#39069;</div>
+          <div class="metric-value">5.94&#20159;</div>
+          <div class="metric-change">&#36793; 5.12&#20159;</div>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="data-table-wrap">
+        <div class="data-table-title">&#33258;&#36873;&#32929;&#34892;&#24773;</div>
+        <div class="data-table">
+          <div class="dt-row header">
+            <span>&#32929;&#31080;</span>
+            <span>&#26368;&#26032;&#20215;</span>
+            <span>&#28072;&#33829;</span>
+            <span>&#25104;&#20132;&#37327;</span>
+            <span>&#25341;&#20215;</span>
+          </div>
+          <div class="dt-row">
+            <span class="dt-cell name">&#36149;&#24030;&#33521;&#33758;</span>
+            <span class="dt-cell up">1,856.00</span>
+            <span class="dt-cell up">+1.56%</span>
+            <span class="dt-cell">3.2&#19975;</span>
+            <span class="dt-cell up">1,860.00</span>
+          </div>
+          <div class="dt-row">
+            <span class="dt-cell name">&#23457;&#38134;&#34892;</span>
+            <span class="dt-cell down">34.25</span>
+            <span class="dt-cell down">-0.87%</span>
+            <span class="dt-cell">18.6&#19975;</span>
+            <span class="dt-cell down">34.10</span>
+          </div>
+          <div class="dt-row">
+            <span class="dt-cell name">&#20046;&#27874;&#32929;&#20225;</span>
+            <span class="dt-cell up">12.68</span>
+            <span class="dt-cell up">+2.10%</span>
+            <span class="dt-cell">8.4&#19975;</span>
+            <span class="dt-cell up">12.72</span>
+          </div>
+          <div class="dt-row">
+            <span class="dt-cell name">&#27704;&#28082;&#21457;&#30005;</span>
+            <span class="dt-cell down">28.15</span>
+            <span class="dt-cell down">-1.23%</span>
+            <span class="dt-cell">5.1&#19975;</span>
+            <span class="dt-cell down">28.00</span>
+          </div>
+          <div class="dt-row">
+            <span class="dt-cell name">&#20013;&#22269;&#24179;&#23433;</span>
+            <span class="dt-cell up">48.92</span>
+            <span class="dt-cell up">+0.74%</span>
+            <span class="dt-cell">6.3&#19975;</span>
+            <span class="dt-cell up">49.05</span>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="signal">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">MACD&#20449;&#21495;</div>
+            <div class="metric-value up">&#37329;&#21472;</div>
+            <div class="metric-change up">DIF: 12.35</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">RSI(14)</div>
+            <div class="metric-value">62.8</div>
+            <div class="metric-change">&#20013;&#24615;&#21306;&#38388;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">KDJ</div>
+            <div class="metric-value up">J: 85.2</div>
+            <div class="metric-change up">&#36229;&#20080;&#21306;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#24067;&#26512;&#32447;</div>
+            <div class="metric-value up">&#31354;&#22836;&#32447;&#19978;</div>
+            <div class="metric-change up">&#22810;&#22836;&#25903;&#25345;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="capital">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">&#20027;&#21147;&#20928;&#27969;&#20837;</div>
+            <div class="metric-value up">+8.5&#20159;</div>
+            <div class="metric-change up">&#36830;&#32493;3&#26085;&#20937;&#20837;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#20027;&#21147;&#20928;&#27969;&#20986;</div>
+            <div class="metric-value down">-3.2&#20159;</div>
+            <div class="metric-change down">&#36793;&#26085;&#25910;&#31614;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#19977;&#26085;&#20937;&#27969;</div>
+            <div class="metric-value up">+12.8&#20159;</div>
+            <div class="metric-change up">&#27491;&#21521;&#20937;&#20837;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#19977;&#26085;&#20937;&#27969;&#29575;</div>
+            <div class="metric-value">+1.2%</div>
+            <div class="metric-change">&#34892;&#19994;&#22343;&#20540;0.8%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="sector">
+        <div class="data-table-wrap">
+          <div class="data-table-title">&#26495;&#22359;&#21516;&#34892;</div>
+          <div class="data-table">
+            <div class="dt-row header">
+              <span>&#26495;&#22359;</span>
+              <span>&#28072;&#33829;</span>
+              <span>&#38463;&#33673;</span>
+              <span>&#38477;&#33673;</span>
+              <span>&#38454;&#25968;</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#30333;&#37202;</span>
+              <span class="dt-cell up">+2.35%</span>
+              <span class="dt-cell name">&#36149;&#24030;&#33521;&#33758;</span>
+              <span class="dt-cell name">&#20116;&#31910;&#28096;</span>
+              <span class="dt-cell">8/12</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#26032;&#33021;&#28304;</span>
+              <span class="dt-cell up">+1.82%</span>
+              <span class="dt-cell name">&#23425;&#24503;&#26102;&#20195;</span>
+              <span class="dt-cell name">&#28023;&#29289;&#22312;&#32447;</span>
+              <span class="dt-cell">6/10</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#37329;&#34701;</span>
+              <span class="dt-cell down">-0.45%</span>
+              <span class="dt-cell name">&#25307;&#21830;&#38134;&#34892;</span>
+              <span class="dt-cell name">&#20013;&#22269;&#20154;&#23453;</span>
+              <span class="dt-cell">4/8</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#21307;&#33607;</span>
+              <span class="dt-cell up">+0.96%</span>
+              <span class="dt-cell name">&#27573;&#27801;&#33688;&#29289;</span>
+              <span class="dt-cell name">&#21496;&#36328;&#29289;&#20154;</span>
+              <span class="dt-cell">5/9</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== panel-factor ========== -->
+    <div class="domain-content" id="panel-factor" data-domain="factor" style="display:none">
+      <div class="sub-tabs-bar">
+        <div class="sub-tab active" data-subtab="factor-list" onclick="switchSubTab('panel-factor','factor-list')">&#22239;&#23376;&#21015;&#34920;</div>
+        <div class="sub-tab" data-subtab="factor-eval" onclick="switchSubTab('panel-factor','factor-eval')">&#22239;&#23376;&#35780;&#20215;</div>
+        <div class="sub-tab" data-subtab="corr-matrix" onclick="switchSubTab('panel-factor','corr-matrix')">&#30456;&#20851;&#24615;&#30697;&#38453;</div>
+        <div class="sub-tab" data-subtab="create-factor" onclick="switchSubTab('panel-factor','create-factor')">&#21019;&#24314;&#22239;&#23376;</div>
+      </div>
+
+      <div class="sub-tab-content active" data-subtab="factor-list">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">&#22239;&#23376;&#24635;&#25968;</div>
+            <div class="metric-value">24</div>
+            <div class="metric-change">&#24050;&#27880;&#20876; 18</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#24179;&#22343; IC</div>
+            <div class="metric-value up">0.045</div>
+            <div class="metric-change up">&#36793;30&#26085; 0.038</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#24179;&#22343; IR</div>
+            <div class="metric-value up">1.82</div>
+            <div class="metric-change up">&#36793;30&#26085; 1.65</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#36816;&#34892;&#20013;</div>
+            <div class="metric-value">12</div>
+            <div class="metric-change">&#20572;&#29992; 6</div>
+          </div>
+        </div>
+        <div class="data-table-wrap">
+          <div class="data-table-title">&#22239;&#23376;&#21015;&#34920;</div>
+          <div class="data-table">
+            <div class="dt-row header">
+              <span>&#22239;&#23376;&#21517;&#31216;</span>
+              <span>&#31867;&#21035;</span>
+              <span>IC</span>
+              <span>IR</span>
+              <span>&#29366;&#24577;</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">MA_Cross</span>
+              <span class="dt-cell">&#21160;&#37327;</span>
+              <span class="dt-cell up">0.052</span>
+              <span class="dt-cell up">2.10</span>
+              <span class="dt-cell"><span class="badge badge--success">&#36816;&#34892;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">MACD_Signal</span>
+              <span class="dt-cell">&#21160;&#37327;</span>
+              <span class="dt-cell up">0.048</span>
+              <span class="dt-cell up">1.95</span>
+              <span class="dt-cell"><span class="badge badge--success">&#36816;&#34892;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">RSI_Divergence</span>
+              <span class="dt-cell">&#36807;&#28909;</span>
+              <span class="dt-cell up">0.041</span>
+              <span class="dt-cell up">1.72</span>
+              <span class="dt-cell"><span class="badge badge--success">&#36816;&#34892;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">Volume_Ratio</span>
+              <span class="dt-cell">&#37327;&#20215;</span>
+              <span class="dt-cell up">0.035</span>
+              <span class="dt-cell">1.45</span>
+              <span class="dt-cell"><span class="badge badge--success">&#36816;&#34892;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">Price_Momentum</span>
+              <span class="dt-cell">&#21160;&#37327;</span>
+              <span class="dt-cell up">0.038</span>
+              <span class="dt-cell up">1.58</span>
+              <span class="dt-cell"><span class="badge badge--warning">&#20572;&#29992;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">Bollinger_Squeeze</span>
+              <span class="dt-cell">&#x6ce2;&#x52a8;</span>
+              <span class="dt-cell up">0.029</span>
+              <span class="dt-cell">1.22</span>
+              <span class="dt-cell"><span class="badge badge--warning">&#20572;&#29992;</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="factor-eval">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">IC &#22343;&#20540;</div>
+            <div class="metric-value up">0.045</div>
+            <div class="metric-change">t-stat: 3.82</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">IR &#25351;&#25968;</div>
+            <div class="metric-value up">1.82</div>
+            <div class="metric-change">&#26368;&#20339;: 2.35</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#36716;&#21270;&#29575;</div>
+            <div class="metric-value">58.3%</div>
+            <div class="metric-change">&#30452;&#25509;&#36716;&#21270; 42%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#20998;&#32452;&#25910;&#30410;&#27604;</div>
+            <div class="metric-value up">2.15</div>
+            <div class="metric-change">&#31532;1&#32452; vs &#31532;5&#32452;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="corr-matrix">
+        <div class="data-table-wrap">
+          <div class="data-table-title">&#22239;&#23376;&#30456;&#20851;&#24615;&#30697;&#38453;</div>
+          <div class="data-table">
+            <div class="dt-row header">
+              <span></span>
+              <span>MA_Cross</span>
+              <span>MACD</span>
+              <span>RSI</span>
+              <span>Vol</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">MA_Cross</span>
+              <span class="dt-cell">1.00</span>
+              <span class="dt-cell up">0.72</span>
+              <span class="dt-cell">0.35</span>
+              <span class="dt-cell">0.18</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">MACD</span>
+              <span class="dt-cell up">0.72</span>
+              <span class="dt-cell">1.00</span>
+              <span class="dt-cell">0.41</span>
+              <span class="dt-cell">0.22</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">RSI</span>
+              <span class="dt-cell">0.35</span>
+              <span class="dt-cell">0.41</span>
+              <span class="dt-cell">1.00</span>
+              <span class="dt-cell">0.15</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">Vol</span>
+              <span class="dt-cell">0.18</span>
+              <span class="dt-cell">0.22</span>
+              <span class="dt-cell">0.15</span>
+              <span class="dt-cell">1.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="create-factor">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">&#22239;&#23376;&#21517;&#31216;</div>
+            <div class="metric-value" style="font-size:13px;color:var(--muted-foreground);">&#36755;&#20837;&#22239;&#23376;&#21517;&#31216;...</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#22239;&#23376;&#31867;&#21035;</div>
+            <div class="metric-value" style="font-size:13px;color:var(--muted-foreground);">&#36873;&#25321;&#31867;&#21035;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#34920;&#36798;&#24335;</div>
+            <div class="metric-value" style="font-size:13px;color:var(--muted-foreground);">&#36755;&#20837;&#22239;&#23376;&#34920;&#36793;&#24335;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#35780;&#20215;&#21608;&#26399;</div>
+            <div class="metric-value" style="font-size:13px;color:var(--muted-foreground);">30&#26085;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== panel-strategy ========== -->
+    <div class="domain-content" id="panel-strategy" data-domain="strategy" style="display:none">
+      <div class="sub-tabs-bar">
+        <div class="sub-tab active" data-subtab="strat-list" onclick="switchSubTab('panel-strategy','strat-list')">&#31574;&#30053;&#21015;&#34920;</div>
+        <div class="sub-tab" data-subtab="signal-gen" onclick="switchSubTab('panel-strategy','signal-gen')">&#20449;&#21495;&#29983;&#25104;</div>
+        <div class="sub-tab" data-subtab="signal-rules" onclick="switchSubTab('panel-strategy','signal-rules')">&#20449;&#21495;&#35268;&#21017;</div>
+        <div class="sub-tab" data-subtab="factor-score" onclick="switchSubTab('panel-strategy','factor-score')">&#22239;&#23376;&#35780;&#20998;</div>
+      </div>
+
+      <div class="sub-tab-content active" data-subtab="strat-list">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">&#31574;&#30053;&#24635;&#25968;</div>
+            <div class="metric-value">4</div>
+            <div class="metric-change">&#36816;&#34892; 2 / &#20572;&#29992; 2</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#20170;&#26085;&#20449;&#21495;</div>
+            <div class="metric-value up">12</div>
+            <div class="metric-change">&#20080;&#20837; 5 / &#21334;&#20986; 7</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#20449;&#21495;&#20934;&#30830;&#29575;</div>
+            <div class="metric-value up">68.5%</div>
+            <div class="metric-change">&#36793;30&#26085; 65.2%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#24179;&#22343;&#25345;&#26377;&#26102;&#38388;</div>
+            <div class="metric-value">3.2&#26085;</div>
+            <div class="metric-change">&#36793;30&#26085; 2.8&#26085;</div>
+          </div>
+        </div>
+        <div class="data-table-wrap">
+          <div class="data-table-title">&#31574;&#30053;&#21015;&#34920;</div>
+          <div class="data-table">
+            <div class="dt-row header">
+              <span>&#31574;&#30053;&#21517;&#31216;</span>
+              <span>&#31867;&#22411;</span>
+              <span>&#20449;&#21495;&#25968;</span>
+              <span>&#20934;&#30830;&#29575;</span>
+              <span>&#29366;&#24577;</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">MA&#21452;&#22343;&#32447;</span>
+              <span class="dt-cell">&#21160;&#37327;</span>
+              <span class="dt-cell">5</span>
+              <span class="dt-cell up">72.3%</span>
+              <span class="dt-cell"><span class="badge badge--success">&#36816;&#34892;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">MACD&#35010;&#31163;</span>
+              <span class="dt-cell">&#21160;&#37327;</span>
+              <span class="dt-cell">3</span>
+              <span class="dt-cell up">65.8%</span>
+              <span class="dt-cell"><span class="badge badge--success">&#36816;&#34892;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">RSI&#36229;&#21334;</span>
+              <span class="dt-cell">&#36807;&#28909;</span>
+              <span class="dt-cell">4</span>
+              <span class="dt-cell up">70.1%</span>
+              <span class="dt-cell"><span class="badge badge--warning">&#20572;&#29992;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#24067;&#26512;&#24102;&#31351;&#30772;</span>
+              <span class="dt-cell">&#x6ce2;&#x52a8;</span>
+              <span class="dt-cell">0</span>
+              <span class="dt-cell">--</span>
+              <span class="dt-cell"><span class="badge badge--warning">&#20572;&#29992;</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="signal-gen">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">&#20080;&#20837;&#20449;&#21495;</div>
+            <div class="metric-value up">5</div>
+            <div class="metric-change">&#36149;&#24030;&#33521;&#33758; x2</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#21334;&#20986;&#20449;&#21495;</div>
+            <div class="metric-value down">7</div>
+            <div class="metric-change">&#20046;&#27874;&#32929;&#20225; x3</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#24378;&#24230;&#20449;&#21495;</div>
+            <div class="metric-value up">3</div>
+            <div class="metric-change">&#20080;&#20837;&#24378;&#24230; 80+</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#24453;&#25191;&#34892;</div>
+            <div class="metric-value">2</div>
+            <div class="metric-change">&#31561;&#24453;&#25345;&#26377;&#20080;&#20837;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="signal-rules">
+        <div class="data-table-wrap">
+          <div class="data-table-title">&#20449;&#21495;&#35268;&#21017;&#21015;&#34920;</div>
+          <div class="data-table">
+            <div class="dt-row header">
+              <span>&#35268;&#21017;&#21517;&#31216;</span>
+              <span>&#26465;&#20214;</span>
+              <span>&#21160;&#20316;</span>
+              <span>&#29366;&#24577;</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">MA&#37329;&#21472;</span>
+              <span class="dt-cell">MA5 &gt; MA20</span>
+              <span class="dt-cell up">&#20080;&#20837;</span>
+              <span class="dt-cell"><span class="badge badge--success">&#21551;&#29992;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">RSI&#36229;&#21334;</span>
+              <span class="dt-cell">RSI &lt; 30</span>
+              <span class="dt-cell up">&#20080;&#20837;</span>
+              <span class="dt-cell"><span class="badge badge--success">&#21551;&#29992;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">MACD&#27515;&#21472;</span>
+              <span class="dt-cell">DIF &lt; DEA</span>
+              <span class="dt-cell down">&#21334;&#20986;</span>
+              <span class="dt-cell"><span class="badge badge--success">&#21551;&#29992;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#24067;&#26512;&#31354;&#30772;</span>
+              <span class="dt-cell">&#32487;&#25910;&#30772;&#19978;&#36394;</span>
+              <span class="dt-cell up">&#20080;&#20837;</span>
+              <span class="dt-cell"><span class="badge badge--warning">&#20572;&#29992;</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="factor-score">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">&#22239;&#23376;&#35780;&#20998;&#27169;&#22411;</div>
+            <div class="metric-value">Z-Score</div>
+            <div class="metric-change">&#26631;&#20934;&#21270;&#21518;&#21152;&#26435;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#22239;&#23376;&#25972;&#21547;&#25968;</div>
+            <div class="metric-value">6</div>
+            <div class="metric-change">IC&gt;0.03 &#30340;&#22239;&#23376;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#26368;&#26032;&#25972;&#21547;</div>
+            <div class="metric-value up">0.85</div>
+            <div class="metric-change up">&#20170;&#26085; 09:30</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#22239;&#23376;&#26497;&#31070;&#32452;</div>
+            <div class="metric-value">Q1</div>
+            <div class="metric-change">&#22312;&#21069; 20%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== panel-backtest ========== -->
+    <div class="domain-content" id="panel-backtest" data-domain="backtest" style="display:none">
+      <div class="sub-tabs-bar">
+        <div class="sub-tab active" data-subtab="bt-config" onclick="switchSubTab('panel-backtest','bt-config')">&#22238;&#27979;&#37197;&#32622;</div>
+        <div class="sub-tab" data-subtab="bt-result" onclick="switchSubTab('panel-backtest','bt-result')">&#22238;&#27979;&#32467;&#26524;</div>
+        <div class="sub-tab" data-subtab="bt-compare" onclick="switchSubTab('panel-backtest','bt-compare')">&#22810;&#31574;&#30053;&#23545;&#27604;</div>
+      </div>
+
+      <div class="sub-tab-content active" data-subtab="bt-config">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">&#31574;&#30053;</div>
+            <div class="metric-value" style="font-size:13px;">MA&#21452;&#22343;&#32447;</div>
+            <div class="metric-change">&#21160;&#37327;&#31867;&#31574;&#30053;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#22238;&#27979;&#26399;&#38388;</div>
+            <div class="metric-value" style="font-size:13px;">2024-01 ~ 2025-06</div>
+            <div class="metric-change">18&#20010;&#26376;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#21021;&#22987;&#36164;&#26412;</div>
+            <div class="metric-value" style="font-size:13px;">&#165; 1,000,000</div>
+            <div class="metric-change">&#21333;&#32929;&#26368;&#22823; 30%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#25305;&#22312;&#36164;&#37329;</div>
+            <div class="metric-value" style="font-size:13px;">&#165; 300,000</div>
+            <div class="metric-change">&#25305;&#22312;&#29575; 30%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="bt-result">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">&#24635;&#25910;&#30410;&#29575;</div>
+            <div class="metric-value up">+23.45%</div>
+            <div class="metric-change up">&#36793;&#22522;&#20934; +12.8%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#24180;&#21270;&#25910;&#30410;</div>
+            <div class="metric-value up">+18.72%</div>
+            <div class="metric-change up">&#22522;&#20934; 8.5%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#26368;&#22823;&#22238;&#25764;</div>
+            <div class="metric-value down">-8.32%</div>
+            <div class="metric-change">&#21457;&#29983;&#22312; 2024-08</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#22399;&#29305;&#27604;</div>
+            <div class="metric-value up">1.85</div>
+            <div class="metric-change">&#22522;&#20934; 0.92</div>
+          </div>
+        </div>
+        <div class="data-table-wrap">
+          <div class="data-table-title">&#22238;&#27979;&#35814;&#24773;</div>
+          <div class="data-table">
+            <div class="dt-row header">
+              <span>&#25351;&#26631;</span>
+              <span>&#31574;&#30053;</span>
+              <span>&#22522;&#20934;</span>
+              <span>&#36229;&#39069;</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#24635;&#25910;&#30410;</span>
+              <span class="dt-cell up">+23.45%</span>
+              <span class="dt-cell">+12.80%</span>
+              <span class="dt-cell up">+10.65%</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#24180;&#21270;&#27974;&#21160;&#29575;</span>
+              <span class="dt-cell">15.2%</span>
+              <span class="dt-cell">18.6%</span>
+              <span class="dt-cell down">-3.4%</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#22368;&#21033;&#27604;</span>
+              <span class="dt-cell up">58.3%</span>
+              <span class="dt-cell">52.1%</span>
+              <span class="dt-cell up">+6.2%</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#24179;&#22343;&#25345;&#26377;&#22825;&#25968;</span>
+              <span class="dt-cell">12.5</span>
+              <span class="dt-cell">--</span>
+              <span class="dt-cell">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="bt-compare">
+        <div class="data-table-wrap">
+          <div class="data-table-title">&#22810;&#31574;&#30053;&#23545;&#27604;</div>
+          <div class="data-table">
+            <div class="dt-row header">
+              <span>&#31574;&#30053;</span>
+              <span>&#24635;&#25910;&#30410;</span>
+              <span>&#22399;&#29305;</span>
+              <span>&#22238;&#25764;</span>
+              <span>&#22368;&#21033;&#27604;</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">MA&#21452;&#22343;&#32447;</span>
+              <span class="dt-cell up">+23.45%</span>
+              <span class="dt-cell up">1.85</span>
+              <span class="dt-cell down">-8.32%</span>
+              <span class="dt-cell up">58.3%</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">MACD&#35010;&#31163;</span>
+              <span class="dt-cell up">+18.72%</span>
+              <span class="dt-cell up">1.52</span>
+              <span class="dt-cell down">-10.5%</span>
+              <span class="dt-cell up">55.1%</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">RSI&#36229;&#21334;</span>
+              <span class="dt-cell up">+15.30%</span>
+              <span class="dt-cell">1.28</span>
+              <span class="dt-cell down">-12.1%</span>
+              <span class="dt-cell up">52.8%</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#22522;&#20934;&#25351;&#25968;</span>
+              <span class="dt-cell up">+12.80%</span>
+              <span class="dt-cell">0.92</span>
+              <span class="dt-cell down">-15.3%</span>
+              <span class="dt-cell">48.5%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== panel-portfolio ========== -->
+    <div class="domain-content" id="panel-portfolio" data-domain="portfolio" style="display:none">
+      <div class="sub-tabs-bar">
+        <div class="sub-tab active" data-subtab="holdings" onclick="switchSubTab('panel-portfolio','holdings')">&#25345;&#20179;&#24635;&#35272;</div>
+        <div class="sub-tab" data-subtab="trades" onclick="switchSubTab('panel-portfolio','trades')">&#20132;&#26131;&#35760;&#24405;</div>
+        <div class="sub-tab" data-subtab="order" onclick="switchSubTab('panel-portfolio','order')">&#27169;&#25311;&#19979;&#21333;</div>
+      </div>
+
+      <div class="sub-tab-content active" data-subtab="holdings">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">&#24635;&#36164;&#20135;</div>
+            <div class="metric-value">&#165;1,234,560</div>
+            <div class="metric-change up">+12.3%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#30408;&#20111;</div>
+            <div class="metric-value up">+&#165;134,560</div>
+            <div class="metric-change up">&#20170;&#26085; +&#165;8,230</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#25345;&#20179;&#25968;</div>
+            <div class="metric-value">5</div>
+            <div class="metric-change">&#26368;&#22823; 10</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#21487;&#29992;&#36164;&#37329;</div>
+            <div class="metric-value">&#165;234,560</div>
+            <div class="metric-change">&#20351;&#29992;&#29575; 81.0%</div>
+          </div>
+        </div>
+        <div class="data-table-wrap">
+          <div class="data-table-title">&#25345;&#20179;&#26126;&#32454;</div>
+          <div class="data-table">
+            <div class="dt-row header">
+              <span>&#32929;&#31080;</span>
+              <span>&#25968;&#37327;</span>
+              <span>&#25104;&#26412;</span>
+              <span>&#30408;&#20111;</span>
+              <span>&#30408;&#20111;&#29575;</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#36149;&#24030;&#33521;&#33758;</span>
+              <span class="dt-cell">200</span>
+              <span class="dt-cell">1,820.00</span>
+              <span class="dt-cell up">+7,200</span>
+              <span class="dt-cell up">+1.98%</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#23457;&#38134;&#34892;</span>
+              <span class="dt-cell">5,000</span>
+              <span class="dt-cell">34.50</span>
+              <span class="dt-cell down">-1,250</span>
+              <span class="dt-cell down">-0.72%</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#20046;&#27874;&#32929;&#20225;</span>
+              <span class="dt-cell">8,000</span>
+              <span class="dt-cell">12.40</span>
+              <span class="dt-cell up">+2,240</span>
+              <span class="dt-cell up">+2.26%</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#20013;&#22269;&#24179;&#23433;</span>
+              <span class="dt-cell">3,000</span>
+              <span class="dt-cell">48.50</span>
+              <span class="dt-cell up">+1,260</span>
+              <span class="dt-cell up">+0.87%</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#27704;&#28082;&#21457;&#30005;</span>
+              <span class="dt-cell">2,000</span>
+              <span class="dt-cell">28.50</span>
+              <span class="dt-cell down">-700</span>
+              <span class="dt-cell down">-1.23%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="trades">
+        <div class="data-table-wrap">
+          <div class="data-table-title">&#20170;&#26085;&#20132;&#26131;&#35760;&#24405;</div>
+          <div class="data-table">
+            <div class="dt-row header">
+              <span>&#26102;&#38388;</span>
+              <span>&#32929;&#31080;</span>
+              <span>&#26041;&#21521;</span>
+              <span>&#20215;&#26684;</span>
+              <span>&#25968;&#37327;</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell">09:32</span>
+              <span class="dt-cell name">&#36149;&#24030;&#33521;&#33758;</span>
+              <span class="dt-cell up">&#20080;&#20837;</span>
+              <span class="dt-cell">1,828.00</span>
+              <span class="dt-cell">100</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell">10:15</span>
+              <span class="dt-cell name">&#20046;&#27874;&#32929;&#20225;</span>
+              <span class="dt-cell up">&#20080;&#20837;</span>
+              <span class="dt-cell">12.55</span>
+              <span class="dt-cell">3,000</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell">14:20</span>
+              <span class="dt-cell name">&#27704;&#28082;&#21457;&#30005;</span>
+              <span class="dt-cell down">&#21334;&#20986;</span>
+              <span class="dt-cell">28.30</span>
+              <span class="dt-cell">1,000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="order">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">&#32929;&#31080;&#20195;&#30721;</div>
+            <div class="metric-value" style="font-size:13px;color:var(--muted-foreground);">&#36755;&#20837;&#32929;&#31080;&#20195;&#30721;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#26041;&#21521;</div>
+            <div class="metric-value" style="font-size:13px;color:var(--muted-foreground);">&#20080;&#20837; / &#21334;&#20986;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#20215;&#26684;</div>
+            <div class="metric-value" style="font-size:13px;color:var(--muted-foreground);">&#24066;&#20215; / &#38480;&#20215;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#25968;&#37327;</div>
+            <div class="metric-value" style="font-size:13px;color:var(--muted-foreground);">&#25163; (100&#22659;)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== panel-risk ========== -->
+    <div class="domain-content" id="panel-risk" data-domain="risk" style="display:none">
+      <div class="sub-tabs-bar">
+        <div class="sub-tab active" data-subtab="risk-config" onclick="switchSubTab('panel-risk','risk-config')">&#39118;&#25511;&#37197;&#32622;</div>
+        <div class="sub-tab" data-subtab="risk-metrics" onclick="switchSubTab('panel-risk','risk-metrics')">&#39118;&#38505;&#25351;&#26631;</div>
+        <div class="sub-tab" data-subtab="open-check" onclick="switchSubTab('panel-risk','open-check')">&#24320;&#20179;&#26816;&#26597;</div>
+        <div class="sub-tab" data-subtab="conc-check" onclick="switchSubTab('panel-risk','conc-check')">&#38598;&#20013;&#24230;&#26816;&#26597;</div>
+      </div>
+
+      <div class="sub-tab-content active" data-subtab="risk-config">
+        <div class="data-table-wrap">
+          <div class="data-table-title">&#39118;&#25511;&#35268;&#21017;&#21015;&#34920;</div>
+          <div class="data-table">
+            <div class="dt-row header">
+              <span>&#35268;&#21017;</span>
+              <span>&#38480;&#20540;</span>
+              <span>&#24403;&#21069;&#20540;</span>
+              <span>&#29366;&#24577;</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#21333;&#32929;&#26368;&#22823;&#25490;&#20111;</span>
+              <span class="dt-cell">-5%</span>
+              <span class="dt-cell">-1.23%</span>
+              <span class="dt-cell"><span class="badge badge--success">&#23433;&#20840;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#24635;&#20301;&#26368;&#22823;&#22238;&#25764;</span>
+              <span class="dt-cell">-10%</span>
+              <span class="dt-cell">-3.5%</span>
+              <span class="dt-cell"><span class="badge badge--success">&#23433;&#20840;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#21333;&#29289;&#38598;&#20013;&#24230;</span>
+              <span class="dt-cell">30%</span>
+              <span class="dt-cell">22.5%</span>
+              <span class="dt-cell"><span class="badge badge--success">&#23433;&#20840;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#24635;&#25490;&#20111;&#29575;</span>
+              <span class="dt-cell">-15%</span>
+              <span class="dt-cell">-5.8%</span>
+              <span class="dt-cell"><span class="badge badge--success">&#23433;&#20840;</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="risk-metrics">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">&#26368;&#22823;&#22238;&#25764;</div>
+            <div class="metric-value down">-8.32%</div>
+            <div class="metric-change">&#38480;&#20540; -10%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#22399;&#29305;&#27604;</div>
+            <div class="metric-value up">1.85</div>
+            <div class="metric-change">&#30408;&#20111;&#27604; 1.42</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#38598;&#20013;&#24230;</div>
+            <div class="metric-value">22.5%</div>
+            <div class="metric-change">&#38480;&#20540; 30%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">VaR (95%)</div>
+            <div class="metric-value down">-2.1%</div>
+            <div class="metric-change">&#26085;&#24230;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="open-check">
+        <div class="data-table-wrap">
+          <div class="data-table-title">&#24320;&#20179;&#26816;&#26597;&#32467;&#26524;</div>
+          <div class="data-table">
+            <div class="dt-row header">
+              <span>&#26816;&#26597;&#39033;</span>
+              <span>&#32467;&#26524;</span>
+              <span>&#35814;&#24773;</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#25490;&#20111;&#38480;&#39069;</span>
+              <span class="dt-cell"><span class="badge badge--success">&#36890;&#36807;</span></span>
+              <span class="dt-cell">&#24403;&#21069;&#25490;&#20111; 1.2% &lt; 5%</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#25345;&#20179;&#25968;&#37327;</span>
+              <span class="dt-cell"><span class="badge badge--success">&#36890;&#36807;</span></span>
+              <span class="dt-cell">&#24403;&#21069; 5 &lt; &#26368;&#22823; 10</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#20132;&#26131;&#39057;&#29575;</span>
+              <span class="dt-cell"><span class="badge badge--success">&#36890;&#36827;</span></span>
+              <span class="dt-cell">&#20170;&#26085; 3&#27425; &lt; 10&#27425;</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#21487;&#29992;&#36164;&#37329;</span>
+              <span class="dt-cell"><span class="badge badge--warning">&#35686;&#21578;</span></span>
+              <span class="dt-cell">&#20351;&#29992;&#29575; 81% &gt; 80%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="conc-check">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">&#29289;&#19994;&#38598;&#20013;&#24230;</div>
+            <div class="metric-value">35.2%</div>
+            <div class="metric-change">&#28023;&#28072; 35.2%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#21333;&#32929;&#38598;&#20013;&#24230;</div>
+            <div class="metric-value">22.5%</div>
+            <div class="metric-change">&#36149;&#24030;&#33521;&#33758; 22.5%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#21069;&#20116;&#22823;&#25345;&#20179;</div>
+            <div class="metric-value">78.3%</div>
+            <div class="metric-change">&#38480;&#20540; 80%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">HHI &#25351;&#25968;</div>
+            <div class="metric-value">0.18</div>
+            <div class="metric-change">&#38480;&#20540; 0.25</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== panel-monitor ========== -->
+    <div class="domain-content" id="panel-monitor" data-domain="monitor" style="display:none">
+      <div class="sub-tabs-bar">
+        <div class="sub-tab active" data-subtab="alert-stats" onclick="switchSubTab('panel-monitor','alert-stats')">&#21578;&#35686;&#32479;&#35745;</div>
+        <div class="sub-tab" data-subtab="alert-rules" onclick="switchSubTab('panel-monitor','alert-rules')">&#21578;&#35686;&#35268;&#21017;</div>
+        <div class="sub-tab" data-subtab="alert-realtime" onclick="switchSubTab('panel-monitor','alert-realtime')">&#23454;&#26102;&#21578;&#35686;</div>
+        <div class="sub-tab" data-subtab="anomaly" onclick="switchSubTab('panel-monitor','anomaly')">&#24322;&#24120;&#26816;&#27979;</div>
+      </div>
+
+      <div class="sub-tab-content active" data-subtab="alert-stats">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">&#20170;&#26085;&#21578;&#35686;</div>
+            <div class="metric-value up">18</div>
+            <div class="metric-change">&#36793; 12</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#27861;&#21160;&#35268;&#21017;</div>
+            <div class="metric-value">12</div>
+            <div class="metric-change">&#21551;&#29992; 8</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#24322;&#24120;&#26816;&#27979;</div>
+            <div class="metric-value up">3</div>
+            <div class="metric-change">&#26410;&#22788;&#29702; 1</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#36890;&#30693;&#24050;&#21457;</div>
+            <div class="metric-value">5</div>
+            <div class="metric-change">&#31649;&#36947;: &#24494;&#20449;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="alert-rules">
+        <div class="data-table-wrap">
+          <div class="data-table-title">&#21578;&#35686;&#35268;&#21017;&#21015;&#34920;</div>
+          <div class="data-table">
+            <div class="dt-row header">
+              <span>&#35268;&#21017;&#21517;&#31216;</span>
+              <span>&#26465;&#20214;</span>
+              <span>&#36890;&#30693;&#26041;&#24335;</span>
+              <span>&#29366;&#24577;</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#38463;&#33673;&#36328;&#36235;</span>
+              <span class="dt-cell">&#28072;&#24133; &gt; 5%</span>
+              <span class="dt-cell">&#24494;&#20449;</span>
+              <span class="dt-cell"><span class="badge badge--success">&#21551;&#29992;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#25910;&#30424;&#26723;&#30772;&#20301;</span>
+              <span class="dt-cell">&#25361;&#27934; &gt; &#24320;&#30424;&#39046;</span>
+              <span class="dt-cell">&#24494;&#20449;</span>
+              <span class="dt-cell"><span class="badge badge--success">&#21551;&#29992;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#25104;&#20132;&#37327;&#24322;&#24120;</span>
+              <span class="dt-cell">&#25104;&#20132;&#37327; &gt; 3&#20493;&#22343;&#20540;</span>
+              <span class="dt-cell">&#24494;&#20449;</span>
+              <span class="dt-cell"><span class="badge badge--success">&#21551;&#29992;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#25490;&#20111;&#36229;&#38480;</span>
+              <span class="dt-cell">&#21333;&#26085;&#25490;&#20111; &gt; 3%</span>
+              <span class="dt-cell">&#24494;&#20449;+&#38376;&#31449;</span>
+              <span class="dt-cell"><span class="badge badge--success">&#21551;&#29992;</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="alert-realtime">
+        <div class="data-table-wrap">
+          <div class="data-table-title">&#23454;&#26102;&#21578;&#35686;</div>
+          <div class="data-table">
+            <div class="dt-row header">
+              <span>&#26102;&#38388;</span>
+              <span>&#31867;&#22411;</span>
+              <span>&#20869;&#23481;</span>
+              <span>&#29366;&#24577;</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell">10:32</span>
+              <span class="dt-cell"><span class="badge badge--warning">&#36328;&#36235;</span></span>
+              <span class="dt-cell name">&#36149;&#24030;&#33521;&#33758; &#28072;&#24133; +1.56%</span>
+              <span class="dt-cell"><span class="badge badge--success">&#24050;&#21457;&#36890;&#30693;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell">10:15</span>
+              <span class="dt-cell"><span class="badge badge--default">&#25104;&#20132;&#37327;</span></span>
+              <span class="dt-cell name">&#20046;&#27874;&#32929;&#20225; &#25104;&#20132;&#37327;&#24322;&#24120; 8.4&#19975;</span>
+              <span class="dt-cell"><span class="badge badge--success">&#24050;&#21457;&#36890;&#30693;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell">09:45</span>
+              <span class="dt-cell"><span class="badge badge--destructive">&#25490;&#20111;</span></span>
+              <span class="dt-cell name">&#27704;&#28082;&#21457;&#30005; &#21333;&#26085;&#25490;&#20111; -1.23%</span>
+              <span class="dt-cell"><span class="badge badge--success">&#24050;&#21457;&#36890;&#30693;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell">09:32</span>
+              <span class="dt-cell"><span class="badge badge--default">&#32447;&#22266;</span></span>
+              <span class="dt-cell name">&#36149;&#24030;&#33521;&#33758; &#25910;&#30424;&#30772;&#20301;&#19978;&#32447;</span>
+              <span class="dt-cell"><span class="badge badge--success">&#24050;&#21457;&#36890;&#30693;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell">09:28</span>
+              <span class="dt-cell"><span class="badge badge--warning">&#24322;&#24120;</span></span>
+              <span class="dt-cell name">&#20046;&#27874;&#32929;&#20225; &#25104;&#20132;&#37327;&#24322;&#24120;&#31995;&#21015;</span>
+              <span class="dt-cell"><span class="badge badge--warning">&#24453;&#22788;&#29702;</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="anomaly">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">&#24322;&#24120;&#20107;&#20214;</div>
+            <div class="metric-value up">3</div>
+            <div class="metric-change">&#26410;&#22788;&#29702; 1</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#25968;&#25454;&#20559;&#31227;</div>
+            <div class="metric-value">0</div>
+            <div class="metric-change">&#26080;&#24322;&#24120;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#36830;&#25509;&#24322;&#24120;</div>
+            <div class="metric-value">0</div>
+            <div class="metric-change">WS &#27491;&#24120;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#26368;&#21518;&#26816;&#27979;</div>
+            <div class="metric-value">09:30</div>
+            <div class="metric-change">&#20170;&#26085;&#24320;&#30424;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== panel-report ========== -->
+    <div class="domain-content" id="panel-report" data-domain="report" style="display:none">
+      <div class="sub-tabs-bar">
+        <div class="sub-tab active" data-subtab="report-list" onclick="switchSubTab('panel-report','report-list')">&#25253;&#21578;&#21015;&#34920;</div>
+        <div class="sub-tab" data-subtab="report-gen" onclick="switchSubTab('panel-report','report-gen')">&#29983;&#25104;&#25253;&#21578;</div>
+        <div class="sub-tab" data-subtab="report-preview" onclick="switchSubTab('panel-report','report-preview')">HTML&#39044;&#35272;</div>
+      </div>
+
+      <div class="sub-tab-content active" data-subtab="report-list">
+        <div class="data-table-wrap">
+          <div class="data-table-title">&#25253;&#21578;&#21015;&#34920;</div>
+          <div class="data-table">
+            <div class="dt-row header">
+              <span>&#25253;&#21578;&#21517;&#31216;</span>
+              <span>&#31867;&#22411;</span>
+              <span>&#29983;&#25104;&#26085;&#26399;</span>
+              <span>&#29366;&#24577;</span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">6&#26376;&#25345;&#20179;&#25253;&#21578;</span>
+              <span class="dt-cell">&#25345;&#20179;&#25253;&#21578;</span>
+              <span class="dt-cell">2025-06-24</span>
+              <span class="dt-cell"><span class="badge badge--success">&#24050;&#23436;&#25104;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">Q2&#22238;&#27979;&#25253;&#21578;</span>
+              <span class="dt-cell">&#22238;&#27979;&#25253;&#21578;</span>
+              <span class="dt-cell">2025-06-20</span>
+              <span class="dt-cell"><span class="badge badge--success">&#24050;&#23436;&#25104;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#22239;&#23376;&#35780;&#20215;&#25253;&#21578;</span>
+              <span class="dt-cell">&#22239;&#23376;&#25253;&#21578;</span>
+              <span class="dt-cell">2025-06-15</span>
+              <span class="dt-cell"><span class="badge badge--success">&#24050;&#23436;&#25104;</span></span>
+            </div>
+            <div class="dt-row">
+              <span class="dt-cell name">&#39118;&#25511;&#26377;&#31034;&#25253;&#21578;</span>
+              <span class="dt-cell">&#39118;&#25511;&#25253;&#21578;</span>
+              <span class="dt-cell">2025-06-10</span>
+              <span class="dt-cell"><span class="badge badge--success">&#24050;&#23436;&#25104;</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="report-gen">
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">&#25253;&#21578;&#31867;&#22411;</div>
+            <div class="metric-value" style="font-size:13px;color:var(--muted-foreground);">&#36873;&#25321;&#31867;&#22411;...</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#26085;&#26399;&#33539;&#22260;</div>
+            <div class="metric-value" style="font-size:13px;color:var(--muted-foreground);">&#26410;&#36873;&#25321;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#25345;&#20179;&#33539;&#22260;</div>
+            <div class="metric-value" style="font-size:13px;color:var(--muted-foreground);">&#20840;&#37096;&#25345;&#20179;</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">&#36755;&#20986;&#26684;&#24335;</div>
+            <div class="metric-value" style="font-size:13px;color:var(--muted-foreground);">HTML</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tab-content" data-subtab="report-preview">
+        <div class="data-table-wrap">
+          <div class="data-table-title">HTML &#25253;&#21578;&#39044;&#35272;</div>
+          <div style="padding:20px;text-align:center;color:var(--muted-foreground);font-size:13px;">
+            <div style="font-size:32px;margin-bottom:12px;">&#128196;</div>
+            <div>&#36873;&#25321;&#19968;&#20221;&#25253;&#21578;&#20197;&#39044;&#35272; HTML &#20869;&#23481;</div>
+            <div style="margin-top:8px;font-size:11px;color:var(--text-tertiary);">&#25903;&#25345;&#25345;&#20179;&#25253;&#21578; / &#22238;&#27979;&#25253;&#21578; / &#22239;&#23376;&#25253;&#21578; / &#39118;&#25511;&#25253;&#21578;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- K-line Panel (right 60%) -->
+    <div class="kline-panel">
+      <div class="kline-header">
+        <div class="kline-chart-type-toggle">
+          <div class="chart-type-btn active" data-chart="kline" onclick="switchChartType('kline')">K线</div>
+          <div class="chart-type-btn" data-chart="timeshare" onclick="switchChartType('timeshare')">分时</div>
+        </div>
+        <div class="kline-stock-info">
+          <div>
+            <span class="kline-stock-name">贵州茅台</span>
+            <span class="kline-stock-code"> SH.600519</span>
+          </div>
+          <span class="kline-price">1,856.00</span>
+          <span class="kline-change">+28.50 (+1.56%)</span>
+        </div>
+        <div class="kline-controls">
+          <div class="kline-period-btn">1分</div>
+          <div class="kline-period-btn">5分</div>
+          <div class="kline-period-btn active">日K</div>
+          <div class="kline-period-btn">周K</div>
+          <div class="kline-period-btn">月K</div>
+        </div>
+      </div>
+
+      <div class="kline-indicators">
+        <span class="indicator-tag active">MA5: 1,842.30</span>
+        <span class="indicator-tag active">MA10: 1,828.50</span>
+        <span class="indicator-tag active">MA20: 1,815.20</span>
+        <span class="indicator-tag inactive">BOLL</span>
+        <span class="indicator-tag inactive">MACD</span>
+        <span class="indicator-tag inactive">RSI</span>
+      </div>
+
+      <div class="indicator-toolbar">
+        <div class="indicator-row">
+          <span class="ind-btn active" data-ind="MA" onclick="toggleIndicator(this)">MA</span>
+          <span class="ind-btn active" data-ind="MACD" onclick="toggleIndicator(this)">MACD</span>
+          <span class="ind-btn" data-ind="RSI" onclick="toggleIndicator(this)">RSI</span>
+          <span class="ind-btn" data-ind="KDJ" onclick="toggleIndicator(this)">KDJ</span>
+          <span class="ind-btn" data-ind="BOLL" onclick="toggleIndicator(this)">BOLL</span>
+          <span class="ind-btn" data-ind="SAR" onclick="toggleIndicator(this)">SAR</span>
+          <span class="ind-btn" data-ind="VWAP" onclick="toggleIndicator(this)">VWAP</span>
+          <span class="ind-btn" data-ind="ATR" onclick="toggleIndicator(this)">ATR</span>
+        </div>
+        <div class="indicator-row">
+          <span class="ind-btn" data-ind="EMA" onclick="toggleIndicator(this)">EMA</span>
+          <span class="ind-btn" data-ind="OBV" onclick="toggleIndicator(this)">OBV</span>
+          <span class="ind-btn" data-ind="WR" onclick="toggleIndicator(this)">WR</span>
+          <span class="ind-btn" data-ind="CCI" onclick="toggleIndicator(this)">CCI</span>
+          <span class="ind-btn" data-ind="DMI" onclick="toggleIndicator(this)">DMI</span>
+          <span class="ind-btn" data-ind="BIAS" onclick="toggleIndicator(this)">BIAS</span>
+          <span class="ind-btn" data-ind="TRIX" onclick="toggleIndicator(this)">TRIX</span>
+          <span class="ind-btn" data-ind="ROC" onclick="toggleIndicator(this)">ROC</span>
+        </div>
+      </div>
+
+      <div class="kline-orderbook">
+        <div class="ob-header"><span>卖盘</span><span>价格</span><span>买盘</span></div>
+        <div class="ob-row"><span class="ob-vol ask">25</span><span class="ob-price ask">1,858.00</span><span class="ob-vol bid">16</span><span class="ob-price bid">1,855.50</span></div>
+        <div class="ob-row"><span class="ob-vol ask">18</span><span class="ob-price ask">1,857.50</span><span class="ob-vol bid">22</span><span class="ob-price bid">1,855.00</span></div>
+        <div class="ob-row"><span class="ob-vol ask">8</span><span class="ob-price ask">1,857.00</span><span class="ob-vol bid">6</span><span class="ob-price bid">1,854.50</span></div>
+        <div class="ob-row"><span class="ob-vol ask">30</span><span class="ob-price ask">1,856.50</span><span class="ob-vol bid">30</span><span class="ob-price bid">1,854.00</span></div>
+        <div class="ob-row highlight"><span class="ob-vol ask">14</span><span class="ob-price ask">1,856.00</span><span class="ob-vol bid">19</span><span class="ob-price bid">1,853.50</span></div>
+      </div>
+
+      <div class="kline-body">
+        <!-- Grid lines -->
+        <div class="kline-grid">
+          <div class="kline-grid-line" style="top:15%;"></div>
+          <div class="kline-grid-line" style="top:30%;"></div>
+          <div class="kline-grid-line" style="top:45%;"></div>
+          <div class="kline-grid-line" style="top:60%;"></div>
+          <div class="kline-grid-line" style="top:75%;"></div>
+        </div>
+
+        <!-- Price axis -->
+        <div class="kline-price-axis">
+          <div class="kline-price-label">1,870</div>
+          <div class="kline-price-label">1,860</div>
+          <div class="kline-price-label">1,850</div>
+          <div class="kline-price-label">1,840</div>
+          <div class="kline-price-label">1,830</div>
+          <div class="kline-price-label">1,820</div>
+        </div>
+
+        <!-- MA legend -->
+        <div class="kline-ma-legend">
+          <div class="ma-item"><div class="ma-dot ma5"></div><span class="ma-val">MA5: 1,842</span></div>
+          <div class="ma-item"><div class="ma-dot ma10"></div><span class="ma-val">MA10: 1,828</span></div>
+          <div class="ma-item"><div class="ma-dot ma20"></div><span class="ma-val">MA20: 1,815</span></div>
+        </div>
+
+        <!-- Candlesticks -->
+        <div class="kline-chart">
+          <div class="kline-candle"><div class="kline-wick up" style="height:14px;"></div><div class="kline-body-el up" style="height:22px;"></div><div class="kline-wick up" style="height:8px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:10px;"></div><div class="kline-body-el up" style="height:30px;"></div><div class="kline-wick up" style="height:6px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick down" style="height:12px;"></div><div class="kline-body-el down" style="height:18px;"></div><div class="kline-wick down" style="height:14px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:8px;"></div><div class="kline-body-el up" style="height:26px;"></div><div class="kline-wick up" style="height:10px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:16px;"></div><div class="kline-body-el up" style="height:20px;"></div><div class="kline-wick up" style="height:4px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick down" style="height:10px;"></div><div class="kline-body-el down" style="height:24px;"></div><div class="kline-wick down" style="height:12px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick down" style="height:8px;"></div><div class="kline-body-el down" style="height:16px;"></div><div class="kline-wick down" style="height:16px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:12px;"></div><div class="kline-body-el up" style="height:28px;"></div><div class="kline-wick up" style="height:8px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:14px;"></div><div class="kline-body-el up" style="height:32px;"></div><div class="kline-wick up" style="height:6px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:10px;"></div><div class="kline-body-el up" style="height:24px;"></div><div class="kline-wick up" style="height:10px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick down" style="height:6px;"></div><div class="kline-body-el down" style="height:14px;"></div><div class="kline-wick down" style="height:18px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick down" style="height:10px;"></div><div class="kline-body-el down" style="height:20px;"></div><div class="kline-wick down" style="height:14px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:8px;"></div><div class="kline-body-el up" style="height:18px;"></div><div class="kline-wick up" style="height:12px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:12px;"></div><div class="kline-body-el up" style="height:26px;"></div><div class="kline-wick up" style="height:8px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:16px;"></div><div class="kline-body-el up" style="height:34px;"></div><div class="kline-wick up" style="height:6px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:10px;"></div><div class="kline-body-el up" style="height:22px;"></div><div class="kline-wick up" style="height:10px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick down" style="height:8px;"></div><div class="kline-body-el down" style="height:12px;"></div><div class="kline-wick down" style="height:16px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:14px;"></div><div class="kline-body-el up" style="height:28px;"></div><div class="kline-wick up" style="height:8px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:10px;"></div><div class="kline-body-el up" style="height:36px;"></div><div class="kline-wick up" style="height:6px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:12px;"></div><div class="kline-body-el up" style="height:30px;"></div><div class="kline-wick up" style="height:8px;"></div></div>
+        </div>
+
+        <!-- Volume bars -->
+        <div class="kline-volumes">
+          <div class="vol-bar up" style="height:60%;"></div>
+          <div class="vol-bar up" style="height:80%;"></div>
+          <div class="vol-bar down" style="height:45%;"></div>
+          <div class="vol-bar up" style="height:70%;"></div>
+          <div class="vol-bar up" style="height:55%;"></div>
+          <div class="vol-bar down" style="height:90%;"></div>
+          <div class="vol-bar down" style="height:65%;"></div>
+          <div class="vol-bar up" style="height:75%;"></div>
+          <div class="vol-bar up" style="height:85%;"></div>
+          <div class="vol-bar up" style="height:50%;"></div>
+          <div class="vol-bar down" style="height:40%;"></div>
+          <div class="vol-bar down" style="height:55%;"></div>
+          <div class="vol-bar up" style="height:60%;"></div>
+          <div class="vol-bar up" style="height:70%;"></div>
+          <div class="vol-bar up" style="height:95%;"></div>
+          <div class="vol-bar up" style="height:65%;"></div>
+          <div class="vol-bar down" style="height:50%;"></div>
+          <div class="vol-bar up" style="height:80%;"></div>
+          <div class="vol-bar up" style="height:100%;"></div>
+          <div class="vol-bar up" style="height:75%;"></div>
+        </div>
+      </div>
+
+      <!-- MACD sub-chart -->
+      <div class="kline-subchart" id="macd-subchart">
+        <div class="subchart-label">MACD(12,26,9)</div>
+        <div class="macd-bars">
+          <div class="macd-hist up" style="height:30%"></div>
+          <div class="macd-hist up" style="height:45%"></div>
+          <div class="macd-hist down" style="height:20%"></div>
+          <div class="macd-hist up" style="height:55%"></div>
+          <div class="macd-hist up" style="height:40%"></div>
+          <div class="macd-hist down" style="height:60%"></div>
+          <div class="macd-hist down" style="height:35%"></div>
+          <div class="macd-hist up" style="height:50%"></div>
+          <div class="macd-hist up" style="height:65%"></div>
+          <div class="macd-hist up" style="height:30%"></div>
+          <div class="macd-hist down" style="height:25%"></div>
+          <div class="macd-hist down" style="height:40%"></div>
+          <div class="macd-hist up" style="height:35%"></div>
+          <div class="macd-hist up" style="height:50%"></div>
+          <div class="macd-hist up" style="height:70%"></div>
+          <div class="macd-hist up" style="height:45%"></div>
+          <div class="macd-hist down" style="height:30%"></div>
+          <div class="macd-hist up" style="height:55%"></div>
+          <div class="macd-hist up" style="height:75%"></div>
+          <div class="macd-hist up" style="height:40%"></div>
+        </div>
+        <div class="macd-values">
+          <span class="macd-dif">DIF: -0.07</span>
+          <span class="macd-dea">DEA: -5.92</span>
+          <span class="macd-macd">MACD: 5.85</span>
+        </div>
+      </div>
+
+      <!-- Timeshare chart (hidden by default) -->
+      <div class="kline-timeshare" id="timeshare-chart" style="display:none">
+        <div class="timeshare-header">
+          <span class="ts-price up">1,856.00</span>
+          <span class="ts-change up">+28.50 (+1.56%)</span>
+        </div>
+        <div class="timeshare-body">
+          <svg class="ts-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
+            <line x1="0" y1="100" x2="600" y2="100" stroke="rgba(255,255,255,0.08)" stroke-dasharray="2,2"/>
+            <defs><linearGradient id="tsGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="rgba(248,81,73,0.2)"/><stop offset="100%" stop-color="rgba(248,81,73,0)"/></linearGradient></defs>
+            <path d="M0,120 Q30,118 60,115 T120,108 T180,100 T240,95 T300,88 T360,82 T420,78 T480,85 T540,90 L600,92" fill="none" stroke="var(--up)" stroke-width="1.5"/>
+            <path d="M0,120 Q30,118 60,115 T120,108 T180,100 T240,95 T300,88 T360,82 T420,78 T480,85 T540,90 L600,92 L600,200 L0,200Z" fill="url(#tsGrad)"/>
+            <line x1="0" y1="112" x2="600" y2="112" stroke="rgba(255,255,255,0.15)" stroke-dasharray="4,4"/>
+          </svg>
+          <div class="ts-volumes">
+            <div class="ts-vol up" style="height:40%"></div>
+            <div class="ts-vol up" style="height:55%"></div>
+            <div class="ts-vol down" style="height:30%"></div>
+            <div class="ts-vol up" style="height:65%"></div>
+            <div class="ts-vol up" style="height:45%"></div>
+            <div class="ts-vol down" style="height:70%"></div>
+            <div class="ts-vol up" style="height:50%"></div>
+            <div class="ts-vol up" style="height:60%"></div>
+            <div class="ts-vol down" style="height:35%"></div>
+            <div class="ts-vol up" style="height:75%"></div>
+            <div class="ts-vol up" style="height:55%"></div>
+            <div class="ts-vol down" style="height:40%"></div>
+            <div class="ts-vol up" style="height:50%"></div>
+            <div class="ts-vol up" style="height:65%"></div>
+            <div class="ts-vol up" style="height:80%"></div>
+            <div class="ts-vol up" style="height:45%"></div>
+            <div class="ts-vol down" style="height:55%"></div>
+            <div class="ts-vol up" style="height:70%"></div>
+            <div class="ts-vol up" style="height:85%"></div>
+            <div class="ts-vol up" style="height:60%"></div>
+          </div>
+          <div class="ts-time-labels">
+            <span>09:30</span><span>10:30</span><span>11:30</span><span>13:00</span><span>14:00</span><span>15:00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- ========== RIGHT PANEL (280px) ========== -->
+  <div class="right-panel">
+  <!-- 全局设置 -->
+  <div class="rp-section">
+    <div class="rp-section-title">全局设置</div>
+    <div class="rp-settings">
+      <div class="rp-setting-row">
+        <span class="rp-setting-label">主题</span>
+        <div class="rp-setting-btns">
+          <span class="rp-btn active">深色</span>
+          <span class="rp-btn">浅色</span>
+        </div>
+      </div>
+      <div class="rp-setting-row">
+        <span class="rp-setting-label">语言</span>
+        <div class="rp-setting-btns">
+          <span class="rp-btn active">中文</span>
+          <span class="rp-btn">EN</span>
+        </div>
+      </div>
+      <div class="rp-setting-row">
+        <span class="rp-setting-label">数据源</span>
+        <div class="rp-setting-btns">
+          <span class="rp-btn active">OpenD</span>
+          <span class="rp-btn">Futu</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 快速笔记 -->
+  <div class="rp-section">
+    <div class="rp-section-title">快速笔记</div>
+    <div class="rp-notes-input">
+      <input type="text" placeholder="添加笔记..." class="rp-note-input">
+      <button class="rp-note-add">+</button>
+    </div>
+    <div class="rp-notes-list">
+      <div class="rp-note-item"><span class="rp-note-text">关注宁德时代突破400关口</span><span class="rp-note-del">&times;</span></div>
+      <div class="rp-note-item"><span class="rp-note-text">MA双均线策略回测夏普>2</span><span class="rp-note-del">&times;</span></div>
+      <div class="rp-note-item"><span class="rp-note-text">检查风控止损线设置</span><span class="rp-note-del">&times;</span></div>
+    </div>
+  </div>
+
+  <!-- 智能上下文 (domain-aware) -->
+  <div class="rp-section" style="flex:1;min-height:0">
+    <div class="rp-section-title">
+      智能上下文
+      <span class="rp-context-badge" id="context-badge">market-data</span>
+    </div>
+    <div class="rp-context-content" id="smart-context">
+      <div class="ctx-card" id="ctx-market-data">
+        <div class="ctx-header">
+          <span class="ctx-icon" style="color:var(--quantum-blue)">📈</span>
+          <span class="ctx-title">SH.600519 贵州茅台</span>
+        </div>
+        <div class="ctx-metrics">
+          <div class="ctx-metric"><span class="ctx-label">最新价</span><span class="ctx-val up">1,856.00</span></div>
+          <div class="ctx-metric"><span class="ctx-label">涨跌幅</span><span class="ctx-val up">+1.56%</span></div>
+          <div class="ctx-metric"><span class="ctx-label">成交量</span><span class="ctx-val">3.2万手</span></div>
+          <div class="ctx-metric"><span class="ctx-label">周期</span><span class="ctx-val">日K</span></div>
+        </div>
+        <div class="ctx-actions">
+          <button class="ctx-btn">添加自选</button>
+          <button class="ctx-btn">查看财报</button>
+        </div>
+      </div>
+      <div class="ctx-card" id="ctx-factor" style="display:none">
+        <div class="ctx-header"><span class="ctx-icon" style="color:var(--quantum-purple)">🔬</span><span class="ctx-title">因子分析</span></div>
+        <div class="ctx-metrics">
+          <div class="ctx-metric"><span class="ctx-label">因子总数</span><span class="ctx-val">29</span></div>
+          <div class="ctx-metric"><span class="ctx-label">IC均值</span><span class="ctx-val up">0.045</span></div>
+          <div class="ctx-metric"><span class="ctx-label">IR比率</span><span class="ctx-val up">1.82</span></div>
+        </div>
+        <div class="ctx-top-list">
+          <div class="ctx-top-item"><span>MOM_20</span><span class="ctx-top-ic up">+0.082</span></div>
+          <div class="ctx-top-item"><span>MORN_STAR</span><span class="ctx-top-ic up">+0.071</span></div>
+          <div class="ctx-top-item"><span>ENGULF</span><span class="ctx-top-ic up">+0.056</span></div>
+        </div>
+        <div class="ctx-actions">
+          <button class="ctx-btn">叠加K线</button>
+          <button class="ctx-btn">批量回测</button>
+        </div>
+      </div>
+      <div class="ctx-card" id="ctx-strategy" style="display:none">
+        <div class="ctx-header"><span class="ctx-icon" style="color:var(--quantum-cyan)">⚙️</span><span class="ctx-title">策略监控</span></div>
+        <div class="ctx-metrics">
+          <div class="ctx-metric"><span class="ctx-label">规则数</span><span class="ctx-val">8</span></div>
+          <div class="ctx-metric"><span class="ctx-label">信号总数</span><span class="ctx-val">23</span></div>
+          <div class="ctx-metric"><span class="ctx-label">已过滤</span><span class="ctx-val">5</span></div>
+        </div>
+        <div class="ctx-top-list">
+          <div class="ctx-top-item"><span>06-15 BUY</span><span class="ctx-top-badge buy">买入</span></div>
+          <div class="ctx-top-item"><span>06-12 SELL</span><span class="ctx-top-badge sell">卖出</span></div>
+          <div class="ctx-top-item"><span>06-08 BUY</span><span class="ctx-top-badge buy">买入</span></div>
+        </div>
+        <div class="ctx-actions">
+          <button class="ctx-btn">叠加K线</button>
+          <button class="ctx-btn">订阅告警</button>
+        </div>
+      </div>
+      <div class="ctx-card" id="ctx-backtest" style="display:none">
+        <div class="ctx-header"><span class="ctx-icon" style="color:var(--quantum-green)">🧪</span><span class="ctx-title">回测结果</span></div>
+        <div class="ctx-metrics">
+          <div class="ctx-metric"><span class="ctx-label">总收益</span><span class="ctx-val up">+42.6%</span></div>
+          <div class="ctx-metric"><span class="ctx-label">夏普</span><span class="ctx-val">2.31</span></div>
+          <div class="ctx-metric"><span class="ctx-label">最大回撤</span><span class="ctx-val down">-8.3%</span></div>
+          <div class="ctx-metric"><span class="ctx-label">胜率</span><span class="ctx-val up">68.5%</span></div>
+        </div>
+        <div class="ctx-actions">
+          <button class="ctx-btn">叠加K线</button>
+          <button class="ctx-btn">导出报告</button>
+        </div>
+      </div>
+      <div class="ctx-card" id="ctx-portfolio" style="display:none">
+        <div class="ctx-header"><span class="ctx-icon" style="color:var(--quantum-green)">💼</span><span class="ctx-title">持仓管理</span></div>
+        <div class="ctx-metrics">
+          <div class="ctx-metric"><span class="ctx-label">总资产</span><span class="ctx-val">¥2,345,678</span></div>
+          <div class="ctx-metric"><span class="ctx-label">持仓市值</span><span class="ctx-val">¥1,888,889</span></div>
+          <div class="ctx-metric"><span class="ctx-label">可用资金</span><span class="ctx-val">¥456,789</span></div>
+          <div class="ctx-metric"><span class="ctx-label">总盈亏</span><span class="ctx-val up">+¥12,345</span></div>
+        </div>
+        <div class="ctx-top-list">
+          <div class="ctx-top-item"><span>600519</span><span class="ctx-top-ic up">+3.11%</span></div>
+          <div class="ctx-top-item"><span>601318</span><span class="ctx-top-ic up">+4.00%</span></div>
+          <div class="ctx-top-item"><span>000858</span><span class="ctx-top-ic down">-1.00%</span></div>
+        </div>
+        <div class="ctx-actions">
+          <button class="ctx-btn">模拟下单</button>
+          <button class="ctx-btn">设置止损</button>
+        </div>
+      </div>
+      <div class="ctx-card" id="ctx-risk" style="display:none">
+        <div class="ctx-header"><span class="ctx-icon" style="color:var(--quantum-loss)">🛡️</span><span class="ctx-title">风险仪表盘</span></div>
+        <div class="ctx-metrics">
+          <div class="ctx-metric"><span class="ctx-label">止损线</span><span class="ctx-val down">-5%</span></div>
+          <div class="ctx-metric"><span class="ctx-label">止盈线</span><span class="ctx-val up">+10%</span></div>
+          <div class="ctx-metric"><span class="ctx-label">最大回撤</span><span class="ctx-val down">-8.32%</span></div>
+          <div class="ctx-metric"><span class="ctx-label">VaR(95%)</span><span class="ctx-val down">-2.1%</span></div>
+        </div>
+        <div class="ctx-actions">
+          <button class="ctx-btn">叠加K线</button>
+          <button class="ctx-btn">触发告警</button>
+        </div>
+      </div>
+      <div class="ctx-card" id="ctx-monitor" style="display:none">
+        <div class="ctx-header"><span class="ctx-icon" style="color:var(--quantum-orange)">🚨</span><span class="ctx-title">告警仪表盘</span></div>
+        <div class="ctx-metrics">
+          <div class="ctx-metric"><span class="ctx-label">总规则</span><span class="ctx-val">12</span></div>
+          <div class="ctx-metric"><span class="ctx-label">启用中</span><span class="ctx-val">8</span></div>
+          <div class="ctx-metric"><span class="ctx-label">今日触发</span><span class="ctx-val up">5</span></div>
+        </div>
+        <div class="ctx-top-list">
+          <div class="ctx-top-item"><span>14:32 价格突破</span><span class="ctx-top-badge warn">触发</span></div>
+          <div class="ctx-top-item"><span>13:15 量能异常</span><span class="ctx-top-badge warn">触发</span></div>
+          <div class="ctx-top-item"><span>11:20 跌幅止损</span><span class="ctx-top-badge crit">触发</span></div>
+        </div>
+        <div class="ctx-actions">
+          <button class="ctx-btn">新建规则</button>
+          <button class="ctx-btn">一键静默</button>
+        </div>
+      </div>
+      <div class="ctx-card" id="ctx-report" style="display:none">
+        <div class="ctx-header"><span class="ctx-icon" style="color:var(--quantum-pink)">📄</span><span class="ctx-title">报告库</span></div>
+        <div class="ctx-metrics">
+          <div class="ctx-metric"><span class="ctx-label">总报告</span><span class="ctx-val">12</span></div>
+          <div class="ctx-metric"><span class="ctx-label">PnL</span><span class="ctx-val">4</span></div>
+          <div class="ctx-metric"><span class="ctx-label">持仓</span><span class="ctx-val">3</span></div>
+          <div class="ctx-metric"><span class="ctx-label">交易</span><span class="ctx-val">5</span></div>
+        </div>
+        <div class="ctx-top-list">
+          <div class="ctx-top-item"><span>6月策略月报</span><span class="ctx-top-badge info">月度</span></div>
+          <div class="ctx-top-item"><span>MA回测报告</span><span class="ctx-top-badge info">回测</span></div>
+          <div class="ctx-top-item"><span>Q2组合分析</span><span class="ctx-top-badge info">季度</span></div>
+        </div>
+        <div class="ctx-actions">
+          <button class="ctx-btn">查看报告</button>
+          <button class="ctx-btn">导出PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <style>
+/* ---- Reset ---- */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font-sans);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+:root {
+  --background: #0c1030;
+  --card: #1e2340;
+  --border: #2a2f4a;
+  --primary: #0066FF;
+  --accent: #6B00FF;
+  --foreground: #e8eaff;
+  --muted-foreground: #8b92b0;
+  --text-tertiary: #6b7299;
+  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: Orbitron, monospace;
+  --glass-bg: rgba(30, 35, 64, 0.7);
+  --glass-blur: blur(10px) saturate(150%);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --up: #f85149;
+  --down: #3fb950;
+  --quantum-blue: #0066FF;
+  --quantum-blue-light: #00D4FF;
+  --quantum-purple: #6B00FF;
+  --quantum-cyan: #00D4FF;
+  --quantum-green: #00C853;
+  --quantum-orange: #FF8C00;
+  --quantum-loss: #FF5252;
+  --shadow-glow-blue: 0 0 20px rgba(0, 102, 255, 0.3), 0 0 40px rgba(0, 102, 255, 0.1);
+  --shadow-card: 0 4px 24px rgba(0, 102, 255, 0.08);
+  --gradient-primary: linear-gradient(135deg, #0066FF 0%, #00D4FF 100%);
+  --radius: 8px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+/* ---- 4-Column Grid ---- */
+.app-layout {
+  display: grid;
+  grid-template-columns: 200px 48px 1fr 280px;
+  grid-template-rows: 44px 1fr;
+  height: 100vh;
+  width: 100vw;
+  gap: 0;
+}
+
+/* ---- Left Sidebar (200px) ---- */
+.left-sidebar {
+  background: rgba(12, 16, 48, 0.95);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 12px 10px;
+  overflow: hidden;
+}
+
+.sidebar-logo {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  padding: 6px 4px 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.sidebar-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-tab {
+  flex: 1;
+  text-align: center;
+  padding: 5px 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: all 0.2s;
+  border-bottom: 2px solid transparent;
+}
+
+.sidebar-tab.active {
+  color: var(--quantum-blue-light);
+  border-bottom-color: var(--quantum-blue);
+}
+
+.stock-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.stock-list::-webkit-scrollbar { width: 3px; }
+.stock-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.sidebar-stock-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  transition: background 0.15s;
+  cursor: pointer;
+}
+
+.sidebar-stock-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.sidebar-stock-item.selected {
+  background: rgba(0, 102, 255, 0.1);
+  border: 1px solid rgba(0, 102, 255, 0.2);
+}
+
+.stock-info { display: flex; flex-direction: column; gap: 1px; }
+.stock-name { color: var(--foreground); font-weight: 500; font-size: 11px; }
+.stock-code { font-family: var(--font-mono); font-size: 9px; color: var(--text-tertiary); }
+.stock-price { font-family: var(--font-mono); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stock-price.up { color: var(--up); }
+.stock-price.down { color: var(--down); }
+
+/* News Section */
+.sidebar-news-section {
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+}
+
+.news-section-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+  padding: 2px 4px 4px;
+}
+
+.news-sub-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.news-sub-tab {
+  flex: 1;
+  text-align: center;
+  padding: 3px 0;
+  font-size: 10px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  transition: all 0.2s;
+}
+
+.news-sub-tab.active {
+  color: var(--quantum-blue-light);
+  border-bottom-color: var(--quantum-blue);
+}
+
+.news-list {
+  max-height: 140px;
+  overflow-y: auto;
+}
+
+.news-list::-webkit-scrollbar { width: 3px; }
+.news-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.news-item {
+  padding: 3px 4px;
+  font-size: 10px;
+  color: var(--muted-foreground);
+  line-height: 1.35;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.news-item:hover { color: var(--foreground); }
+.news-item:last-child { border-bottom: none; }
+.news-time { font-family: var(--font-mono); font-size: 9px; color: var(--text-tertiary); }
+
+/* ---- Domain Tabs (48px) ---- */
+.domain-tabs {
+  background: rgba(12, 16, 48, 0.95);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.domain-tab {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  font-size: 17px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.domain-tab:hover { background: rgba(255, 255, 255, 0.06); }
+
+.domain-tab.active {
+  background: rgba(0, 102, 255, 0.15);
+  box-shadow: var(--shadow-glow-blue);
+}
+
+.domain-tab.active::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 18px;
+  background: var(--quantum-blue);
+  border-radius: 0 2px 2px 0;
+}
+
+.domain-tab-label {
+  font-size: 8px;
+  color: var(--text-tertiary);
+  text-align: center;
+  margin-top: 0px;
+  line-height: 1.1;
+  height: 12px;
+}
+
+/* ---- Center Content ---- */
+.center-content {
+  display: grid;
+  grid-template-columns: 40% 60%;
+  gap: 0;
+  overflow: hidden;
+}
+
+/* ---- Domain Content (left 40%) ---- */
+.domain-content {
+  padding: 12px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.domain-content::-webkit-scrollbar { width: 4px; }
+.domain-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* Sub-tabs bar */
+.sub-tabs-bar {
+  display: flex;
+  gap: 2px;
+  background: rgba(30, 35, 64, 0.6);
+  border-radius: var(--radius-md);
+  padding: 3px;
+  border: 1px solid var(--border);
+}
+
+.sub-tab {
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.sub-tab:hover { color: var(--foreground); background: rgba(255, 255, 255, 0.04); }
+
+.sub-tab.active {
+  background: rgba(0, 102, 255, 0.15);
+  color: var(--quantum-blue-light);
+  box-shadow: 0 0 8px rgba(0, 102, 255, 0.2);
+}
+
+/* Metric Cards */
+.metric-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.metric-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.metric-label {
+  font-size: 10px;
+  color: var(--muted-foreground);
+  margin-bottom: 4px;
+  letter-spacing: 0.04em;
+}
+
+.metric-value {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+.metric-value.up { color: var(--up); }
+.metric-value.down { color: var(--down); }
+
+.metric-change {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.metric-change.up { color: var(--up); }
+.metric-change.down { color: var(--down); }
+
+/* Data Table */
+.data-table-wrap {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.data-table-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--quantum-blue-light);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  letter-spacing: 0.04em;
+}
+
+.data-table {
+  width: 100%;
+  font-size: 11px;
+}
+
+.data-table .dt-row {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr 0.8fr 0.8fr 0.6fr;
+  padding: 6px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  align-items: center;
+}
+
+.data-table .dt-row:last-child { border-bottom: none; }
+
+.data-table .dt-row.header {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: rgba(0, 102, 255, 0.03);
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table .dt-row:hover { background: rgba(0, 102, 255, 0.03); }
+
+.dt-cell { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.dt-cell.name { font-family: var(--font-sans); font-weight: 500; color: var(--foreground); }
+.dt-cell.code { font-size: 10px; color: var(--text-tertiary); }
+.dt-cell.up { color: var(--up); }
+.dt-cell.down { color: var(--down); }
+
+/* ---- K-line Panel (right 60%) ---- */
+.kline-panel {
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.kline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(12, 16, 48, 0.6);
+  flex-shrink: 0;
+}
+
+.kline-stock-info {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.kline-stock-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.kline-stock-code {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+
+.kline-price {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--up);
+  font-variant-numeric: tabular-nums;
+}
+
+.kline-change {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(248, 81, 73, 0.12);
+  color: var(--up);
+}
+
+.kline-controls {
+  display: flex;
+  gap: 4px;
+}
+
+.kline-period-btn {
+  padding: 3px 8px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.kline-period-btn.active {
+  background: rgba(0, 102, 255, 0.15);
+  color: var(--quantum-blue-light);
+  border-color: rgba(0, 102, 255, 0.3);
+}
+
+.kline-indicators {
+  display: flex;
+  gap: 6px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(12, 16, 48, 0.4);
+  flex-shrink: 0;
+}
+
+.indicator-tag {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.indicator-tag.active {
+  background: rgba(0, 102, 255, 0.15);
+  color: var(--quantum-blue-light);
+  border: 1px solid rgba(0, 102, 255, 0.3);
+}
+
+.indicator-tag.inactive {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted-foreground);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.kline-body {
+  flex: 1;
+  position: relative;
+  background: rgba(12, 16, 48, 0.4);
+  overflow: hidden;
+}
+
+/* CSS-only K-line chart */
+.kline-chart {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 70%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 20px 40px;
+}
+
+.kline-candle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 8px;
+  position: relative;
+}
+
+.kline-wick { width: 1px; }
+.kline-body-el { width: 7px; border-radius: 1px; }
+
+.kline-wick.up, .kline-body-el.up { background: var(--up); }
+.kline-wick.down, .kline-body-el.down { background: var(--down); }
+
+/* Volume bars */
+.kline-volumes {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 25%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 20px 8px;
+}
+
+.vol-bar {
+  width: 7px;
+  border-radius: 1px 1px 0 0;
+  opacity: 0.5;
+}
+
+.vol-bar.up { background: var(--up); }
+.vol-bar.down { background: var(--down); }
+
+/* MA lines (decorative) */
+.kline-ma-legend {
+  position: absolute;
+  top: 8px;
+  left: 14px;
+  display: flex;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.ma-item { display: flex; align-items: center; gap: 4px; }
+.ma-dot { width: 6px; height: 2px; border-radius: 1px; }
+.ma-dot.ma5 { background: #f0b90b; }
+.ma-dot.ma10 { background: #00D4FF; }
+.ma-dot.ma20 { background: #D400FF; }
+.ma-val { color: var(--muted-foreground); }
+
+/* Grid lines */
+.kline-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.kline-grid-line {
+  position: absolute;
+  left: 60px;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.kline-price-axis {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 56px;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 0 40px;
+  pointer-events: none;
+}
+
+.kline-price-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+  text-align: right;
+  padding-right: 6px;
+}
+
+/* ---- Right Panel (280px) ---- */
+.right-panel {
+  background: rgba(12, 16, 48, 0.95);
+  border-left: 1px solid var(--border);
+  padding: 12px 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.right-panel::-webkit-scrollbar { width: 4px; }
+.right-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.rp-section-title {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--quantum-blue-light);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2px;
+}
+
+.rp-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  box-shadow: var(--shadow-card);
+}
+
+.rp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.rp-row:last-child { border-bottom: none; }
+
+.rp-label { font-size: 11px; color: var(--muted-foreground); }
+.rp-value { font-family: var(--font-mono); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--foreground); }
+.rp-value.up { color: var(--up); }
+.rp-value.down { color: var(--down); }
+
+/* Order book mini */
+.orderbook-row {
+  display: flex;
+  align-items: center;
+  padding: 2px 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  position: relative;
+}
+
+.orderbook-bar {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  opacity: 0.1;
+  border-radius: 2px;
+}
+
+.orderbook-bar.ask { background: var(--down); }
+.orderbook-bar.bid { background: var(--up); }
+
+.ob-price { width: 60px; flex-shrink: 0; position: relative; z-index: 1; }
+.ob-vol { flex: 1; text-align: right; position: relative; z-index: 1; color: var(--muted-foreground); }
+.ob-price.ask { color: var(--down); }
+.ob-price.bid { color: var(--up); }
+
+.ob-spread {
+  text-align: center;
+  font-size: 10px;
+  color: var(--text-tertiary);
+  padding: 3px 0;
+  font-family: var(--font-mono);
+}
+
+/* ---- Top Bar ---- */
+.topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  height: 44px;
+  background: rgba(10, 14, 39, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  z-index: 10;
+}
+.topbar-left { display: flex; align-items: center; gap: 8px; }
+.topbar-logo { font-family: var(--font-display); font-size: 18px; color: var(--quantum-blue-light); }
+.topbar-title { font-family: var(--font-display); font-size: 13px; color: var(--foreground); letter-spacing: 1px; }
+.topbar-subtitle { font-size: 10px; color: var(--muted-foreground); margin-left: 4px; }
+.topbar-center { display: flex; align-items: center; gap: 16px; }
+.topbar-status { font-size: 11px; color: var(--muted-foreground); display: flex; align-items: center; gap: 4px; }
+.topbar-status strong { color: var(--quantum-green); font-family: var(--font-mono); }
+.ws-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--quantum-green); display: inline-block; animation: pulse 2s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.topbar-notification { font-size: 14px; cursor: pointer; position: relative; }
+.notif-badge { position: absolute; top: -6px; right: -8px; background: var(--quantum-loss); color: #fff; font-size: 9px; padding: 1px 4px; border-radius: 8px; font-family: var(--font-mono); }
+
+/* ---- Sub-tab switching ---- */
+.domain-content[data-domain] { display: none; }
+.domain-content[data-domain].active { display: flex; }
+.sub-tabs-bar .sub-tab { cursor: pointer; }
+.sub-tabs-bar .sub-tab.active { color: var(--quantum-blue-light); border-bottom: 2px solid var(--quantum-blue); }
+.sub-tab-content { display: none; }
+.sub-tab-content.active { display: block; }
+
+/* Chart type toggle */
+.kline-chart-type-toggle { display: flex; gap: 2px; margin-bottom: 6px; }
+.chart-type-btn { padding: 3px 10px; font-size: 11px; border-radius: var(--radius-sm); cursor: pointer; color: var(--muted-foreground); background: transparent; border: 1px solid transparent; transition: all .15s; }
+.chart-type-btn:hover { color: var(--foreground); background: rgba(255,255,255,.05); }
+.chart-type-btn.active { color: var(--quantum-blue-light); background: rgba(0,102,255,.15); border-color: rgba(0,102,255,.3); }
+
+/* Indicator toolbar */
+.indicator-toolbar { padding: 4px 8px; border-bottom: 1px solid var(--border); }
+.indicator-row { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 2px; }
+.ind-btn { padding: 2px 6px; font-size: 10px; border-radius: 3px; cursor: pointer; color: var(--muted-foreground); background: rgba(255,255,255,.03); border: 1px solid transparent; transition: all .15s; font-family: var(--font-mono); }
+.ind-btn:hover { color: var(--foreground); background: rgba(255,255,255,.08); }
+.ind-btn.active { color: var(--quantum-blue-light); background: rgba(0,102,255,.12); border-color: rgba(0,102,255,.25); }
+
+/* Order book inside kline */
+.kline-orderbook { padding: 4px 8px; border-bottom: 1px solid var(--border); font-size: 10px; font-family: var(--font-mono); }
+.ob-header { display: flex; justify-content: space-between; padding: 2px 0; color: var(--text-tertiary); font-size: 9px; border-bottom: 1px solid rgba(255,255,255,.05); }
+.ob-row { display: flex; align-items: center; padding: 1px 0; }
+.ob-row.highlight { background: rgba(0,102,255,.08); border-radius: 2px; }
+.ob-vol { width: 30px; text-align: center; color: var(--text-tertiary); font-size: 9px; }
+.ob-vol.ask { color: var(--down); }
+.ob-vol.bid { color: var(--up); }
+.ob-price { flex: 1; text-align: center; }
+.ob-price.ask { color: var(--down); }
+.ob-price.bid { color: var(--up); }
+
+/* MACD sub-chart */
+.kline-subchart { height: 60px; padding: 2px 8px; border-top: 1px solid var(--border); position: relative; }
+.subchart-label { font-size: 9px; color: var(--text-tertiary); font-family: var(--font-mono); position: absolute; top: 2px; right: 8px; }
+.macd-bars { display: flex; align-items: flex-end; gap: 1px; height: 40px; padding-top: 14px; }
+.macd-hist { flex: 1; min-width: 2px; border-radius: 1px 1px 0 0; }
+.macd-hist.up { background: var(--up); opacity: .7; }
+.macd-hist.down { background: var(--down); opacity: .7; }
+.macd-values { display: flex; gap: 12px; font-size: 9px; font-family: var(--font-mono); color: var(--text-tertiary); padding: 2px 0; }
+.macd-dif { color: var(--quantum-blue-light); }
+.macd-dea { color: var(--quantum-orange); }
+.macd-macd { color: var(--quantum-green); }
+
+/* Timeshare chart */
+.kline-timeshare { flex: 1; display: flex; flex-direction: column; }
+.timeshare-header { padding: 4px 8px; display: flex; align-items: baseline; gap: 8px; }
+.ts-price { font-size: 20px; font-weight: 700; font-family: var(--font-mono); }
+.ts-change { font-size: 12px; font-family: var(--font-mono); }
+.timeshare-body { flex: 1; position: relative; padding: 0 8px; }
+.ts-svg { width: 100%; height: 60%; }
+.ts-volumes { display: flex; align-items: flex-end; gap: 1px; height: 25%; }
+.ts-vol { flex: 1; min-width: 2px; border-radius: 1px 1px 0 0; }
+.ts-vol.up { background: var(--up); opacity: .5; }
+.ts-vol.down { background: var(--down); opacity: .5; }
+.ts-time-labels { display: flex; justify-content: space-between; font-size: 9px; color: var(--text-tertiary); font-family: var(--font-mono); padding: 2px 0; }
+
+/* Right panel sections */
+.rp-section { padding: 8px; border-bottom: 1px solid var(--border); }
+.rp-section:last-child { border-bottom: none; }
+.rp-settings { display: flex; flex-direction: column; gap: 6px; }
+.rp-setting-row { display: flex; justify-content: space-between; align-items: center; }
+.rp-setting-label { font-size: 11px; color: var(--muted-foreground); }
+.rp-setting-btns { display: flex; gap: 2px; }
+.rp-btn { padding: 2px 8px; font-size: 10px; border-radius: var(--radius-sm); cursor: pointer; color: var(--muted-foreground); background: rgba(255,255,255,.03); border: 1px solid var(--border); transition: all .15s; }
+.rp-btn:hover { color: var(--foreground); border-color: var(--quantum-blue); }
+.rp-btn.active { color: var(--quantum-blue-light); background: rgba(0,102,255,.12); border-color: rgba(0,102,255,.3); }
+
+/* Notes */
+.rp-notes-input { display: flex; gap: 4px; margin-bottom: 6px; }
+.rp-note-input { flex: 1; padding: 4px 8px; font-size: 11px; background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--foreground); outline: none; }
+.rp-note-input:focus { border-color: var(--quantum-blue); }
+.rp-note-add { width: 24px; height: 24px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: rgba(0,102,255,.1); color: var(--quantum-blue-light); cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+.rp-notes-list { display: flex; flex-direction: column; gap: 4px; }
+.rp-note-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; background: rgba(255,255,255,.02); border-radius: var(--radius-sm); font-size: 10px; }
+.rp-note-text { color: var(--text-secondary); flex: 1; }
+.rp-note-del { color: var(--text-tertiary); cursor: pointer; font-size: 12px; }
+.rp-note-del:hover { color: var(--destructive); }
+
+/* Smart Context */
+.rp-context-badge { font-size: 9px; padding: 1px 6px; border-radius: 8px; background: rgba(0,102,255,.15); color: var(--quantum-blue-light); font-family: var(--font-mono); margin-left: 6px; }
+.rp-context-content { overflow-y: auto; flex: 1; }
+.ctx-card { display: flex; flex-direction: column; gap: 6px; }
+.ctx-header { display: flex; align-items: center; gap: 6px; }
+.ctx-icon { font-size: 14px; }
+.ctx-title { font-size: 12px; font-weight: 600; color: var(--foreground); }
+.ctx-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.ctx-metric { display: flex; flex-direction: column; gap: 1px; padding: 4px 6px; background: rgba(255,255,255,.02); border-radius: var(--radius-sm); }
+.ctx-label { font-size: 9px; color: var(--text-tertiary); }
+.ctx-val { font-size: 12px; font-weight: 600; font-family: var(--font-mono); color: var(--foreground); }
+.ctx-val.up { color: var(--up); }
+.ctx-val.down { color: var(--down); }
+.ctx-top-list { display: flex; flex-direction: column; gap: 2px; }
+.ctx-top-item { display: flex; justify-content: space-between; align-items: center; padding: 3px 6px; font-size: 10px; border-radius: var(--radius-sm); background: rgba(255,255,255,.02); }
+.ctx-top-ic { font-family: var(--font-mono); font-size: 10px; }
+.ctx-top-ic.up { color: var(--up); }
+.ctx-top-ic.down { color: var(--down); }
+.ctx-top-badge { font-size: 9px; padding: 1px 4px; border-radius: 4px; }
+.ctx-top-badge.buy { background: rgba(248,81,73,.15); color: var(--up); }
+.ctx-top-badge.sell { background: rgba(63,185,80,.15); color: var(--down); }
+.ctx-top-badge.warn { background: rgba(255,140,0,.15); color: var(--quantum-orange); }
+.ctx-top-badge.crit { background: rgba(255,51,51,.15); color: var(--destructive); }
+.ctx-top-badge.info { background: rgba(107,0,255,.15); color: var(--quantum-purple-light); }
+.ctx-actions { display: flex; gap: 4px; }
+.ctx-btn { flex: 1; padding: 4px; font-size: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; color: var(--muted-foreground); cursor: pointer; transition: all .15s; }
+.ctx-btn:hover { color: var(--quantum-blue-light); border-color: var(--quantum-blue); background: rgba(0,102,255,.08); }
+</style>
+
+<script>
+// Domain switching
+function switchDomain(domain) {
+  document.querySelectorAll('.domain-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.domain-tab[data-domain="${domain}"]`).classList.add('active');
+  document.querySelectorAll('.domain-content').forEach(p => {
+    p.style.display = p.dataset.domain === domain ? 'flex' : 'none';
+  });
+  // Switch smart context
+  const ctxMap = {
+    'market-data': 'ctx-market-data',
+    'factor': 'ctx-factor',
+    'strategy': 'ctx-strategy',
+    'backtest': 'ctx-backtest',
+    'portfolio': 'ctx-portfolio',
+    'risk': 'ctx-risk',
+    'monitor': 'ctx-monitor',
+    'report': 'ctx-report'
+  };
+  document.querySelectorAll('.ctx-card').forEach(c => c.style.display = 'none');
+  const ctxCard = document.getElementById(ctxMap[domain]);
+  if (ctxCard) ctxCard.style.display = 'flex';
+  const badge = document.getElementById('context-badge');
+  if (badge) badge.textContent = domain;
+}
+
+// Chart type switching (K线 / 分时)
+function switchChartType(type) {
+  document.querySelectorAll('.chart-type-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.chart-type-btn[data-chart="${type}"]`).classList.add('active');
+  const klineBody = document.querySelector('.kline-body');
+  const klineVol = document.querySelector('.kline-volumes');
+  const macdSub = document.getElementById('macd-subchart');
+  const tsChart = document.getElementById('timeshare-chart');
+  const ob = document.querySelector('.kline-orderbook');
+  if (type === 'timeshare') {
+    if (klineBody) klineBody.style.display = 'none';
+    if (klineVol) klineVol.style.display = 'none';
+    if (macdSub) macdSub.style.display = 'none';
+    if (ob) ob.style.display = 'none';
+    if (tsChart) tsChart.style.display = 'flex';
+  } else {
+    if (klineBody) klineBody.style.display = '';
+    if (klineVol) klineVol.style.display = '';
+    if (macdSub) macdSub.style.display = '';
+    if (ob) ob.style.display = '';
+    if (tsChart) tsChart.style.display = 'none';
+  }
+}
+
+// Indicator toggle
+function toggleIndicator(btn) {
+  btn.classList.toggle('active');
+}
+
+// Sub-tab switching within a domain panel
+function switchSubTab(panelId, tabName) {
+  const panel = document.getElementById(panelId);
+  if (!panel) return;
+  panel.querySelectorAll('.sub-tabs-bar .sub-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.subtab === tabName);
+  });
+  panel.querySelectorAll('.sub-tab-content').forEach(c => {
+    c.classList.toggle('active', c.dataset.subtab === tabName);
+  });
+}
+
+// News tab switching
+function switchNewsTab(tab) {
+  document.querySelectorAll('.news-sub-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.news-sub-tab[data-news="${tab}"]`).classList.add('active');
+  const marketNews = document.getElementById('news-market');
+  const stockNews = document.getElementById('news-stock');
+  if (marketNews) marketNews.style.display = tab === 'market' ? 'block' : 'none';
+  if (stockNews) stockNews.style.display = tab === 'stock' ? 'block' : 'none';
+}
+</script>
+
+</body>
+</html>

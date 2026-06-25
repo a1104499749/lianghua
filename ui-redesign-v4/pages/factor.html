@@ -1,0 +1,2691 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>因子研究 - Quant Terminal</title>
+    <style id="theme-vars">
+/* @dark-only */
+/* Source: structured-spec */
+
+/* ============================================================
+   Web Font Imports
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@400;500;600;700&display=swap');
+
+/* ============================================================
+   :root — Design Tokens (dark-only, all values resolved)
+   ============================================================ */
+:root {
+
+  /* ---- bg ---- */
+  --background: #0c1030;
+  --card: #1e2340;
+  --popover: #1e2340;
+  --muted: #222840;
+  --secondary: #2a2f4a;
+
+  /* ---- text ---- */
+  --foreground: #e8eaff;
+  --card-foreground: #e8eaff;
+  --popover-foreground: #e8eaff;
+  --secondary-foreground: #e8eaff;
+  --muted-foreground: #8b92b0;
+  --primary-foreground: #ffffff;
+  --accent-foreground: #ffffff;
+  --destructive-foreground: #ffffff;
+  --success-foreground: #ffffff;
+
+  /* ---- accent ---- */
+  --primary: #0066ff;
+  --accent: #6b00ff;
+  --ring: #0066ff;
+
+  /* ---- border ---- */
+  --border: #2a2f4a;
+  --input: #2a2f4a;
+
+  /* ---- status ---- */
+  --destructive: #ff3333;
+  --success: #00c853;
+
+  /* ---- quantum ---- */
+  --quantum-blue: #0066FF;
+  --quantum-blue-light: #00D4FF;
+  --quantum-cyan: #00D4FF;
+  --quantum-purple: #6B00FF;
+  --quantum-purple-light: #D400FF;
+  --quantum-pink: #D400FF;
+  --quantum-orange: #FF8C00;
+  --quantum-green: #00C853;
+  --quantum-growth: #00C853;
+  --quantum-loss: #FF5252;
+
+  /* ---- deep ---- */
+  --deep-space: #0A0E27;
+  --deep-space-2: #1A1F3A;
+  --deep-surface: #1E2340;
+  --deep-border: #2A2F4A;
+
+  /* ---- market ---- */
+  --up: #f85149;
+  --down: #3fb950;
+
+  /* ---- text hierarchy ---- */
+  --text-primary: #E8EAFF;
+  --text-secondary: #8B92B0;
+  --text-tertiary: #6B7299;
+
+  /* ---- radius ---- */
+  --radius: 8px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* ---- shadows ---- */
+  --shadow-glow-blue: 0 0 20px rgba(0, 102, 255, 0.3), 0 0 40px rgba(0, 102, 255, 0.1);
+  --shadow-glow-purple: 0 0 20px rgba(107, 0, 255, 0.3), 0 0 40px rgba(107, 0, 255, 0.1);
+  --shadow-glow-green: 0 0 20px rgba(0, 200, 83, 0.3), 0 0 40px rgba(0, 200, 83, 0.1);
+  --shadow-glow-red: 0 0 20px rgba(255, 82, 82, 0.3), 0 0 40px rgba(255, 82, 82, 0.1);
+  --shadow-card: 0 4px 24px rgba(0, 102, 255, 0.08);
+  --shadow-hover: 0 8px 32px rgba(0, 102, 255, 0.15), 0 0 20px rgba(0, 102, 255, 0.1);
+  --shadow-modal: 0 16px 48px rgba(0, 102, 255, 0.2), 0 0 40px rgba(0, 102, 255, 0.15);
+
+  /* ---- gradients ---- */
+  --gradient-primary: linear-gradient(135deg, #0066FF 0%, #00D4FF 100%);
+  --gradient-secondary: linear-gradient(135deg, #6B00FF 0%, #D400FF 100%);
+  --gradient-quantum: linear-gradient(135deg, #0066FF 0%, #6B00FF 50%, #D400FF 100%);
+  --gradient-dark: linear-gradient(180deg, #1E2340 0%, #0A0E27 100%);
+
+  /* ---- glass morphism ---- */
+  --glass-bg: rgba(30, 35, 64, 0.7);
+  --glass-blur: blur(10px) saturate(150%);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-strong-bg: rgba(30, 35, 64, 0.85);
+  --glass-strong-blur: blur(20px) saturate(180%);
+  --glass-strong-border: rgba(255, 255, 255, 0.15);
+
+  /* ---- typography ---- */
+  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: Orbitron, monospace;
+
+  /* ---- spacing (layout dimensions) ---- */
+  --spacing-topbar: 56px;
+  --spacing-statusbar: 32px;
+  --spacing-sidebar: 64px;
+  --spacing-sidebar-expanded: 240px;
+  --spacing-rightpanel: 320px;
+
+  /* ============================================================
+     Portable Alias Layer
+     Consumers (component JSON, preview pages, docs, UI Kit)
+     MUST prefer these aliases over source-specific names.
+     ============================================================ */
+
+  /* -- Portable Color Aliases -- */
+  --color-bg-base: var(--background);
+  --color-bg-surface: var(--card);
+  --color-bg-popover: var(--popover);
+  --color-bg-muted: var(--muted);
+  --color-bg-secondary: var(--secondary);
+
+  --color-text-primary: var(--foreground);
+  --color-text-secondary: var(--muted-foreground);
+  --color-text-on-primary: var(--primary-foreground);
+  --color-text-on-accent: var(--accent-foreground);
+  --color-text-on-destructive: var(--destructive-foreground);
+  --color-text-on-success: var(--success-foreground);
+  --color-text-on-surface: var(--card-foreground);
+  --color-text-on-popover: var(--popover-foreground);
+  --color-text-on-secondary: var(--secondary-foreground);
+
+  --color-accent-primary: var(--primary);
+  --color-accent-secondary: var(--accent);
+  --color-accent-ring: var(--ring);
+
+  --color-border-default: var(--border);
+  --color-border-input: var(--input);
+
+  --color-status-error: var(--destructive);
+  --color-status-success: var(--success);
+
+  --color-quant-blue: var(--quantum-blue);
+  --color-quant-blue-light: var(--quantum-blue-light);
+  --color-quant-cyan: var(--quantum-cyan);
+  --color-quant-purple: var(--quantum-purple);
+  --color-quant-purple-light: var(--quantum-purple-light);
+  --color-quant-pink: var(--quantum-pink);
+  --color-quant-orange: var(--quantum-orange);
+  --color-quant-green: var(--quantum-green);
+  --color-quant-growth: var(--quantum-growth);
+  --color-quant-loss: var(--quantum-loss);
+
+  --color-deep-space: var(--deep-space);
+  --color-deep-space-2: var(--deep-space-2);
+  --color-deep-surface: var(--deep-surface);
+  --color-deep-border: var(--deep-border);
+
+  --color-market-up: var(--up);
+  --color-market-down: var(--down);
+
+  --color-text-hierarchy-primary: var(--text-primary);
+  --color-text-hierarchy-secondary: var(--text-secondary);
+  --color-text-hierarchy-tertiary: var(--text-tertiary);
+
+  /* -- Portable Radius Aliases -- */
+  --radius-default: var(--radius);
+  --radius-small: var(--radius-sm);
+  --radius-medium: var(--radius-md);
+  --radius-large: var(--radius-lg);
+  --radius-extra-large: var(--radius-xl);
+
+  /* -- Portable Typography Aliases -- */
+  --type-sans: var(--font-sans);
+  --type-mono: var(--font-mono);
+  --type-display: var(--font-display);
+}
+
+/* ============================================================
+   Typography Utility Classes
+   ============================================================ */
+.text-data,
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.color-up {
+  color: var(--up);
+}
+
+.color-down {
+  color: var(--down);
+}
+
+    </style>
+    <style id="component-vars">
+/* ═══════════════════════════════════════════════════════════════
+   components.css — Design System Component Definitions
+   Auto-extracted from preview/component-*.html
+   DO NOT EDIT MANUALLY — regenerate via extract-components-css.mjs
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Badge ─────────────────────────────────────────────────── */
+/* @anatomy
+   <div class="glass-panel"> <h1 class="panel-title">Badge</h1> <p class="panel-subtitle">用于状态标记、分类标签和简要信息展示的轻量级组件。</p> <h2 style="font-size:14px; font-weight:600; color:#e8eaff; margin-bottom:16px;">徽章变体</h2> <div class="variant-row"> <span class="badge badge--default">Default</span> <span class="badge badge--secondary">Secondary</span> <span class="badge badge--destructive">Destructive</span> <s...
+*/
+/* ── Glass Panel ── */
+    .glass-panel {
+      background: rgba(42, 47, 74, 0.35);
+      border: 1px solid rgba(138, 147, 191, 0.12);
+      border-radius: 16px;
+      padding: 40px 36px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      max-width: 960px;
+      margin: 0 auto 32px;
+    }
+
+    .panel-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #e8eaff;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-subtitle {
+      font-size: 13px;
+      color: #8b92b0;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    /* ── Badge Base ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.6;
+      transition: filter 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .badge:hover {
+      filter: brightness(1.2);
+    }
+
+    /* ── Variants ── */
+    .badge--default {
+      background: #0066FF;
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .badge--secondary {
+      background: #2a2f4a;
+      color: #e8eaff;
+      border-color: transparent;
+    }
+
+    .badge--destructive {
+      background: #ff3333;
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .badge--outline {
+      background: transparent;
+      color: #e8eaff;
+      border-color: #2a2f4a;
+    }
+
+    .badge--success {
+      background: rgba(0, 200, 83, 0.2);
+      color: #00C853;
+      border-color: transparent;
+    }
+
+    .badge--warning {
+      background: rgba(234, 179, 8, 0.2);
+      color: #eab308;
+      border-color: transparent;
+    }
+
+    /* ── Layout Helpers ── */
+    .variant-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .usage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .usage-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(12, 16, 48, 0.5);
+      border: 1px solid rgba(138, 147, 191, 0.08);
+      border-radius: 10px;
+    }
+
+    .usage-label {
+      font-size: 14px;
+      color: #8b92b0;
+      flex-shrink: 0;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: rgba(138, 147, 191, 0.1);
+      margin: 32px 0;
+    }
+
+/* ── Button ────────────────────────────────────────────────── */
+/* @anatomy
+   <div class="page-header"> <h1>BUTTON</h1> <p>quant-terminal-pro / components / button</p> </div>
+*/
+/* ============================================================
+       Reset & Base
+       ============================================================ */
+
+
+    /* ============================================================
+       Page Header
+       ============================================================ */
+    .page-header {
+      margin-bottom: 48px;
+    }
+    .page-header h1 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--foreground);
+      margin-bottom: 8px;
+    }
+    .page-header p {
+      font-size: 14px;
+      color: var(--muted-foreground);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       Glass Panel Container
+       ============================================================ */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 32px;
+    }
+
+    /* ============================================================
+       Section Headers
+       ============================================================ */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--quantum-blue-light);
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ============================================================
+       Button Row Layout
+       ============================================================ */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* ============================================================
+       Button Base
+       ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 14px;
+      line-height: 1;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn:focus-visible {
+      box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--quantum-blue);
+    }
+
+    /* ============================================================
+       Sizes
+       ============================================================ */
+    .btn-sm {
+      height: 36px;
+      padding: 0 12px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+    .btn-default-size {
+      height: 40px;
+      padding: 0 16px;
+    }
+    .btn-lg {
+      height: 44px;
+      padding: 0 32px;
+      font-size: 15px;
+      border-radius: var(--radius-md);
+    }
+    .btn-icon {
+      height: 40px;
+      width: 40px;
+      padding: 0;
+    }
+
+    /* ============================================================
+       Variant: default
+       ============================================================ */
+    .btn-default {
+      background: var(--quantum-blue);
+      color: #ffffff;
+      border-color: var(--quantum-blue);
+    }
+    .btn-default:hover {
+      box-shadow: var(--shadow-glow-blue);
+      transform: translateY(-0.5px);
+      background: #1a7aff;
+      border-color: #1a7aff;
+    }
+    .btn-default:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       Variant: secondary
+       ============================================================ */
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border-color: var(--secondary);
+    }
+    .btn-secondary:hover {
+      background: #363d5e;
+      border-color: #363d5e;
+    }
+    .btn-secondary:active {
+      background: var(--secondary);
+    }
+
+    /* ============================================================
+       Variant: outline
+       ============================================================ */
+    .btn-outline {
+      background: transparent;
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+    .btn-outline:hover {
+      background: rgba(0, 102, 255, 0.1);
+      border-color: var(--quantum-blue);
+      color: var(--quantum-blue-light);
+    }
+    .btn-outline:active {
+      background: rgba(0, 102, 255, 0.15);
+    }
+
+    /* ============================================================
+       Variant: ghost
+       ============================================================ */
+    .btn-ghost {
+      background: transparent;
+      color: var(--foreground);
+      border-color: transparent;
+    }
+    .btn-ghost:hover {
+      background: rgba(107, 0, 255, 0.1);
+    }
+    .btn-ghost:active {
+      background: rgba(107, 0, 255, 0.15);
+    }
+
+    /* ============================================================
+       Variant: destructive
+       ============================================================ */
+    .btn-destructive {
+      background: var(--destructive);
+      color: #ffffff;
+      border-color: var(--destructive);
+    }
+    .btn-destructive:hover {
+      box-shadow: var(--shadow-glow-red);
+      transform: translateY(-0.5px);
+      background: #ff4d4d;
+      border-color: #ff4d4d;
+    }
+    .btn-destructive:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       Variant: quantum
+       ============================================================ */
+    .btn-quantum {
+      background: var(--gradient-quantum);
+      color: #ffffff;
+      border-color: transparent;
+      background-size: 200% 200%;
+      background-position: 0% 50%;
+    }
+    .btn-quantum:hover {
+      box-shadow: var(--shadow-glow-purple);
+      transform: translateY(-0.5px);
+      background-position: 100% 50%;
+    }
+    .btn-quantum:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       Variant: link
+       ============================================================ */
+    .btn-link {
+      background: transparent;
+      color: var(--quantum-blue);
+      border-color: transparent;
+      text-underline-offset: 4px;
+      padding: 0 4px;
+      height: auto;
+    }
+    .btn-link:hover {
+      text-decoration: underline;
+      color: var(--quantum-blue-light);
+    }
+
+    /* ============================================================
+       Size Label Badges
+       ============================================================ */
+    .size-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted-foreground);
+      text-align: center;
+      margin-top: 8px;
+    }
+    .size-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ============================================================
+       SVG Icon placeholder (inline)
+       ============================================================ */
+    .icon-svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+/* ── Card ──────────────────────────────────────────────────── */
+/* @anatomy
+   <span class="label">总市值</span> <span class="value">¥ 1,284,530.00</span>
+*/
+/* ---- Reset & Base ---- */
+
+
+    /* ---- Page Layout ---- */
+    .preview-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .preview-header h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .preview-header p {
+      color: var(--muted-foreground);
+      font-size: 14px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* ---- Card Component ---- */
+    .card {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+      overflow: hidden;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+      border-color: rgba(0, 102, 255, 0.3);
+    }
+
+    /* Glow Variants */
+    .card.glow-blue {
+      box-shadow: var(--shadow-glow-blue);
+    }
+    .card.glow-blue:hover {
+      box-shadow: 0 0 30px rgba(0, 102, 255, 0.45), 0 8px 32px rgba(0, 102, 255, 0.2);
+      border-color: rgba(0, 102, 255, 0.5);
+    }
+    .card.glow-purple {
+      box-shadow: var(--shadow-glow-purple);
+    }
+    .card.glow-purple:hover {
+      box-shadow: 0 0 30px rgba(107, 0, 255, 0.45), 0 8px 32px rgba(107, 0, 255, 0.2);
+      border-color: rgba(107, 0, 255, 0.5);
+    }
+
+    /* Card Parts */
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 24px;
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--foreground);
+    }
+    .card-description {
+      font-size: 13px;
+      color: var(--muted-foreground);
+      line-height: 1.5;
+    }
+    .card-content {
+      padding: 0 24px 24px;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      padding: 0 24px 24px;
+    }
+
+    /* ---- Data Table inside Card ---- */
+    .data-table {
+      width: 100%;
+      font-size: 13px;
+    }
+    .data-table .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .data-table .row:last-child {
+      border-bottom: none;
+    }
+    .data-table .label {
+      color: var(--muted-foreground);
+    }
+    .data-table .value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--foreground);
+      font-weight: 500;
+    }
+    .data-table .value.up { color: var(--quantum-growth); }
+    .data-table .value.down { color: var(--quantum-loss); }
+
+    /* ---- Signal Badge ---- */
+    .signal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .signal-badge.buy {
+      background: rgba(0, 200, 83, 0.15);
+      color: var(--quantum-green);
+      border: 1px solid rgba(0, 200, 83, 0.3);
+    }
+    .signal-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    /* ---- Button ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 20px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: var(--gradient-primary);
+      color: #ffffff;
+      box-shadow: 0 2px 12px rgba(0, 102, 255, 0.3);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 4px 20px rgba(0, 102, 255, 0.5);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      color: var(--foreground);
+      border-color: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* ---- Price Ticker ---- */
+    .ticker {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .ticker .price {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--quantum-growth);
+      font-variant-numeric: tabular-nums;
+    }
+    .ticker .change {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+    }
+    .ticker .change.up {
+      color: var(--quantum-growth);
+      background: rgba(0, 200, 83, 0.12);
+    }
+    .ticker .change.down {
+      color: var(--quantum-loss);
+      background: rgba(255, 82, 82, 0.12);
+    }
+
+    /* ---- Mini Bar Chart (CSS only) ---- */
+    .mini-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 40px;
+      margin-top: 12px;
+    }
+    .mini-bars .bar {
+      flex: 1;
+      border-radius: 2px 2px 0 0;
+      background: var(--gradient-primary);
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+    .mini-bars .bar:hover { opacity: 1; }
+
+    /* ---- Risk Gauge ---- */
+    .risk-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .risk-item {
+      padding: 12px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .risk-item .risk-label {
+      font-size: 11px;
+      color: var(--muted-foreground);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .risk-item .risk-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .risk-item .risk-value.safe { color: var(--quantum-green); }
+    .risk-item .risk-value.warn { color: var(--quantum-orange); }
+    .risk-item .risk-value.danger { color: var(--quantum-loss); }
+
+    .risk-bar {
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .risk-bar .fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.6s ease;
+    }
+    .risk-bar .fill.green { background: var(--quantum-green); }
+    .risk-bar .fill.orange { background: var(--quantum-orange); }
+    .risk-bar .fill.red { background: var(--quantum-loss); }
+
+    /* ---- Variant Label ---- */
+    .variant-label {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+    .variant-label.default {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .variant-label.blue {
+      background: rgba(0, 102, 255, 0.15);
+      color: var(--quantum-blue-light);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+    }
+    .variant-label.purple {
+      background: rgba(107, 0, 255, 0.15);
+      color: var(--quantum-purple-light);
+      border: 1px solid rgba(107, 0, 255, 0.3);
+    }
+
+/* ── Glass Panel ───────────────────────────────────────────── */
+/* @anatomy
+   <div class="page"> <!-- Header --> <header class="page-header"> <h1>GLASS PANEL</h1> <p>玻璃态面板 -- 强度 x 辉光 变体展示。基于 backdrop-filter 模糊与饱和度实现毛玻璃效果，搭配四种辉光色用于状态强调。</p> </header> <!-- Subtle row --> <div class="section-label">Subtle / 基础面板</div>
+*/
+/* ---- Reset ---- */
+
+
+    /* ---- Dot grid background ---- */
+
+    /* ---- Page layout ---- */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 32px 64px;
+    }
+
+    /* ---- Header ---- */
+    .page-header {
+      margin-bottom: 48px;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--foreground);
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: var(--muted-foreground);
+      line-height: 1.6;
+    }
+
+    /* ---- Section label ---- */
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--quantum-blue-light);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--quantum-blue) 0%, transparent 100%);
+      opacity: 0.3;
+    }
+
+    /* ---- Grid ---- */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+
+    /* ---- Glass Panel base ---- */
+    .glass-panel {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-panel:hover {
+      transform: translateY(-4px);
+    }
+
+    /* ---- Intensity: subtle ---- */
+    .glass-panel--subtle {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+    }
+
+    /* ---- Intensity: strong ---- */
+    .glass-panel--strong {
+      background: var(--glass-strong-bg);
+      backdrop-filter: var(--glass-strong-blur);
+      -webkit-backdrop-filter: var(--glass-strong-blur);
+      border: 1px solid var(--glass-strong-border);
+    }
+
+    /* ---- Glow: none ---- */
+    .glass-panel--glow-none {
+      box-shadow: var(--shadow-card);
+    }
+    .glass-panel--glow-none:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* ---- Glow: blue ---- */
+    .glass-panel--glow-blue {
+      box-shadow: var(--shadow-glow-blue);
+    }
+    .glass-panel--glow-blue:hover {
+      box-shadow: 0 0 30px rgba(0,102,255,0.45), 0 0 60px rgba(0,102,255,0.15);
+    }
+
+    /* ---- Glow: purple ---- */
+    .glass-panel--glow-purple {
+      box-shadow: var(--shadow-glow-purple);
+    }
+    .glass-panel--glow-purple:hover {
+      box-shadow: 0 0 30px rgba(107,0,255,0.45), 0 0 60px rgba(107,0,255,0.15);
+    }
+
+    /* ---- Glow: green ---- */
+    .glass-panel--glow-green {
+      box-shadow: var(--shadow-glow-green);
+    }
+    .glass-panel--glow-green:hover {
+      box-shadow: 0 0 30px rgba(0,200,83,0.45), 0 0 60px rgba(0,200,83,0.15);
+    }
+
+    /* ---- Glow: red ---- */
+    .glass-panel--glow-red {
+      box-shadow: var(--shadow-glow-red);
+    }
+    .glass-panel--glow-red:hover {
+      box-shadow: 0 0 30px rgba(255,82,82,0.45), 0 0 60px rgba(255,82,82,0.15);
+    }
+
+    /* ---- Panel content ---- */
+    .panel-title {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--foreground);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot--blue   { background: var(--quantum-blue); box-shadow: 0 0 6px rgba(0,102,255,0.6); }
+    .dot--purple { background: var(--quantum-purple); box-shadow: 0 0 6px rgba(107,0,255,0.6); }
+    .dot--green  { background: var(--quantum-green); box-shadow: 0 0 6px rgba(0,200,83,0.6); }
+    .dot--red    { background: var(--quantum-loss); box-shadow: 0 0 6px rgba(255,82,82,0.6); }
+    .dot--neutral { background: var(--muted-foreground); }
+
+    .panel-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .panel-row:last-child {
+      border-bottom: none;
+    }
+
+    .panel-row .label {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .panel-row .value {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--foreground);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel-row .value.up   { color: var(--up); }
+    .panel-row .value.down { color: var(--down); }
+
+    /* ---- Variant tag ---- */
+    .variant-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.06);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* ---- Legend ---- */
+    .legend {
+      margin-top: 40px;
+      padding: 20px 24px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+    }
+
+    .legend h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--foreground);
+      margin-bottom: 12px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 32px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .legend-swatch {
+      width: 32px;
+      height: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+
+    .legend-swatch--subtle {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+    }
+
+    .legend-swatch--strong {
+      background: var(--glass-strong-bg);
+      backdrop-filter: var(--glass-strong-blur);
+    }
+
+    .legend-swatch--glow-blue {
+      box-shadow: 0 0 10px rgba(0,102,255,0.4);
+      background: var(--glass-bg);
+    }
+
+    .legend-swatch--glow-purple {
+      box-shadow: 0 0 10px rgba(107,0,255,0.4);
+      background: var(--glass-bg);
+    }
+
+    .legend-swatch--glow-green {
+      box-shadow: 0 0 10px rgba(0,200,83,0.4);
+      background: var(--glass-bg);
+    }
+
+    .legend-swatch--glow-red {
+      box-shadow: 0 0 10px rgba(255,82,82,0.4);
+      background: var(--glass-bg);
+    }
+
+    /* ---- Responsive ---- */
+
+/* ── Input ─────────────────────────────────────────────────── */
+/* @anatomy
+   <div class="page-header"> <h1>INPUT</h1> <p>Quant Terminal Pro - 输入框组件预览</p> </div>
+*/
+/* ---- Reset & Base ---- */
+
+
+    /* ---- Page Header ---- */
+    .page-header {
+      margin-bottom: 48px;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--foreground);
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: var(--muted-foreground);
+      line-height: 1.6;
+    }
+
+    /* ---- Section ---- */
+    .section {
+      margin-bottom: 48px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--quantum-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 20px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ---- Glass Panel Container ---- */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ---- Input Component ---- */
+    .qt-input {
+      display: block;
+      width: 100%;
+      height: 40px;
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--foreground);
+      background: rgba(12, 16, 48, 0.5);
+      border: 1px solid var(--input);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: all 150ms ease;
+      -webkit-appearance: none;
+    }
+
+    .qt-input::placeholder {
+      color: var(--muted-foreground);
+    }
+
+    .qt-input:focus {
+      border-color: var(--quantum-blue);
+      box-shadow: 0 0 10px rgba(0, 102, 255, 0.3);
+      outline: none;
+    }
+
+    .qt-input:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    /* ---- Showcase Grid ---- */
+    .showcase-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .showcase-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .showcase-item .label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      letter-spacing: 0.05em;
+    }
+
+    .showcase-item .input-wrapper {
+      max-width: 400px;
+    }
+
+    /* ---- Form Layout ---- */
+    .form-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      max-width: 800px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--foreground);
+    }
+
+    /* ---- Responsive ---- */
+
+/* ── Tabs ──────────────────────────────────────────────────── */
+/* @anatomy
+   <span class="label">策略名称</span> <span class="value">双均线交叉</span>
+*/
+/* ---- Reset & Base ---- */
+
+
+    /* ---- Page Layout ---- */
+    .preview-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .preview-header h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .preview-header p {
+      color: var(--muted-foreground);
+      font-size: 14px;
+    }
+
+    .showcase {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    .showcase-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ---- Variant Label ---- */
+    .variant-label {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+    }
+    .variant-label.default {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .variant-label.blue {
+      background: rgba(0, 102, 255, 0.15);
+      color: var(--quantum-blue-light);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+    }
+    .variant-label.purple {
+      background: rgba(107, 0, 255, 0.15);
+      color: var(--quantum-purple-light);
+      border: 1px solid rgba(107, 0, 255, 0.3);
+    }
+
+    /* ---- Glass Panel Container ---- */
+    .glass-panel {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+    }
+
+    /* ============================================================
+       Tabs Component
+       ============================================================ */
+
+    /* TabsList — tab bar container */
+    .tabs-list {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--muted);
+      padding: 4px;
+      color: var(--muted-foreground);
+    }
+
+    /* TabsTrigger — individual tab button */
+    .tabs-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      color: var(--muted-foreground);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+    .tabs-trigger:hover {
+      color: var(--foreground);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* TabsTrigger — Active state */
+    .tabs-trigger.active {
+      background: var(--background);
+      color: var(--foreground);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), var(--shadow-glow-blue);
+    }
+
+    /* TabsTrigger — Focus state (visual only, no real focus) */
+    .tabs-trigger.focus-ring {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+    }
+
+    /* TabsTrigger — Disabled state */
+    .tabs-trigger.disabled {
+      pointer-events: none;
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* TabsContent — panel content */
+    .tabs-content {
+      margin-top: 8px;
+    }
+
+    /* ---- Mock Data Table inside content ---- */
+    .data-table {
+      width: 100%;
+      font-size: 13px;
+    }
+    .data-table .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .data-table .row:last-child {
+      border-bottom: none;
+    }
+    .data-table .label {
+      color: var(--muted-foreground);
+    }
+    .data-table .value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--foreground);
+      font-weight: 500;
+    }
+    .data-table .value.up { color: var(--quantum-growth); }
+    .data-table .value.down { color: var(--quantum-loss); }
+
+    /* ---- Mini K-line placeholder ---- */
+    .kline-placeholder {
+      height: 120px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(0, 102, 255, 0.05) 0%, rgba(0, 102, 255, 0.02) 100%);
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-tertiary);
+      font-size: 13px;
+      gap: 8px;
+    }
+
+    /* ---- Indicator Tags ---- */
+    .indicator-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .indicator-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+    .indicator-tag.active {
+      background: rgba(0, 102, 255, 0.15);
+      color: var(--quantum-blue-light);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+    }
+    .indicator-tag.inactive {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted-foreground);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* ---- Strategy List ---- */
+    .strategy-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 8px;
+    }
+    .strategy-item:last-child { margin-bottom: 0; }
+    .strategy-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--foreground);
+    }
+    .strategy-meta {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+    }
+    .strategy-status {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .strategy-status.running {
+      background: rgba(0, 200, 83, 0.12);
+      color: var(--quantum-green);
+    }
+    .strategy-status.paused {
+      background: rgba(255, 140, 0, 0.12);
+      color: var(--quantum-orange);
+    }
+
+    /* ---- Section Title ---- */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+      margin-bottom: 4px;
+    }
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      margin-bottom: 16px;
+    }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-foreground: var(--card-foreground);
+  }
+  @layer base {
+    body { background: var(--card-background); color: var(--card-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- ========== LEFT SIDEBAR (200px) ========== -->
+  <div class="left-sidebar">
+    <div class="sidebar-logo">QUANT TERMINAL</div>
+
+    <div class="sidebar-tabs">
+      <div class="sidebar-tab active">&#9733; &#26087;&#36873;&#32929;</div>
+      <div class="sidebar-tab">&#25345;&#20179;</div>
+    </div>
+
+    <div class="stock-list">
+      <div class="sidebar-stock-item selected">
+        <div class="stock-info">
+          <div class="stock-name">&#36149;&#24030;&#33521;&#33758;</div>
+          <div class="stock-code">SH.600519</div>
+        </div>
+        <div class="stock-price up">1,856.00</div>
+      </div>
+      <div class="sidebar-stock-item">
+        <div class="stock-info">
+          <div class="stock-name">&#23457;&#38134;&#34892;</div>
+          <div class="stock-code">SH.601398</div>
+        </div>
+        <div class="stock-price down">34.25</div>
+      </div>
+      <div class="sidebar-stock-item">
+        <div class="stock-info">
+          <div class="stock-name">&#20046;&#27874;&#32929;&#20225;</div>
+          <div class="stock-code">SZ.000001</div>
+        </div>
+        <div class="stock-price up">12.68</div>
+      </div>
+      <div class="sidebar-stock-item">
+        <div class="stock-info">
+          <div class="stock-name">&#27700;&#28082;&#21457;&#30005;</div>
+          <div class="stock-code">SH.600900</div>
+        </div>
+        <div class="stock-price down">28.15</div>
+      </div>
+      <div class="sidebar-stock-item">
+        <div class="stock-info">
+          <div class="stock-name">&#20013;&#22269;&#24179;&#23433;</div>
+          <div class="stock-code">SH.601318</div>
+        </div>
+        <div class="stock-price up">48.92</div>
+      </div>
+      <div class="sidebar-stock-item">
+        <div class="stock-info">
+          <div class="stock-name">&#27494;&#27801;&#20116;&#20116;</div>
+          <div class="stock-code">SZ.002475</div>
+        </div>
+        <div class="stock-price up">326.80</div>
+      </div>
+      <div class="sidebar-stock-item">
+        <div class="stock-info">
+          <div class="stock-name">&#19978;&#28023;&#30005;&#28895;</div>
+          <div class="stock-code">SH.601985</div>
+        </div>
+        <div class="stock-price down">7.82</div>
+      </div>
+    </div>
+
+    <!-- News Section -->
+    <div class="sidebar-news-section">
+      <div class="news-section-title">&#24066;&#22330;&#36164;&#35759;</div>
+      <div class="news-sub-tabs">
+        <div class="news-sub-tab active">&#24066;&#22330;</div>
+        <div class="news-sub-tab">&#20010;&#32929;</div>
+      </div>
+      <div class="news-list">
+        <div class="news-item"><span class="news-time">10:15</span> &#36149;&#24030;&#33521;&#33758;: Q1&#33829;&#25910;&#21516;&#27604;&#22686;&#38271;15%&#65292;&#36229;&#24066;&#22330;&#39044;&#26399;</div>
+        <div class="news-item"><span class="news-time">09:45</span> &#27494;&#27801;&#20116;&#20116;&#33719;&#24471;&#26032;&#33021;&#28304;&#30005;&#27744;&#35746;&#21333;&#65292;&#21512;&#21516;&#37329;&#39069;12.8&#20159;</div>
+        <div class="news-item"><span class="news-time">09:30</span> &#20046;&#27874;&#32929;&#20225;&#21457;&#24067;&#32929;&#26495;&#28072;&#21160;&#21028;&#20107;&#65292;&#25915;&#31574;&#21160;&#33021;&#24378;&#21170;</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== DOMAIN TABS (48px) ========== -->
+  <div class="domain-tabs">
+    <div class="domain-tab">&#128202;</div><div class="domain-tab-label">&#24066;&#22330;</div>
+    <div class="domain-tab active">&#128300;</div><div class="domain-tab-label">&#22239;&#23376;</div>
+    <div class="domain-tab">&#9878;&#65039;</div><div class="domain-tab-label">&#31574;&#30053;</div>
+    <div class="domain-tab">&#9201;&#65039;</div><div class="domain-tab-label">&#22238;&#27979;</div>
+    <div class="domain-tab">&#128200;</div><div class="domain-tab-label">&#32452;&#21512;</div>
+    <div class="domain-tab">&#128737;&#65039;</div><div class="domain-tab-label">&#39118;&#25511;</div>
+    <div class="domain-tab">&#128225;</div><div class="domain-tab-label">&#30417;&#25511;</div>
+    <div class="domain-tab">&#128196;</div><div class="domain-tab-label">&#25253;&#21578;</div>
+  </div>
+
+  <!-- ========== CENTER CONTENT ========== -->
+  <div class="center-content">
+
+    <!-- Domain Content (left 40%) -->
+    <div class="domain-content">
+      <!-- Sub-tabs -->
+      <div class="sub-tabs-bar">
+        <div class="sub-tab active">&#22239;&#23376;&#21015;&#34920;</div>
+        <div class="sub-tab">&#22239;&#23376;&#35780;&#20215;</div>
+        <div class="sub-tab">&#30456;&#20851;&#24615;&#30697;&#38453;</div>
+        <div class="sub-tab">&#21019;&#24314;&#22239;&#23376;</div>
+      </div>
+
+      <!-- Filter pills -->
+      <div class="filter-pills">
+        <div class="filter-pill active">&#20840;&#37096;</div>
+        <div class="filter-pill">&#36235;&#21183;</div>
+        <div class="filter-pill">&#21160;&#37327;</div>
+        <div class="filter-pill">&#27874;&#21160;&#29575;</div>
+        <div class="filter-pill">&#20540;</div>
+        <div class="filter-pill">&#36136;&#37327;</div>
+      </div>
+
+      <!-- Factor Table -->
+      <div class="factor-table-wrap">
+        <div class="factor-table-header">
+          <div class="factor-table-title">&#22239;&#23376;&#21015;&#34920; (6 / 24)</div>
+          <div class="create-factor-btn">+ &#21019;&#24314;&#22239;&#23376;</div>
+        </div>
+        <div class="factor-table">
+          <div class="ft-row header">
+            <span>&#22239;&#23376;&#21517;&#31216;</span>
+            <span>&#31867;&#21035;</span>
+            <span>IC&#20540;</span>
+            <span>IR</span>
+            <span>&#29366;&#24577;</span>
+          </div>
+          <div class="ft-row">
+            <span class="ft-cell name">MA_Cross_5_20</span>
+            <span class="ft-cell category"><span class="category-badge trend">&#36235;&#21183;</span></span>
+            <span class="ft-cell positive">0.042</span>
+            <span class="ft-cell positive">1.85</span>
+            <span class="ft-cell" style="color:var(--quantum-green);">&#21551;&#29992;</span>
+          </div>
+          <div class="ft-row">
+            <span class="ft-cell name">RSI_14</span>
+            <span class="ft-cell category"><span class="category-badge momentum">&#21160;&#37327;</span></span>
+            <span class="ft-cell positive">0.035</span>
+            <span class="ft-cell positive">1.62</span>
+            <span class="ft-cell" style="color:var(--quantum-green);">&#21551;&#29992;</span>
+          </div>
+          <div class="ft-row">
+            <span class="ft-cell name">Volatility_20D</span>
+            <span class="ft-cell category"><span class="category-badge volatility">&#27874;&#21160;&#29575;</span></span>
+            <span class="ft-cell negative">-0.018</span>
+            <span class="ft-cell negative">-0.92</span>
+            <span class="ft-cell" style="color:var(--quantum-orange);">&#24453;&#23457;</span>
+          </div>
+          <div class="ft-row">
+            <span class="ft-cell name">Momentum_10D</span>
+            <span class="ft-cell category"><span class="category-badge momentum">&#21160;&#37327;</span></span>
+            <span class="ft-cell positive">0.051</span>
+            <span class="ft-cell positive">2.14</span>
+            <span class="ft-cell" style="color:var(--quantum-green);">&#21551;&#29992;</span>
+          </div>
+          <div class="ft-row">
+            <span class="ft-cell name">PB_Ratio</span>
+            <span class="ft-cell category"><span class="category-badge value">&#20540;</span></span>
+            <span class="ft-cell positive">0.028</span>
+            <span class="ft-cell positive">1.35</span>
+            <span class="ft-cell" style="color:var(--quantum-green);">&#21551;&#29992;</span>
+          </div>
+          <div class="ft-row">
+            <span class="ft-cell name">Turnover_Rate</span>
+            <span class="ft-cell category"><span class="category-badge trend">&#36235;&#21183;</span></span>
+            <span class="ft-cell negative">-0.012</span>
+            <span class="ft-cell negative">-0.68</span>
+            <span class="ft-cell" style="color:var(--quantum-loss);">&#20572;&#29992;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Correlation Matrix Preview -->
+      <div class="correlation-preview">
+        <div class="correlation-title">
+          &#30456;&#20851;&#24615;&#30697;&#38453;&#39044;&#35272;
+          <span class="correlation-hint">&#28857;&#20987;&#26597;&#30475;&#23436;&#25972;&#30697;&#38453; &rarr;</span>
+        </div>
+        <div class="corr-grid">
+          <div class="corr-label"></div>
+          <div class="corr-label">MA5</div>
+          <div class="corr-label">RSI</div>
+          <div class="corr-label">MOM</div>
+          <div class="corr-label">VOL</div>
+
+          <div class="corr-label">MA5</div>
+          <div class="corr-cell corr-diag">1.00</div>
+          <div class="corr-cell corr-med">0.45</div>
+          <div class="corr-cell corr-high">0.72</div>
+          <div class="corr-cell corr-low">0.12</div>
+
+          <div class="corr-label">RSI</div>
+          <div class="corr-cell corr-med">0.45</div>
+          <div class="corr-cell corr-diag">1.00</div>
+          <div class="corr-cell corr-med">0.38</div>
+          <div class="corr-cell corr-neg">-0.21</div>
+
+          <div class="corr-label">MOM</div>
+          <div class="corr-cell corr-high">0.72</div>
+          <div class="corr-cell corr-med">0.38</div>
+          <div class="corr-cell corr-diag">1.00</div>
+          <div class="corr-cell corr-low">0.08</div>
+
+          <div class="corr-label">VOL</div>
+          <div class="corr-cell corr-low">0.12</div>
+          <div class="corr-cell corr-neg">-0.21</div>
+          <div class="corr-cell corr-low">0.08</div>
+          <div class="corr-cell corr-diag">1.00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- K-line Panel (right 60%) -->
+    <div class="kline-panel">
+      <div class="kline-header">
+        <div class="kline-stock-info">
+          <div>
+            <span class="kline-stock-name">&#36149;&#24030;&#33521;&#33758;</span>
+            <span class="kline-stock-code"> SH.600519</span>
+          </div>
+          <span class="kline-price">1,856.00</span>
+          <span class="kline-change">+28.50 (+1.56%)</span>
+        </div>
+        <div class="kline-controls">
+          <div class="kline-period-btn">1&#20998;</div>
+          <div class="kline-period-btn">5&#20998;</div>
+          <div class="kline-period-btn active">&#26085;K</div>
+          <div class="kline-period-btn">&#21608;K</div>
+          <div class="kline-period-btn">&#26376;K</div>
+        </div>
+      </div>
+
+      <div class="kline-indicators">
+        <span class="indicator-tag active">MA5: 1,842.30</span>
+        <span class="indicator-tag active">MA10: 1,828.50</span>
+        <span class="indicator-tag active">MA20: 1,815.20</span>
+        <span class="indicator-tag inactive">BOLL</span>
+        <span class="indicator-tag inactive">MACD</span>
+        <span class="indicator-tag inactive">RSI</span>
+      </div>
+
+      <div class="kline-body">
+        <div class="kline-grid">
+          <div class="kline-grid-line" style="top:15%;"></div>
+          <div class="kline-grid-line" style="top:30%;"></div>
+          <div class="kline-grid-line" style="top:45%;"></div>
+          <div class="kline-grid-line" style="top:60%;"></div>
+          <div class="kline-grid-line" style="top:75%;"></div>
+        </div>
+
+        <div class="kline-price-axis">
+          <div class="kline-price-label">1,870</div>
+          <div class="kline-price-label">1,860</div>
+          <div class="kline-price-label">1,850</div>
+          <div class="kline-price-label">1,840</div>
+          <div class="kline-price-label">1,830</div>
+          <div class="kline-price-label">1,820</div>
+        </div>
+
+        <div class="kline-ma-legend">
+          <div class="ma-item"><div class="ma-dot ma5"></div><span class="ma-val">MA5: 1,842</span></div>
+          <div class="ma-item"><div class="ma-dot ma10"></div><span class="ma-val">MA10: 1,828</span></div>
+          <div class="ma-item"><div class="ma-dot ma20"></div><span class="ma-val">MA20: 1,815</span></div>
+        </div>
+
+        <div class="kline-chart">
+          <div class="kline-candle"><div class="kline-wick up" style="height:14px;"></div><div class="kline-body-el up" style="height:22px;"></div><div class="kline-wick up" style="height:8px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:10px;"></div><div class="kline-body-el up" style="height:30px;"></div><div class="kline-wick up" style="height:6px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick down" style="height:12px;"></div><div class="kline-body-el down" style="height:18px;"></div><div class="kline-wick down" style="height:14px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:8px;"></div><div class="kline-body-el up" style="height:26px;"></div><div class="kline-wick up" style="height:10px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:16px;"></div><div class="kline-body-el up" style="height:20px;"></div><div class="kline-wick up" style="height:4px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick down" style="height:10px;"></div><div class="kline-body-el down" style="height:24px;"></div><div class="kline-wick down" style="height:12px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick down" style="height:8px;"></div><div class="kline-body-el down" style="height:16px;"></div><div class="kline-wick down" style="height:16px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:12px;"></div><div class="kline-body-el up" style="height:28px;"></div><div class="kline-wick up" style="height:8px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:14px;"></div><div class="kline-body-el up" style="height:32px;"></div><div class="kline-wick up" style="height:6px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:10px;"></div><div class="kline-body-el up" style="height:24px;"></div><div class="kline-wick up" style="height:10px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick down" style="height:6px;"></div><div class="kline-body-el down" style="height:14px;"></div><div class="kline-wick down" style="height:18px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick down" style="height:10px;"></div><div class="kline-body-el down" style="height:20px;"></div><div class="kline-wick down" style="height:14px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:8px;"></div><div class="kline-body-el up" style="height:18px;"></div><div class="kline-wick up" style="height:12px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:12px;"></div><div class="kline-body-el up" style="height:26px;"></div><div class="kline-wick up" style="height:8px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:16px;"></div><div class="kline-body-el up" style="height:34px;"></div><div class="kline-wick up" style="height:6px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:10px;"></div><div class="kline-body-el up" style="height:22px;"></div><div class="kline-wick up" style="height:10px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick down" style="height:8px;"></div><div class="kline-body-el down" style="height:12px;"></div><div class="kline-wick down" style="height:16px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:14px;"></div><div class="kline-body-el up" style="height:28px;"></div><div class="kline-wick up" style="height:8px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:10px;"></div><div class="kline-body-el up" style="height:36px;"></div><div class="kline-wick up" style="height:6px;"></div></div>
+          <div class="kline-candle"><div class="kline-wick up" style="height:12px;"></div><div class="kline-body-el up" style="height:30px;"></div><div class="kline-wick up" style="height:8px;"></div></div>
+        </div>
+
+        <div class="kline-volumes">
+          <div class="vol-bar up" style="height:60%;"></div>
+          <div class="vol-bar up" style="height:80%;"></div>
+          <div class="vol-bar down" style="height:45%;"></div>
+          <div class="vol-bar up" style="height:70%;"></div>
+          <div class="vol-bar up" style="height:55%;"></div>
+          <div class="vol-bar down" style="height:90%;"></div>
+          <div class="vol-bar down" style="height:65%;"></div>
+          <div class="vol-bar up" style="height:75%;"></div>
+          <div class="vol-bar up" style="height:85%;"></div>
+          <div class="vol-bar up" style="height:50%;"></div>
+          <div class="vol-bar down" style="height:40%;"></div>
+          <div class="vol-bar down" style="height:55%;"></div>
+          <div class="vol-bar up" style="height:60%;"></div>
+          <div class="vol-bar up" style="height:70%;"></div>
+          <div class="vol-bar up" style="height:95%;"></div>
+          <div class="vol-bar up" style="height:65%;"></div>
+          <div class="vol-bar down" style="height:50%;"></div>
+          <div class="vol-bar up" style="height:80%;"></div>
+          <div class="vol-bar up" style="height:100%;"></div>
+          <div class="vol-bar up" style="height:75%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== RIGHT PANEL (280px) ========== -->
+  <div class="right-panel">
+    <div class="rp-section-title">&#22239;&#23376;&#35814;&#24773;</div>
+
+    <div class="rp-card">
+      <div class="factor-detail-name">MA_Cross_5_20</div>
+      <div class="factor-detail-desc">5&#26085;/20&#26085;&#22312;&#32447;&#20132;&#21449;&#22239;&#23376;&#65292;&#37327;&#21270;&#30701;&#26399;&#36235;&#21183;&#21464;&#21270;&#12290;&#21830;&#20010;&#37327;&#20195;&#30721;&#26085;&#32423;&#26356;&#26032;&#12290;</div>
+      <div class="factor-metric-mini">
+        <div class="fm-item">
+          <div class="fm-label">IC (&#21333;&#22239;&#23376;)</div>
+          <div class="fm-value positive">0.042</div>
+          <div class="perf-bar"><div class="fill green" style="width:42%;"></div></div>
+        </div>
+        <div class="fm-item">
+          <div class="fm-label">IR</div>
+          <div class="fm-value positive">1.85</div>
+          <div class="perf-bar"><div class="fill green" style="width:62%;"></div></div>
+        </div>
+        <div class="fm-item">
+          <div class="fm-label">&#22810;&#31354;&#29983;&#25104;&#29575;</div>
+          <div class="fm-value neutral">68.2%</div>
+          <div class="perf-bar"><div class="fill blue" style="width:68%;"></div></div>
+        </div>
+        <div class="fm-item">
+          <div class="fm-label">&#36716;&#21270;&#29305;&#24449;&#29575;</div>
+          <div class="fm-value neutral">0.31</div>
+          <div class="perf-bar"><div class="fill blue" style="width:31%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rp-section-title">&#22239;&#23376;&#24635;&#35272;</div>
+    <div class="rp-card">
+      <div class="rp-row"><span class="rp-label">&#22239;&#23376;&#24635;&#25968;</span><span class="rp-value">24</span></div>
+      <div class="rp-row"><span class="rp-label">&#24050;&#21551;&#29992;</span><span class="rp-value up">18</span></div>
+      <div class="rp-row"><span class="rp-label">&#24453;&#23457;&#26680;</span><span class="rp-value" style="color:var(--quantum-orange);">4</span></div>
+      <div class="rp-row"><span class="rp-label">&#24050;&#20572;&#29992;</span><span class="rp-value down">2</span></div>
+      <div class="rp-row"><span class="rp-label">&#24179;&#22343; IC</span><span class="rp-value positive">0.038</span></div>
+      <div class="rp-row"><span class="rp-label">&#24179;&#22343; IR</span><span class="rp-value positive">1.56</span></div>
+    </div>
+
+    <div class="rp-section-title">&#22239;&#23376;&#20998;&#31867;&#32479;&#35745;</div>
+    <div class="rp-card">
+      <div class="rp-row"><span class="rp-label">&#36235;&#21183;</span><span class="rp-value">8</span></div>
+      <div class="rp-row"><span class="rp-label">&#21160;&#37327;</span><span class="rp-value">7</span></div>
+      <div class="rp-row"><span class="rp-label">&#27874;&#21160;&#29575;</span><span class="rp-value">5</span></div>
+      <div class="rp-row"><span class="rp-label">&#20540;</span><span class="rp-value">4</span></div>
+    </div>
+
+    <div class="rp-section-title">&#26368;&#36817;&#35780;&#20215;</div>
+    <div class="rp-card">
+      <div class="rp-row"><span class="rp-label">&#35780;&#20215;&#26085;&#26399;</span><span class="rp-value">2026-06-24</span></div>
+      <div class="rp-row"><span class="rp-label">&#26679;&#26412;&#21333;&#20301;</span><span class="rp-value">250&#20010;&#26332;&#32929;</span></div>
+      <div class="rp-row"><span class="rp-label">&#22238;&#27979;&#31371;&#31383;</span><span class="rp-value">252&#20010;&#26085;&#26399;</span></div>
+      <div class="rp-row"><span class="rp-label">&#26368;&#20302;&#22239;&#23376;</span><span class="rp-value negative">Turnover_Rate</span></div>
+      <div class="rp-row"><span class="rp-label">&#26368;&#39640;&#22239;&#23376;</span><span class="rp-value positive">Momentum_10D</span></div>
+    </div>
+  </div>
+
+</div>
+
+    <style>
+/* ---- Reset ---- */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font-sans);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+:root {
+  --background: #0c1030;
+  --card: #1e2340;
+  --border: #2a2f4a;
+  --primary: #0066FF;
+  --accent: #6B00FF;
+  --foreground: #e8eaff;
+  --muted-foreground: #8b92b0;
+  --text-tertiary: #6b7299;
+  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: Orbitron, monospace;
+  --glass-bg: rgba(30, 35, 64, 0.7);
+  --glass-blur: blur(10px) saturate(150%);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --up: #f85149;
+  --down: #3fb950;
+  --quantum-blue: #0066FF;
+  --quantum-blue-light: #00D4FF;
+  --quantum-purple: #6B00FF;
+  --quantum-cyan: #00D4FF;
+  --quantum-green: #00C853;
+  --quantum-orange: #FF8C00;
+  --quantum-loss: #FF5252;
+  --shadow-glow-blue: 0 0 20px rgba(0, 102, 255, 0.3), 0 0 40px rgba(0, 102, 255, 0.1);
+  --shadow-card: 0 4px 24px rgba(0, 102, 255, 0.08);
+  --gradient-primary: linear-gradient(135deg, #0066FF 0%, #00D4FF 100%);
+  --radius: 8px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+/* ---- 4-Column Grid ---- */
+.app-layout {
+  display: grid;
+  grid-template-columns: 200px 48px 1fr 280px;
+  grid-template-rows: 1fr;
+  height: 100vh;
+  width: 100vw;
+  gap: 0;
+}
+
+/* ---- Left Sidebar (200px) ---- */
+.left-sidebar {
+  background: rgba(12, 16, 48, 0.95);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 12px 10px;
+  overflow: hidden;
+}
+
+.sidebar-logo {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  padding: 6px 4px 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.sidebar-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-tab {
+  flex: 1;
+  text-align: center;
+  padding: 5px 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: all 0.2s;
+  border-bottom: 2px solid transparent;
+}
+
+.sidebar-tab.active {
+  color: var(--quantum-blue-light);
+  border-bottom-color: var(--quantum-blue);
+}
+
+.stock-list { flex: 1; overflow-y: auto; }
+.stock-list::-webkit-scrollbar { width: 3px; }
+.stock-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.sidebar-stock-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  transition: background 0.15s;
+  cursor: pointer;
+}
+
+.sidebar-stock-item:hover { background: rgba(255, 255, 255, 0.04); }
+.sidebar-stock-item.selected { background: rgba(0, 102, 255, 0.1); border: 1px solid rgba(0, 102, 255, 0.2); }
+
+.stock-info { display: flex; flex-direction: column; gap: 1px; }
+.stock-name { color: var(--foreground); font-weight: 500; font-size: 11px; }
+.stock-code { font-family: var(--font-mono); font-size: 9px; color: var(--text-tertiary); }
+.stock-price { font-family: var(--font-mono); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stock-price.up { color: var(--up); }
+.stock-price.down { color: var(--down); }
+
+.sidebar-news-section {
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+}
+
+.news-section-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+  padding: 2px 4px 4px;
+}
+
+.news-sub-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.news-sub-tab {
+  flex: 1;
+  text-align: center;
+  padding: 3px 0;
+  font-size: 10px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  transition: all 0.2s;
+}
+
+.news-sub-tab.active {
+  color: var(--quantum-blue-light);
+  border-bottom-color: var(--quantum-blue);
+}
+
+.news-list { max-height: 140px; overflow-y: auto; }
+.news-list::-webkit-scrollbar { width: 3px; }
+.news-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.news-item {
+  padding: 3px 4px;
+  font-size: 10px;
+  color: var(--muted-foreground);
+  line-height: 1.35;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.news-item:hover { color: var(--foreground); }
+.news-item:last-child { border-bottom: none; }
+.news-time { font-family: var(--font-mono); font-size: 9px; color: var(--text-tertiary); }
+
+/* ---- Domain Tabs (48px) ---- */
+.domain-tabs {
+  background: rgba(12, 16, 48, 0.95);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.domain-tab {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  font-size: 17px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.domain-tab:hover { background: rgba(255, 255, 255, 0.06); }
+
+.domain-tab.active {
+  background: rgba(0, 102, 255, 0.15);
+  box-shadow: var(--shadow-glow-blue);
+}
+
+.domain-tab.active::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 18px;
+  background: var(--quantum-blue);
+  border-radius: 0 2px 2px 0;
+}
+
+.domain-tab-label {
+  font-size: 8px;
+  color: var(--text-tertiary);
+  text-align: center;
+  line-height: 1.1;
+  height: 12px;
+}
+
+/* ---- Center Content ---- */
+.center-content {
+  display: grid;
+  grid-template-columns: 40% 60%;
+  gap: 0;
+  overflow: hidden;
+}
+
+/* ---- Domain Content (left 40%) ---- */
+.domain-content {
+  padding: 12px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.domain-content::-webkit-scrollbar { width: 4px; }
+.domain-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* Sub-tabs bar */
+.sub-tabs-bar {
+  display: flex;
+  gap: 2px;
+  background: rgba(30, 35, 64, 0.6);
+  border-radius: var(--radius-md);
+  padding: 3px;
+  border: 1px solid var(--border);
+}
+
+.sub-tab {
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.sub-tab:hover { color: var(--foreground); background: rgba(255, 255, 255, 0.04); }
+
+.sub-tab.active {
+  background: rgba(0, 102, 255, 0.15);
+  color: var(--quantum-blue-light);
+  box-shadow: 0 0 8px rgba(0, 102, 255, 0.2);
+}
+
+/* Filter pills */
+.filter-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.filter-pill {
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted-foreground);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-pill:hover { color: var(--foreground); border-color: rgba(255, 255, 255, 0.15); }
+
+.filter-pill.active {
+  background: rgba(0, 102, 255, 0.15);
+  color: var(--quantum-blue-light);
+  border-color: rgba(0, 102, 255, 0.3);
+}
+
+/* Factor table */
+.factor-table-wrap {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  flex: 1;
+}
+
+.factor-table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.factor-table-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--quantum-blue-light);
+  letter-spacing: 0.04em;
+}
+
+.create-factor-btn {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--gradient-primary);
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 102, 255, 0.3);
+}
+
+.factor-table {
+  width: 100%;
+  font-size: 11px;
+}
+
+.factor-table .ft-row {
+  display: grid;
+  grid-template-columns: 1.4fr 0.7fr 0.7fr 0.7fr 0.6fr;
+  padding: 7px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  align-items: center;
+}
+
+.factor-table .ft-row:last-child { border-bottom: none; }
+
+.factor-table .ft-row.header {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: rgba(0, 102, 255, 0.03);
+  border-bottom: 1px solid var(--border);
+}
+
+.factor-table .ft-row:hover { background: rgba(0, 102, 255, 0.03); }
+
+.ft-cell { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ft-cell.name { font-family: var(--font-sans); font-weight: 500; color: var(--foreground); }
+.ft-cell.category { font-size: 10px; }
+.ft-cell.up { color: var(--up); }
+.ft-cell.down { color: var(--down); }
+.ft-cell.positive { color: var(--quantum-green); }
+.ft-cell.negative { color: var(--quantum-loss); }
+
+.category-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.category-badge.trend { background: rgba(0, 102, 255, 0.15); color: var(--quantum-blue-light); }
+.category-badge.momentum { background: rgba(107, 0, 255, 0.15); color: #D400FF; }
+.category-badge.volatility { background: rgba(255, 140, 0, 0.15); color: var(--quantum-orange); }
+.category-badge.value { background: rgba(0, 200, 83, 0.15); color: var(--quantum-green); }
+
+/* Correlation matrix preview */
+.correlation-preview {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.correlation-title {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--quantum-blue-light);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.correlation-hint {
+  font-size: 9px;
+  color: var(--text-tertiary);
+}
+
+.corr-grid {
+  display: grid;
+  grid-template-columns: auto repeat(4, 1fr);
+  grid-template-rows: auto repeat(4, 1fr);
+  gap: 2px;
+  font-size: 9px;
+}
+
+.corr-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--muted-foreground);
+  padding: 3px 4px;
+  text-align: center;
+}
+
+.corr-cell {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.corr-high { background: rgba(0, 102, 255, 0.4); color: #ffffff; }
+.corr-med { background: rgba(0, 102, 255, 0.2); color: var(--quantum-blue-light); }
+.corr-low { background: rgba(255, 255, 255, 0.04); color: var(--muted-foreground); }
+.corr-neg { background: rgba(255, 82, 82, 0.2); color: var(--quantum-loss); }
+.corr-diag { background: rgba(0, 200, 83, 0.3); color: var(--quantum-green); }
+
+/* ---- K-line Panel (right 60%) ---- */
+.kline-panel {
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.kline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(12, 16, 48, 0.6);
+  flex-shrink: 0;
+}
+
+.kline-stock-info {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.kline-stock-name { font-size: 13px; font-weight: 600; color: var(--foreground); }
+.kline-stock-code { font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); }
+.kline-price { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--up); font-variant-numeric: tabular-nums; }
+.kline-change { font-family: var(--font-mono); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-sm); background: rgba(248, 81, 73, 0.12); color: var(--up); }
+
+.kline-controls { display: flex; gap: 4px; }
+
+.kline-period-btn {
+  padding: 3px 8px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.kline-period-btn.active {
+  background: rgba(0, 102, 255, 0.15);
+  color: var(--quantum-blue-light);
+  border-color: rgba(0, 102, 255, 0.3);
+}
+
+.kline-indicators {
+  display: flex;
+  gap: 6px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(12, 16, 48, 0.4);
+  flex-shrink: 0;
+}
+
+.indicator-tag {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.indicator-tag.active { background: rgba(0, 102, 255, 0.15); color: var(--quantum-blue-light); border: 1px solid rgba(0, 102, 255, 0.3); }
+.indicator-tag.inactive { background: rgba(255, 255, 255, 0.03); color: var(--muted-foreground); border: 1px solid rgba(255, 255, 255, 0.06); }
+
+.kline-body {
+  flex: 1;
+  position: relative;
+  background: rgba(12, 16, 48, 0.4);
+  overflow: hidden;
+}
+
+.kline-chart {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 70%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 20px 40px;
+}
+
+.kline-candle { display: flex; flex-direction: column; align-items: center; width: 8px; position: relative; }
+.kline-wick { width: 1px; }
+.kline-body-el { width: 7px; border-radius: 1px; }
+.kline-wick.up, .kline-body-el.up { background: var(--up); }
+.kline-wick.down, .kline-body-el.down { background: var(--down); }
+
+.kline-volumes {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 25%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 20px 8px;
+}
+
+.vol-bar { width: 7px; border-radius: 1px 1px 0 0; opacity: 0.5; }
+.vol-bar.up { background: var(--up); }
+.vol-bar.down { background: var(--down); }
+
+.kline-ma-legend {
+  position: absolute;
+  top: 8px;
+  left: 14px;
+  display: flex;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.ma-item { display: flex; align-items: center; gap: 4px; }
+.ma-dot { width: 6px; height: 2px; border-radius: 1px; }
+.ma-dot.ma5 { background: #f0b90b; }
+.ma-dot.ma10 { background: #00D4FF; }
+.ma-dot.ma20 { background: #D400FF; }
+.ma-val { color: var(--muted-foreground); }
+
+.kline-grid { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; }
+.kline-grid-line { position: absolute; left: 60px; right: 0; height: 1px; background: rgba(255, 255, 255, 0.03); }
+
+.kline-price-axis {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 56px;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 0 40px;
+  pointer-events: none;
+}
+
+.kline-price-label { font-family: var(--font-mono); font-size: 9px; color: var(--text-tertiary); text-align: right; padding-right: 6px; }
+
+/* ---- Right Panel (280px) ---- */
+.right-panel {
+  background: rgba(12, 16, 48, 0.95);
+  border-left: 1px solid var(--border);
+  padding: 12px 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.right-panel::-webkit-scrollbar { width: 4px; }
+.right-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.rp-section-title {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--quantum-blue-light);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2px;
+}
+
+.rp-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  box-shadow: var(--shadow-card);
+}
+
+.rp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.rp-row:last-child { border-bottom: none; }
+.rp-label { font-size: 11px; color: var(--muted-foreground); }
+.rp-value { font-family: var(--font-mono); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--foreground); }
+.rp-value.up { color: var(--up); }
+.rp-value.down { color: var(--down); }
+
+/* Factor detail card in right panel */
+.factor-detail-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+  margin-bottom: 4px;
+}
+
+.factor-detail-desc {
+  font-size: 10px;
+  color: var(--muted-foreground);
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
+.factor-metric-mini {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.fm-item {
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.fm-label { font-size: 9px; color: var(--text-tertiary); margin-bottom: 2px; }
+.fm-value { font-family: var(--font-mono); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fm-value.positive { color: var(--quantum-green); }
+.fm-value.negative { color: var(--quantum-loss); }
+.fm-value.neutral { color: var(--quantum-blue-light); }
+
+/* Performance bar */
+.perf-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.perf-bar .fill {
+  height: 100%;
+  border-radius: 2px;
+}
+
+.perf-bar .fill.green { background: var(--quantum-green); }
+.perf-bar .fill.red { background: var(--quantum-loss); }
+.perf-bar .fill.blue { background: var(--quantum-blue); }
+</style>
+</body>
+</html>

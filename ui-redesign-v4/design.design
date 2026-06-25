@@ -1,0 +1,169 @@
+{
+  "data": [
+    {
+      "id": "page-structure",
+      "type": "page",
+      "title": "UI 结构图总览",
+      "pageIndex": 1,
+      "group": "overview",
+      "version": 1,
+      "createdAt": 1750896000000,
+      "canvasData": {
+        "x": 0,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/structure.html"
+      }
+    },
+    {
+      "id": "page-home",
+      "type": "page",
+      "title": "市场数据",
+      "pageIndex": 2,
+      "group": "core",
+      "version": 1,
+      "createdAt": 1750896000000,
+      "canvasData": {
+        "x": 620,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/home.html"
+      }
+    },
+    {
+      "id": "page-factor",
+      "type": "page",
+      "title": "因子研究",
+      "pageIndex": 3,
+      "group": "core",
+      "version": 1,
+      "createdAt": 1750896000000,
+      "canvasData": {
+        "x": 1240,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/factor.html"
+      }
+    },
+    {
+      "id": "page-strategy",
+      "type": "page",
+      "title": "策略",
+      "pageIndex": 4,
+      "group": "core",
+      "version": 1,
+      "createdAt": 1750896000000,
+      "canvasData": {
+        "x": 1860,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/strategy.html"
+      }
+    },
+    {
+      "id": "page-backtest",
+      "type": "page",
+      "title": "回测",
+      "pageIndex": 5,
+      "group": "core",
+      "version": 1,
+      "createdAt": 1750896000000,
+      "canvasData": {
+        "x": 2480,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/backtest.html"
+      }
+    },
+    {
+      "id": "page-portfolio",
+      "type": "page",
+      "title": "组合",
+      "pageIndex": 6,
+      "group": "support",
+      "version": 1,
+      "createdAt": 1750896000000,
+      "canvasData": {
+        "x": 3100,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/portfolio.html"
+      }
+    },
+    {
+      "id": "page-risk",
+      "type": "page",
+      "title": "风控",
+      "pageIndex": 7,
+      "group": "support",
+      "version": 1,
+      "createdAt": 1750896000000,
+      "canvasData": {
+        "x": 3720,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/risk.html"
+      }
+    },
+    {
+      "id": "page-monitor",
+      "type": "page",
+      "title": "监控",
+      "pageIndex": 8,
+      "group": "support",
+      "version": 1,
+      "createdAt": 1750896000000,
+      "canvasData": {
+        "x": 4340,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/monitor.html"
+      }
+    },
+    {
+      "id": "page-report",
+      "type": "page",
+      "title": "报告",
+      "pageIndex": 9,
+      "group": "support",
+      "version": 1,
+      "createdAt": 1750896000000,
+      "canvasData": {
+        "x": 4960,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/report.html"
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": true,
+    "deviceType": "desktop",
+    "designLibrary": {
+      "name": "quant-terminal-pro",
+      "id": null,
+      "version": null,
+      "scope": "workspace",
+      "path": "i:\\Project\\lianghua\\.design_library\\quant-terminal-pro",
+      "versionSource": null
+    }
+  }
+}
