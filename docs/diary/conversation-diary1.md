@@ -4034,3 +4034,72 @@ K线中枢v3更新 + Markers点击跳转设计文档
 3. 对账单同步改为asyncio.create_task(_sync_statements_bg())，内部用asyncio.to_thread执行同步调用sync_all()，不阻塞事件循环
 4. BackendGate组件轮询/api/v1/meta/health端点，30次重试（共30秒），超时显示"重新连接"按钮
 5. 后端启动7秒：Phase1 config(0s) + Phase1.5 orval(4s) + Phase2 backend(0s) + Phase2.5 DuckDB(2s) + Phase3 strategy(0s) + Phase4 Vite(0s) + lifespan(1s)
+
+---
+
+### 第70条,2026-06-25-16:24:59: V5 API系统性核对纠正(v5.1) + V5主题与UI架构深度分析
+
+**用户原始需求**:
+1. 继续完成API核对工作：以 V5 设计稿 HTML 为参考标准，与当前项目API接口进行全面系统性核对，确保设计元素、交互功能与API接口的映射关系完整准确，无遗漏项。核对内容覆盖接口名称、请求参数、返回数据结构、状态码及错误处理机制。
+2. 主题与UI架构分析任务：
+   a) 分析 V5 HTML 样式实现方式，确认是否仅通过修改资源文件目录即可完成界面风格切换；
+   b) 评估当前前端架构对统一主题系统的支持程度（样式变量管理、主题切换机制、组件样式隔离）；
+   c) 检查UI组件类型池共用性与跨页面/模块复用能力；
+   d) 编写深度分析文档，涵盖当前架构优势与不足、主题切换技术路径、UI组件池优化方案、可行性分析、实施步骤及预期效果。
+
+**AI修改的函数**:
+1. [修改: V5升级对照表-现有API核对.md §2.11 WebSocket API] 修正 3 个 WS 事件名：`factor_progress`→`progress`、`anomaly_alert`→`anomaly`、`alert_triggered`→`alert`；新增 `realtime_orderbook` 事件；明确 WS 端点为 `ws://host/ws`（无 /api/v1 前缀）
+2. [修改: V5升级对照表-现有API核对.md §3.1] 同步修正顶部通知滚动条监听的 WS 事件名列表
+3. [修改: V5升级对照表-现有API核对.md §4.1 Market Data] 修正 4 个路径错误：`/realtime/{code}`→`/realtime/ticks`、`/realtime/batch`→`/realtime/auto-subscribe-portfolio`、`/futu/search`→`/search`、`/kline/markers/{code}`→`/kline/{code}/markers`
+4. [修改: V5升级对照表-现有API核对.md §4.1 Factor] 修正 2 个路径错误：`/calc_async`→`/calc-async`、`/task/{task_id}`→`/progress/{task_id}`
+5. [修改: V5升级对照表-现有API核对.md §4.1 WS 广播器] 同步修正 WS 事件名列表
+6. [修改: V5升级对照表-现有API核对.md §3.8 & §8] 修正 `calc_async`→`calc-async`
+7. [新增: V5升级对照表-现有API核对.md §十一、系统性复查纠正（v5.1）] 新增完整复查章节，包含：11 项路径/事件名纠正总表、标准响应包络契约、ApiErrorCode 错误码分类表、6 个关键 API 详细响应结构、7 个 WS 事件 payload 结构、确认缺失 API 复核结论、kline.py:61 潜伏 Bug 警告、lineage 响应结构认知偏差纠正、复查方法论与可信度表
+8. [新增: V5主题与UI架构深度分析.md] 创建深度分析文档（560 行），包含：V5 HTML 三套冲突样式来源分析、当前前端三套并行色彩系统评估、主题切换 stub 机制评估、组件样式隔离评估、UI 组件池共用性分析（16 shadcn + 40 领域组件，骨架屏 85% 重复）、当前架构 7 优势 8 不足、四步主题切换技术路径、组件池优化方案（共享骨架屏/Empty/Error/K线指标主题化）、可行性分析、5 个 Phase 实施步骤、预期效果量化对比
+
+**修改后的结果总结**:
+1. API 核对文档（V5升级对照表-现有API核对.md）从 v5.0 升级到 v5.1，纠正 11 项路径/事件名错误，新增 1 项潜伏 Bug 警告（kline.py:61 引用未定义的 ApiErrorCode.DATA_INVALID），新增 1 项响应结构认知偏差纠正（lineage 返回扁平 records 而非图结构）。所有 inline 错误位置已同步修正并标注「v5.1 纠正」。
+2. 深度分析文档（V5主题与UI架构深度分析.md）明确结论：仅修改 V5 资源文件不足以完成界面风格切换，必须重构 HTML 内联 `<style>` 的 ~710 行 V4 残留样式（5 个未定义变量 + 硬编码 rgba + 光晕/玻璃态/渐变）。当前前端架构不支持主题切换（三套并行色彩系统 + stub 切换按钮 + 无 .dark/.light 变量分组）。
+3. 提出四步主题切换技术路径（统一色彩→双主题分组→K线主题化→Context 驱动）+ V5 主题作为第三套主题接入方案 + 组件池优化方案，均为标准重构，可行性高。
+4. 发现后端潜伏 Bug：kline.py:61 引用 ApiErrorCode.DATA_INVALID（全后端仅此一处，枚举中未定义），运行时将抛 AttributeError。已记录但未修复（遵循用户「do nothing more than asked」原则）。
+
+**修改了哪些文件**:
+1. i:\Project\lianghua\docs\V5升级对照表-现有API核对.md（修改：§2.11/§3.1/§3.8/§4.1/§8 inline 纠正 + 新增 §十一 系统性复查纠正章节）
+2. i:\Project\lianghua\docs\V5主题与UI架构深度分析.md（新增：560 行深度分析文档）
+
+**备注**:
+1. 本次为纯文档核对与分析任务，未修改任何代码文件。
+2. 发现的 kline.py:61 潜伏 Bug 已在文档中记录警告，建议后续修复（替换为 ApiErrorCode.PARAM_INVALID 或新增 ApiErrorCode.DATA_INVALID）。
+3. V5 设计稿 HTML 内联 `<style>` 的 V4 残留问题需在 Phase 4 重构，迁移有效部分到 components.css。
+4. 主题切换技术路径 Phase 1-2 为 P0 必做项，Phase 3-5 为 P1-P2 增强项。
+
+---
+
+### 第71条,2026-06-25-17:00:13: V5.2重写：布局参考定位+Zustand股票代码重复致命问题分析
+
+**用户原始需求**:
+1. 检查 `V5升级对照表-现有API核对_V1.1.md` 和 `V5主题与UI架构深度分析_V1.1.md` 内容是否与AI原本要写的一致（用户感觉被改过），如不一致则重写V5.2版本。
+2. 用户澄清实际意图：V5 HTML 只是布局参考，要在现有项目上用现有技术栈（Tailwind CSS + CSS变量 + Lightweight Charts颜色同步）重写。想要的是V5的UI布局 + 主题系统支持（样式变量管理、主题切换机制、组件样式隔离）+ UI组件池共用性分析。
+3. 用户指出前端存在致命问题：股票代码在多个Zustand store中重复存储，同步逻辑分散，违反单一数据源原则。
+
+**AI修改的函数**:
+1. [新增: V5升级对照表-现有API核对_V5.2.md] 创建V5.2版API核对文档，重新定位V5为布局参考（非设计照搬），使用现有技术栈实现。包含：V5布局结构分析、当前布局vs V5布局差距表、逐文件核对的API清单（已纠正所有路径错误）、标准响应包络契约、ApiErrorCode错误码分类、WS事件payload结构、潜伏Bug警告（kline.py:61）、需新增API清单。
+2. [新增: V5主题与UI架构深度分析_V5.2.md] 创建V5.2版深度分析文档，核心新增Zustand股票代码重复问题分析。包含六大章节：V5布局参考分析、现有技术栈评估、主题系统支持程度评估（三套色彩系统+stub切换）、UI组件池共用性分析（骨架屏85%重复+K线19指标硬编码）、前端状态管理致命问题（8个store重复存储股票代码）、综合技术路径与实施建议。
+
+**修改后的结果总结**:
+1. 确认V1.1文档与AI原本所写不一致：V1.1的API文档是旧v5.0版本（含所有已纠正的11项路径错误），V1.1的深度分析文档结构与内容均不同。
+2. 创建V5.2版API核对文档：重新定位V5为布局参考，所有API路径已基于后端源码逐文件核对纠正，包含完整的响应包络契约和错误码分类。
+3. 创建V5.2版深度分析文档，核心发现：
+   - Zustand股票代码重复问题：8个store存储股票代码，3种字段名（currentSymbol/selectedCode/filterCode），2种类型（string/string|null），5个僵尸字段（从未读写），1个ghost字段（write-only ghost），2处可见Bug（HoldingsPanel和RightPanel不更新useWatchlistStore.selectedCode导致高亮错误）。
+   - 主题系统不支持切换：三套并行色彩系统（Tailwind hex + shadcn HSL + Primer hex）+ stub切换按钮+无.dark/.light变量分组。
+   - UI组件池：shadcn基础组件复用性好，但骨架屏85%重复、K线19指标颜色硬编码不随主题变化。
+4. 提出P0-P2优先级实施路径：P0（股票代码单一数据源重构+统一色彩系统）、P1（V5布局迁移+主题切换机制）、P2（K线指标主题化+组件池优化）。
+
+**修改了哪些文件**:
+1. i:\Project\lianghua\docs\V5升级对照表-现有API核对_V5.2.md（新增）
+2. i:\Project\lianghua\docs\V5主题与UI架构深度分析_V5.2.md（新增）
+
+**备注**:
+1. V1.1文档未修改（用户要求重写V5.2而非修改V1.1）。
+2. Zustand问题的核心修复方案：删除5个僵尸字段+1个ghost字段，统一所有切换入口为useGlobalStore.setCurrentSymbol()，WatchlistPanel高亮改用useGlobalStore.currentSymbol。
+3. 发现的kline.py:61潜伏Bug仍未修复（纯文档任务，未改代码）。
