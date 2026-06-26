@@ -1,42 +1,41 @@
+/**
+ * DomainNav — 领域导航 (垂直图标条)
+ * 功能: 切换 5 个领域面板
+ *
+ * 图标映射:
+ *   market    → 市场数据 (K线/行情)
+ *   factor    → 因子研究 (因子库/表达式)
+ *   strategy  → 策略配置 (参数/信号)
+ *   backtest  → 回测分析 (报告/指标)
+ *   portfolio → 组合管理 (持仓/风险)
+ */
 import React from 'react'
 import { useAppContext } from '../AppContext'
-import './DomainNav.css'
 
-const domains = [
-  { id: 'market-data' as const, icon: '📊', label: '市场' },
-  { id: 'factor' as const, icon: '🔬', label: '因子' },
+const DOMAINS = [
+  { id: 'market' as const, icon: '📊', label: '行情' },
+  { id: 'factor' as const, icon: '🧮', label: '因子' },
   { id: 'strategy' as const, icon: '⚙️', label: '策略' },
-  { id: 'backtest' as const, icon: '🧪', label: '回测' },
+  { id: 'backtest' as const, icon: '📈', label: '回测' },
   { id: 'portfolio' as const, icon: '💼', label: '组合' },
-  { id: 'monitor' as const, icon: '🚨', label: '监控' },
-  { id: 'report' as const, icon: '📄', label: '报告' },
-  { id: 'risk' as const, icon: '🛡️', label: '风控' },
 ]
 
-const DomainNav: React.FC = () => {
+export const DomainNav: React.FC = () => {
   const { activeDomain, setActiveDomain } = useAppContext()
 
   return (
-    <nav className="domain-nav-strip" id="domainNavStrip">
-      {domains.map((domain) => (
+    <nav className="domain-nav-strip">
+      {DOMAINS.map(d => (
         <button
-          key={domain.id}
-          className={`dns-btn ${activeDomain === domain.id ? 'active' : ''}`}
-          data-domain={domain.id}
-          title={domain.label}
-          onClick={() => setActiveDomain(domain.id)}
+          key={d.id}
+          className={`dns-btn ${activeDomain === d.id ? 'active' : ''}`}
+          onClick={() => setActiveDomain(d.id)}
+          title={d.label}
         >
-          <span className="dns-icon">{domain.icon}</span>
-          <span className="dns-label">{domain.label}</span>
+          <span className="dns-icon">{d.icon}</span>
+          <span className="dns-label">{d.label}</span>
         </button>
       ))}
-      <div className="dns-sep"></div>
-      <button className="dns-btn dns-btn--refresh" title="刷新" onClick={() => window.location.reload()}>
-        <span className="dns-icon">↻</span>
-        <span className="dns-label">刷新</span>
-      </button>
     </nav>
   )
 }
-
-export default DomainNav

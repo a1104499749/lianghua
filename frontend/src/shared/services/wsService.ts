@@ -12,6 +12,8 @@
  *          通过本服务的消息分发 + 业务 hook 订阅
  */
 
+import { useAppStore } from '@shared/store/useAppStore';
+
 export type WsStatus = 'connected' | 'disconnected' | 'connecting';
 
 export type WsMessageType =
@@ -33,8 +35,6 @@ export interface WsMessage {
   data: unknown;
   timestamp: string;
 }
-
-import { useAppStore } from '@shared/store/useAppStore';
 
 export type WsMessageHandler = (message: WsMessage) => void;
 
@@ -214,8 +214,9 @@ class WsService {
     // 同步到全局 AppStore，供 StatusBar / Header 统一显示
     try {
       useAppStore.getState().setWsStatus(s);
-    } catch {
-      // store 尚未初始化时忽略
+    } catch (err) {
+      // store 尚未初始化时忽略，但记录警告便于排查
+      console.warn('[WS] AppStore setWsStatus 同步失败:', err);
     }
     for (const handler of this.statusListeners) {
       try {

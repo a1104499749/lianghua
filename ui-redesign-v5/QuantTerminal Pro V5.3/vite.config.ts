@@ -7,10 +7,11 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src')
-    }
+    },
+    extensions: ['.tsx', '.ts', '.jsx', '.js', '.json']
   },
   server: {
-    port: 3000,
-    open: true
+    port: 3003,
+    open: false
   }
 })

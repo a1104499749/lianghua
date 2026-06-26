@@ -1,0 +1,125 @@
+.search-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 120px;
+  z-index: 1000;
+  animation: fadeIn 0.15s ease;
+}
+
+.search-dialog {
+  width: 560px;
+  max-height: 480px;
+  background: var(--bg-1, #1a1a2e);
+  border: 1px solid var(--border-2, #2a2a4a);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideDown 0.2s ease;
+}
+
+.search-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-2, #2a2a4a);
+}
+
+.search-icon {
+  font-size: 18px;
+  opacity: 0.5;
+}
+
+.search-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text-primary, #e0e0e0);
+  font-size: var(--text-md, 15px);
+}
+
+.search-input::placeholder {
+  color: var(--text-tertiary, #666);
+}
+
+.search-shortcut {
+  font-size: 11px;
+  padding: 2px 8px;
+  background: var(--bg-3, #2a2a4a);
+  border-radius: 4px;
+  color: var(--text-tertiary, #666);
+}
+
+.search-results {
+  overflow-y: auto;
+  max-height: 360px;
+}
+
+.search-empty {
+  padding: 32px;
+  text-align: center;
+  color: var(--text-tertiary, #666);
+  font-size: var(--text-sm, 13px);
+}
+
+.search-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.search-item:hover,
+.search-item.active {
+  background: var(--accent-amber-bg, rgba(255, 179, 71, 0.08));
+}
+
+.si-code {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-sm, 13px);
+  color: var(--text-secondary, #a0a0c0);
+  min-width: 60px;
+}
+
+.si-name {
+  flex: 1;
+  font-size: var(--text-md, 15px);
+  color: var(--text-primary, #e0e0e0);
+}
+
+.si-change {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-sm, 13px);
+  color: var(--text-tertiary, #666);
+}
+
+.si-change.up { color: var(--market-up, #00c853); }
+.si-change.down { color: var(--market-down, #ff5252); }
+
+.search-footer {
+  display: flex;
+  gap: 16px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-2, #2a2a4a);
+  font-size: 11px;
+  color: var(--text-tertiary, #666);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}

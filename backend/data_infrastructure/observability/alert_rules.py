@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import copy
 import logging
+import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Optional
 
@@ -167,8 +168,6 @@ class AlertRuleEngine:
         Returns:
             触发的规则列表
         """
-        import time
-
         triggered: list[AlertRule] = []
         now = time.time()
 

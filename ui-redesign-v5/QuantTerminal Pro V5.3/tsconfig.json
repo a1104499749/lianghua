@@ -24,7 +24,10 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"]
-    }
+    },
+    
+    /* Allow .ts/.tsx imports without extension */
+    "moduleSuffixes": [".ts", ".tsx", ".js", ".jsx", ""]
   },
   "include": ["src"]
 }

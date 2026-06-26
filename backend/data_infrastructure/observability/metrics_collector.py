@@ -20,6 +20,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Optional, Protocol
 
+from data_infrastructure.assets.base import AssetType
 from data_infrastructure.cache.manager import CacheLevel
 from data_infrastructure.observability.center import (
     AlertLevel,
@@ -30,7 +31,24 @@ from data_infrastructure.observability.center import (
 logger = logging.getLogger(__name__)
 
 # 数据资产类型总数（用于计算覆盖率）
-_TOTAL_ASSET_TYPES = 8
+_TOTAL_ASSET_TYPES = len(AssetType)
+
+
+def _normalize_hit_rate(value: float) -> float:
+    """将命中率归一化到 0-100 范围。
+
+    - 0.0-1.0 视为小数比例，乘以 100
+    - 0-100 直接使用
+    - 异常值（>100 或 <0）截断到 0-100
+    """
+    v = float(value)
+    if 0 <= v <= 1:
+        return v * 100
+    if v < 0:
+        return 0.0
+    if v > 100:
+        return 100.0
+    return v
 
 
 class MetricsSource(Protocol):
@@ -142,11 +160,11 @@ class MetricsCollector:
                 l2 = self._cache.get_hit_rate(CacheLevel.L2_DISK)
                 overall = self._cache.get_hit_rate(None)
                 if l1 is not None:
-                    metrics["l1_hit_rate"] = float(l1) * 100 if float(l1) <= 1 else float(l1)
+                    metrics["l1_hit_rate"] = _normalize_hit_rate(float(l1))
                 if l2 is not None:
-                    metrics["l2_hit_rate"] = float(l2) * 100 if float(l2) <= 1 else float(l2)
+                    metrics["l2_hit_rate"] = _normalize_hit_rate(float(l2))
                 if overall is not None:
-                    metrics["overall_hit_rate"] = float(overall) * 100 if float(overall) <= 1 else float(overall)
+                    metrics["overall_hit_rate"] = _normalize_hit_rate(float(overall))
         except Exception as e:  # noqa: BLE001
             logger.debug("[metrics] 缓存指标收集失败: %s", e)
 
@@ -202,23 +220,23 @@ class MetricsCollector:
         if self._quality is not None:
             try:
                 quality_coverage = self._quality.get_quality_coverage()
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as e:  # noqa: BLE001
+                logger.debug("[snapshot] 质量覆盖率收集失败: %s", e)
 
         # 质量事件
         quality_events: list[dict] = []
         if self._quality is not None:
             try:
                 quality_events = self._quality.get_quality_events(limit=20)
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as e:  # noqa: BLE001
+                logger.debug("[snapshot] 质量事件收集失败: %s", e)
 
         # 最近告警
         alerts: list[dict] = []
         try:
             alerts = self._obs.get_recent_alerts(limit=20)
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as e:  # noqa: BLE001
+            logger.debug("[snapshot] 最近告警收集失败: %s", e)
 
         return {
             "health_score": self._obs.get_health_score(),

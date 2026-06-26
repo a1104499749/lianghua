@@ -1,10 +1,11 @@
 """可观测中心指标收集器与告警规则引擎测试。"""
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Optional
 
 import pytest
 
+from data_infrastructure.cache.manager import CacheLevel
 from data_infrastructure.observability.alert_rules import (
     AlertRule,
     AlertRuleEngine,
@@ -32,11 +33,15 @@ class MockQualityEngine:
 
 
 class MockCacheManager:
-    """模拟缓存管理器。"""
+    """模拟缓存管理器（与 CacheManager.get_hit_rate 接口对齐）。"""
 
-    def get_hit_rate(self, layer: str = "overall") -> float:
-        rates = {"l1": 0.92, "l2": 0.85, "overall": 0.88}
-        return rates.get(layer, 0.0)
+    def get_hit_rate(self, level: Optional[CacheLevel] = None) -> float:
+        rates = {
+            CacheLevel.L1_MEMORY: 0.92,
+            CacheLevel.L2_DISK: 0.85,
+            None: 0.88,
+        }
+        return rates.get(level, 0.0)
 
 
 class MockDAGEngine:

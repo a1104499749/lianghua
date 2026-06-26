@@ -32,6 +32,27 @@ export const marketDataMock = {
   }
 }
 
+// Mock 数据 - 股票列表（持仓/自选）
+export const stockListMock = {
+  indices: [
+    { name: '上证指数', price: 4125.76, changePercent: 0.36, direction: 'up' },
+    { name: '创业板指', price: 4336.74, changePercent: 2.01, direction: 'up' },
+  ],
+  holdings: [
+    { code: 'SZ.000725', name: '京东方A', price: 7.07, changePercent: 4.43, direction: 'up' },
+    { code: 'SZ.300750', name: '宁德时代', price: 218.60, changePercent: 3.67, direction: 'up' },
+    { code: 'SZ.002594', name: '比亚迪', price: 256.80, changePercent: 1.45, direction: 'up' },
+    { code: 'SZ.159755', name: '电池ETF', price: 2.145, changePercent: 1.43, direction: 'up' },
+    { code: 'SZ.300660', name: '江苏雷利', price: 31.20, changePercent: 3.22, direction: 'up' }
+  ],
+  watchlist: [
+    { code: 'SZ.000725', name: '京东方A', price: 7.07, changePercent: 4.43, direction: 'up' },
+    { code: 'SH.600519', name: '五粮液', price: 155.20, changePercent: -0.85, direction: 'down' },
+    { code: 'SH.601318', name: '中国平安', price: 48.50, changePercent: 0.62, direction: 'up' },
+    { code: 'SZ.000858', name: '五粮液', price: 128.30, changePercent: -1.20, direction: 'down' }
+  ]
+};
+
 // Mock 数据 - 因子研究
 export const factorDataMock = {
   summary: {
@@ -175,10 +196,85 @@ export const portfolioDataMock = {
   ]
 }
 
+// Mock 数据 - K线图表
+// @api POST /api/v1/market/kline - 获取K线数据
+// @api POST /api/v1/market/indicators - 计算技术指标(MA/MACD/RSI等)
+
+// 生成模拟K线数据
+function generateMockKLineData(count: number) {
+  const data = [];
+  let time = new Date('2025-01-01').getTime() / 1000;
+  let close = 300;
+
+  for (let i = 0; i < count; i++) {
+    const volatility = 5 + Math.random() * 10;
+    const change = (Math.random() - 0.48) * volatility;
+    const open = close;
+    const high = Math.max(open, open + change) + Math.random() * volatility * 0.5;
+    const low = Math.min(open, open + change) - Math.random() * volatility * 0.5;
+    close = open + change;
+
+    data.push({
+      time: time as any,
+      open: Math.round(open * 100) / 100,
+      high: Math.round(high * 100) / 100,
+      low: Math.round(low * 100) / 100,
+      close: Math.round(close * 100) / 100,
+    });
+
+    // 跳过周末
+    time += 24 * 60 * 60;
+    const day = new Date(time * 1000).getDay();
+    if (day === 0) time += 24 * 60 * 60;
+    if (day === 6) time += 2 * 24 * 60 * 60;
+  }
+
+  return data;
+}
+
+// 生成模拟成交量数据
+function generateMockVolumeData(klineData: typeof mockKLineData) {
+  return klineData.map(item => ({
+    time: item.time,
+    value: item.close >= item.open ? Math.random() * 1000000 : -Math.random() * 1000000,
+  }));
+}
+
+// 生成模拟均线数据
+function generateMockMAData(klineData: typeof mockKLineData) {
+  const closes = klineData.map(d => d.close);
+
+  const calculateMA = (period: number) => {
+    return klineData.map((item, index) => {
+      if (index < period - 1) return null;
+      const sum = closes.slice(index - period + 1, index + 1).reduce((a, b) => a + b, 0);
+      return {
+        time: item.time,
+        value: Math.round((sum / period) * 100) / 100,
+      };
+    }).filter((item): item is { time: number; value: number } => item !== null);
+  };
+
+  return {
+    ma5: calculateMA(5),
+    ma10: calculateMA(10),
+    ma20: calculateMA(20),
+    ma60: calculateMA(60),
+  };
+}
+
+// 生成数据（必须在函数定义后调用）
+export const mockKLineData = generateMockKLineData(200);
+export const mockVolumeData = generateMockVolumeData(mockKLineData);
+export const mockMAData = generateMockMAData(mockKLineData);
+
 export default {
   marketDataMock,
   factorDataMock,
   strategyDataMock,
   backtestDataMock,
-  portfolioDataMock
-}
+  portfolioDataMock,
+  mockKLineData,
+  mockVolumeData,
+  mockMAData,
+};

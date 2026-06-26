@@ -1,6 +1,8 @@
 /**
  * useMultiTFFactorScore — 多周期因子评分共振检测
  *
+ * v3.9: 移除手写 signalApi.ts，useQueries 内直接调用 orval raw fetcher
+ * （useQueries 不支持嵌套 use hook，故用 fetcher 函数）。
  * 依据 docs/K线中枢/K线面板优化设计文档-v3.0.md §5.2.3
  * 依据 docs/K线中枢/K线面板优化设计文档-v3.0.md §6.1 场景3
  *
@@ -22,7 +24,7 @@
 import { useAppStore } from '@shared/store/useAppStore';
 import { type UseQueryResult, useQueries } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { signalApi } from '../services/signalApi';
+import { getFactorScoreApiV1SignalScoreCodeGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
 import type { FactorScoreResponse } from '../types';
 
 export type { FactorScoreResponse };
@@ -113,7 +115,13 @@ export function useMultiTFFactorScore(code: string | null | undefined) {
   const queries = useQueries({
     queries: MULTI_TF_PERIODS.map((period) => ({
       queryKey: ['signal', 'score', code, period],
-      queryFn: () => signalApi.getFactorScore(code as string, period),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        getFactorScoreApiV1SignalScoreCodeGet(
+          code as string,
+          { period },
+          undefined,
+          signal,
+        ) as Promise<FactorScoreResponse>,
       enabled: !!code,
       staleTime: 30_000,
       gcTime: 5 * 60_000,

@@ -16,6 +16,7 @@
  * 注：MarkerRenderer 已删除，markers 渲染由 engine/core/MarkerManager + MarkerProvider 模式接管（v3.0 §3.4.2）。
  */
 
+export { DagVisualization } from './DagVisualization';
 export { FeatureContent } from './FeatureContent';
 export { KLineChartArea } from './KLineChartArea';
 export { KLineChartContainer } from './KLineChartContainer';

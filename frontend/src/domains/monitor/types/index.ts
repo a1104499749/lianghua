@@ -7,6 +7,20 @@
  * 前端领域名 monitor ↔ 后端领域名 alert
  */
 
+/** 告警规则列表查询参数（GET /alert/rules） */
+export interface ListAlertRulesParams {
+  /** 股票代码过滤（空字符串 = 全部） */
+  code?: string;
+}
+
+/** 告警日志列表查询参数（GET /alert/logs） */
+export interface ListAlertLogsParams {
+  /** 股票代码过滤 */
+  code?: string;
+  /** 返回条数，默认 100 */
+  limit?: number;
+}
+
 /** 告警规则类型 */
 export type AlertRuleType =
   | 'price_above'

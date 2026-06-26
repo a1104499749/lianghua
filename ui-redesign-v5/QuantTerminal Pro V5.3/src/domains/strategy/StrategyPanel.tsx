@@ -43,9 +43,9 @@ const StrategyPanel: React.FC = () => {
             <span className="dp-form-label">{param.label}</span>
             <input 
               className="dp-input" 
-              type={param.type} 
-              value={param.value} 
-              readOnly={param.type === 'text'} 
+              type={param.type === 'range' ? 'range' : 'text'} 
+              defaultValue={param.value.toString()} 
+              readOnly 
             />
           </div>
         ))}

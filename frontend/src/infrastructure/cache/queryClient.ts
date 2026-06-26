@@ -60,7 +60,9 @@ function saveToLocalCache(client: QueryClient) {
       entries,
     };
     localStorage.setItem(PERSIST_KEY, JSON.stringify(cache));
-  } catch {
+  } catch (err) {
+    // localStorage 满或序列化失败时记录警告，不阻塞主流程
+    console.warn('[queryClient] 缓存持久化失败:', err);
   }
 }
 
@@ -81,7 +83,9 @@ function loadFromLocalCache(client: QueryClient) {
       });
       restored++;
     }
-  } catch {
+  } catch (err) {
+    // JSON 解析失败或缓存损坏时清理并记录警告
+    console.warn('[queryClient] 缓存反序列化失败，已清理:', err);
     localStorage.removeItem(PERSIST_KEY);
   }
 }

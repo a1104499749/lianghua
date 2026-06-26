@@ -18,6 +18,7 @@
  *     （已实现：API调用/缓存清理/通知/批量操作/血缘弹窗）
  */
 
+import { DagVisualization } from '@domains/market-data/components/DagVisualization';
 import { KLineDataActions } from '@domains/market-data/components/KLineDataActions';
 import {
   useGetImpactApiV1DataHealthLineageAssetIdImpactGet,
@@ -61,6 +62,9 @@ export const RightPanel: React.FC<RightPanelProps> = ({ className }) => {
 
       {/* ===== Section 3: K线血缘 ===== */}
       <LineageSection />
+
+      {/* ===== Section 4: DAG 引擎状态 ===== */}
+      <DagVisualization />
     </aside>
   );
 };

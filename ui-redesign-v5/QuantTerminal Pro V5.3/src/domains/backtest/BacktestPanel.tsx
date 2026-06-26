@@ -21,15 +21,15 @@ const BacktestPanel: React.FC = () => {
         <div className="dp-sectitle">回测参数</div>
         <div className="dp-form-row">
           <span className="dp-form-label">起始日期</span>
-          <input className="dp-input" type="date" value={parameters.startDate} />
+          <input className="dp-input" type="date" defaultValue={parameters.startDate} />
         </div>
         <div className="dp-form-row">
           <span className="dp-form-label">结束日期</span>
-          <input className="dp-input" type="date" value={parameters.endDate} />
+          <input className="dp-input" type="date" defaultValue={parameters.endDate} />
         </div>
         <div className="dp-form-row">
           <span className="dp-form-label">初始资金</span>
-          <input className="dp-input" type="text" value={parameters.initialCapital} />
+          <input className="dp-input" type="text" defaultValue={parameters.initialCapital} />
         </div>
         <div className="dp-form-row">
           <span className="dp-form-label">模式</span>

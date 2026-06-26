@@ -1,9 +1,0 @@
-/**
- * 监控（告警）领域 API 服务桶出口
- *
- * 依据 docs/API架构升级/前端DDD架构与各领域设计-v2.md §6
- * 所有 API 调用走 @shared/services/apiClient（自动解包 envelope）
- */
-
-export type { ListAlertLogsParams, ListAlertRulesParams } from './monitorApi';
-export { monitorApi } from './monitorApi';

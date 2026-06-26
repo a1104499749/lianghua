@@ -8,6 +8,14 @@
 /** 报告类型 */
 export type ReportType = 'pnl' | 'position' | 'trade' | 'backtest' | 'portfolio';
 
+/** 报告列表查询参数（GET /report/list） */
+export interface ListReportsParams {
+  /** 报告类型过滤（PNL/POSITION/TRADE，空 = 全部） */
+  report_type?: ReportType | '';
+  /** 返回条数，默认 100 */
+  limit?: number;
+}
+
 /** PnL 报告生成请求（POST /report/pnl） */
 export interface GeneratePnlReportRequest {
   /** 回测结果对象 */

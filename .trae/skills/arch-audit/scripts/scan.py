@@ -175,7 +175,7 @@ def check(root: Path) -> list[dict]:
                     txt = p.read_text(encoding="utf-8", errors="ignore")
                 except OSError:
                     continue
-                if re.search(r"//\s*TODO.*API|fallback|mock_data|API\s*未到位", txt, re.IGNORECASE):
+                if re.search(r"//\s*TODO.*API|\bfallback\b|mock_data|API\s*未到位", txt, re.IGNORECASE):
                     compat_markers.append(str(p.relative_to(root)))
     results.append({
         "id": 8, "name": "不写 API 兼容层",

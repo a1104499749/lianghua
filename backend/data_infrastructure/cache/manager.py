@@ -160,8 +160,8 @@ class CacheManagerImpl:
             try:
                 if self._l2.delete(key):
                     count += 1
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as e:  # noqa: BLE001
+                logger.debug("[cache] L2 失效失败 key=%s: %s", key, e)
 
         if cascade:
             with self._lock:

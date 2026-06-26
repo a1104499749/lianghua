@@ -28,6 +28,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from collections import deque
 from dataclasses import dataclass, field
 from typing import Any, Optional
@@ -364,7 +365,5 @@ class StreamBatchEngine:
     @staticmethod
     def _extract_number(key: str) -> Optional[int]:
         """从子表达式 key 提取数字（如 sma_20 → 20）。"""
-        import re
-
         match = re.search(r"(\d+)", key)
         return int(match.group(1)) if match else None

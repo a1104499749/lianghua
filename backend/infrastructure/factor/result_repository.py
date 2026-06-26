@@ -329,7 +329,8 @@ class SQLiteFactorResultRepository:
         )
         params: list = [code, kline_type] + list(factor_names)
         if limit > 0:
-            sql += f" LIMIT {int(limit)}"
+            sql += " LIMIT ?"
+            params.append(int(limit))
 
         df = adb._execute(sql, params)
         if df.empty:
