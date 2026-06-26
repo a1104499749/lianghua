@@ -12,7 +12,7 @@
  * 注意: 此项目为离线预览版，所有数据均为 Mock，不连接后端 API
  * API 接口已在各组件代码中以 @api 注释标注
  */
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { TopBar } from './app/layout/TopBar'
 import { LeftSidebar } from './app/layout/LeftSidebar'
 import { DomainNav } from './app/layout/DomainNav'
@@ -53,7 +53,7 @@ function AppInner() {
       <RightPanel />
 
       {/* 搜索对话框 (Ctrl+K) */}
-      {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} />}
+      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   )
 }

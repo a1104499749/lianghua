@@ -108,6 +108,18 @@ export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol }) => {
   const healthSnapshot = healthSnapshotRaw as { health_score?: number; metrics?: Record<string, { value?: number; threshold?: number; healthy?: boolean }> } | undefined;
   const healthAlerts = healthAlertsRaw as { alerts?: Array<{ level?: string; message?: string }>; count?: number } | undefined;
 
+  // ---- 格式化（必须在 notifQueue 之前声明，否则 useMemo 闭包内访问会触发 TDZ） ----
+  const fmtMoney = useCallback((v?: number) => {
+    if (v == null || !Number.isFinite(v)) return '¥0';
+    if (Math.abs(v) >= 10000) return `¥${(v / 10000).toFixed(2)}万`;
+    return `¥${Math.abs(v).toLocaleString('zh-CN', { maximumFractionDigits: 0 })}`;
+  }, []);
+
+  const fmtPct = (v?: number): string => {
+    if (v == null || !Number.isFinite(v)) return '0.00%';
+    return `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
+  };
+
   /** 构建通知队列（真实数据：WS状态+API状态+业务数据+操作反馈） */
   const notifQueue = useMemo(() => {
     const items: Array<{

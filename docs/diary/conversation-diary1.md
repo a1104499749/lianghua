@@ -4826,80 +4826,65 @@ K线中枢v3更新 + Markers点击跳转设计文档
 
 ---
 
-### 第86条,2026-06-26-06:36:30: 第二轮深度浏览器验收测试 - Portfolio修复验证通过
+### 第86条,2026-06-26-14:27:48: portfolio 页面白屏 TDZ 致命 Bug 修复
+
+### portfolio 页面白屏 TDZ 致命 Bug 修复
 
 **用户原始需求**:
-1. 进行第二轮深度浏览器验收测试 http://localhost:3000/react/
-2. 重点验证portfolio修复：持仓明细Tab、交易记录Tab、快速下单表单、同步按钮
-3. K线面板深度测试：股票切换、周期切换、技术指标切换、DAG/血缘/健康面板
-4. DAG/数据健康面板详情测试
-5. 其他领域（factor/strategy/backtest/monitor/report/risk）深度测试
-6. 全局组件测试（通知铃铛、进度条等）
+1. 验证 Bug #1 是否真实存在：SmartContextPanel.tsx 中 fmtMoney/fmtPct 定义在第 233-242 行，但 notifQueue useMemo 在第 100-196 行就已使用它们（第 121/133/134 行），是 TDZ 错误
+2. 修复该 Bug：把 fmtMoney/fmtPct 移到 notifQueue 之前
+3. 阻塞测试流程的致命 bug，需要立即修复
 
 **AI修改的函数**:
-1. [新增] scripts/deep_browser_test_round2.py - 深度浏览器测试脚本（后因HTML实体问题改用heredoc方式执行）
-2. [新增] test_screenshots/round2/FINAL_DEEP_TEST_REPORT.md - 最终测试报告
+1. [移动: SmartContextPanel 主组件的 fmtMoney/fmtPct 声明] 从原位置（原第 232-242 行，位于 `// ---- 格式化 ----` 注释下、handleOrder 之前）整体上移到第 99-109 行（health API 之后、notifQueue useMemo 之前）。声明逻辑与 useCallback 依赖数组保持不变。
+2. [删除: 原位置的 `// ---- 格式化 ----` 注释块] 与上方 handleOrder 注释直接相接，结构干净
 
 **修改后的结果总结**:
-1. Portfolio白屏问题已验证修复：页面正常加载（1946字符），无白屏
-2. 持仓明细Tab正常：显示9只持仓列表（三峡能源/工业富联等），点击持仓股触发K线切换
-3. 交易记录Tab正常：显示2175条交易记录，5个筛选按钮（全部/股票/ETF/仅买入/仅卖出）全部可点击
-4. 快速下单表单正常：代码输入框输入000001成功，数量输入框输入100成功，买入/卖出按钮可见
-5. 同步按钮正常：点击后有loading状态反馈
-6. K线面板正常：股票切换、周期切换（60分/30分/15分/5分）、技术指标切换（MA/MACD/RSI/KDJ）、Canvas渲染均正常
-7. DAG面板和数据血缘面板可见
-8. 数据健康度通过详情弹出面板展示（3个Tab：进度/健康度/通知）
-9. 8个领域页面全部正常加载（market-data/factor/strategy/backtest/portfolio/monitor/report/risk）
-10. 全局组件正常：通知铃铛可点击打开面板，WebSocket连接正常，系统进度状态可见
-11. 后端API全部正常：portfolio/status、portfolio/positions、portfolio/trades、data-health/health均返回200
-12. 无JavaScript未捕获异常，控制台仅有2类非关键警告（React select警告、富途实时订阅未启用）
+1. 修复了首次渲染时 notifQueue useMemo 工厂函数同步执行访问 fmtMoney 触发 TDZ 的致命 Bug，portfolio 页面不再白屏
+2. 调整后函数体结构：health API → 格式化辅助 → notifQueue → 通知样式 → 状态/排序 → 业务回调，逻辑分层更清晰
+3. 验证通过：tsc --noEmit 退出码 0；vitest 31 个测试全过；biome 仅 2 个与本次无关的预存 warning（行 342 `!` 非空断言、行 26 imports 排序）
 
 **修改了哪些文件**:
-1. /workspace/test_screenshots/round2/FINAL_DEEP_TEST_REPORT.md（新增）
-2. /workspace/test_screenshots/round2/*.png（28+张测试截图）
-3. /workspace/scripts/frontend_acceptance_test.py（原有脚本，参考使用）
+1. frontend/src/domains/portfolio/components/SmartContextPanel.tsx（净 0 行变更，12 行加 12 行删）
 
 **备注**:
-1. 直接URL访问market-data和factor页面时可能因懒加载初始化问题导致内容过少，但从首页导航点击进入全部正常
-2. 富途OpenD未连接属于本地测试环境预期现象，K线历史数据正常加载
-3. React select defaultValue警告为React 18开发模式提示，不影响功能
-4. 测试使用Playwright + 系统Chrome（headless模式），视口1920x1080，中文locale
+1. diff 为纯移动（+12/-12），未引入新的兼容性代码，遵循项目"不写兼容层"约束
+2. notifQueue useMemo 的依赖数组未包含 fmtMoney/fmtPct 是合理的——fmtMoney 是 useCallback([]) 引用稳定，fmtPct 是无闭包的纯函数，无 correctness 影响
+3. HoldingsTab 子组件对 fmtMoney/fmtPct 的引用（行 643-731）通过 props 传递，不存在 TDZ 问题
+4. 本次仅修复 Bug #1，未涉及用户提及的其他 Bug；biome 报告的 2 个预存 warning 不在本次任务范围，未触碰
 
 ---
 
-### 第87条,2026-06-26-06:42:35: 全量验收测试与致命Bug修复：Portfolio白屏+四报告交付
+### 第87条,2026-06-26-15:39:50: 编写四个 V1.2 架构文档（后端/前端/功能需求/未来功能）
 
 **用户原始需求**:
-1. 使用python start.py --dev构建项目，使用open preview功能
-2. 对前端所有可交互功能进行全面验收测试，系统性点击所有界面元素
-3. 为sql生成组合功能模块下的data\BalanceStatement路径生成符合表结构的模拟数据
-4. 对八个核心业务领域、K线面板、DAG工作流系统进行完整验收测试
-5. 测试中发现致命bug直接修改
-6. 撰写四个专项验收报告
+1. 阅读项目代码深入盘查（后端 + 前端 + 数据基础设施层）
+2. 查阅 docs/架构 目录下的现有架构文档
+3. 基于代码盘查结果编写四个 V1.2 版本的文档（后端架构/前端架构/功能需求/未来还需开发的功能）
 
 **AI修改的函数**:
-1. [修改: fmtMoney/fmtPct声明位置] 将frontend/src/domains/portfolio/components/SmartContextPanel.tsx中的格式化函数从第233行移至第77行（notifQueue useMemo之前），修复JavaScript暂时性死区(TDZ)导致的"Cannot access 'fmtMoney' before initialization"白屏错误
-2. [环境修复: 中文字体] 安装fonts-noto-cjk、fonts-wqy-zenhei、fonts-wqy-microhei解决headless Chrome中文显示方块问题
+1. [新增: 后端架构-V1.2.md] 描述后端 5 层架构、八大领域、六大引擎、八类 Provider、API 设计、数据存储；订正 applications 领域数(11非12)、API 端点数实测(103)、version 列已落地、表名订正(kline 非 kline_cache)、测试缺口清单
+2. [新增: 前端架构-V1.2.md] 描述前端 5 层目录、八大领域、K 线渲染引擎、状态管理、orval 单一真相源；新增 DagVisualization 组件章节(306 行纯 SVG)、RightPanel 4 段式、uiStore 命名订正、WsMessageType 类型订正、手写 fetch 违规标注、测试覆盖现状
+3. [新增: 功能需求-V1.2.md] 描述产品定位、功能全景、9 大领域功能矩阵、用户场景、验收基线；订正 DAG 可视化已上线、version 列已落地、orval 迁移完成、103 端点实测、48 hooks 实测、新增场景六(DAG 状态观察)
+4. [新增: 未来还需开发的功能-V1.2.md] 描述 Phase 3b/4 路线图、P0-P3 优先级分级、技术债务清理；新增 V1.2 已完成项清单、新增技术债务(手写 fetch/uiStore 命名/WsMessageType)、测试覆盖补全章节、DAG 可视化拆分策略(侧栏版已完成 + 完整版 React Flow 待实施)
 
 **修改后的结果总结**:
-1. 项目成功构建启动：FastAPI @ :5023, Vite dev server @ :3000, Python 3.13.13虚拟环境
-2. 修复Portfolio领域致命白屏Bug：SmartContextPanel.tsx中fmtMoney变量声明顺序问题，修复后持仓明细/交易记录/快速下单/同步全部功能可用
-3. BalanceStatement数据验证通过：2175条交易记录、9只持仓，字段类型与后端Trade/Position实体完全对齐，服务启动自动同步成功
-4. 全面浏览器验收测试：8个领域路由全部可访问，K线面板核心功能（股票切换/周期切换/指标切换）正常，DAG/数据健康/血缘面板框架完整，0个JS未捕获异常
-5. 四个专项验收报告撰写完成：
-   - 《八个领域功能验收报告》：28/30用例通过，核心API全部200
-   - 《K线面板功能验收报告》：三大核心交互（股票/周期/指标切换）流畅可用
-   - 《DAG系统功能验收报告》：六大引擎中五个前端展示正常，版本管理为已知P3遗留
-   - 《其他功能模块验收报告》：全局导航、多组合管理、骨架屏、orval客户端、架构硬约束全部符合
+1. 完成全项目深度代码盘查：后端 103 个 API 端点实测、538 测试/43 文件、arch-audit 14/14 PASS、六大引擎 + 八类 Provider 完整、11 个 applications 服务
+2. 完成前端深度盘查：DagVisualization 组件(306 行纯 SVG)、8 领域、K 线引擎(9 Manager + 19 指标)、48 orval hooks、手写 fetch 2 处违规、6 个测试文件(5 个在 market-data)
+3. 四个 V1.2 文档均基于代码盘查 + V1.2 深度审计基线编写，关键修订点包括：version 列落地、orval 迁移完成、DAG 侧栏可视化上线、103 端点实测、48 hooks 实测
+4. 文档统一规范：每个 V1.2 文档均含与 V1.1 差异章节明确修订点，配套文档间相互引用
+5. 新增技术债务记录：手写 fetch(useFactorCalcWs.ts:98,128)、uiStore 命名不规范、WsMessageType 类型不完整
+6. 新增测试覆盖缺口清单：kline_provider / 3 个校验器 / 6 个前端领域
 
 **修改了哪些文件**:
-1. frontend/src/domains/portfolio/components/SmartContextPanel.tsx
-2. docs/bug报告/八个领域功能验收报告.md（新增）
-3. docs/bug报告/K线面板功能验收报告.md（新增）
-4. docs/bug报告/DAG系统功能验收报告.md（新增）
-5. docs/bug报告/其他功能模块验收报告.md（新增）
+1. i:/Project/lianghua/docs/架构/后端架构-V1.2.md
+2. i:/Project/lianghua/docs/架构/前端架构-V1.2.md
+3. i:/Project/lianghua/docs/架构/功能需求-V1.2.md
+4. i:/Project/lianghua/docs/架构/未来还需开发的功能-V1.2.md
 
 **备注**:
-1. 非关键问题：React select defaultValue警告（开发模式）、K_TIMESHARING分时类型不支持（后端枚举待补充）、实时订阅未启用（本地无富途OpenD属预期）
-2. 版本管理引擎version列（审计B5项）用户已明确P3新功能暂不实施
-3. 38个深度测试用例35个通过（92%），核心功能通过率100%
+1. 四个 V1.2 文档基线统一基于 docs/bug报告/项目全量深度审计-V1.2.md 独立审计报告
+2. 所有文档使用中文编写，符合用户语言偏好
+3. 文档间相互引用，构成完整的 V1.2 架构文档体系
+4. 盘查方法：arch-audit 自动化扫描 + 全量 grep 搜索 + 逐文件深度审查 + 功能对比路线图
+5. 后续可考虑的下一步：P0 修复 K 线加载失败 Bug / P0 修复手写 fetch / P1 测试覆盖补全

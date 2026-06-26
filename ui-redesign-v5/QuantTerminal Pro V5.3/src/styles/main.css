@@ -1,82 +1,118 @@
 /* ============================================================
-   QuantTerminal Pro V5.3 — Design System
-   双主题支持: V5 Professional Terminal (默认) + V4 Quantum Blue
+   QuantTerminal Pro V5.3 — Design System v5 (Atmospheric Gradient)
+   
+   双主题风格系统 + Nerv/2th 氛围渐变背景模式:
 
-   V5 = "Professional Terminal" (纯黑底/琥珀金强调色/锐利扁平)
-   V4 = "Quantum Blue" (深蓝底/蓝紫强调色/毛玻璃圆角)
+   V5 = "黑曜橙 Professional Terminal" (默认)
+        → 纯黑底 + 微妙琥珀金氛围光 + 琥珀金强调 + 扁平面板
+        → 参考 Nerv 低强度版: 像交易室暖光灯, 不抢眼但有温度
 
-   切换方式: 点击 TopBar 主题按钮 或 按 T 键
+   V4 = "量子蓝 Quantum Blue" (个性化)
+        → 大胆蓝紫渐变底 + 浮动毛玻璃面板 + 强发光
+        → 参考 2th 完整模式: 大胆、有个性、完全不同的视觉体验
+
+   核心技术(来自 Nerv/2th 分析):
+     渐变在 app-shell/body 层级 → 面板保持纯深色 → 面板间隙露出渐变 = 自然深度
+   
+   切换: TopBar 按钮 或 T 键
    ============================================================ */
 
 /* ---- Web Fonts ---- */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 /* ============================================================
-   THEME V5 — Professional Terminal (DEFAULT)
-   纯黑 / 中性灰 / 琥珀金 / 锐利边角 / 扁平实色
+   V5 — 黑曜橙 Professional Terminal (DEFAULT)
+   
+   风格关键词: 
+     - 底色: 纯黑 + 微细层次分隔 (不是一片死黑)
+     - 强调: 🔥琥珀金/橙 (必须醒目!)
+     - 面板: 细边框分隔, 扁平但有层次的卡片
+     - 立体: 扁平但有边框层次感 (不是完全无边界融合)
+     - 圆角: 微圆角 2-3px
+     - 文字: 金色高亮关键数值(价格/涨跌/重要指标)
    ============================================================ */
 :root,
 [data-theme="v5"] {
 
-  /* ---- Background (pure black, NO blue tint) ---- */
-  --bg-base:      #050508;
-  --bg-surface:   #0a0a0e;
-  --bg-elevated:  #0f0f14;
-  --bg-overlay:   #08080c;
-  --bg-muted:     #121218;
+  /* ---- 背景: 暖黑体系 (参考Nerv的暖棕黑, 但更低调) ---- */
+  /* 关键变化: 从冷黑(#030306蓝调)→暖黑(#0b0906棕调) = 有温度! */
+  --bg-base:       #0c0a07;
+  --bg-surface:    #12100b;
+  --bg-elevated:   #181611;
+  --bg-overlay:    #0d0b08;
+  --bg-muted:      #1e1c15;
 
-  /* ---- Surface layers ---- */
-  --surface-1:    #0f0f14;
-  --surface-2:    #14141c;
-  --surface-3:    #1a1a24;
+  /* ---- 表面层级 (暖调灰, 每级+4亮度, 有温度差) ---- */
+  /* 增加亮度跨度，让层次更丰富，减少"跳"感 */
+  --surface-1:     #1a1812;
+  --surface-2:     #242018;
+  --surface-3:     #2e2820;
 
-  /* ---- Borders (neutral gray) ---- */
-  --border-1:     #1e1e28;
-  --border-2:     #2a2a38;
-  --border-3:     #3a3a4c;
-  --border-focus: #D4A017;
+  /* ---- 边框: 暖色调边框 (在暖黑上可见, 柔和不过跳) ---- */
+  --border-1:      #282420;   /* 面板内部分隔线 */
+  --border-2:      #363026;   /* 面板外框 - 更明显 */
+  --border-3:      #4c422e;   /* hover/focus 高亮 */
+  --border-focus:  #c49810;
 
-  /* ---- Text hierarchy ---- */
-  --text-primary:   #d4d4d8;
-  --text-secondary: #8a8a9a;
-  --text-tertiary:  #5a5a6a;
-  --text-disabled:  #4a4a5a;
-  --text-inverse:   #050508;
+  /* ---- 文字: 白灰体系 + 金色高亮关键词 ---- */
+  --text-primary:   #e8e8f0;
+  --text-secondary: #9898b0;
+  --text-tertiary:  #606078;
+  --text-disabled:  #404058;
+  --text-inverse:   #0b0906;
+  /* V5 特色: 金色高亮文字 (价格/涨跌幅/关键数据) - 温润不刺眼 */
+  --text-gold:      #c9a020;
+  --text-gold-dim:  #a07810;
 
-  /* ---- Accent: AMBER/GOLD ---- */
-  --accent:          #D4A017;
-  --accent-light:    #E8B84B;
-  --accent-dim:      #8B6D10;
-  --accent-bg:       rgba(212, 160, 23, 0.08);
-  --accent-bg-hover: rgba(212, 160, 23, 0.15);
-  --accent-border:   rgba(212, 160, 23, 0.25);
+  /* ---- 强调色: 🔥琥珀金/橙 (温润不刺眼!) ----
+   * 变化: 从高饱和荧光金 → 低饱和古铜金 (减少"跳"感)
+   */
+  --accent:          #c4880a;
+  --accent-light:    #d4a020;
+  --accent-dim:      #a07008;
+  --accent-bg:       rgba(196, 136, 10, 0.12);
+  --accent-bg-hover: rgba(196, 136, 10, 20%);
+  --accent-border:   rgba(196, 136, 10, 0.30);
+  --accent-glow:     0 0 6px rgba(212, 160, 32, 0.12);
 
-  /* ---- Market colors (Chinese convention: RED=up, GREEN=down) ---- */
-  --market-up:    #ff4444;
-  --market-down:  #00cc66;
-  --market-flat:  #8a8a9a;
+  /* ---- 行情颜色 (中国惯例: 红=涨 绿=跌) ---- */
+  --market-up:       #ff4444;
+  --market-down:     #00cc66;
+  --market-flat:     #8888a0;
 
-  /* ---- Semantic colors ---- */
-  --color-success: #00cc66;
-  --color-warning: #D4A017;
-  --color-error:   #ff4444;
-  --color-info:    #4a9eff;
+  /* ---- 语义色彩 ---- */
+  --color-success:   #00cc66;
+  --color-warning:   #E69500;
+  --color-error:     #ff4444;
+  --color-info:      #60a5fa;
 
-  /* ---- Overlay transparency ---- */
-  --overlay-subtle:   rgba(255, 255, 255, 0.02);
-  --overlay-light:    rgba(255, 255, 255, 0.03);
-  --overlay-medium:   rgba(255, 255, 255, 0.04);
-  --overlay-strong:   rgba(255, 255, 255, 0.06);
+  /* ---- 半透明叠加层 ---- */
+  --overlay-subtle:  rgba(255, 255, 255, 0.03);
+  --overlay-light:   rgba(255, 255, 255, 0.05);
+  --overlay-medium:  rgba(255, 255, 255, 0.08);
+  --overlay-strong:  rgba(255, 255, 255, 0.10);
 
-  /* ---- Status backgrounds ---- */
-  --status-loss-bg:     rgba(255, 82, 82, 0.15);
-  --status-loss-border: rgba(255, 82, 82, 0.25);
-  --status-gain-bg:     rgba(0, 200, 83, 0.12);
+  /* ---- 状态背景 ---- */
+  --status-loss-bg:     rgba(255, 68, 68, 0.10);
+  --status-loss-border: rgba(255, 68, 68, 0.18);
+  --status-gain-bg:     rgba(0, 204, 102, 0.08);
 
-  /* ---- Gradients ---- */
-  --gradient-accent: linear-gradient(135deg, #D4A017 0%, #E8B84B 100%);
+  /* ---- 渐变 ---- */
+  --gradient-accent: linear-gradient(135deg, #b07808 0%, #d4a020 100%);
 
-  /* ---- Typography ---- */
+  /* ---- V5: 氛围光系统 (Atmospheric Glow) ----
+   * 参考 Nerv 的低强度版: 像交易室的暖色环境光
+   * 降低强度让过渡更柔和，减少"跳"感
+   *
+   * --atmo-1  主光源 (左上角, 温润琥珀)
+   * --atmo-2  补光 (右侧, 更弱的琥珀)
+   * --atmo-3  底部反射 (微弱, 模拟桌面反光)
+   */
+  --atmo-color-1:   196, 152, 16;    /* #c49810 温润金 */
+  --atmo-color-2:   180, 130, 10;    /* #b4820a 深琥珀 */
+  --atmo-color-3:   152, 110, 8;     /* #986e08 暗琥珀 */
+
+  /* ---- 字体 ---- */
   --font-sans:    'Inter', system-ui, -apple-system, sans-serif;
   --font-mono:    'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
   --font-display: 'Inter', system-ui, sans-serif;
@@ -86,123 +122,227 @@
   --text-md:  14px;
   --text-lg:  16px;
 
-  /* ---- Spacing (4px grid) ---- */
+  /* ---- 间距 (4px grid) ---- */
   --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;
   --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
 
-  /* ---- Radius (sharp, minimal) ---- */
+  /* ---- 圆角: 微圆角 (V5偏锐利但非直角) ---- */
   --radius-none: 0px;
-  --radius-sm:   2px;
-  --radius-md:   4px;
-  --radius-lg:   6px;
-  --radius-xl:   8px;
+  --radius-sm:   3px;
+  --radius-md:   5px;
+  --radius-lg:   7px;
+  --radius-xl:   10px;
 
-  /* ---- Shadows (flat, no glow) ---- */
-  --shadow-sm:  0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-md:  0 4px 12px rgba(0, 0, 0, 0.5);
-  --shadow-lg:  0 8px 32px rgba(0, 0, 0, 0.6);
-  --shadow-accent: 0 0 0 1px var(--accent-border), 0 0 8px rgba(212, 160, 23, 0.12);
+  /* ---- 阴影: 极弱 (V5不追求立体感，靠边框分层次) ---- */
+  --shadow-sm:    none;
+  --shadow-md:    0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-lg:    0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-accent: 0 0 0 1px var(--accent-border), inset 0 1px 0 rgba(255,255,255,0.03);
 
-  /* ---- Transitions ---- */
-  --transition-fast:   all 100ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-normal: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  /* ---- 过渡 ---- */
+  --transition-fast:   all 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* ---- Layout dimensions (5-column grid) ---- */
-  --layout-topbar:       44px;
+  /* ---- 布局尺寸 ---- */
+  --layout-topbar:       42px;
   --layout-left-sidebar: 220px;
   --layout-domain-nav:   48px;
   --layout-domain-panel: 300px;
-  --layout-right-panel:  280px;
+  --layout-right-panel: 280px;
 
-  /* ---- Glass morphism (disabled in V5) ---- */
-  --glass-bg: transparent;
-  --glass-blur: none;
-  --glass-border: var(--border-1);
+  /* ---- V5: 扁平面板样式 (细边框 + 无模糊) ---- */
+  --glass-bg:       transparent;
+  --glass-blur:     none;
+  --glass-border:   var(--border-1);
+  --panel-radius:   var(--radius-sm);  /* 3px 微圆角 */
+  --panel-shadow:   none;
+  --panel-border:   1px solid var(--border-2);  /* 可见边框! */
+
+  /* ---- V5: 边缘暗角系统 (Edge Vignette) ----
+   * 参数语义: 全部从边缘向内计算，中心区域保持原始底色不变!
+   *
+   * --vig-base    中心及大部分区域的颜色 (= 原始背景色)
+   * --vig-edge    最边缘的颜色 (base - darken × intensity)
+   * --vig-mid     过渡中间色
+   * --vig-inner   开始变暗的位置 (距中心 %)
+   * --vig-mid-stop 过渡中点位置 (%)
+   * --vig-outer   接近全暗位置 (%)
+   *
+   * subtle  = 侧边栏/右面板 (几乎看不出，仅边缘极轻微变暗)
+   * medium  = DomainPanel 等主面板默认
+   * strong  = K线图表区等焦点区域
+   */
+  /* subtle (侧边栏/导航 - 极微妙, 仅边缘) */
+  --vig-base-s:  #12100b;  --vig-edge-s:  #0c0a07;
+  --vig-mid-s:   #0f0d09;  --vig-inner-s: 76%;
+  --vig-mid-stop-s: 88%;   --vig-outer-s: 96%;
+  /* medium (主面板 - 轻微层次) */
+  --vig-base-m:  #12100b;  --vig-edge-m:  #090805;
+  --vig-mid-m:   #0e0c08;  --vig-inner-m: 68%;
+  --vig-mid-stop-m: 84%;   --vig-outer-m: 95%;
+  /* strong (图表焦点区 - 最强深度) */
+  --vig-base-l:  #161410;  --vig-edge-l:  #070603;
+  --vig-mid-l:   #100e09;  --vig-inner-l: 55%;
+  --vig-mid-stop-l: 78%;   --vig-outer-l: 94%;
 }
 
 /* ============================================================
-   THEME V4 — Quantum Blue Frosted Glass
-   深蓝底 / 蓝紫强调色 / 毛玻璃圆角 / 发光效果
+   V4 — 量子蓝 Quantum Blue Frosted Glass
+   
+   风格关键词:
+     - 底色: 深蓝渐变 (有深度感, 不是纯平)
+     - 强调: 💎蓝紫发光 (电光蓝→紫渐变)
+     - 面板: 毛玻璃 (backdrop-filter blur) + 发光边框 + 立体
+     - 立体: 强立体 (多层阴影 + 外发光 glow)
+     - 圆角: 大圆角 8-12px
+     - 文字: 蓝白色阶 (偏冷色调)
    ============================================================ */
 [data-theme="v4"] {
-  /* ---- Background (blue-tinted dark) ---- */
-  --bg-base:      #0c1030;
-  --bg-surface:   #141832;
-  --bg-elevated:  #1a1f3a;
-  --bg-overlay:   #0a0e27;
-  --bg-muted:     #181d38;
 
-  /* ---- Surface layers (blue-tinted) ---- */
-  --surface-1:    #1a1f3a;
-  --surface-2:    #222845;
-  --surface-3:    #2a3055;
+  /* ---- 背景: 深蓝渐变体系 ---- */
+  --bg-base:       #050a18;
+  --bg-surface:    #0c1430;
+  --bg-elevated:   #121c42;
+  --bg-overlay:    #081024;
+  --bg-muted:      #182850;
 
-  /* ---- Borders (blue-tinted) ---- */
-  --border-1:     #2a2f4a;
-  --border-2:     #3a4060;
-  --border-3:     #4a5080;
-  --border-focus: #0066FF;
+  /* ---- 表面层级 (蓝紫色调) ---- */
+  --surface-1:     #1a2650;
+  --surface-2:     #223062;
+  --surface-3:     #2a3c74;
 
-  /* ---- Text hierarchy (blue-white tinted) ---- */
-  --text-primary:   #e8eaff;
-  --text-secondary: #8b92b0;
-  --text-tertiary:  #6b7299;
-  --text-disabled:  #555c80;
-  --text-inverse:   #0c1030;
+  /* ---- 边框: 蓝紫半透明发光 ---- */
+  --border-1:      rgba(80, 120, 200, 0.15);
+  --border-2:      rgba(80, 120, 200, 0.25);
+  --border-3:      rgba(100, 140, 220, 0.38);
+  --border-focus:  #00D4FF;
 
-  /* ---- Accent: QUANTUM BLUE/PURPLE ---- */
-  --accent:          #0066FF;
-  --accent-light:    #00D4FF;
-  --accent-dim:      #3380FF;
-  --accent-bg:       rgba(0, 102, 255, 0.08);
-  --accent-bg-hover: rgba(0, 102, 255, 0.15);
-  --accent-border:   rgba(0, 102, 255, 0.25);
+  /* ---- 文字: 冷白蓝阶 ---- */
+  --text-primary:   #dce8ff;
+  --text-secondary: #889ccc;
+  --text-tertiary:  #5670a0;
+  --text-disabled:  #3a5080;
+  --text-inverse:   #050a18;
+  /* V4 特色: 蓝紫色高亮文字 */
+  --text-gold:      #70C8FF;
+  --text-gold-dim:  #4098e0;
 
-  /* ---- Market colors ---- */
-  --market-up:    #ff4444;
-  --market-down:  #00cc66;
-  --market-flat:  #8b92b0;
+  /* ---- 强调色: 💎电光蓝紫 (带发光!) ---- */
+  --accent:          #00BFFF;
+  --accent-light:    #70E0FF;
+  --accent-dim:      #0090CC;
+  --accent-bg:       rgba(0, 191, 255, 0.10);
+  --accent-bg-hover: rgba(0, 191, 255, 0.18);
+  --accent-border:   rgba(0, 191, 255, 0.28);
+  --accent-glow:     0 0 12px rgba(0, 191, 255, 0.35), 0 0 28px rgba(0, 191, 255, 0.10);
 
-  /* ---- Semantic colors ---- */
-  --color-success: #00C853;
-  --color-warning: #eab308;
-  --color-error:   #ff3333;
-  --color-info:    #0066FF;
+  /* ---- 行情颜色 ---- */
+  --market-up:       #ff5555;
+  --market-down:     #00ee77;
+  --market-flat:     #7890bb;
 
-  /* ---- Overlay ---- */
-  --overlay-subtle:   rgba(255, 255, 255, 0.02);
-  --overlay-light:    rgba(255, 255, 255, 0.04);
-  --overlay-medium:   rgba(255, 255, 255, 0.06);
-  --overlay-strong:   rgba(255, 255, 255, 0.08);
+  /* ---- 语义色彩 ---- */
+  --color-success:   #00ee77;
+  --color-warning:   #ffcc00;
+  --color-error:     #ff5555;
+  --color-info:      #00BFFF;
 
-  /* ---- Status backgrounds ---- */
-  --status-loss-bg:     rgba(255, 82, 82, 0.15);
-  --status-loss-border: rgba(255, 82, 82, 0.25);
-  --status-gain-bg:     rgba(0, 200, 83, 0.12);
+  /* ---- 叠加层 ---- */
+  --overlay-subtle:  rgba(255, 255, 255, 0.03);
+  --overlay-light:   rgba(255, 255, 255, 0.05);
+  --overlay-medium:  rgba(255, 255, 255, 0.09);
+  --overlay-strong:  rgba(255, 255, 255, 0.13);
 
-  /* ---- Gradients ---- */
-  --gradient-accent: linear-gradient(135deg, #0066FF 0%, #00D4FF 100%);
+  /* ---- 状态背景 ---- */
+  --status-loss-bg:     rgba(255, 85, 85, 0.12);
+  --status-loss-border: rgba(255, 85, 85, 0.20);
+  --status-gain-bg:     rgba(0, 238, 119, 0.10);
 
-  /* ---- Glass morphism (ENABLED in V4) ---- */
-  --glass-bg:       rgba(30, 35, 64, 0.7);
-  --glass-blur:     blur(16px) saturate(150%);
-  --glass-border:   rgba(255, 255, 255, 0.1);
+  /* ---- 渐变: 蓝紫渐变 ---- */
+  --gradient-accent: linear-gradient(135deg, #00BFFF 0%, #A855F7 100%);
 
-  /* ---- Radius (rounded for glass effect) ---- */
-  --radius-sm:  4px;
-  --radius-md:  8px;
-  --radius-lg:  12px;
-  --radius-xl:  16px;
+  /* ---- V4: 大胆氛围光系统 (Bold Atmospheric) ----
+   * 参考 2th 的完整模式: 蓝紫方向渐变 + 角落光斑
+   * 比 V5 强烈得多, 创造完全不同的视觉个性
+   *
+   * --atmo-1  主光源 (左上角, 电光蓝)
+   * --atmo-2  补光 (右下角, 紫色)
+   * --atmo-3  底部反射 (深蓝)
+   */
+  --atmo-color-1:   0, 180, 255;     /* #00B4FF 电光蓝 */
+  --atmo-color-2:   120, 80, 220;    /* #7850DC 紫罗兰 */
+  --atmo-color-3:   40, 80, 180;     /* #2850B4 深蓝 */
 
-  /* ---- Shadows (with colored glow) ---- */
-  --shadow-sm:  0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-md:  0 4px 24px rgba(0, 102, 255, 0.08);
-  --shadow-lg:  0 8px 32px rgba(0, 102, 255, 0.15), 0 0 20px rgba(0, 102, 255, 0.1);
-  --shadow-accent: 0 0 20px rgba(0, 102, 255, 0.3), 0 0 40px rgba(0, 102, 255, 0.1);
+  /* ---- V4: 毛玻璃效果 (核心!) 蓝紫色调 + 高透明度透出背景渐变 ---- */
+  --glass-bg: linear-gradient(
+    135deg,
+    rgba(20, 40, 90, 0.45) 0%,
+    rgba(15, 30, 70, 0.40) 40%,
+    rgba(40, 20, 80, 0.35) 100%
+  );
+  --glass-blur: blur(24px) saturate(160%) brightness(1.08);
+  --glass-border: rgba(120, 180, 255, 0.15);
+
+  /* ---- V4: 玻璃色彩染色层 (参考青蓝→紫图标渐变) ---- */
+  --glass-tint: linear-gradient(
+    135deg,
+    rgba(0, 180, 255, 0.06) 0%,
+    rgba(100, 80, 220, 0.05) 50%,
+    rgba(160, 60, 200, 0.04) 100%
+  );
+
+  /* ---- V4: 大圆角 ---- */
+  --radius-sm:  8px;
+  --radius-md:  12px;
+  --radius-lg:  16px;
+  --radius-xl:  20px;
+
+  /* ---- V4: 强发光阴影 (关键立体感来源!) ---- */
+  --shadow-sm:    
+    0 2px 8px rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-md:    
+    0 4px 20px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 20px rgba(0, 100, 200, 0.06);
+  --shadow-lg:    
+    0 8px 36px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 0 32px rgba(0, 100, 200, 0.08);
+  --shadow-accent:  
+    0 0 20px rgba(0, 191, 255, 0.35),
+    0 0 48px rgba(0, 191, 255, 0.12),
+    0 0 0 1px rgba(0, 191, 255, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  /* ---- V4: 毛玻璃面板样式 ---- */
+  --panel-radius:   var(--radius-md);  /* 12px 大圆角 */
+  --panel-shadow:   var(--shadow-md);
+  --panel-border:   1px solid var(--glass-border);
+
+  /* ---- V4: 边缘暗角系统 (Edge Vignette + 蓝紫色调) ----
+   * 关键变化: 所有颜色从"近黑"提升到"明显偏蓝紫"
+   * 让面板看起来是蓝色调的毛玻璃，不是黑色!
+   */
+  /* subtle (配合毛玻璃 - 偏蓝而非偏黑) */
+  --vig-base-s:  #1a2d52;  --vig-edge-s:  #0f1e3a;
+  --vig-mid-s:   #15264a;  --vig-inner-s: 70%;
+  --vig-mid-stop-s: 85%;   --vig-outer-s: 95%;
+  /* medium (主面板 - 更深的蓝紫) */
+  --vig-base-m:  #1e3560;  --vig-edge-m:  #122848;
+  --vig-mid-m:   #182e54;  --vig-inner-m: 62%;
+  --vig-mid-stop-m: 82%;   --vig-outer-m: 94%;
+  /* strong (图表焦点区 - 最深但仍然偏蓝) */
+  --vig-base-l:  #243e6e;  --vig-edge-l:  #162c4e;
+  --vig-mid-l:   #1d345c;  --vig-inner-l: 52%;
+  --vig-mid-stop-l: 78%;   --vig-outer-l: 92%;
 }
 
 /* ============================================================
-   GLOBAL RESET & BASE STYLES
+   GLOBAL RESET & BASE
    ============================================================ */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -216,11 +356,74 @@ html, body, #root {
   overflow: hidden;
   font-family: var(--font-sans);
   font-size: var(--text-base);
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--text-primary);
-  background: var(--bg-base);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   ATMOSPHERIC GRADIENT BACKGROUND SYSTEM
+   参考 Nerv / 2th 模式: 渐变在背景层, 面板纯色浮动其上
+   面板间隙自然露出渐变 = 免费深度感知
+   ============================================================ */
+
+/* V5: 温润琥珀氛围光 (柔和过渡, 不抢眼) */
+[data-theme="v5"] html,
+[data-theme="v5"] body,
+[data-theme="v5"] #root {
+  background:
+    /* 左上角主光源: 温润琥珀 (柔和弥散) */
+    radial-gradient(ellipse 90% 70% at 0% 0%,
+      rgba(var(--atmo-color-1), 0.085) 0%,
+      rgba(var(--atmo-color-1), 0.045) 38%,
+      rgba(var(--atmo-color-1), 0.018) 58%,
+      transparent 78%),
+    /* 右侧补光: 深琥珀 - 更弱更柔 */
+    radial-gradient(ellipse 60% 58% at 100% 28%,
+      rgba(var(--atmo-color-2), 0.055) 0%,
+      rgba(var(--atmo-color-2), 0.025) 42%,
+      transparent 70%),
+    /* 底部暖反射 - 极微弱 */
+    radial-gradient(ellipse 100% 42% at 50% 100%,
+      rgba(var(--atmo-color-3), 0.03) 0%,
+      transparent 58%),
+    /* 基底: 暖黑 (不是冷黑!) */
+    var(--bg-base);
+}
+
+/* V4: 大胆蓝紫氛围光 (参考2th, 可见的方向性渐变!) */
+[data-theme="v4"] html,
+[data-theme="v4"] body,
+[data-theme="v4"] #root {
+  background:
+    /* 左上角强光斑: 电光蓝 - 从0.11提到0.19 (接近2倍) */
+    radial-gradient(ellipse 80% 60% at 0% 0%,
+      rgba(var(--atmo-color-1), 0.19) 0%,
+      rgba(var(--atmo-color-1), 0.09) 30%,
+      rgba(var(--atmo-color-1), 0.035) 50%,
+      transparent 72%),
+    /* 右下角紫光斑 - 从0.09提到0.15 */
+    radial-gradient(ellipse 65% 55% at 100% 100%,
+      rgba(var(--atmo-color-2), 0.15) 0%,
+      rgba(var(--atmo-color-2), 0.06) 35%,
+      transparent 68%),
+    /* 右上角辅助蓝光 - 从0.04提到0.07 */
+    radial-gradient(ellipse 50% 45% at 100% 0%,
+      rgba(var(--atmo-color-1), 0.07) 0%,
+      transparent 52%),
+    /* 底部深蓝色带 - 加强 */
+    linear-gradient(180deg,
+      transparent 55%,
+      rgba(var(--atmo-color-3), 0.06) 80%,
+      rgba(var(--atmo-color-3), 0.10) 100%),
+    /* 基底: 大胆蓝紫方向渐变 (更强对比度!) */
+    linear-gradient(145deg,
+      #0e1838   0%,      /* 左上偏亮蓝 */
+      #142850  25%,
+      #0c1840  50%,     /* 中间深蓝 */
+      #0a1430  75%,
+      #060c20  100%);   /* 右下极暗 */
 }
 
 /* ---- Monospace data text ---- */
@@ -230,22 +433,35 @@ html, body, #root {
 .dp-tag, .dp-val {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
-/* ---- Scrollbar (flat, thin, sharp in V5) ---- */
+/* ---- Scrollbar ---- */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: var(--radius-none); }
+::-webkit-scrollbar-thumb {
+  background: var(--border-2);
+  border-radius: var(--radius-none);
+}
 ::-webkit-scrollbar-thumb:hover { background: var(--border-3); }
+
+/* V4 scrollbar 更圆润 */
+[data-theme="v4"] ::-webkit-scrollbar { width: 6px; height: 6px; }
+[data-theme="v4"] ::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: rgba(100, 140, 200, 0.25);
+}
+[data-theme="v4"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 140, 200, 0.38);
+}
 
 /* ---- Selection ---- */
 ::selection {
-  background: rgba(212, 160, 23, 0.25);
+  background: rgba(196, 136, 10, 0.20);
   color: var(--text-primary);
 }
 [data-theme="v4"] ::selection {
-  background: rgba(0, 102, 255, 0.3);
+  background: rgba(0, 191, 255, 0.28);
 }
 
 /* ---- Focus visible ---- */
@@ -255,7 +471,7 @@ html, body, #root {
 }
 
 /* ============================================================
-   UTILITY CLASSES — Color
+   UTILITY CLASSES
    ============================================================ */
 .color-up    { color: var(--market-up); }
 .color-down  { color: var(--market-down); }
@@ -265,29 +481,200 @@ html, body, #root {
 .text-tertiary  { color: var(--text-tertiary); }
 .text-accent    { color: var(--accent); }
 
-.bg-accent { background: var(--accent); color: var(--text-inverse); }
+/* V5: 金色高亮工具类 (价格/涨跌幅/关键数据) */
+.text-gold       { color: var(--text-gold); font-weight: 600; }
+.text-gold-dim   { color: var(--text-gold-dim); }
+
+.bg-accent {
+  background: var(--accent);
+  color: var(--text-inverse);
+}
 
 /* ============================================================
-   APP SHELL — 5-Column CSS Grid Layout
-   Grid:  [TopBar spanning all columns]
-          [LeftSidebar | DomainNav | DomainPanel | CenterPanel | RightPanel]
-   Columns: 220px  |  48px  |  300px  |  1fr  |  280px
-   Rows:    44px (topbar) | 1fr (main area)
+   DEPTH GRADIENT UTILITIES — 参数化立体深度
+   用法: class="depth-panel depth-m"  或  class="depth-btn"
+   三档强度: -s (subtle) / -m (medium) / -l (large/strong)
+   ============================================================ */
+
+/* ---- 面板深度 (Panel Depth) ---- */
+.depth-panel {
+  position: relative;
+}
+.depth-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+}
+.depth-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* subtle — 微妙层次 (侧边栏、小面板) */
+.depth-s { background: radial-gradient(circle at center,
+  var(--vig-base-s) 0%,
+  var(--vig-base-s) var(--vig-inner-s),
+  var(--vig-mid-s) var(--vig-mid-stop-s),
+  var(--vig-edge-s) var(--vig-outer-s),
+  var(--vig-edge-s) 100%);
+}
+
+/* medium — 中等深度 (主面板默认) */
+.depth-m { background: radial-gradient(circle at center,
+  var(--vig-base-m) 0%,
+  var(--vig-base-m) var(--vig-inner-m),
+  var(--vig-mid-m) var(--vig-mid-stop-m),
+  var(--vig-edge-m) var(--vig-outer-m),
+  var(--vig-edge-m) 100%);
+}
+
+/* strong — 强深度 (图表区、焦点面板) */
+.depth-l { background: radial-gradient(circle at center,
+  var(--vig-base-l) 0%,
+  var(--vig-base-l) var(--vig-inner-l),
+  var(--vig-mid-l) var(--vig-mid-stop-l),
+  var(--vig-edge-l) var(--vig-outer-l),
+  var(--vig-edge-l) 100%);
+}
+
+/* V4 使用 ellipse 而非 circle */
+[data-theme="v4"] .depth-s,
+[data-theme="v4"] .depth-m,
+[data-theme="v4"] .depth-l {
+  background-image: radial-gradient(ellipse at center,
+    var(--vig-base-s) 0%, var(--vig-base-s) var(--vig-inner-s),
+    var(--vig-mid-s) var(--vig-mid-stop-s),
+    var(--vig-edge-s) var(--vig-outer-s),   var(--vig-edge-s) 100%);
+}
+/* Note: V4 的 -m/-l 类需要通过内联 style 或更具体的类来覆盖 --depth-*-s 变量 */
+/* 推荐用下面的一体化类名 */
+
+/* ---- 一体化深度类 (V5/V4 自动适配) ---- */
+.depth-v5-subtle { background: radial-gradient(circle at center,
+  var(--vig-base-s) 0%,
+  var(--vig-base-s) var(--vig-inner-s),
+  var(--vig-mid-s) var(--vig-mid-stop-s),
+  var(--vig-edge-s) var(--vig-outer-s),
+  var(--vig-edge-s) 100%);
+}
+.depth-v5-medium { background: radial-gradient(circle at center,
+  var(--vig-base-m) 0%,
+  var(--vig-base-m) var(--vig-inner-m),
+  var(--vig-mid-m) var(--vig-mid-stop-m),
+  var(--vig-edge-m) var(--vig-outer-m),
+  var(--vig-edge-m) 100%);
+}
+.depth-v5-strong  { background: radial-gradient(circle at center,
+  var(--vig-base-l) 0%, var(--vig-base-l) var(--vig-inner-l),
+  var(--vig-mid-l) var(--vig-mid-stop-l),
+  var(--vig-edge-l) var(--vig-outer-l),   var(--vig-edge-l) 100%);
+}
+.depth-v4-subtle { background: radial-gradient(ellipse at center,
+  var(--vig-base-s) 0%,
+  var(--vig-base-s) var(--vig-inner-s),
+  var(--vig-mid-s) var(--vig-mid-stop-s),
+  var(--vig-edge-s) var(--vig-outer-s),
+  var(--vig-edge-s) 100%);
+}
+.depth-v4-medium { background: radial-gradient(ellipse at center,
+  var(--vig-base-m) 0%,
+  var(--vig-base-m) var(--vig-inner-m),
+  var(--vig-mid-m) var(--vig-mid-stop-m),
+  var(--vig-edge-m) var(--vig-outer-m),
+  var(--vig-edge-m) 100%);
+}
+.depth-v4-strong  { background: radial-gradient(ellipse at center,
+  var(--vig-base-l) 0%, var(--vig-base-l) var(--vig-inner-l),
+  var(--vig-mid-l) var(--vig-mid-stop-l),
+  var(--vig-edge-l) var(--vig-outer-l),   var(--vig-edge-l) 100%);
+}
+
+/* ---- 按钮凹凸深度 (Button Inset/Raised Depth) ---- */
+.depth-btn-inset {
+  background: radial-gradient(circle at center,
+    #171724 0%, #171724 50%,
+    #0d0d14 68%,  #0d0d14 100%);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.4), inset 0 -1px 0 rgba(255,255,255,0.03);
+}
+.depth-btn-raised {
+  background: radial-gradient(circle at center,
+    #223468 0%, #223468 55%,
+    #162448 75%,  #162448 100%);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 1px 0 rgba(255,255,255,0.04);
+}
+[data-theme="v5"] .depth-btn-inset {
+  background: radial-gradient(circle at center,
+    #171724 0%, #171724 50%,
+    #0d0d14 68%,  #0d0d14 100%);
+}
+[data-theme="v4"] .depth-btn-raised {
+  background: radial-gradient(circle at center,
+    #223468 0%, #223468 55%,
+    #162448 75%,  #162448 100%);
+}
+
+/* ---- 深度设置面板滑块 (Depth Settings Slider) ---- */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg-base);
+  box-shadow: 0 0 4px rgba(0,0,0,0.4);
+  cursor: pointer;
+  transition: transform 100ms;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg-base);
+  box-shadow: 0 0 4px rgba(0,0,0,0.4);
+  cursor: pointer;
+}
+/* V4: 滑块用蓝色 */
+[data-theme="v4"] input[type="range"]::-webkit-slider-thumb {
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(0, 191, 255, 0.3);
+}
+[data-theme="v4"] input[type="range"]::-moz-range-thumb {
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(0, 191, 255, 0.3);
+}
+
+/* ============================================================
+   APP SHELL — 5-Column Grid
    ============================================================ */
 .app-shell {
   display: grid;
   grid-template-columns: 220px 48px 300px 1fr 280px;
-  grid-template-rows: 44px 1fr;
+  grid-template-rows: 42px 1fr;
   height: 100vh;
   min-width: 920px;
   overflow: hidden;
-  background: var(--bg-base);
+  /* 透明! 让 body 的氛围渐变透出来 */
+  background: transparent;
+}
+
+/* V4: 同样透明, 面板浮动在渐变之上 */
+[data-theme="v4"] .app-shell {
+  background: transparent;
 }
 
 /* ============================================================
-   TOP BAR — Logo + Status + Actions
-   @api GET /api/v1/system/status — 系统状态信息
-   @api WS  system_status — 系统状态实时推送
+   TOP BAR
    ============================================================ */
 .topbar {
   grid-column: 1 / -1;
@@ -296,11 +683,33 @@ html, body, #root {
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--sp-4);
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border-1);
+  border-bottom: 1px solid var(--border-2);
   z-index: var(--z-header, 200);
   gap: var(--sp-3);
   min-height: var(--layout-topbar);
+  /* 深度渐变: 微妙 */
+  background: radial-gradient(circle at center,
+    var(--vig-base-s) 0%, var(--vig-base-s) var(--vig-inner-s),
+    var(--vig-mid-s) var(--vig-mid-stop-s),
+    var(--vig-edge-s) var(--vig-outer-s),   var(--vig-edge-s) 100%);
+}
+
+/* V4: topbar 毛玻璃效果 + 浮动 (三层合成) */
+[data-theme="v4"] .topbar {
+  background:
+    radial-gradient(ellipse at center,
+      var(--vig-base-s) 0%, var(--vig-base-s) var(--vig-inner-s),
+      var(--vig-mid-s) var(--vig-mid-stop-s),
+      var(--vig-edge-s) var(--vig-outer-s),   var(--vig-edge-s) 100%),
+    var(--glass-tint),
+    var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom-color: var(--glass-border);
+  box-shadow: 0 1px 16px rgba(0, 0, 0, 0.25), 0 0 20px rgba(0, 100, 200, 0.05);
+  /* 浮动间距 */
+  margin: 8px 10px 0 10px;
+  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
 }
 
 .topbar-left {
@@ -323,6 +732,10 @@ html, body, #root {
   color: #fff;
   font-family: var(--font-display);
   letter-spacing: -0.02em;
+}
+/* V4: logo 发光效果 */
+[data-theme="v4"] .logo-icon {
+  box-shadow: 0 0 14px rgba(0, 191, 255, 0.45), 0 0 28px rgba(0, 191, 255, 0.15);
 }
 
 .logo-title {
@@ -375,7 +788,13 @@ html, body, #root {
   font-size: 11px;
   color: var(--text-primary);
   font-family: var(--font-mono);
-  font-weight: 500;
+  font-weight: 600;
+}
+/* V5: 行情值用金色高亮 */
+[data-theme="v5"] .tb-value.color-up,
+[data-theme="v5"] .tb-value.color-down {
+  color: var(--text-gold);
+  font-weight: 700;
 }
 
 .tb-dot {
@@ -385,6 +804,10 @@ html, body, #root {
   background: var(--color-success);
   box-shadow: 0 0 6px rgba(0, 200, 83, 0.4);
   animation: pulse-dot 2s ease-in-out infinite;
+}
+/* V4: dot 更亮的发光 */
+[data-theme="v4"] .tb-dot {
+  box-shadow: 0 0 8px rgba(0, 238, 119, 0.6), 0 0 16px rgba(0, 238, 119, 0.2);
 }
 
 @keyframes pulse-dot {
@@ -413,10 +836,16 @@ html, body, #root {
   font-family: var(--font-mono);
   transition: var(--transition-fast);
   white-space: nowrap;
+  font-weight: 500;
 }
 .tb-btn:hover { background: var(--accent-bg-hover); }
 .tb-btn.active {
-  background: var(--accent-bg-hover);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-accent), var(--accent-glow);
+}
+/* V4: active btn 蓝紫发光 */
+[data-theme="v4"] .tb-btn.active {
   box-shadow: var(--shadow-accent);
 }
 
@@ -432,6 +861,7 @@ html, body, #root {
   color: var(--text-tertiary);
   cursor: pointer;
   transition: var(--transition-fast);
+  font-size: 14px;
 }
 .tb-icon-btn:hover {
   background: var(--overlay-medium);
@@ -454,21 +884,46 @@ html, body, #root {
   justify-content: center;
   padding: 0 3px;
 }
+/* V4: badge 发光 */
+[data-theme="v4"] .notif-badge {
+  box-shadow: 0 0 6px rgba(255, 85, 85, 0.55);
+}
 
 /* ============================================================
-   LEFT SIDEBAR — Stock List (持仓 / 自选)
-   @api GET /api/v1/portfolio/positions — 持仓列表
-   @api GET /api/v1/watchlist — 自选股列表
-   @api WS  quote_tick — 实时行情推送
+   LEFT SIDEBAR — Stock List
    ============================================================ */
 .sidebar {
   grid-column: 1;
   grid-row: 2;
   display: flex;
   flex-direction: column;
-  background: var(--bg-elevated);
-  border-right: 1px solid var(--border-1);
+  border-right: var(--panel-border);
   overflow: hidden;
+  border-radius: var(--panel-radius);
+  /* 深度渐变:微妙层次 */
+  background: radial-gradient(circle at center,
+    var(--vig-base-s) 0%, var(--vig-base-s) var(--vig-inner-s),
+    var(--vig-mid-s) var(--vig-mid-stop-s),
+    var(--vig-edge-s) var(--vig-outer-s),   var(--vig-edge-s) 100%);
+}
+
+/* V4: sidebar 毛玻璃卡片 (三层合成: vignette + 色彩染色 + 玻璃底) + 浮动间距 */
+[data-theme="v4"] .sidebar {
+  /* 三层背景合成: 暗角(上) → 色彩染色(中) → 玻璃渐变底(下) */
+  background:
+    radial-gradient(ellipse at center,
+      var(--vig-base-s) 0%, var(--vig-base-s) var(--vig-inner-s),
+      var(--vig-mid-s) var(--vig-mid-stop-s),
+      var(--vig-edge-s) var(--vig-outer-s),   var(--vig-edge-s) 100%),
+    var(--glass-tint),
+    var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  /* 浮动! 留出间隙露出渐变 */
+  margin: 10px 0 10px 10px;
+  border-right-color: var(--glass-border);
+  box-shadow: var(--shadow-md);
+  border-radius: var(--panel-radius);
 }
 
 .sb-header {
@@ -480,10 +935,7 @@ html, body, #root {
   flex-shrink: 0;
 }
 
-.sb-tabs {
-  display: flex;
-  gap: 2px;
-}
+.sb-tabs { display: flex; gap: 2px; }
 
 .sb-tab {
   padding: 4px 10px;
@@ -495,7 +947,6 @@ html, body, #root {
   font-weight: 500;
   cursor: pointer;
   transition: var(--transition-fast);
-  font-family: var(--font-sans);
 }
 .sb-tab:hover:not(.active) {
   background: var(--overlay-subtle);
@@ -503,15 +954,16 @@ html, body, #root {
 }
 .sb-tab.active {
   background: var(--accent-bg);
-  color: var(--accent);
+  color: var(--accent-light);
   border-color: var(--accent-border);
+  font-weight: 700;
+}
+/* V4: active tab 发光 */
+[data-theme="v4"] .sb-tab.active {
+  box-shadow: var(--accent-glow);
 }
 
-.sb-actions {
-  display: flex;
-  gap: 2px;
-  margin-left: auto;
-}
+.sb-actions { display: flex; gap: 2px; margin-left: auto; }
 
 .sb-icon-btn {
   display: flex;
@@ -540,7 +992,7 @@ html, body, #root {
 .stock-list::-webkit-scrollbar { width: 4px; }
 .stock-list::-webkit-scrollbar-thumb { background: var(--border-1); border-radius: 0; }
 
-/* ---- Stock List Item ---- */
+/* ---- Stock Item ---- */
 .si-item {
   display: flex;
   align-items: center;
@@ -550,12 +1002,14 @@ html, body, #root {
   border-left: 2px solid transparent;
   transition: var(--transition-fast);
 }
-.si-item:hover {
-  background: var(--overlay-subtle);
-}
+.si-item:hover { background: var(--overlay-subtle); }
 .si-item.active {
   background: var(--accent-bg);
   border-left-color: var(--accent);
+}
+/* V4: active item 微微发光 */
+[data-theme="v4"] .si-item.active {
+  box-shadow: inset 0 0 12px rgba(0, 191, 255, 0.06);
 }
 
 .si-color {
@@ -590,18 +1044,21 @@ html, body, #root {
 
 .si-price {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   text-align: right;
+  color: var(--text-primary);
 }
+/* V5: 价格用金色 */
+[data-theme="v5"] .si-price { color: var(--text-gold); }
 
 .si-chg {
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: 600;
   text-align: right;
   min-width: 52px;
 }
 
-/* ---- Sidebar Bottom: Market News ---- */
+/* ---- Sidebar News ---- */
 .sidebar-news {
   flex: 2;
   border-top: 1px solid var(--border-1);
@@ -620,7 +1077,7 @@ html, body, #root {
 
 .sn-title {
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-primary);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -658,10 +1115,13 @@ html, body, #root {
   color: var(--accent);
   font-family: var(--font-mono);
   margin-top: 3px;
+  font-weight: 500;
 }
+/* V5: 时间用金色 */
+[data-theme="v5"] .sn-time { color: var(--text-gold-dim); }
 
 /* ============================================================
-   DOMAIN NAV — Vertical Icon Strip (领域导航)
+   DOMAIN NAV — Vertical Icon Strip
    ============================================================ */
 .domain-nav-strip {
   grid-column: 2;
@@ -671,10 +1131,31 @@ html, body, #root {
   align-items: center;
   padding: var(--sp-2) 0;
   gap: 2px;
-  background: var(--bg-surface);
-  border-right: 1px solid var(--border-1);
+  border-right: var(--panel-border);
   overflow-y: auto;
   z-index: var(--z-sidebar, 10);
+  /* 深度渐变: 微妙 */
+  background: radial-gradient(circle at center,
+    var(--vig-base-s) 0%, var(--vig-base-s) var(--vig-inner-s),
+    var(--vig-mid-s) var(--vig-mid-stop-s),
+    var(--vig-edge-s) var(--vig-outer-s),   var(--vig-edge-s) 100%);
+}
+
+/* V4: domain nav 毛玻璃 + 浮动间距 */
+[data-theme="v4"] .domain-nav-strip {
+  background:
+    radial-gradient(ellipse at center,
+      var(--vig-base-s) 0%, var(--vig-base-s) var(--vig-inner-s),
+      var(--vig-mid-s) var(--vig-mid-stop-s),
+      var(--vig-edge-s) var(--vig-outer-s),   var(--vig-edge-s) 100%),
+    var(--glass-tint),
+    var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  margin: 10px 0;
+  border-right-color: var(--glass-border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--shadow-sm);
 }
 
 .dns-btn {
@@ -699,6 +1180,10 @@ html, body, #root {
   background: var(--accent-bg);
   border-color: var(--accent-border);
 }
+/* V4: active icon 发光 */
+[data-theme="v4"] .dns-btn.active {
+  box-shadow: var(--accent-glow);
+}
 
 .dns-icon {
   font-size: 15px;
@@ -717,19 +1202,41 @@ html, body, #root {
   letter-spacing: 0.02em;
   transition: var(--transition-fast);
 }
-.dns-btn.active .dns-label { color: var(--accent-light); }
+.dns-btn.active .dns-label { color: var(--accent-light); font-weight: 600; }
 
 /* ============================================================
-   DOMAIN PANEL — Left switchable panel (领域面板)
+   DOMAIN PANEL — Switchable Panel
    ============================================================ */
 .domain-panel-area {
   grid-column: 3;
   grid-row: 2;
   display: flex;
   flex-direction: column;
-  background: var(--bg-elevated);
-  border-right: 1px solid var(--border-1);
+  border-right: var(--panel-border);
   overflow: hidden;
+  border-radius: var(--panel-radius);
+  /* 深度渐变: 中等 */
+  background: radial-gradient(circle at center,
+    var(--vig-base-m) 0%, var(--vig-base-m) var(--vig-inner-m),
+    var(--vig-mid-m) var(--vig-mid-stop-m),
+    var(--vig-edge-m) var(--vig-outer-m),   var(--vig-edge-m) 100%);
+}
+
+/* V4: domain panel 毛玻璃卡片 + 浮动间距 (三层合成) */
+[data-theme="v4"] .domain-panel-area {
+  background:
+    radial-gradient(ellipse at center,
+      var(--vig-base-m) 0%, var(--vig-base-m) var(--vig-inner-m),
+      var(--vig-mid-m) var(--vig-mid-stop-m),
+      var(--vig-edge-m) var(--vig-outer-m),   var(--vig-edge-m) 100%),
+    var(--glass-tint),
+    var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  margin: 10px 0;
+  border-right-color: var(--glass-border);
+  box-shadow: var(--shadow-md);
+  border-radius: var(--panel-radius);
 }
 
 .dpa-panel {
@@ -739,7 +1246,6 @@ html, body, #root {
 .dpa-panel::-webkit-scrollbar { width: 4px; }
 .dpa-panel::-webkit-scrollbar-thumb { background: var(--border-1); border-radius: 0; }
 
-/* ---- Domain Panel Header ---- */
 .dp-header {
   display: flex;
   align-items: center;
@@ -757,10 +1263,7 @@ html, body, #root {
   letter-spacing: 0.03em;
 }
 
-.dp-hactions {
-  display: flex;
-  gap: 4px;
-}
+.dp-hactions { display: flex; gap: 4px; }
 
 .dp-haction {
   padding: 3px 8px;
@@ -768,15 +1271,16 @@ html, body, #root {
   font-family: var(--font-mono);
   font-size: 9px;
   font-weight: 600;
-  background: var(--overlay-light);
-  border: 1px solid transparent;
+  background: var(--surface-1);
+  border: 1px solid var(--border-1);
   color: var(--text-secondary);
   cursor: pointer;
   transition: var(--transition-fast);
 }
 .dp-haction:hover {
-  background: var(--overlay-medium);
+  background: var(--surface-2);
   color: var(--text-primary);
+  border-color: var(--border-2);
 }
 
 .dp-section {
@@ -819,10 +1323,14 @@ html, body, #root {
   font-size: 11px;
   font-family: var(--font-mono);
   outline: none;
-  transition: var(--transition-colors);
+  transition: var(--transition-fast);
 }
 .dp-input:focus {
   border-color: var(--accent);
+  box-shadow: var(--shadow-accent);
+}
+/* V4: input focus 蓝紫发光 */
+[data-theme="v4"] .dp-input:focus {
   box-shadow: var(--shadow-accent);
 }
 
@@ -832,7 +1340,7 @@ html, body, #root {
   cursor: default;
 }
 
-/* ---- Data table ---- */
+/* ---- Table ---- */
 .dp-table {
   width: 100%;
   border-collapse: collapse;
@@ -858,6 +1366,11 @@ html, body, #root {
   font-family: var(--font-mono);
   font-size: 11px;
 }
+/* V5: 表格中的数值用金色 */
+[data-theme="v5"] .dp-td:nth-child(n+2) {
+  color: var(--text-gold);
+  font-weight: 500;
+}
 
 /* ---- Tags/Badges ---- */
 .dp-tag {
@@ -882,31 +1395,59 @@ html, body, #root {
 }
 
 /* ============================================================
-   CENTER PANEL — K-Line Chart Area (K线主区域)
-   @api POST /api/v1/market/kline — K线数据
-   @api POST /api/v1/market/snapshot — 快照数据
-   @api WS  kline_update — K线增量更新
-   @api WS  tick_quote — 逐笔行情
+   CENTER PANEL — K-Line Chart Area
    ============================================================ */
 .kline-main {
   grid-column: 4;
   grid-row: 2;
   display: flex;
   flex-direction: column;
-  background: var(--bg-base);
   overflow: hidden;
+  position: relative;
+  /* 深度渐变: 强 (图表区是视觉焦点) */
+  background: radial-gradient(circle at center,
+    var(--vig-base-l) 0%, var(--vig-base-l) var(--vig-inner-l),
+    var(--vig-mid-l) var(--vig-mid-stop-l),
+    var(--vig-edge-l) var(--vig-outer-l),   var(--vig-edge-l) 100%);
 }
 
-/* ---- Chart Toolbar ---- */
+/* V4: center panel 三层合成 + 顶部浮动间距 */
+[data-theme="v4"] .kline-main {
+  background:
+    radial-gradient(ellipse at center,
+      var(--vig-base-l) 0%, var(--vig-base-l) var(--vig-inner-l),
+      var(--vig-mid-l) var(--vig-mid-stop-l),
+      var(--vig-edge-l) var(--vig-outer-l),   var(--vig-edge-l) 100%),
+    var(--glass-tint),
+    rgba(10, 18, 40, 0.30);
+  /* 顶部留出一点浮动空间 */
+  border-radius: 0 0 var(--panel-radius) var(--panel-radius);
+}
+
+/* ---- Toolbar ---- */
 .kl-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 6px 12px;
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border-1);
+  border-bottom: 1px solid var(--border-2);
   flex-shrink: 0;
   gap: var(--sp-2);
+  /* 深度渐变: 微妙 */
+  background: radial-gradient(circle at center,
+    var(--vig-base-s) 0%, var(--vig-base-s) var(--vig-inner-s),
+    var(--vig-mid-s) var(--vig-mid-stop-s),
+    var(--vig-edge-s) var(--vig-outer-s),   var(--vig-edge-s) 100%);
+}
+
+/* V4: toolbar 毛玻璃 + 色彩染色 */
+[data-theme="v4"] .kl-toolbar {
+  background:
+    var(--glass-tint),
+    rgba(15, 25, 55, 0.50);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border-bottom-color: var(--glass-border);
 }
 
 .kl-toolbar-group {
@@ -938,6 +1479,10 @@ html, body, #root {
   font-size: 18px;
   font-weight: 700;
 }
+/* V5: 价格用醒目的金色! */
+[data-theme="v5"] .kl-price { color: var(--text-gold); }
+/* V4: 价格用蓝色高亮 */
+[data-theme="v4"] .kl-price { color: var(--text-gold); text-shadow: 0 0 8px rgba(112, 200, 255, 0.25); }
 
 .kl-chg {
   font-family: var(--font-mono);
@@ -948,10 +1493,7 @@ html, body, #root {
 }
 
 /* ---- Period buttons ---- */
-.kl-periods {
-  display: flex;
-  gap: 1px;
-}
+.kl-periods { display: flex; gap: 1px; }
 
 .kl-period-btn {
   padding: 3px 8px;
@@ -970,16 +1512,19 @@ html, body, #root {
   color: var(--text-primary);
 }
 .kl-period-btn.active {
-  background: var(--accent-bg);
-  color: var(--accent);
-  border-color: var(--accent-border);
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  font-weight: 700;
+  box-shadow: var(--accent-glow);
+}
+/* V4: active period 蓝紫发光 */
+[data-theme="v4"] .kl-period-btn.active {
+  box-shadow: var(--accent-glow);
 }
 
 /* ---- Indicator buttons ---- */
-.kl-indicators {
-  display: flex;
-  gap: 1px;
-}
+.kl-indicators { display: flex; gap: 1px; }
 
 .kl-ind-btn {
   padding: 3px 8px;
@@ -1001,6 +1546,11 @@ html, body, #root {
   background: var(--accent-bg);
   color: var(--accent-light);
   border-color: var(--accent-border);
+  font-weight: 700;
+}
+/* V4: active indicator 发光 */
+[data-theme="v4"] .kl-ind-btn.active {
+  box-shadow: 0 0 8px rgba(0, 191, 255, 0.2);
 }
 
 /* ---- Chart container ---- */
@@ -1011,7 +1561,7 @@ html, body, #root {
   background: var(--bg-base);
 }
 
-/* ---- Placeholder when no chart ---- */
+/* ---- Placeholder ---- */
 .kl-placeholder {
   display: flex;
   flex-direction: column;
@@ -1022,12 +1572,75 @@ html, body, #root {
   gap: var(--sp-2);
 }
 .kl-placeholder-icon {
-  font-size: 40px;
-  opacity: 0.2;
+  font-size: 48px;
+  opacity: 0.15;
 }
 .kl-placeholder-text {
   font-size: 12px;
   color: var(--text-tertiary);
+}
+
+/* ============================================================
+   KLineChart 组件样式
+   ============================================================ */
+
+.kline-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  background: var(--surface-1);
+}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border-1);
+  flex-shrink: 0;
+}
+
+.chart-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.chart-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.chart-tool-btn {
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  border: 1px solid var(--border-1);
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+.chart-tool-btn:hover {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+.chart-tool-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.chart-separator {
+  width: 1px;
+  height: 14px;
+  background: var(--border-1);
+  margin: 0 4px;
 }
 
 /* ============================================================
@@ -1038,10 +1651,33 @@ html, body, #root {
   grid-row: 2;
   display: flex;
   flex-direction: column;
-  background: var(--bg-elevated);
-  border-left: 1px solid var(--border-1);
+  border-left: var(--panel-border);
   overflow-y: auto;
+  border-radius: var(--panel-radius);
+  /* 深度渐变: 微妙 */
+  background: radial-gradient(circle at center,
+    var(--vig-base-s) 0%, var(--vig-base-s) var(--vig-inner-s),
+    var(--vig-mid-s) var(--vig-mid-stop-s),
+    var(--vig-edge-s) var(--vig-outer-s),   var(--vig-edge-s) 100%);
 }
+
+/* V4: right panel 毛玻璃卡片 + 浮动间距 (三层合成) */
+[data-theme="v4"] .right-panel {
+  background:
+    radial-gradient(ellipse at center,
+      var(--vig-base-s) 0%, var(--vig-base-s) var(--vig-inner-s),
+      var(--vig-mid-s) var(--vig-mid-stop-s),
+      var(--vig-edge-s) var(--vig-outer-s),   var(--vig-edge-s) 100%),
+    var(--glass-tint),
+    var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  margin: 10px 10px 10px 0;
+  border-left-color: var(--glass-border);
+  box-shadow: var(--shadow-md);
+  border-radius: var(--panel-radius);
+}
+
 .right-panel::-webkit-scrollbar { width: 4px; }
 .right-panel::-webkit-scrollbar-thumb { background: var(--border-1); border-radius: 0; }
 
@@ -1092,10 +1728,16 @@ html, body, #root {
 }
 .theme-option:hover {
   border-color: var(--border-2);
+  background: var(--surface-2);
 }
 .theme-option.active {
   border-color: var(--accent);
   background: var(--accent-bg);
+  box-shadow: var(--shadow-accent);
+}
+/* V4: active theme option 蓝紫发光 */
+[data-theme="v4"] .theme-option.active {
+  box-shadow: var(--shadow-accent);
 }
 
 .theme-preview {
@@ -1108,16 +1750,16 @@ html, body, #root {
 }
 
 .theme-preview-v5 {
-  background: linear-gradient(180deg, #0a0a0e 50%, #D4A017 50%);
+  background: linear-gradient(180deg, #12100b 50%, #c4880a 50%);
 }
 
 .theme-preview-v4 {
-  background: linear-gradient(180deg, #1a1f3a 50%, #0066FF 50%);
+  background: linear-gradient(180deg, #121c42 50%, #00BFFF 50%);
 }
 
 .theme-name {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
@@ -1141,6 +1783,10 @@ html, body, #root {
   border-radius: var(--radius-sm);
   background: var(--surface-1);
   border: 1px solid var(--border-1);
+  transition: var(--transition-fast);
+}
+.health-item:hover {
+  border-color: var(--border-2);
 }
 
 .hg-label {
@@ -1154,8 +1800,10 @@ html, body, #root {
   font-weight: 700;
   margin-left: auto;
 }
-.hg-value.good { color: var(--color-success); }
-.hg-value.bad  { color: var(--color-error); }
+.hg-value.good { color: var(--color-success); font-weight: 700; }
+.hg-value.bad  { color: var(--color-error); font-weight: 700; }
+/* V5: good value 用金色 */
+[data-theme="v5"] .hg-value.good { color: var(--text-gold); }
 
 .hg-dot {
   width: 6px;
@@ -1163,19 +1811,24 @@ html, body, #root {
   border-radius: 50%;
   flex-shrink: 0;
 }
-.hg-dot.good { background: var(--color-success); box-shadow: 0 0 4px rgba(0,200,83,0.4); }
-.hg-dot.bad  { background: var(--color-error);  box-shadow: 0 0 4px rgba(255,68,68,0.4); }
+.hg-dot.good { background: var(--color-success); box-shadow: 0 0 4px rgba(34,197,94,0.4); }
+.hg-dot.bad  { background: var(--color-error); box-shadow: 0 0 4px rgba(239,68,68,0.4); }
+/* V4: health dots 更亮更发光 */
+[data-theme="v4"] .hg-dot.good { 
+  box-shadow: 0 0 6px rgba(0, 238, 119, 0.6), 0 0 12px rgba(0, 238, 119, 0.2); 
+}
+[data-theme="v4"] .hg-dot.bad { 
+  box-shadow: 0 0 6px rgba(255, 85, 85, 0.6), 0 0 12px rgba(255, 85, 85, 0.2); 
+}
 
 /* ============================================================
    SEARCH DIALOG (Ctrl+K)
-   @api GET /api/v1/search?q={query} — 全局搜索
-   @api GET /api/v1/market/search?keyword={k} — 股票搜索
    ============================================================ */
 .search-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
   z-index: var(--z-modal, 300);
   display: flex;
   align-items: flex-start;
@@ -1198,6 +1851,18 @@ html, body, #root {
   box-shadow: var(--shadow-lg);
   overflow: hidden;
   animation: dialog-slide 0.2s ease;
+}
+
+/* V4: search dialog 毛玻璃 + 强发光 + 色彩染色 */
+[data-theme="v4"] .search-dialog {
+  background:
+    var(--glass-tint),
+    var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-color: var(--glass-border);
+  box-shadow: var(--shadow-lg), 0 0 48px rgba(0, 191, 255, 0.12);
+  border-radius: var(--radius-xl);
 }
 
 @keyframes dialog-slide {
@@ -1289,6 +1954,17 @@ html, body, #root {
   font-size: 13px;
 }
 
+.search-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border-1);
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+
 /* ============================================================
    ANIMATIONS
    ============================================================ */
@@ -1301,4 +1977,12 @@ html, body, #root {
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50%      { opacity: 0.2; }
+}
+
+/* ============================================================
+   V4 专用: 全局辉光动画增强
+   ============================================================ */
+[data-theme="v4"] {
+  --glow-blue: 0 0 20px rgba(0, 191, 255, 0.18),
+               0 0 44px rgba(0, 191, 255, 0.08);
 }

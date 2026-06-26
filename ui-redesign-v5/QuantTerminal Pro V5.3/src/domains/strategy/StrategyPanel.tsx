@@ -1,7 +1,7 @@
 import React from 'react'
 import { strategyDataMock } from '../../mock/data'
 
-const StrategyPanel: React.FC = () => {
+export const StrategyPanel: React.FC = () => {
   const { current, parameters, winRateMatrix, keyMetrics, recentSignals } = strategyDataMock
 
   return (

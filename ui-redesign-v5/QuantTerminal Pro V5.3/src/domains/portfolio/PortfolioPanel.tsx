@@ -3,7 +3,7 @@ import { portfolioDataMock } from '../../mock/data'
 
 type TabType = 'holdings' | 'records' | 'pnl'
 
-const PortfolioPanel: React.FC = () => {
+export const PortfolioPanel: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabType>('holdings')
   const { overview, holdings, tradeRecords, pnlStats, stockContribution } = portfolioDataMock
 

@@ -1,7 +1,7 @@
 import React from 'react'
 import { backtestDataMock } from '../../mock/data'
 
-const BacktestPanel: React.FC = () => {
+export const BacktestPanel: React.FC = () => {
   const { parameters, metrics, recentTrades } = backtestDataMock
 
   return (

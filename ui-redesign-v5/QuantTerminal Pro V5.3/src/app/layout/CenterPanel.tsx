@@ -7,11 +7,9 @@
  * @api POST /api/v1/market/indicators  — 计算技术指标 (MA/MACD/RSI/BOLL/KDJ)
  * @api WS   kline_update               — K线增量更新 (新K线/修正)
  * @api WS   tick_quote                 — 逐笔成交推送
- *
- * TODO: 集成 lightweight-charts 5.0 显示真实K线图
- * 当前: 使用 Mock 数据的占位符展示
  */
 import React, { useState } from 'react'
+import { KLineChart } from '../../domains/market-data/KLineChart'
 
 const PERIODS = ['1MIN', '5MIN', '15MIN', '30MIN', 'DAY', 'WEEK', 'MON']
 const INDICATORS = ['MA', 'EMA', 'BOLL', 'MACD', 'RSI', 'KDJ', 'VOL']
@@ -92,18 +90,9 @@ export const CenterPanel: React.FC = () => {
         </div>
       </div>
 
-      {/* 图表区域 */}
-      {/* TODO: 替换为 lightweight-charts 5.0 实际图表组件 */}
-      {/* @see src/domains/market-data/KLineChart.tsx */}
+      {/* 图表区域 — 使用 lightweight-charts v5 实际渲染 */}
       <div className="kl-chart-wrap">
-        <div className="kl-placeholder">
-          <div className="kl-placeholder-icon">📊</div>
-          <div className="kl-placeholder-text">K线图表区域</div>
-          <div style={{fontSize:10, opacity:0.5}}>
-            轻量级图表组件待集成 (lightweight-charts 5.0)<br/>
-            当前使用占位符 · 数据来源: Mock
-          </div>
-        </div>
+        <KLineChart />
       </div>
     </main>
   )

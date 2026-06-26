@@ -8,12 +8,16 @@
  */
 import React from 'react'
 import { useAppContext } from '../AppContext'
+import { DepthSettingsPanel } from '../../shared/components/DepthSettingsPanel'
 
 export const RightPanel: React.FC = () => {
   const { theme, toggleTheme } = useAppContext()
 
   return (
     <aside className="right-panel">
+      {/* ===== 深度调节面板 (边缘暗角参数) ===== */}
+      <DepthSettingsPanel />
+
       {/* 主题切换 */}
       <div className="rp-section">
         <div className="rp-sectitle">主题风格</div>
