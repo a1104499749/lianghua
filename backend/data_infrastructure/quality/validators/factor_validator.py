@@ -5,11 +5,13 @@
 2. 格式：数值类型、Inf 检测
 3. 范围：异常值检测（3-sigma）
 4. 分布：零方差检测（因子无区分度）
+5. 平稳性：前后段方差比异常（粗略平稳性检测）
 
 边界：只校验"因子值本身是否合理"，不校验因子算法正确性。
 """
 from __future__ import annotations
 
+import logging
 import math
 from typing import Optional
 
@@ -17,6 +19,13 @@ import numpy as np
 import pandas as pd
 
 from data_infrastructure.quality.engine import QualityIssue, QualityLevel
+
+logger = logging.getLogger(__name__)
+
+# 平稳性检测样本下限（短序列不做平稳性校验，避免误报）
+_MIN_SAMPLE_FOR_STATIONARITY = 30
+# 前后段方差比阈值：超过此值视为不平稳（粗略近似 ADF 检验的方差稳定性）
+_VARIANCE_RATIO_THRESHOLD = 5.0
 
 
 def _to_series(data: pd.DataFrame | pd.Series) -> pd.Series:
@@ -153,9 +162,57 @@ def validate_distribution(df: pd.DataFrame, asset_id: str) -> list[QualityIssue]
     return issues
 
 
+def validate_stationarity(df: pd.DataFrame, asset_id: str) -> list[QualityIssue]:
+    """第五层：平稳性检测（前后段方差比异常 → 标记低质量）。
+
+    严格的 ADF / KPSS 检验属于领域层职责，且需 statsmodels 依赖；
+    此处用"前后段方差比"做粗略近似：方差比 > 阈值视为不平稳，
+    预示因子分布漂移（regime change），标记低质量，不丢弃数据。
+
+    短序列（< 30 样本）不做平稳性校验，避免误报。
+    """
+    issues: list[QualityIssue] = []
+    series = _to_series(df)
+    if series.empty or len(series) < _MIN_SAMPLE_FOR_STATIONARITY:
+        return issues
+
+    clean = series.dropna()
+    if len(clean) < _MIN_SAMPLE_FOR_STATIONARITY:
+        return issues
+
+    mid = len(clean) // 2
+    front = clean.iloc[:mid]
+    back = clean.iloc[mid:]
+
+    front_var = float(front.var())
+    back_var = float(back.var())
+    # 零方差由 validate_distribution 处理，此处跳过
+    if front_var <= 0 or back_var <= 0 or math.isnan(front_var) or math.isnan(back_var):
+        return issues
+
+    ratio = max(front_var / back_var, back_var / front_var)
+    if ratio > _VARIANCE_RATIO_THRESHOLD:
+        logger.info(
+            "[quality.factor] %s 平稳性失败：前后段方差比 %.2f（阈值 %.1f），标记低质量",
+            asset_id, ratio, _VARIANCE_RATIO_THRESHOLD,
+        )
+        issues.append(
+            QualityIssue(
+                level=QualityLevel.WARNING,
+                category="异常值",
+                message=(
+                    "因子平稳性失败：前后段方差比 %.2f（>%.1f），分布漂移，标记低质量"
+                    % (ratio, _VARIANCE_RATIO_THRESHOLD)
+                ),
+            )
+        )
+    return issues
+
+
 FACTOR_VALIDATORS = [
     validate_completeness,
     validate_format,
     validate_outliers,
     validate_distribution,
+    validate_stationarity,
 ]

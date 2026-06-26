@@ -5,17 +5,30 @@
 2. 格式：signals 为 list，每个元素必备字段齐全
 3. 逻辑：direction 合法、trigger_price > 0
 4. 时效性：time_key 非空
+5. 异常值：信号密度异常、信号冲突（同 time_key 多空并存）
 
 边界：只校验"信号数据结构是否合理"，不校验信号策略正确性。
 """
 from __future__ import annotations
 
+import logging
+from collections import defaultdict
 from typing import Any
 
 from data_infrastructure.quality.engine import QualityIssue, QualityLevel
 
+logger = logging.getLogger(__name__)
+
 # 合法的信号方向
 _VALID_DIRECTIONS = {"long", "short", "buy", "sell"}
+
+# 多头方向集合
+_LONG_DIRECTIONS = {"long", "buy"}
+# 空头方向集合
+_SHORT_DIRECTIONS = {"short", "sell"}
+
+# 信号密度异常阈值：单次扫描产出信号数 > 此值视为密度异常
+_SIGNAL_DENSITY_THRESHOLD = 50
 
 
 def validate_completeness(data: Any, asset_id: str) -> list[QualityIssue]:
@@ -210,9 +223,84 @@ def validate_timeliness(data: Any, asset_id: str) -> list[QualityIssue]:
     return issues
 
 
+def validate_outliers(data: Any, asset_id: str) -> list[QualityIssue]:
+    """第五层：异常值检测（信号密度异常 + 信号冲突）。
+
+    1. 信号密度异常：单次扫描信号数 > 阈值 → 标记+告警（可能策略过拟合）
+    2. 信号冲突：同一 time_key 同时存在多空方向 → 标记+告警（决策矛盾）
+
+    仅标记告警，不丢弃信号。
+    """
+    issues: list[QualityIssue] = []
+    if not isinstance(data, dict) or "error" in data:
+        return issues
+
+    signals = data.get("signals")
+    if not isinstance(signals, list):
+        return issues
+
+    # 1. 信号密度异常
+    if len(signals) > _SIGNAL_DENSITY_THRESHOLD:
+        logger.warning(
+            "[quality.signal] %s 信号密度异常: %d 个信号（阈值 %d），可能策略过拟合",
+            asset_id, len(signals), _SIGNAL_DENSITY_THRESHOLD,
+        )
+        issues.append(
+            QualityIssue(
+                level=QualityLevel.WARNING,
+                category="异常值",
+                message=(
+                    "信号密度异常: %d 个信号（> %d 阈值），可能策略过拟合，已标记"
+                    % (len(signals), _SIGNAL_DENSITY_THRESHOLD)
+                ),
+            )
+        )
+
+    # 2. 信号冲突：同一 time_key 同时存在多空方向
+    time_directions: dict[str, set[str]] = defaultdict(set)
+    for sig in signals:
+        if not isinstance(sig, dict):
+            continue
+        time_key = sig.get("time_key")
+        direction = sig.get("direction")
+        if time_key is None or time_key == "" or direction is None:
+            continue
+        if direction not in _VALID_DIRECTIONS:
+            continue
+        time_directions[str(time_key)].add(direction)
+
+    conflict_keys = []
+    for time_key, dirs in time_directions.items():
+        has_long = bool(dirs & _LONG_DIRECTIONS)
+        has_short = bool(dirs & _SHORT_DIRECTIONS)
+        if has_long and has_short:
+            conflict_keys.append(time_key)
+
+    if conflict_keys:
+        sample = conflict_keys[:5]
+        logger.warning(
+            "[quality.signal] %s 检测到 %d 个 time_key 存在多空冲突信号，示例: %s",
+            asset_id, len(conflict_keys), sample,
+        )
+        issues.append(
+            QualityIssue(
+                level=QualityLevel.WARNING,
+                category="异常值",
+                message=(
+                    "检测到 %d 个 time_key 存在多空冲突信号（同时 long/buy 与 short/sell），已标记告警"
+                    % len(conflict_keys)
+                ),
+                column="direction",
+            )
+        )
+
+    return issues
+
+
 SIGNAL_VALIDATORS = [
     validate_completeness,
     validate_format,
     validate_logic,
     validate_timeliness,
+    validate_outliers,
 ]

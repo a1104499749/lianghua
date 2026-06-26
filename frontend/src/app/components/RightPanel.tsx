@@ -106,15 +106,15 @@ const SettingsSection: React.FC = () => {
           {/* 单行：所有控件水平排列，超出自适应换行 */}
           <div className="flex items-center gap-1.5 flex-wrap">
             <DarkModeToggle />
-            <select className="h-5 rounded-sm border border-border bg-surface-2 px-1 text-[8px] text-text-primary outline-none focus:border-accent font-mono">
-              <option>小</option><option selected>中</option><option>大</option>
+            <select defaultValue="中" className="h-5 rounded-sm border border-border bg-surface-2 px-1 text-[8px] text-text-primary outline-none focus:border-accent font-mono">
+              <option value="小">小</option><option value="中">中</option><option value="大">大</option>
             </select>
             <ColorToggleGroup labels={['红涨', '绿涨']} defaultIndex={0} />
-            <select className="h-5 rounded-sm border border-border bg-surface-2 px-1 text-[8px] text-text-primary outline-none focus:border-accent font-mono">
-              <option selected>经典</option><option>空心</option>
+            <select defaultValue="经典" className="h-5 rounded-sm border border-border bg-surface-2 px-1 text-[8px] text-text-primary outline-none focus:border-accent font-mono">
+              <option value="经典">经典</option><option value="空心">空心</option>
             </select>
-            <select className="h-5 rounded-sm border border-border bg-surface-2 px-1 text-[8px] text-text-primary outline-none focus:border-accent font-mono">
-              <option selected>2位</option><option>3位</option><option>4位</option>
+            <select defaultValue="2位" className="h-5 rounded-sm border border-border bg-surface-2 px-1 text-[8px] text-text-primary outline-none focus:border-accent font-mono">
+              <option value="2位">2位</option><option value="3位">3位</option><option value="4位">4位</option>
             </select>
           </div>
         </div>

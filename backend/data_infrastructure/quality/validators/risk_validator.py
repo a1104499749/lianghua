@@ -9,14 +9,18 @@
 1. 完整性：必备字段存在
 2. 格式：数值字段类型正确
 3. 逻辑：max_drawdown ∈ [0,1]（或 abs 值）、Sharpe 合理范围、比率在合理区间
+4. 异常值：volatility 极端高、单一类别极端集中、极端回撤深度
 
 边界：只校验"数据结构是否合理"，不校验风控算法正确性。
 """
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from data_infrastructure.quality.engine import QualityIssue, QualityLevel
+
+logger = logging.getLogger(__name__)
 
 
 # metrics 结果必备字段
@@ -30,6 +34,13 @@ _CHECK_RESULT_REQUIRED_KEYS = {"breach", "reason"}
 
 # Sharpe/Sortino/Calmar 合理范围（绝对值上限，极端值视为异常）
 _RATIO_BOUND = 10.0
+
+# volatility 极端高阈值（年化 > 100% 视为异常）
+_VOLATILITY_EXTREME = 1.0
+# 单一类别极端集中阈值（exposure 单值 > 50%）
+_SINGLE_EXPOSURE_EXTREME = 0.50
+# 极端回撤深度阈值（abs(max_drawdown) > 70%）
+_EXTREME_DRAWDOWN = 0.70
 
 
 class RiskCompletenessValidator:
@@ -295,6 +306,93 @@ class RiskLogicValidator:
         return issues
 
 
+class RiskOutlierValidator:
+    """第四层：异常值检测（volatility 极端高 + 单一类别极端集中 + 极端回撤深度）。
+
+    与 RiskLogicValidator 的差异：
+    - LogicValidator 关注"是否合法"（mdd ∈ [0,1]、volatility >= 0）
+    - OutlierValidator 关注"是否极端异常"（volatility > 100%、单类 > 50%）
+
+    所有异常仅标记告警，不修改风控结果。
+    """
+
+    def __call__(self, data: Any, asset_id: str) -> list[QualityIssue]:
+        issues: list[QualityIssue] = []
+
+        if not isinstance(data, dict):
+            return issues
+
+        # volatility 极端高（年化 > 100%）
+        vol = data.get("volatility")
+        if isinstance(vol, (int, float)) and not isinstance(vol, bool):
+            if vol > _VOLATILITY_EXTREME:
+                logger.warning(
+                    "[quality.risk] %s volatility 极端高: %.4f（> %.2f）",
+                    asset_id, vol, _VOLATILITY_EXTREME,
+                )
+                issues.append(
+                    QualityIssue(
+                        level=QualityLevel.WARNING,
+                        category="异常值",
+                        message=(
+                            "volatility 极端高: %.4f（> %.0f%%），标记告警"
+                            % (vol, _VOLATILITY_EXTREME * 100)
+                        ),
+                        column="volatility",
+                    )
+                )
+
+        # 极端回撤深度（abs(mdd) > 70%）
+        mdd = data.get("max_drawdown")
+        if isinstance(mdd, (int, float)) and not isinstance(mdd, bool):
+            abs_mdd = abs(mdd)
+            if abs_mdd > _EXTREME_DRAWDOWN:
+                logger.warning(
+                    "[quality.risk] %s 极端回撤深度: %.4f（> %.2f）",
+                    asset_id, abs_mdd, _EXTREME_DRAWDOWN,
+                )
+                issues.append(
+                    QualityIssue(
+                        level=QualityLevel.WARNING,
+                        category="异常值",
+                        message=(
+                            "极端回撤深度: %.2f%%（> %.0f%%），标记告警"
+                            % (abs_mdd * 100, _EXTREME_DRAWDOWN * 100)
+                        ),
+                        column="max_drawdown",
+                    )
+                )
+
+        # 单一类别极端集中（exposure 单值 > 50%）
+        exposures = data.get("exposures")
+        if isinstance(exposures, dict) and len(exposures) > 0:
+            extreme_exposures = [
+                (k, v) for k, v in exposures.items()
+                if isinstance(v, (int, float))
+                and not isinstance(v, bool)
+                and v > _SINGLE_EXPOSURE_EXTREME
+            ]
+            if extreme_exposures:
+                sample = [(k, v) for k, v in extreme_exposures[:3]]
+                logger.warning(
+                    "[quality.risk] %s 单一类别极端集中: %s",
+                    asset_id, sample,
+                )
+                issues.append(
+                    QualityIssue(
+                        level=QualityLevel.WARNING,
+                        category="异常值",
+                        message=(
+                            "检测到 %d 个类别 exposure 占比 > %.0f%%（极端集中），已标记告警"
+                            % (len(extreme_exposures), _SINGLE_EXPOSURE_EXTREME * 100)
+                        ),
+                        column="exposures",
+                    )
+                )
+
+        return issues
+
+
 def register_risk_validators(quality_engine: Any) -> None:
     """注册风控数据校验器到质量引擎。
 
@@ -304,3 +402,4 @@ def register_risk_validators(quality_engine: Any) -> None:
     quality_engine.register_validator("risk", RiskCompletenessValidator())
     quality_engine.register_validator("risk", RiskFormatValidator())
     quality_engine.register_validator("risk", RiskLogicValidator())
+    quality_engine.register_validator("risk", RiskOutlierValidator())

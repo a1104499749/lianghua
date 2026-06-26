@@ -5,18 +5,25 @@
 2. 格式：price/timestamp 数值类型
 3. 逻辑：price > 0、volume >= 0
 4. 时效性：timestamp 不超过当前时间太多（防 stale data）
+5. 异常值：价格跳变异常（与昨收偏差过大）
 
 边界：只校验"行情数据结构是否合理"，不校验行情来源正确性。
 """
 from __future__ import annotations
 
+import logging
 import time
 from typing import Any
 
 from data_infrastructure.quality.engine import QualityIssue, QualityLevel
 
+logger = logging.getLogger(__name__)
+
 # 时间戳偏移阈值（秒）：超过此值视为 stale data
 _STALE_THRESHOLD_SECONDS = 300  # 5 分钟
+
+# 价格跳变异常阈值：与昨收偏差 > 此值视为异常（覆盖涨跌停 ±10%/±20%/±30%）
+_PRICE_JUMP_THRESHOLD = 0.30
 
 
 def validate_completeness(data: Any, asset_id: str) -> list[QualityIssue]:
@@ -204,9 +211,60 @@ def validate_timeliness(data: Any, asset_id: str) -> list[QualityIssue]:
     return issues
 
 
+def validate_outliers(data: Any, asset_id: str) -> list[QualityIssue]:
+    """第五层：异常值检测（价格跳变异常）。
+
+    与昨收（prev_close）对比，偏差 > 30% 视为异常：
+    - 覆盖 A 股主板 ±10%、创业板/科创板 ±20%、北交所 ±30% 涨跌停
+    - 超 30% 通常为除权除息 / 数据源错误 / 停牌恢复异常
+
+    缺少 prev_close 时跳过检测。仅标记告警，不修改价格。
+    """
+    issues: list[QualityIssue] = []
+    if not isinstance(data, dict):
+        return issues
+
+    price = data.get("price")
+    if price is None:
+        price = data.get("last_price")
+    prev_close = data.get("prev_close")
+
+    if (
+        not isinstance(price, (int, float))
+        or isinstance(price, bool)
+        or not isinstance(prev_close, (int, float))
+        or isinstance(prev_close, bool)
+    ):
+        return issues
+
+    if price <= 0 or prev_close <= 0:
+        # 非正数已由 validate_logic 处理
+        return issues
+
+    change = abs(price - prev_close) / prev_close
+    if change > _PRICE_JUMP_THRESHOLD:
+        logger.warning(
+            "[quality.realtime] %s 价格跳变异常: price=%.4f, prev_close=%.4f, 偏差 %.2f%%",
+            asset_id, price, prev_close, change * 100,
+        )
+        issues.append(
+            QualityIssue(
+                level=QualityLevel.WARNING,
+                category="异常值",
+                message=(
+                    "价格跳变异常: 偏差 %.2f%%（> %.0f%%），疑似除权/数据错误，已标记告警"
+                    % (change * 100, _PRICE_JUMP_THRESHOLD * 100)
+                ),
+                column="price",
+            )
+        )
+    return issues
+
+
 REALTIME_VALIDATORS = [
     validate_completeness,
     validate_format,
     validate_logic,
     validate_timeliness,
+    validate_outliers,
 ]

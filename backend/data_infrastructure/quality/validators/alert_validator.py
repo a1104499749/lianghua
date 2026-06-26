@@ -9,15 +9,20 @@
 1. 完整性：必备字段存在
 2. 格式：字段类型正确（id/code/name 等）
 3. 时效性：预警时间不超过 24 小时（triggered_at 字段）
+4. 异常值：预警频率异常、同一规则重复触发
 
 边界：只校验"预警数据结构是否合理"，不校验预警规则正确性。
 """
 from __future__ import annotations
 
+import logging
+from collections import Counter
 from datetime import datetime, timezone
 from typing import Any
 
 from data_infrastructure.quality.engine import QualityIssue, QualityLevel
+
+logger = logging.getLogger(__name__)
 
 
 # 合法的逻辑运算符
@@ -37,6 +42,11 @@ _LOG_REQUIRED_KEYS = {"rule_id", "rule_name", "code", "trigger_data"}
 
 # stats 必备字段
 _STATS_REQUIRED_KEYS = {"rules", "logs"}
+
+# 预警频率异常阈值：单批次 logs 数量 > 此值视为频率异常
+_ALERT_FREQUENCY_THRESHOLD = 100
+# 同一规则重复触发阈值：同 rule_id 出现次数 > 此值视为重复触发异常
+_RULE_REPEAT_THRESHOLD = 10
 
 
 def _is_list_of_dict(data: Any) -> bool:
@@ -428,6 +438,79 @@ class AlertTimelinessValidator:
             return None
 
 
+class AlertOutlierValidator:
+    """第四层：异常值检测（预警频率异常 + 同一规则重复触发）。
+
+    仅对 logs 形态生效（rules / stats 不做异常值检测）：
+    1. 预警频率异常：单批次 logs 数量 > 阈值 → 告警（可能规则过于敏感或数据源异常）
+    2. 同一规则重复触发：同 rule_id 出现次数 > 阈值 → 告警（可能规则误配置）
+
+    所有异常仅标记告警，不丢弃日志。
+    """
+
+    def __call__(self, data: Any, asset_id: str) -> list[QualityIssue]:
+        issues: list[QualityIssue] = []
+
+        if not _is_list_of_dict(data):
+            return issues
+
+        # 判断是否为 logs（rules 形态含 enabled/conditions，跳过）
+        if len(data) > 0 and isinstance(data[0], dict):
+            if "enabled" in data[0] or "conditions" in data[0]:
+                return issues
+
+        # 1. 预警频率异常
+        if len(data) > _ALERT_FREQUENCY_THRESHOLD:
+            logger.warning(
+                "[quality.alert] %s 预警频率异常: %d 条日志（阈值 %d）",
+                asset_id, len(data), _ALERT_FREQUENCY_THRESHOLD,
+            )
+            issues.append(
+                QualityIssue(
+                    level=QualityLevel.WARNING,
+                    category="异常值",
+                    message=(
+                        "预警频率异常: %d 条日志（> %d 阈值），可能规则过于敏感，已标记告警"
+                        % (len(data), _ALERT_FREQUENCY_THRESHOLD)
+                    ),
+                )
+            )
+
+        # 2. 同一规则重复触发
+        rule_ids = []
+        for rec in data:
+            if isinstance(rec, dict):
+                rule_id = rec.get("rule_id")
+                if rule_id is not None:
+                    rule_ids.append(rule_id)
+
+        if not rule_ids:
+            return issues
+
+        rule_counts = Counter(rule_ids)
+        repeated = [(rid, cnt) for rid, cnt in rule_counts.items() if cnt > _RULE_REPEAT_THRESHOLD]
+        if repeated:
+            repeated.sort(key=lambda x: x[1], reverse=True)
+            sample = [(rid, cnt) for rid, cnt in repeated[:3]]
+            logger.warning(
+                "[quality.alert] %s 检测到 %d 个规则重复触发（> %d 次），示例: %s",
+                asset_id, len(repeated), _RULE_REPEAT_THRESHOLD, sample,
+            )
+            issues.append(
+                QualityIssue(
+                    level=QualityLevel.WARNING,
+                    category="异常值",
+                    message=(
+                        "检测到 %d 个规则重复触发（> %d 次），可能规则误配置，已标记告警"
+                        % (len(repeated), _RULE_REPEAT_THRESHOLD)
+                    ),
+                    column="rule_id",
+                )
+            )
+
+        return issues
+
+
 def register_alert_validators(quality_engine: Any) -> None:
     """注册预警数据校验器到质量引擎。
 
@@ -437,3 +520,4 @@ def register_alert_validators(quality_engine: Any) -> None:
     quality_engine.register_validator("alert", AlertCompletenessValidator())
     quality_engine.register_validator("alert", AlertFormatValidator())
     quality_engine.register_validator("alert", AlertTimelinessValidator())
+    quality_engine.register_validator("alert", AlertOutlierValidator())

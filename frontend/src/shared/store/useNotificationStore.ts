@@ -3,7 +3,7 @@
  *
  * Notification store (Zustand) - Toast 通知队列
  *
- * V3 §9.3: 客户端状态分两类 — UI 偏好 (uiStore) + 业务状态（拆多个 store）
+ * V3 §9.3: 客户端状态分两类 — UI 偏好 (useUIStore) + 业务状态（拆多个 store）
  * Notification 是最常用的全局 store，单独拆出便于 useNotification() 单独订阅。
  */
 

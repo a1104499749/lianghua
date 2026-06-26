@@ -10,11 +10,16 @@
  *  - K线 API 不再直接触发因子计算（解耦）
  *  - 因子计算走 POST /api/v1/factor/calc-async，结果通过 WebSocket 推送
  *  - 已计算过的因子跳过（幂等）
+ *  - P0 修复：所有 HTTP 调用走 orval 生成函数（customInstance → apiClient），禁止手写 fetch
  */
 
 import { type WsMessage, wsService } from '@shared/services/wsService';
 import { useAppStore } from '@shared/store/useAppStore';
 import { useEffect, useRef } from 'react';
+import {
+  submitFactorCalcApiV1FactorCalcAsyncPost,
+  listActiveFactorTasksApiV1FactorActiveTasksGet,
+} from '@infrastructure/api/generated/lianghuaQuantAPI';
 
 interface FactorCalcApiResponse {
   task_id: string;
@@ -86,7 +91,7 @@ export function useFactorCalcWs() {
 }
 
 /**
- * 主动提交一次因子计算任务
+ * 主动提交一次因子计算任务（走 orval 生成函数，不再手写 fetch）
  */
 export async function submitFactorCalc(
   code: string,
@@ -95,21 +100,20 @@ export async function submitFactorCalc(
   force: boolean = false,
 ): Promise<FactorCalcApiResponse | null> {
   try {
-    const resp = await fetch('/api/v1/factor/calc-async', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, kline_type, factor_names, force }),
+    const data = await submitFactorCalcApiV1FactorCalcAsyncPost({
+      code,
+      kline_type,
+      factor_names,
+      force,
     });
-    if (!resp.ok) return null;
-    const json = await resp.json();
-    return json.data as FactorCalcApiResponse;
+    return data as FactorCalcApiResponse;
   } catch {
     return null;
   }
 }
 
 /**
- * 拉取一次 active 任务列表（用于通知栏展开时轮询补 WebSocket 漏掉的事件）
+ * 拉取一次 active 任务列表（走 orval 生成函数，不再手写 fetch）
  */
 export async function fetchActiveFactorTasks(): Promise<{
   active_tasks: FactorCalcApiResponse[];
@@ -125,10 +129,20 @@ export async function fetchActiveFactorTasks(): Promise<{
   }>;
 } | null> {
   try {
-    const resp = await fetch('/api/v1/factor/active-tasks');
-    if (!resp.ok) return null;
-    const json = await resp.json();
-    return json.data;
+    const data = await listActiveFactorTasksApiV1FactorActiveTasksGet();
+    return data as {
+      active_tasks: FactorCalcApiResponse[];
+      involved_codes: Array<{
+        code: string;
+        kline_type: string;
+        task_id: string;
+        status: string;
+        progress: number;
+        current_factor: string;
+        factors_done: string[];
+        factors_pending: string[];
+      }>;
+    };
   } catch {
     return null;
   }

@@ -27,6 +27,8 @@ export type WsMessageType =
   | 'progress'
   | 'factor_calc_progress'
   | 'realtime_quote'
+  | 'realtime_orderbook'
+  | 'signal_alert'
   | 'system'
   | 'pong';
 

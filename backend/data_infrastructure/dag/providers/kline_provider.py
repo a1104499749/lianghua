@@ -106,6 +106,7 @@ class KLineProvider:
         # 质量校验
         quality_score = 100.0
         quality_issues: list[str] = []
+        quality_duration = 0.0
         if self._quality is not None and df is not None and not df.empty:
             quality_start = time.perf_counter()
             result = self._quality.validate(

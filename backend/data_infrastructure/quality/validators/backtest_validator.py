@@ -5,14 +5,25 @@
 2. 格式：数值字段类型正确
 3. 逻辑：max_drawdown <= 0、total_trades >= 0、win_rate ∈ [0,1]
 4. 净值曲线：pnl_report 不为空、metrics 完整
+5. 异常值：total_return 极端高、净值曲线异常跳跃
 
 边界：只校验"回测结果结构是否合理"，不校验策略正确性。
 """
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from data_infrastructure.quality.engine import QualityIssue, QualityLevel
+
+logger = logging.getLogger(__name__)
+
+# total_return 极端值阈值（绝对值 > 500% 视为异常）
+_TOTAL_RETURN_EXTREME = 5.0
+# 净值曲线相邻跳跃阈值（单日 > 20% 视为异常跳跃）
+_EQUITY_JUMP_THRESHOLD = 0.20
+# 净值曲线检测最小长度
+_MIN_CURVE_LENGTH = 5
 
 
 def validate_completeness(data: Any, asset_id: str) -> list[QualityIssue]:
@@ -235,9 +246,107 @@ def validate_pnl_report(data: Any, asset_id: str) -> list[QualityIssue]:
     return issues
 
 
+def validate_outliers(data: Any, asset_id: str) -> list[QualityIssue]:
+    """第五层：异常值检测（total_return 极端高 + 净值曲线异常跳跃）。
+
+    1. total_return 极端值：绝对值 > 500% 视为异常（可能数据错误或杠杆过高）
+    2. 净值曲线异常跳跃：pnl_report.equity_curve / curve 中相邻跳跃 > 20%
+       （可能数据缺口或滑点异常）
+
+    所有异常仅标记告警，不修改回测结果。
+    """
+    issues: list[QualityIssue] = []
+    if not isinstance(data, dict):
+        return issues
+
+    # 1. total_return 极端值
+    tr = data.get("total_return")
+    if isinstance(tr, (int, float)) and not isinstance(tr, bool):
+        if abs(tr) > _TOTAL_RETURN_EXTREME:
+            logger.warning(
+                "[quality.backtest] %s total_return 极端值: %.4f（> %.1f）",
+                asset_id, tr, _TOTAL_RETURN_EXTREME,
+            )
+            issues.append(
+                QualityIssue(
+                    level=QualityLevel.WARNING,
+                    category="异常值",
+                    message=(
+                        "total_return 极端值: %.4f（绝对值 > %.0f%%），可能数据错误或杠杆过高，已标记告警"
+                        % (tr, _TOTAL_RETURN_EXTREME * 100)
+                    ),
+                    column="total_return",
+                )
+            )
+
+    # 2. 净值曲线异常跳跃
+    issues.extend(_detect_equity_curve_jumps(data, asset_id))
+    return issues
+
+
+def _detect_equity_curve_jumps(data: dict, asset_id: str) -> list[QualityIssue]:
+    """检测净值曲线相邻跳跃异常。
+
+    支持 pnl_report 下的 equity_curve / curve / nav 字段（list of float）。
+    """
+    issues: list[QualityIssue] = []
+    pnl = data.get("pnl_report")
+    if not isinstance(pnl, dict):
+        return issues
+
+    curve: Any = None
+    for field_name in ("equity_curve", "curve", "nav", "net_values"):
+        candidate = pnl.get(field_name)
+        if isinstance(candidate, list):
+            curve = candidate
+            break
+
+    if not isinstance(curve, list) or len(curve) < _MIN_CURVE_LENGTH:
+        return issues
+
+    # 转为 float，过滤非数值
+    numeric_curve: list[float] = []
+    for v in curve:
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            numeric_curve.append(float(v))
+    if len(numeric_curve) < _MIN_CURVE_LENGTH:
+        return issues
+
+    # 检测相邻跳跃 > 阈值
+    jumps: list[int] = []
+    for i in range(1, len(numeric_curve)):
+        prev = numeric_curve[i - 1]
+        curr = numeric_curve[i]
+        if prev <= 0:
+            continue
+        change = abs(curr - prev) / prev
+        if change > _EQUITY_JUMP_THRESHOLD:
+            jumps.append(i)
+
+    if jumps:
+        sample = jumps[:5]
+        logger.warning(
+            "[quality.backtest] %s 净值曲线检测到 %d 个异常跳跃（> %.0f%%），位置: %s",
+            asset_id, len(jumps), _EQUITY_JUMP_THRESHOLD * 100, sample,
+        )
+        issues.append(
+            QualityIssue(
+                level=QualityLevel.WARNING,
+                category="异常值",
+                message=(
+                    "净值曲线检测到 %d 个异常跳跃（相邻变化 > %.0f%%），可能数据缺口或滑点异常，已标记告警"
+                    % (len(jumps), _EQUITY_JUMP_THRESHOLD * 100)
+                ),
+                column="pnl_report",
+            )
+        )
+    return issues
+
+
 BACKTEST_VALIDATORS = [
     validate_completeness,
     validate_format,
     validate_logic,
     validate_pnl_report,
+    validate_outliers,
 ]
