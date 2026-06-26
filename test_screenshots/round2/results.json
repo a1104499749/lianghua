@@ -1,0 +1,168 @@
+{
+  "tests": [
+    [
+      "portfolio白屏检查",
+      "PASS",
+      "页面正常: 1993字符"
+    ],
+    [
+      "切换Tab[交易记录]",
+      "PASS",
+      "点击成功"
+    ],
+    [
+      "切换Tab[持仓明细]",
+      "PASS",
+      "点击成功"
+    ],
+    [
+      "同步按钮[同步]",
+      "PASS",
+      "点击成功，等待反馈"
+    ],
+    [
+      "market-data加载",
+      "FAIL",
+      "6字符"
+    ],
+    [
+      "K线Canvas渲染",
+      "WARN",
+      "0个canvas"
+    ],
+    [
+      "因子库(factor)",
+      "FAIL",
+      "6字符"
+    ],
+    [
+      "策略(strategy)",
+      "PASS",
+      "1540字符"
+    ],
+    [
+      "回测(backtest)",
+      "PASS",
+      "1486字符"
+    ],
+    [
+      "监控(monitor)",
+      "PASS",
+      "1526字符"
+    ],
+    [
+      "报告(report)",
+      "PASS",
+      "1499字符"
+    ],
+    [
+      "风险(risk)",
+      "PASS",
+      "1546字符"
+    ],
+    [
+      "通知按钮[通知]",
+      "PASS",
+      "点击成功"
+    ]
+  ],
+  "errors": [],
+  "console": [
+    "[error] Warning: Use the `defaultValue` or `value` props on <select> instead of setting `selected` on <option>.%s \n    at option\n    at select\n    at div\n    at div\n    at div\n    at div\n    at CollapsibleSec",
+    "[warning] [KLineChartContainer] realtime subscribe failed: ApiError: 实时订阅未启用\n    at http://localhost:3000/react/src/shared/services/apiClient.ts:52:19\n    at async Axios.request (http://localhost:3000/react/nod",
+    "[error] Warning: Use the `defaultValue` or `value` props on <select> instead of setting `selected` on <option>.%s \n    at option\n    at select\n    at div\n    at div\n    at div\n    at div\n    at CollapsibleSec",
+    "[warning] [KLineChartContainer] realtime subscribe failed: ApiError: 实时订阅未启用\n    at http://localhost:3000/react/src/shared/services/apiClient.ts:52:19\n    at async Axios.request (http://localhost:3000/react/nod",
+    "[error] Warning: Use the `defaultValue` or `value` props on <select> instead of setting `selected` on <option>.%s \n    at option\n    at select\n    at div\n    at div\n    at div\n    at div\n    at CollapsibleSec",
+    "[warning] [KLineChartContainer] realtime subscribe failed: ApiError: 实时订阅未启用\n    at http://localhost:3000/react/src/shared/services/apiClient.ts:52:19\n    at async Axios.request (http://localhost:3000/react/nod",
+    "[error] Warning: Use the `defaultValue` or `value` props on <select> instead of setting `selected` on <option>.%s \n    at option\n    at select\n    at div\n    at div\n    at div\n    at div\n    at CollapsibleSec",
+    "[warning] [KLineChartContainer] realtime subscribe failed: ApiError: 实时订阅未启用\n    at http://localhost:3000/react/src/shared/services/apiClient.ts:52:19\n    at async Axios.request (http://localhost:3000/react/nod",
+    "[error] Warning: Use the `defaultValue` or `value` props on <select> instead of setting `selected` on <option>.%s \n    at option\n    at select\n    at div\n    at div\n    at div\n    at div\n    at CollapsibleSec",
+    "[warning] [KLineChartContainer] realtime subscribe failed: ApiError: 实时订阅未启用\n    at http://localhost:3000/react/src/shared/services/apiClient.ts:52:19\n    at async Axios.request (http://localhost:3000/react/nod",
+    "[error] Warning: Use the `defaultValue` or `value` props on <select> instead of setting `selected` on <option>.%s \n    at option\n    at select\n    at div\n    at div\n    at div\n    at div\n    at CollapsibleSec",
+    "[warning] [KLineChartContainer] realtime subscribe failed: ApiError: 实时订阅未启用\n    at http://localhost:3000/react/src/shared/services/apiClient.ts:52:19\n    at async Axios.request (http://localhost:3000/react/nod",
+    "[error] Warning: Use the `defaultValue` or `value` props on <select> instead of setting `selected` on <option>.%s \n    at option\n    at select\n    at div\n    at div\n    at div\n    at div\n    at CollapsibleSec",
+    "[warning] [KLineChartContainer] realtime subscribe failed: ApiError: 实时订阅未启用\n    at http://localhost:3000/react/src/shared/services/apiClient.ts:52:19\n    at async Axios.request (http://localhost:3000/react/nod"
+  ],
+  "screenshots": [
+    [
+      "01_portfolio_initial",
+      "/workspace/test_screenshots/round2/01_portfolio_initial.png"
+    ],
+    [
+      "02_portfolio_tab_交易记录",
+      "/workspace/test_screenshots/round2/02_portfolio_tab_交易记录.png"
+    ],
+    [
+      "02_portfolio_tab_持仓明细",
+      "/workspace/test_screenshots/round2/02_portfolio_tab_持仓明细.png"
+    ],
+    [
+      "03_portfolio_sync",
+      "/workspace/test_screenshots/round2/03_portfolio_sync.png"
+    ],
+    [
+      "04_portfolio_final",
+      "/workspace/test_screenshots/round2/04_portfolio_final.png"
+    ],
+    [
+      "05_kline_initial",
+      "/workspace/test_screenshots/round2/05_kline_initial.png"
+    ],
+    [
+      "09_kline_final",
+      "/workspace/test_screenshots/round2/09_kline_final.png"
+    ],
+    [
+      "10_factor",
+      "/workspace/test_screenshots/round2/10_factor.png"
+    ],
+    [
+      "10_strategy",
+      "/workspace/test_screenshots/round2/10_strategy.png"
+    ],
+    [
+      "11_strategy_after_click",
+      "/workspace/test_screenshots/round2/11_strategy_after_click.png"
+    ],
+    [
+      "10_backtest",
+      "/workspace/test_screenshots/round2/10_backtest.png"
+    ],
+    [
+      "11_backtest_after_click",
+      "/workspace/test_screenshots/round2/11_backtest_after_click.png"
+    ],
+    [
+      "10_monitor",
+      "/workspace/test_screenshots/round2/10_monitor.png"
+    ],
+    [
+      "11_monitor_after_click",
+      "/workspace/test_screenshots/round2/11_monitor_after_click.png"
+    ],
+    [
+      "10_report",
+      "/workspace/test_screenshots/round2/10_report.png"
+    ],
+    [
+      "11_report_after_click",
+      "/workspace/test_screenshots/round2/11_report_after_click.png"
+    ],
+    [
+      "10_risk",
+      "/workspace/test_screenshots/round2/10_risk.png"
+    ],
+    [
+      "11_risk_after_click",
+      "/workspace/test_screenshots/round2/11_risk_after_click.png"
+    ],
+    [
+      "12_notifications",
+      "/workspace/test_screenshots/round2/12_notifications.png"
+    ],
+    [
+      "13_final",
+      "/workspace/test_screenshots/round2/13_final.png"
+    ]
+  ]
+}

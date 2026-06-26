@@ -74,6 +74,18 @@ export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol }) => {
   const submitMut = useSubmitOrder();
   const syncMut = useSyncStatements();
 
+  // ---- 格式化函数（必须在 useMemo 之前定义，避免 TDZ 错误） ----
+  const fmtMoney = useCallback((v?: number) => {
+    if (v == null || !Number.isFinite(v)) return '¥0';
+    if (Math.abs(v) >= 10000) return `¥${(v / 10000).toFixed(2)}万`;
+    return `¥${Math.abs(v).toLocaleString('zh-CN', { maximumFractionDigits: 0 })}`;
+  }, []);
+
+  const fmtPct = (v?: number): string => {
+    if (v == null || !Number.isFinite(v)) return '0.00%';
+    return `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
+  };
+
   // ---- 全局通知队列（真实业务数据驱动） ----
   const wsStatus = useAppStore((s) => s.wsStatus);
   const systemProgress = useAppStore((s) => s.systemProgress);
@@ -227,18 +239,6 @@ export const SmartContextPanel: React.FC<SmartContextProps> = ({ symbol }) => {
       setPosSortField(field);
       setPosSortDir('desc');
     }
-  };
-
-  // ---- 格式化 ----
-  const fmtMoney = useCallback((v?: number) => {
-    if (v == null || !Number.isFinite(v)) return '¥0';
-    if (Math.abs(v) >= 10000) return `¥${(v / 10000).toFixed(2)}万`;
-    return `¥${Math.abs(v).toLocaleString('zh-CN', { maximumFractionDigits: 0 })}`;
-  }, []);
-
-  const fmtPct = (v?: number): string => {
-    if (v == null || !Number.isFinite(v)) return '0.00%';
-    return `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
   };
 
   // ---- 提交订单（接入真实API + 全局通知） ----
