@@ -25,6 +25,7 @@ import { BackendGate } from '@app/BackendGate';
 import { ErrorBoundary } from '@app/ErrorBoundary';
 import { queryClient } from '@infrastructure/cache/queryClient';
 import { QuantumBackground } from '@shared/components/quantum';
+import { ThemeProvider } from '@shared/components/quantum/ThemeProvider';
 import { ToastContainer, TooltipProvider } from '@shared/components/ui';
 // 关键：导入 shadcn/ui + Quant Terminal Pro 设计 Token
 // 没有这一行，Tailwind @tailwind 指令不被 Vite 处理，页面会渲染成"无样式裸 HTML"。
@@ -39,6 +40,45 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 // 启动全局 button/link 点击日志（开发模式）
 installClickLogger();
 
+// ── 股票代码单一数据源重构：一次性 localStorage 清理 ──
+// 删除旧 store 中的 selectedCode / filterCode 残留字段
+// 依据：docs/股票代码单一数据源重构文档(8→1).md 第五章 §5.5
+const MIGRATION_KEY = 'lianghua:stock-code-refactor-v1';
+if (typeof window !== 'undefined' && !localStorage.getItem(MIGRATION_KEY)) {
+  const STORE_KEYS = [
+    'backtest-ui.v1',
+    'factor-ui.v1',
+    'monitor-ui.v1',
+    'risk-ui.v1',
+    'strategy-ui.v1',
+    'watchlist.v1',
+  ];
+  for (const key of STORE_KEYS) {
+    const raw = localStorage.getItem(key);
+    if (!raw) continue;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed?.state && typeof parsed.state === 'object') {
+        let changed = false;
+        if ('selectedCode' in parsed.state) {
+          delete parsed.state.selectedCode;
+          changed = true;
+        }
+        if ('filterCode' in parsed.state) {
+          delete parsed.state.filterCode;
+          changed = true;
+        }
+        if (changed) {
+          localStorage.setItem(key, JSON.stringify(parsed));
+        }
+      }
+    } catch {
+      // 忽略解析失败
+    }
+  }
+  localStorage.setItem(MIGRATION_KEY, '1');
+}
+
 const rootEl = document.getElementById('root');
 if (rootEl) {
   createRoot(rootEl).render(
@@ -46,33 +86,35 @@ if (rootEl) {
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <BackendGate>
-            <TooltipProvider delayDuration={200}>
-              <BrowserRouter
-                basename="/react/"
-                future={{
-                  v7_startTransition: true,
-                  v7_relativeSplatPath: true,
-                }}
-              >
-                <QuantumBackground opacity={0.25} />
-                <ToastContainer />
-                <Routes>
-                  {/* 8 领域路由全部指向 AppLayout（URL 作为 currentDomain 单一数据源） */}
-                  <Route element={<AppLayout />}>
-                    <Route index element={<Navigate to="/market-data" replace />} />
-                    <Route path="market-data" element={null} />
-                    <Route path="factor" element={null} />
-                    <Route path="strategy" element={null} />
-                    <Route path="backtest" element={null} />
-                    <Route path="portfolio" element={null} />
-                    <Route path="monitor" element={null} />
-                    <Route path="report" element={null} />
-                    <Route path="risk" element={null} />
-                    <Route path="*" element={<Navigate to="/market-data" replace />} />
-                  </Route>
-                </Routes>
-              </BrowserRouter>
-            </TooltipProvider>
+            <ThemeProvider>
+              <TooltipProvider delayDuration={200}>
+                <BrowserRouter
+                  basename="/react/"
+                  future={{
+                    v7_startTransition: true,
+                    v7_relativeSplatPath: true,
+                  }}
+                >
+                  <QuantumBackground opacity={0.25} />
+                  <ToastContainer />
+                  <Routes>
+                    {/* 8 领域路由全部指向 AppLayout（URL 作为 currentDomain 单一数据源） */}
+                    <Route element={<AppLayout />}>
+                      <Route index element={<Navigate to="/market-data" replace />} />
+                      <Route path="market-data" element={null} />
+                      <Route path="factor" element={null} />
+                      <Route path="strategy" element={null} />
+                      <Route path="backtest" element={null} />
+                      <Route path="portfolio" element={null} />
+                      <Route path="monitor" element={null} />
+                      <Route path="report" element={null} />
+                      <Route path="risk" element={null} />
+                      <Route path="*" element={<Navigate to="/market-data" replace />} />
+                    </Route>
+                  </Routes>
+                </BrowserRouter>
+              </TooltipProvider>
+            </ThemeProvider>
           </BackendGate>
         </QueryClientProvider>
       </ErrorBoundary>

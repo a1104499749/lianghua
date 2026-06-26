@@ -13,8 +13,6 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 interface FactorUiState {
   /** 当前选中的因子名 */
   selectedFactor: string | null;
-  /** 当前评价的股票代码 */
-  selectedCode: string | null;
   /** K 线周期 */
   klineType: string;
   /** 向前收益天数 */
@@ -23,7 +21,6 @@ interface FactorUiState {
   includeDecay: boolean;
 
   setSelectedFactor: (factor: string | null) => void;
-  setSelectedCode: (code: string | null) => void;
   setKlineType: (klineType: string) => void;
   setForwardDays: (days: number) => void;
   setIncludeDecay: (include: boolean) => void;
@@ -31,12 +28,12 @@ interface FactorUiState {
   reset: () => void;
 }
 
+// 注意：selectedCode 已删除（股票代码统一由 useGlobalStore.currentSymbol 管理，单一数据源）
 const DEFAULTS: Omit<
   FactorUiState,
-  'setSelectedFactor' | 'setSelectedCode' | 'setKlineType' | 'setForwardDays' | 'setIncludeDecay' | 'reset'
+  'setSelectedFactor' | 'setKlineType' | 'setForwardDays' | 'setIncludeDecay' | 'reset'
 > = {
   selectedFactor: null,
-  selectedCode: null,
   klineType: 'K_DAY',
   forwardDays: 5,
   includeDecay: true,
@@ -47,7 +44,6 @@ export const useFactorStore = create<FactorUiState>()(
     (set) => ({
       ...DEFAULTS,
       setSelectedFactor: (selectedFactor) => set({ selectedFactor }),
-      setSelectedCode: (selectedCode) => set({ selectedCode }),
       setKlineType: (klineType) => set({ klineType }),
       setForwardDays: (forwardDays) => set({ forwardDays }),
       setIncludeDecay: (includeDecay) => set({ includeDecay }),

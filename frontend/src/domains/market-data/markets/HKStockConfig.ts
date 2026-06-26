@@ -1,20 +1,25 @@
 /**
  * Hong Kong stock market configuration. Green up, red down (reversed from A-share).
+ *
+ * v3.9（P1-1）：colors 字段从硬编码 hex 改为 CSS 变量名，
+ * 图表引擎通过 readCssVar(varName, 默认值) 解析实际颜色值。
+ * direction='green-up' → up=--market-down（绿），down=--market-up（红）。
  */
 import type { MarketConfig } from './types';
 
 export const HKStockConfig: MarketConfig = {
   id: 'hkstock',
   name: '港股',
+  direction: 'green-up',
   colors: {
-    up: '#22c55e',
-    down: '#ef4444',
-    volumeUp: 'rgba(34, 197, 94, 0.6)',
-    volumeDown: 'rgba(239, 68, 68, 0.6)',
-    textMain: '#e6edf3',
-    textSecondary: '#8b949e',
-    bgColor: '#0d1117',
-    gridColor: '#30363d',
+    up: '--market-down',
+    down: '--market-up',
+    volumeUp: '--market-down',
+    volumeDown: '--market-up',
+    textMain: '--chart-text',
+    textSecondary: '--text-secondary',
+    bgColor: '--chart-bg',
+    gridColor: '--chart-grid',
   },
   tradingHours: {
     morning: { start: '09:30', end: '12:00' },

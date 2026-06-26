@@ -64,7 +64,7 @@ export function useFactorCalcWs() {
         code: data.code as string,
         kline_type: data.kline_type as string,
         factors_total: factorsTotal,
-        factors_done: factorsDone,
+        factors_done: factorsDone.length,
         factors_pending: factorsPending,
         current_factor: data.current_factor as string | undefined,
         task_id: taskId,

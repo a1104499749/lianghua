@@ -24,6 +24,7 @@ import pandas as pd
 
 from domains.market_data.entities import PrefetchStatus, TieredPrefetchTask
 from domains.market_data.repositories import PrefetchTaskRepository
+from shared.domain.broadcasting import ProgressBroadcaster
 
 logger = logging.getLogger(__name__)
 
@@ -51,9 +52,18 @@ class TieredPrefetchService:
         self,
         repository: Optional[object] = None,
         task_repository: Optional[PrefetchTaskRepository] = None,
+        progress_broadcaster: Optional[ProgressBroadcaster] = None,
     ):
+        """分层预取服务（构造函数注入，禁止 setter）
+
+        Args:
+            repository: K 线仓储（实现 MarketDataRepository 协议），用于 peek_kline_any_adjust 委托
+            task_repository: 任务持久化仓储，用于 recover_running_tasks
+            progress_broadcaster: WebSocket 进度广播器
+        """
         self._repo = repository
         self._task_repo = task_repository
+        self._progress_broadcaster = progress_broadcaster
         self._tasks: Dict[str, TieredPrefetchTask] = {}
         # v3.7：任务依赖图注册表（RFC-0005）
         self._waiters: Dict[WaitKey, List[threading.Event]] = {}
@@ -61,23 +71,6 @@ class TieredPrefetchService:
         # v3.7：诊断用 — 当前所有 key 上的 waiter 总数
         # 通过 get_waiter_stats() 暴露给运维/监控
         self._waiter_count: int = 0
-
-    def set_repository(self, repository: object) -> None:
-        """注入 K 线仓储（用于 peek_kline_any_adjust 委托）
-
-        Args:
-            repository: 实现了 MarketDataRepository 协议的实例。
-                接受 object 类型（duck typing），不引入对 infrastructure 的硬依赖。
-        """
-        self._repo = repository
-
-    def set_task_repository(self, task_repository: PrefetchTaskRepository) -> None:
-        """注入任务持久化仓储（用于 recover_running_tasks）
-
-        Args:
-            task_repository: 实现了 PrefetchTaskRepository 协议的实例。
-        """
-        self._task_repo = task_repository
 
     # ---------- 任务依赖图（v3.7 — RFC-0005）----------
 
@@ -125,8 +118,10 @@ class TieredPrefetchService:
             self._waiters.setdefault(key, []).append(event)
             self._waiter_count += 1
         logger.debug(
-            f"[prefetch.waiter] {code} {kline_type} 注册 waiter "
-            f"(当前 key={len(self._waiters.get(key, []))}, total={self._waiter_count})"
+            "[prefetch.waiter] %s %s 注册 waiter (当前 key=%d, total=%d)",
+            code, kline_type,
+            len(self._waiters.get(key, [])),
+            self._waiter_count,
         )
         # 在锁外 wait（避免 notify 持锁时被阻塞）
         if not event.wait(timeout=timeout):
@@ -139,7 +134,7 @@ class TieredPrefetchService:
                         self._waiters.pop(key, None)
                 self._waiter_count = max(0, self._waiter_count - 1)
             logger.warning(
-                f"[prefetch.waiter] {code} {kline_type} waiter 超时 ({timeout}s)"
+                "[prefetch.waiter] %s %s waiter 超时 (%ss)", code, kline_type, timeout
             )
             return False
         # 唤醒后再次确认（防御性，避免 race）
@@ -176,7 +171,8 @@ class TieredPrefetchService:
         for ev in events:
             ev.set()
         logger.info(
-            f"[prefetch.waiter] {code} {kline_type} K线就绪，唤醒 {len(events)} waiter"
+            "[prefetch.waiter] %s %s K线就绪，唤醒 %d waiter",
+            code, kline_type, len(events),
         )
         return len(events)
 
@@ -202,10 +198,31 @@ class TieredPrefetchService:
         try:
             return bool(peek(code, kline_type))
         except Exception as e:
-            logger.debug(f"[prefetch] peek_kline_any_adjust {code} {kline_type} 异常: {e}")
+            logger.debug("[prefetch] peek_kline_any_adjust %s %s 异常: %s", code, kline_type, e)
             return False
 
     # ---------- 任务持久化 ----------
+
+    def _broadcast_kline_progress(self, task: TieredPrefetchTask) -> None:
+        """通过 WebSocket 推送 K 线拉取进度"""
+        if self._progress_broadcaster is None:
+            return
+        try:
+            self._progress_broadcaster({
+                "type": "kline_fetch_progress",
+                "task_id": task.task_id,
+                "code": task.code,
+                "kline_type": task.target_kline_type,
+                "status": task.status.value,
+                "progress": task.progress,
+                "message": task.message,
+                "segments_done": task.segments_done,
+                "segments_total": task.segments_total,
+                "minute_total_rows": task.minute_total_rows,
+                "daily_rows": task.daily_rows,
+            })
+        except Exception as e:
+            logger.debug("[prefetch] WS broadcast failed: %s", e)
 
     def _persist(self, task: TieredPrefetchTask) -> None:
         """持久化任务状态，失败时只记录日志不抛异常。"""
@@ -215,7 +232,7 @@ class TieredPrefetchService:
             task.updated_at = datetime.now().isoformat()
             self._task_repo.save(task)
         except Exception as e:
-            logger.warning(f"[prefetch] 任务状态持久化失败 {task.task_id}: {e}")
+            logger.warning("[prefetch] 任务状态持久化失败 %s: %s", task.task_id, e)
 
     def submit(
         self,
@@ -248,7 +265,7 @@ class TieredPrefetchService:
                 self._tasks[task_id] = task
             return task
         except Exception as e:
-            logger.warning(f"[prefetch] 读取任务 {task_id} 失败: {e}")
+            logger.warning("[prefetch] 读取任务 %s 失败: %s", task_id, e)
             return None
 
     def list_tasks(self, code: Optional[str] = None) -> List[TieredPrefetchTask]:
@@ -268,7 +285,7 @@ class TieredPrefetchService:
                     self._tasks[task.task_id] = task
                 return persisted
             except Exception as e:
-                logger.warning(f"[prefetch] 按代码查询任务失败 {code}: {e}")
+                logger.warning("[prefetch] 按代码查询任务失败 %s: %s", code, e)
         tasks = [t for t in self._tasks.values() if t.code == code]
         if status:
             tasks = [t for t in tasks if t.status.value == status]
@@ -286,12 +303,13 @@ class TieredPrefetchService:
             for task in running:
                 self._tasks[task.task_id] = task
                 logger.info(
-                    f"[prefetch] 恢复未完成任务 {task.task_id} "
-                    f"({task.code} {task.target_kline_type} {task.segments_done}/{task.segments_total})"
+                    "[prefetch] 恢复未完成任务 %s (%s %s %d/%d)",
+                    task.task_id, task.code, task.target_kline_type,
+                    task.segments_done, task.segments_total,
                 )
             return running
         except Exception as e:
-            logger.warning(f"[prefetch] 恢复任务失败: {e}")
+            logger.warning("[prefetch] 恢复任务失败: %s", e)
             return []
 
     def run_sync_initial(
@@ -314,13 +332,15 @@ class TieredPrefetchService:
             task.message = "日线已就绪，开始分段拉取分钟数据"
             task.updated_at = datetime.now().isoformat()
             self._persist(task)
+            self._broadcast_kline_progress(task)
             return df_daily
         except Exception as e:
-            logger.error(f"[prefetch] 日线拉取失败 {task.code}: {e}")
+            logger.error("[prefetch] 日线拉取失败 %s: %s", task.code, e)
             task.status = PrefetchStatus.FAILED
             task.error = str(e)
             task.updated_at = datetime.now().isoformat()
             self._persist(task)
+            self._broadcast_kline_progress(task)
             return None
 
     def run_async_minute_segments(self, task_id: str) -> None:
@@ -335,6 +355,7 @@ class TieredPrefetchService:
             task.status = PrefetchStatus.RUNNING
             task.updated_at = datetime.now().isoformat()
             self._persist(task)
+            self._broadcast_kline_progress(task)
 
             total_rows = task.minute_total_rows
             start_idx = max(0, task.segments_done)
@@ -355,24 +376,28 @@ class TieredPrefetchService:
                     task.message = f"分钟数据 {idx}/{len(segments)} 段已缓存"
                     task.updated_at = datetime.now().isoformat()
                     self._persist(task)
+                    self._broadcast_kline_progress(task)
                 except Exception as seg_err:
-                    logger.warning(f"[prefetch] 分段拉取失败 {task.code} {start}~{end}: {seg_err}")
+                    logger.warning("[prefetch] 分段拉取失败 %s %s~%s: %s", task.code, start, end, seg_err)
                     task.segments_done = idx
                     task.progress = round(idx / len(segments), 4)
                     task.updated_at = datetime.now().isoformat()
                     self._persist(task)
+                    self._broadcast_kline_progress(task)
 
             task.status = PrefetchStatus.DONE
             task.progress = 1.0
             task.message = f"分钟数据预取完成，共 {total_rows} 条"
             task.updated_at = datetime.now().isoformat()
             self._persist(task)
+            self._broadcast_kline_progress(task)
         except Exception as e:
-            logger.error(f"[prefetch] 分钟分段拉取失败 {task.code}: {e}")
+            logger.error("[prefetch] 分钟分段拉取失败 %s: %s", task.code, e)
             task.status = PrefetchStatus.FAILED
             task.error = str(e)
             task.updated_at = datetime.now().isoformat()
             self._persist(task)
+            self._broadcast_kline_progress(task)
 
     @staticmethod
     def _build_year_segments() -> List[tuple[str, str]]:

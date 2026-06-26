@@ -1,0 +1,7 @@
+/* Marker dot color variants */
+.ml-dot--factor { background: #4ADE80; }  /* 因子信号 - green */
+.ml-dot--signal { background: #86EFAC; }  /* 操盘信号 - light green */
+.ml-dot--position { background: #60A5FA; }  /* 持仓买卖 - blue */
+.ml-dot--risk { background: #F87171; }  /* 风险事件 - red */
+.ml-dot--drawdown { background: #FBBF24; }  /* 回撤交易 - yellow */
+.ml-dot--alert { background: #FB923C; }  /* 预警条件 - orange */

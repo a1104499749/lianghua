@@ -1,13 +1,17 @@
 """
 futu-api 相关路由：主动拉取 / 快照 / 搜索 / 连接状态 / 额度
+
+注意：本路由依赖的 repository 由 presentation.deps 注入，类型为 Any（duck typing）。
+具体实现见 infrastructure.market_data.futu_repository.FutuMarketDataRepository，
+但路由层不直接 import infrastructure，避免跨层耦合。
 """
 from __future__ import annotations
 
 import logging
+from typing import Any
 
 from fastapi import APIRouter, Body, Depends, Query
 
-from infrastructure.market_data.futu_repository import FutuMarketDataRepository
 from presentation.deps import get_market_data_repository, to_json_safe
 
 from ..api_utils import ApiErrorCode, api_error, api_success, handle_api_exceptions
@@ -20,7 +24,7 @@ router = APIRouter(prefix="/market-data", tags=["market_data_futu"])
 @handle_api_exceptions
 async def fetch_kline(
     payload: dict = Body(default_factory=dict),
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+    repo: Any = Depends(get_market_data_repository),
 ):
     """主动从 futu-api 拉取 K 线并写入本地缓存。"""
     code = payload.get("code", "")
@@ -56,7 +60,7 @@ async def fetch_kline(
 @handle_api_exceptions
 async def get_snapshot(
     codes: str = Query(..., description="股票代码列表，逗号分隔（如 SZ.000725,SH.600000）"),
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+    repo: Any = Depends(get_market_data_repository),
 ):
     """获取实时行情快照（futu-api get_market_snapshot）"""
     code_list = [c.strip() for c in codes.split(",") if c.strip()]
@@ -80,7 +84,7 @@ async def get_snapshot(
 @handle_api_exceptions
 async def get_snapshot_fallback(
     codes: str = Query(..., description="股票代码列表，逗号分隔（如 SZ.000725,SH.600000）"),
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+    repo: Any = Depends(get_market_data_repository),
 ):
     """优先 futu-api 快照；OpenD 不可用时取 K 线缓存最近一条 close 兜底"""
     code_list = [c.strip() for c in codes.split(",") if c.strip()]
@@ -127,7 +131,7 @@ async def get_snapshot_fallback(
 @handle_api_exceptions
 async def search_stock(
     keyword: str = Query(..., description="股票代码或名称片段"),
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+    repo: Any = Depends(get_market_data_repository),
 ):
     """搜索股票（futu-api，通过快照验证）"""
     if not repo.is_futu_available():
@@ -147,7 +151,7 @@ async def search_stock(
 @router.get("/futu/status", summary="futu OpenD 连接状态")
 @handle_api_exceptions
 async def futu_status(
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+    repo: Any = Depends(get_market_data_repository),
 ):
     """检测 futu OpenD 是否可用"""
     return api_success({
@@ -158,7 +162,7 @@ async def futu_status(
 @router.get("/futu/quota", summary="futu 历史 K 线额度（v3.7 RFC-0002）")
 @handle_api_exceptions
 async def futu_quota(
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+    repo: Any = Depends(get_market_data_repository),
 ):
     """查询 futu 历史 K 线额度"""
     return api_success(repo.get_quota_info())

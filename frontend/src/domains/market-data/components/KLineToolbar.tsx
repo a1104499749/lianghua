@@ -21,8 +21,7 @@
 
 import { cn } from '@shared/utils/cn';
 import { Settings } from 'lucide-react';
-import type React from 'react';
-import { memo, useCallback, useState } from 'react';
+import { Fragment, memo, useCallback, useState } from 'react';
 
 import type { IndicatorType } from '../store/useKLineDataStore';
 import { useKLineDataStore } from '../store/useKLineDataStore';
@@ -94,7 +93,7 @@ const IndicatorButton: React.FC<{ type: IndicatorType; label: string }> = memo(
         className={cn(
           'h-auto rounded px-1.5 py-0.5 font-mono text-[10px] transition-all whitespace-nowrap',
           enabled
-            ? 'bg-quantum-blue/30 text-quantum-blue-light'
+            ? 'bg-accent/20 text-accent'
             : 'text-text-secondary hover:bg-white/5 hover:text-text-primary',
         )}
         title={type}
@@ -143,10 +142,10 @@ const PeriodButton: React.FC<{ value: KLinePeriod; label: string }> = memo(
         aria-selected={active}
         onClick={handleClick}
         className={cn(
-          'h-auto min-w-[28px] shrink-0 rounded px-1.5 py-0.5 text-center font-mono text-[10px] transition-all',
+          'h-auto min-w-[28px] shrink-0 px-[7px] py-[3px] text-center font-mono text-[10px] transition-colors',
           active
-            ? 'bg-quantum-blue/30 text-quantum-blue-light shadow-[inset_0_0_0_1px_rgba(96,165,250,0.4)]'
-            : 'text-text-secondary hover:bg-white/5 hover:text-text-primary',
+            ? 'bg-accent font-semibold text-bg-base' // V5：激活态金色填充+深色字
+            : 'text-text-tertiary hover:bg-white/5 hover:text-text-primary',
         )}
       >
         {label}
@@ -181,14 +180,18 @@ export const KLineToolbar: React.FC<KLineToolbarProps> = ({ className }) => {
 
       {/* ── 右侧：周期 + 设置（垂直居中，两端对齐） ── */}
       <div className="flex min-w-0 flex-1 items-center justify-between gap-1">
-        {/* 周期按钮组 */}
+        {/* 周期按钮组（V5：有边框包裹，分时和1分之间有竖线分隔） */}
         <div
-          className="flex items-center gap-0.5 overflow-x-auto rounded bg-deep-space/60 p-0.5"
+          className="flex items-center gap-0 overflow-x-auto rounded-sm border border-border/60 p-[1px]"
           role="tablist"
           aria-label="K线周期"
         >
-          {KLINE_PERIOD_OPTIONS.map((p) => (
-            <PeriodButton key={p.value} value={p.value} label={p.label} />
+          {KLINE_PERIOD_OPTIONS.map((p, i) => (
+            <Fragment key={p.value}>
+              {/* V5参考：分时按钮后面加分隔线 */}
+              {i === 1 && <div className="mx-0.5 h-3 w-px bg-border/60" />}
+              <PeriodButton value={p.value} label={p.label} />
+            </Fragment>
           ))}
         </div>
 

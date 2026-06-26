@@ -12,8 +12,6 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { ExecutionMode } from '../types';
 
 interface BacktestUiState {
-  /** 当前股票代码 */
-  selectedCode: string | null;
   /** K 线周期 */
   klineType: string;
   /** 初始资金 */
@@ -23,7 +21,6 @@ interface BacktestUiState {
   /** 最近一次回测结果（用于 UI 展示） */
   lastResult: unknown | null;
 
-  setSelectedCode: (code: string | null) => void;
   setKlineType: (klineType: string) => void;
   setInitialCapital: (capital: number) => void;
   setExecution: (mode: ExecutionMode | null) => void;
@@ -31,11 +28,11 @@ interface BacktestUiState {
   reset: () => void;
 }
 
+// 注意：selectedCode 已删除（股票代码统一由 useGlobalStore.currentSymbol 管理，单一数据源）
 const DEFAULTS: Omit<
   BacktestUiState,
-  'setSelectedCode' | 'setKlineType' | 'setInitialCapital' | 'setExecution' | 'setLastResult' | 'reset'
+  'setKlineType' | 'setInitialCapital' | 'setExecution' | 'setLastResult' | 'reset'
 > = {
-  selectedCode: null,
   klineType: 'K_DAY',
   initialCapital: 1_000_000,
   execution: null,
@@ -46,7 +43,6 @@ export const useBacktestStore = create<BacktestUiState>()(
   persist(
     (set) => ({
       ...DEFAULTS,
-      setSelectedCode: (selectedCode) => set({ selectedCode }),
       setKlineType: (klineType) => set({ klineType }),
       setInitialCapital: (initialCapital) => set({ initialCapital }),
       setExecution: (execution) => set({ execution }),
@@ -58,7 +54,6 @@ export const useBacktestStore = create<BacktestUiState>()(
       storage: createJSONStorage(() => localStorage),
       // lastResult 不持久化（避免过期数据误导）
       partialize: (s) => ({
-        selectedCode: s.selectedCode,
         klineType: s.klineType,
         initialCapital: s.initialCapital,
         execution: s.execution,

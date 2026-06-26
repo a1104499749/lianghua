@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuantTerminal Pro V5.3 — Tailwind CSS Version</title>
+  
+  <!-- Tailwind CSS 3.4 CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'bg-base': 'hsl(var(--bg-base))',
+            'bg-surface': 'hsl(var(--bg-surface))',
+            'bg-elevated': 'hsl(var(--bg-elevated))',
+            'border-1': 'hsl(var(--border-1))',
+            'border-2': 'hsl(var(--border-2))',
+            'text-primary': 'hsl(var(--text-primary))',
+            'text-secondary': 'hsl(var(--text-secondary))',
+            'text-tertiary': 'hsl(var(--text-tertiary))',
+            'accent': 'hsl(var(--accent))',
+            'accent-hover': 'hsl(var(--accent-hover))',
+            'up': 'hsl(var(--up))',
+            'down': 'hsl(var(--down))',
+          },
+          fontFamily: {
+            'mono': ['JetBrains Mono', 'monospace'],
+            'display': ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Theme CSS Variables (V3/V5) -->
+  <style>
+    :root, [data-theme="v5"] {
+      --bg-base: 220 20% 4%;
+      --bg-surface: 220 15% 8%;
+      --bg-elevated: 220 15% 12%;
+      --border-1: 220 10% 20%;
+      --border-2: 220 10% 28%;
+      --text-primary: 0 0% 95%;
+      --text-secondary: 220 5% 65%;
+      --text-tertiary: 220 5% 45%;
+      --accent: 45 100% 50%;
+      --accent-hover: 45 100% 45%;
+      --up: 120 80% 50%;
+      --down: 0 80% 60%;
+    }
+    
+    [data-theme="v3"] {
+      --bg-base: 220 15% 10%;
+      --bg-surface: 220 12% 15%;
+      --bg-elevated: 220 12% 20%;
+      --border-1: 220 8% 25%;
+      --border-2: 220 8% 35%;
+      --text-primary: 0 0% 90%;
+      --text-secondary: 220 5% 60%;
+      --accent: 200 100% 60%;
+    }
+    
+    html { font-size: 13px; }
+    body { 
+      font-family: 'Inter', system-ui, sans-serif;
+      background: hsl(var(--bg-base));
+      color: hsl(var(--text-primary));
+    }
+  </style>
+</head>
+<body data-theme="v5">
+
+<!-- ==============================================================
+     APP SHELL: 5-Column CSS Grid Layout
+     ============================================================== -->
+<div class="flex flex-col h-screen w-screen overflow-hidden">
+
+  <!-- ==============================================================
+       ROW 1: TOP BAR
+       ============================================================== -->
+  <header class="flex items-center h-11 px-4 bg-bg-surface border-b border-border-1 shrink-0">
+    <!-- Left: Logo -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="text-lg font-bold text-accent">λ</div>
+      <span class="text-sm font-semibold tracking-wide text-text-primary">lianghua</span>
+      <span class="text-[10px] px-1.5 py-0.5 rounded bg-accent/20 text-accent">v5.3</span>
+    </div>
+
+    <!-- Center: Status + Notification Marquee -->
+    <div class="flex items-center gap-4 flex-1 mx-8">
+      <div class="flex items-center gap-2">
+        <div class="w-1.5 h-1.5 rounded-full bg-up animate-pulse"></div>
+        <span class="text-xs text-text-secondary">行情</span>
+        <span class="text-xs font-mono text-up" id="clock">14:21:22</span>
+      </div>
+      
+      <div class="flex-1 overflow-hidden">
+        <div class="flex items-center gap-2 animate-marquee">
+          <span class="text-xs text-accent">⚡</span>
+          <span class="text-xs text-text-secondary">因子计算 29/29 完成 · K线数据已更新 · WebSocket 延迟 12ms</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Actions -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button class="px-3 py-1 text-xs font-medium rounded bg-accent/20 text-accent hover:bg-accent/30 transition" onclick="toggleTheme()">
+        🎨 主题
+      </button>
+      <button class="relative px-3 py-1 text-xs font-medium rounded bg-bg-elevated border border-border-1 hover:border-border-2 transition" onclick="toggleNotifDropdown()">
+        <span>🔔 通知</span>
+        <span class="absolute -top-1 -right-1 w-4 h-4 text-[10px] flex items-center justify-center rounded-full bg-red-500 text-white" id="notifBadgeCount">3</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==============================================================
+       ROW 2-4: MAIN CONTENT (3 columns)
+       ============================================================== -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- LEFT SIDEBAR: Portfolio -->
+    <aside class="w-52 bg-bg-surface border-r border-border-1 overflow-y-auto shrink-0">
+      <div class="p-3">
+        <div class="text-[10px] font-semibold text-text-tertiary uppercase tracking-wider mb-2">投资组合</div>
+        <div class="space-y-1">
+          <div class="px-2 py-1.5 rounded bg-bg-elevated border border-border-1 cursor-pointer hover:border-accent/50 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold text-text-primary">SZ.300150</span>
+              <span class="text-[10px] px-1 py-0.5 rounded bg-up/20 text-up">+4.43%</span>
+            </div>
+            <div class="text-[10px] text-text-tertiary mt-0.5">7.07 ↑</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- LEFT NAV: Domain Icons -->
+    <nav class="w-12 bg-bg-base border-r border-border-1 flex flex-col items-center py-2 gap-1 shrink-0">
+      <button class="w-9 h-9 flex items-center justify-center rounded bg-accent/20 text-accent" title="行情数据">
+        <span class="text-sm">📊</span>
+      </button>
+      <button class="w-9 h-9 flex items-center justify-center rounded hover:bg-bg-elevated text-text-secondary" title="因子研究">
+        <span class="text-sm">🔬</span>
+      </button>
+      <button class="w-9 h-9 flex items-center justify-center rounded hover:bg-bg-elevated text-text-secondary" title="策略回测">
+        <span class="text-sm">📈</span>
+      </button>
+    </nav>
+
+    <!-- CENTER: Domain Panel -->
+    <div class="w-64 bg-bg-surface border-r border-border-1 overflow-y-auto shrink-0">
+      <div class="p-3">
+        <div class="text-[10px] font-semibold text-text-tertiary uppercase tracking-wider mb-2">因子信号</div>
+        <div class="space-y-1.5">
+          <div class="px-2.5 py-2 rounded bg-bg-elevated border border-border-1">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-medium text-text-primary">价格动量</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-up/20 text-up">8 信号</span>
+            </div>
+            <div class="text-[10px] text-text-tertiary">RSI · MACD · 布林带</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN: K-Line Chart -->
+    <main class="flex-1 bg-bg-base overflow-hidden">
+      <div class="h-full flex flex-col">
+        <!-- Chart Controls -->
+        <div class="flex items-center gap-2 px-4 py-2 bg-bg-surface border-b border-border-1">
+          <button class="px-2 py-1 text-[11px] rounded bg-accent/20 text-accent">日线</button>
+          <button class="px-2 py-1 text-[11px] rounded hover:bg-bg-elevated text-text-secondary">1分钟</button>
+          <button class="px-2 py-1 text-[11px] rounded hover:bg-bg-elevated text-text-secondary">5分钟</button>
+        </div>
+        
+        <!-- Chart Container (Lightweight Charts will mount here) -->
+        <div class="flex-1 flex items-center justify-center" id="chart-container">
+          <div class="text-center">
+            <div class="text-4xl mb-4">📈</div>
+            <div class="text-sm text-text-secondary">K线表区域</div>
+            <div class="text-xs text-text-tertiary mt-2">Lightweight Charts 5.0 将在此渲染</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL: Trade Form + Order Book -->
+    <aside class="w-72 bg-bg-surface border-l border-border-1 overflow-y-auto shrink-0">
+      <div class="p-3 space-y-3">
+        <!-- Trade Form -->
+        <div>
+          <div class="text-[10px] font-semibold text-text-tertiary uppercase tracking-wider mb-2">交易面板</div>
+          <div class="space-y-2">
+            <button class="w-full py-1.5 text-xs font-semibold rounded bg-up/20 text-up border border-up/30 hover:bg-up/30 transition">买入</button>
+            <button class="w-full py-1.5 text-xs font-semibold rounded bg-down/20 text-down border border-down/30 hover:bg-down/30 transition">卖出</button>
+          </div>
+        </div>
+        
+        <!-- Order Book -->
+        <div>
+          <div class="text-[10px] font-semibold text-text-tertiary uppercase tracking-wider mb-2">订单簿</div>
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[11px] font-mono">
+              <span class="text-down">470.50</span>
+              <span class="text-text-tertiary">1,200</span>
+            </div>
+            <div class="flex justify-between text-[11px] font-mono">
+              <span class="text-up">470.00</span>
+              <span class="text-text-tertiary">800</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ==============================================================
+       ROW 5: STATUS BAR
+       ============================================================== -->
+  <footer class="flex items-center h-6 px-4 bg-bg-surface border-t border-border-1 shrink-0">
+    <div class="flex items-center gap-4 text-[10px] text-text-tertiary">
+      <span>WebSocket: <span class="text-up">已连接</span></span>
+      <span>延迟: 12ms</span>
+      <span>V5.3 Tailwind CSS</span>
+    </div>
+  </footer>
+
+</div>
+
+<!-- Notification Dropdown (hidden by default) -->
+<div class="fixed top-12 right-4 w-80 bg-bg-surface border border-border-2 rounded-lg shadow-2xl hidden" id="notifDropdown">
+  <div class="p-3 border-b border-border-1">
+    <div class="flex gap-2">
+      <button class="px-2 py-1 text-[11px] rounded bg-accent/20 text-accent">进度</button>
+      <button class="px-2 py-1 text-[11px] rounded hover:bg-bg-elevated text-text-secondary">健康度</button>
+      <button class="px-2 py-1 text-[11px] rounded hover:bg-bg-elevated text-text-secondary">通知</button>
+    </div>
+  </div>
+  <div class="p-3 max-h-64 overflow-y-auto">
+    <div class="text-xs text-text-secondary">✓ 因子计算完成</div>
+    <div class="text-xs text-text-secondary mt-1">✓ K线数据已更新</div>
+  </div>
+</div>
+
+<script>

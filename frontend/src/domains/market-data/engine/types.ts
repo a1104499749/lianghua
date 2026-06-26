@@ -159,4 +159,17 @@ export interface KLineChartEngineProps {
    * BusinessDay 与 UTCTimestamp 互转必须重建 series/chart）。
    */
   timeScaleKey?: 'daily' | 'intraday';
+  /**
+   * 昨收价（分时图用）。
+   * 设置后在主图上绘制一条虚线基准线，颜色为 text-tertiary。
+   */
+  prevClosePrice?: number;
+  /**
+   * 是否为分时图模式。
+   * 为 true 时：
+   *   - 隐藏默认价格线
+   *   - 启用昨收基准线（若 prevClosePrice 提供）
+   *   - 时间轴显示为分时格式（HH:mm）
+   */
+  isTimeSharing?: boolean;
 }

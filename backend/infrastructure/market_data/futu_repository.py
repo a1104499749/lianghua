@@ -18,7 +18,11 @@ v3.6 严格 DDD 重构（按用户标准：无妥协/无补丁/无向后兼容/�
 
 v3.7 扩展：fetch_and_cache_kline 完成后触发 on_kline_ready 回调
 - 任务依赖图（RFC-0005）：让下游消费者（factor_task 等）能在 K 线写入缓存后立即被唤醒
-- 回调通过 set_on_kline_ready 注入，仓储不直接依赖应用服务（避免循环 import）
+- 回调通过构造函数注入（on_kline_ready 参数），仓储不直接依赖应用服务（避免循环 import）
+
+v3.9 重构：移除 set_on_kline_ready setter 方法（违反 P0-7 — 禁止 setter 反模式），
+改为构造函数注入 on_kline_ready 参数。当 svc ↔ repo 循环依赖时，由 service_providers
+使用延迟绑定容器（lazy callback wrapper）解决。
 
 v2.9（2026-06-22）：ABC → Protocol 迁移，移除显式继承（Protocol 结构子类型）。
 """
@@ -77,7 +81,7 @@ class FutuMarketDataRepository:
     - FutuDedup：5 分钟去重（避免 9 endpoint 重复触发同 (code, kline_type) futu 调用）
     - FutuQuotaGuard：官方要求（API_LIMITS.md）调 request_history_kline 前必查
     - 进程级 _fetch_locks：同一 (code, kline_type) 并发只允许一个回源
-    - on_kline_ready：任务依赖图回调（v3.7 — DI 装配时由 TieredPrefetchService 注入）
+    - on_kline_ready：任务依赖图回调（v3.7 — 通过构造函数注入）
     """
 
     def __init__(
@@ -85,12 +89,17 @@ class FutuMarketDataRepository:
         futu_client: FutuClient,
         cache_repo: Optional[SQLiteMarketDataRepository] = None,
         auto_fetch_on_cache_miss: bool = True,
+        on_kline_ready: Optional[KLineReadyCallback] = None,
     ):
         """
         Args:
             futu_client: FutuClient 实例（已配置 host/port）
             cache_repo: SQLite 缓存仓储（可选，None 表示不缓存）
             auto_fetch_on_cache_miss: get_kline 缓存缺失时是否自动回源 futu-api
+            on_kline_ready: K 线就绪回调（任务依赖图 RFC-0005）—
+                fetch_and_cache_kline 写入缓存后立即触发。
+                签名 (code: str, kline_type: str) -> None
+                循环依赖场景下由 service_providers 注入 lazy callback wrapper。
         """
         self._futu = futu_client
         self._cache = cache_repo
@@ -103,24 +112,8 @@ class FutuMarketDataRepository:
         # 进程级 fetch 锁（同一 (code, kline_type) 并发只允许一个回源）
         self._fetch_locks: dict = {}
         self._fetch_lock_guard = threading.Lock()
-        # v3.7：K 线就绪回调（任务依赖图 RFC-0005 — DI 装配时注入）
-        self._on_kline_ready: Optional[KLineReadyCallback] = None
-
-    def set_on_kline_ready(self, callback: Optional[KLineReadyCallback]) -> None:
-        """注入 K 线就绪回调（v3.7 — 任务依赖图 RFC-0005）
-
-        应用场景：因子计算 / 回测 等下游消费者在 TieredPrefetchService 上注册
-        waiter，等待 (code, kline_type) K 线数据写入缓存后被唤醒。
-
-        - 调用时机：仓储 fetch_and_cache_kline 成功写入缓存后立即触发
-        - 注入时机：DI 装配时由 TieredPrefetchService 注入（避免循环依赖）
-        - 重复注入：覆盖（最新一次注入生效）
-        - 设为 None：取消订阅
-
-        Args:
-            callback: 签名 (code: str, kline_type: str) -> None
-        """
-        self._on_kline_ready = callback
+        # v3.7：K 线就绪回调（任务依赖图 RFC-0005 — 构造函数注入）
+        self._on_kline_ready: Optional[KLineReadyCallback] = on_kline_ready
 
     def peek_kline_any_adjust(self, code: str, kline_type: str) -> bool:
         """K 线缓存快查（v3.8 — 任务依赖图）
@@ -191,9 +184,11 @@ class FutuMarketDataRepository:
             logger.warning("futu OpenD 不可用，无法回源拉取 %s %s", code, kline_type)
             return pd.DataFrame()
 
-        # 4. 5 分钟去重（同 (code, kline_type) 已 fetch 过 → 仍写缓存但不再调 futu）
-        if self._dedup.is_recent(code, kline_type):
-            logger.debug("5 分钟内已 fetch 过 %s %s，跳过 futu 走缓存", code, kline_type)
+        # 4. 5 分钟去重（同 (code, kline_type, adjust) 已 fetch 过 → 直接走缓存）
+        # 注意：dedup 只阻止完全相同参数的重复回源。如果缓存中指定 adjust 不存在
+        # （例如刚拉完 QFQ 又请求 NONE），继续往下走流程拉取所需 adjust 的数据。
+        if self._dedup.is_recent(code, kline_type, adjust):
+            logger.debug("5 分钟内已 fetch 过 %s %s adjust=%s，跳过 futu 走缓存", code, kline_type, adjust)
             if self._cache is not None:
                 df = self._cache.get_kline(
                     code=code, kline_type=kline_type,
@@ -242,9 +237,9 @@ class FutuMarketDataRepository:
                 count=futu_count,
             )
             if not df.empty:
-                # 成功：确认预占 + 打 5 分钟去重标
+                # 成功：确认预占 + 打 5 分钟去重标（按 adjust 粒度）
                 self._quota_guard.confirm(code)
-                self._dedup.mark(code, kline_type)
+                self._dedup.mark(code, kline_type, adjust)
             else:
                 # 失败：释放预占
                 self._quota_guard.release(code)
@@ -323,10 +318,16 @@ class FutuMarketDataRepository:
         code: Optional[str] = None,
         kline_type: Optional[str] = None,
     ) -> int:
-        """清空本地 SQLite K 线缓存（若无缓存仓储则返回 0）"""
+        """清空本地 SQLite K 线缓存（同时失效对应 dedup 标记，确保后续能回源）"""
         if self._cache is None:
             return 0
-        return self._cache.clear_kline(code=code, kline_type=kline_type)
+        rows = self._cache.clear_kline(code=code, kline_type=kline_type)
+        if code and kline_type:
+            self._dedup.invalidate(code, kline_type)
+        elif code:
+            for kt in ("K_DAY", "K_1M", "K_WEEK", "K_MON", "K_QUARTER", "K_YEAR"):
+                self._dedup.invalidate(code, kt)
+        return rows
 
     def list_codes(self) -> List[str]:
         """列出缓存中的所有股票代码"""

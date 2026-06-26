@@ -215,7 +215,7 @@ class ReportApplicationService:
         try:
             return calc_extended_metrics(equity_curve)
         except Exception as e:
-            logger.warning(f"quantstats 扩展指标计算失败: {e}")
+            logger.warning("quantstats 扩展指标计算失败: %s", e)
             return {}
 
     def _extract_equity_curve(self, backtest_result: Dict[str, Any]) -> Optional[pd.Series]:
@@ -274,7 +274,7 @@ class ReportApplicationService:
                 return html
             logger.warning("quantstats 返回空 HTML，回退到纯 HTML 模板")
         except Exception as e:
-            logger.error(f"quantstats HTML 渲染失败: {e}", exc_info=True)
+            logger.error("quantstats HTML 渲染失败: %s", e, exc_info=True)
 
         return HTMLReportRenderer.render_pnl_html(report)
 
@@ -286,5 +286,5 @@ class ReportApplicationService:
         """
         file_path = Path(self.output_dir) / f"{report_id}.html"
         file_path.write_text(html, encoding="utf-8")
-        logger.info(f"Report HTML saved: {file_path}")
+        logger.info("Report HTML saved: %s", file_path)
         return str(file_path.absolute())

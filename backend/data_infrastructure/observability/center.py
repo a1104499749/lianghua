@@ -106,6 +106,8 @@ class ObservabilityCenterImpl:
         self._alerts: deque = deque(maxlen=alert_history_size)
         self._alert_handlers: list[Callable[[AlertLevel, str], None]] = []
         self._lock = threading.Lock()
+        self._last_alert_logged: dict[str, datetime] = {}
+        self._ALERT_COOLDOWN_SECONDS = 300
 
     def record_metric(self, name: str, value: float, unit: str = "") -> None:
         threshold = self.THRESHOLDS.get(name, 0.0)
@@ -182,15 +184,26 @@ class ObservabilityCenterImpl:
             "source": source,
             "timestamp": datetime.now().isoformat(),
         }
+        now = datetime.now()
+        should_log = True
         with self._lock:
             self._alerts.append(alert)
             handlers = list(self._alert_handlers)
+            dedup_key = f"{level.value}:{message}"
+            last = self._last_alert_logged.get(dedup_key)
+            if last is not None and (now - last).total_seconds() < self._ALERT_COOLDOWN_SECONDS:
+                should_log = False
+            else:
+                self._last_alert_logged[dedup_key] = now
 
         for handler in handlers:
             try:
                 handler(level, message)
             except Exception as e:  # noqa: BLE001
                 logger.warning("[observability] 告警 handler 失败: %s", e)
+
+        if not should_log:
+            return
 
         log_level = {
             AlertLevel.P0_CRITICAL: logging.ERROR,

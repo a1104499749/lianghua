@@ -1,48 +1,44 @@
 /**
- * AppLayout — V3 三栏三段式根布局
+ * AppLayout — V5 五列网格根布局（1:1 复刻 V5 HTML .app-shell）
  *
- * 依据 docs/ui/10_渲染架构设计_SmartWorkspace_v3.md §4.1
- * 依据 docs/ui/10_UI线框设计_SmartWorkspace_v3.md §2
- * 依据 docs/API架构升级/前端DDD架构与各领域设计-v2.md §2
+ * 依据 ui-redesign-v5/QuantTerminal Pro V5/.../QuantTerminal Pro V5.html
  *
- * 布局结构（自适应尺寸）：
- *   ┌─────────────────────────────────────────────┐
- *   │ TopBar (h:auto, py:12px)                     │
- *   ├──────────┬──────────────────────┬────────────┤
- *   │ LeftBar  │    CenterPanel       │ RightPanel │
- *   │ (w:auto) │    (flex:1)          │ (w:auto)   │
- *   ├──────────┴──────────────────────┴────────────┤
- *   │ StatusBar (h:auto, py:6px)                   │
- *   └─────────────────────────────────────────────┘
- *
- * V3 架构（无向后兼容）：
- *   - 三栏内容（LeftSidebar/CenterPanel/RightPanel）由本组件直接渲染
- *   - URL 路由 → currentDomain 同步通过 useLocation 实现（单一数据源）
- *   - 不使用 Outlet（布局完全由 AppLayout 接管）
- *   - 各领域 Page 组件已移除（V3 不需要页面级组件）
+ * 布局结构（V5 5 列 grid）：
+ *   ┌──────────────────────────────────────────────────────────┐
+ *   │ TopBar (h-topbar=44px, 跨所有列)                           │
+ *   ├────────┬──────────┬─────────────┬─────────────┬──────────┤
+ *   │ LEFT   │ DOMAIN   │ DOMAIN      │ K-LINE +    │ RIGHT    │
+ *   │ SIDEBAR│ RAIL     │ PANEL      │ FEATURE     │ PANEL    │
+ *   │ 220px  │ 48px     │ 300px      │ 1fr         │ 280px    │
+ *   │        │          │            │             │          │
+ *   │ 股票列表│ 领域导航  │ 领域信息面板 │ K线图+功能区 │ 设置/笔记  │
+ *   │ +资讯  │ 8领域    │ SmartContext│ KLine+Feat  │ +血缘    │
+ *   └────────┴──────────┴─────────────┴─────────────┴──────────┘
  *
  * 数据流：
- *   URL `/market-data` → useLocation 解析 → useGlobalStore.currentDomain = 'market-data'
- *     → CenterPanel 的 FeatureContent 注册表切换
- *     → RightPanel 的 SmartContext 注册表切换
- *     → LeftSidebar 的导航高亮切换
+ *   URL `/market-data` → useLocation → useGlobalStore.currentDomain
+ *     → DomainRail 高亮
+ *     → DomainPanel 切换 SmartContext
+ *     → CenterPanel 切换 FeatureContent
  */
 
 import { useDataLoadingSync } from '@shared/hooks/useDataLoading';
 import { useWsQuerySync } from '@shared/hooks/useWsQuerySync';
+import { useFactorCalcWs } from '@shared/hooks/useFactorCalcWs';
+import { useKlineFetchWs } from '@shared/hooks/useKlineFetchWs';
 import { useGlobalStore } from '@shared/store/useGlobalStore';
 import type { DomainType } from '@shared/types/common';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { CenterPanel } from './components/CenterPanel';
+import { DomainPanel } from './components/DomainPanel';
+import { DomainRail } from './components/DomainRail';
 import { LeftSidebar } from './components/LeftSidebar';
 import { RightPanel } from './components/RightPanel';
-import { StatusBar } from './layout/StatusBar';
 import { TopBar } from './layout/TopBar';
 
 /**
  * 从 URL 路径解析当前领域
- * 路径格式：/market-data, /factor, /strategy, ...
  */
 function parseDomainFromPath(pathname: string): DomainType {
   const segments = pathname.split('/').filter(Boolean);
@@ -67,27 +63,54 @@ export function AppLayout() {
   const location = useLocation();
   const setCurrentDomain = useGlobalStore((s) => s.setCurrentDomain);
 
-  // WebSocket push → React Query 缓存自动刷新（V3 §6.2）
   useWsQuerySync();
-
-  // 数据基础设施层事件 → 加载状态总线 → 骨架屏驱动
   useDataLoadingSync();
+  // WS 进度监听：因子计算 + K线拉取
+  useFactorCalcWs();
+  useKlineFetchWs();
 
-  // URL 路由 → currentDomain 同步（单一数据源：URL）
   useEffect(() => {
     const domain = parseDomainFromPath(location.pathname);
     setCurrentDomain(domain);
   }, [location.pathname, setCurrentDomain]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <TopBar />
-      <div className="flex flex-1 items-start gap-0">
+    <div
+      className="grid h-screen min-w-[920px] overflow-hidden bg-background text-foreground"
+      style={{
+        gridTemplateColumns: '220px 48px 300px 1fr 280px',
+        gridTemplateRows: '44px 1fr',
+      }}
+    >
+      {/* TopBar 跨所有列 */}
+      <div style={{ gridColumn: '1 / -1', gridRow: '1' }}>
+        <TopBar />
+      </div>
+
+      {/* 第 1 列：左侧栏（股票列表 + 资讯） */}
+      <div style={{ gridColumn: '1', gridRow: '2' }} className="overflow-hidden">
         <LeftSidebar />
+      </div>
+
+      {/* 第 2 列：领域导航条（48px 垂直） */}
+      <div style={{ gridColumn: '2', gridRow: '2' }}>
+        <DomainRail />
+      </div>
+
+      {/* 第 3 列：领域面板（300px SmartContext） */}
+      <div style={{ gridColumn: '3', gridRow: '2' }} className="overflow-hidden">
+        <DomainPanel />
+      </div>
+
+      {/* 第 4 列：K线图 + 功能区（1fr） */}
+      <div style={{ gridColumn: '4', gridRow: '2' }} className="overflow-hidden">
         <CenterPanel />
+      </div>
+
+      {/* 第 5 列：右侧栏（设置 + 笔记 + 血缘） */}
+      <div style={{ gridColumn: '5', gridRow: '2' }} className="overflow-hidden">
         <RightPanel />
       </div>
-      <StatusBar />
     </div>
   );
 }

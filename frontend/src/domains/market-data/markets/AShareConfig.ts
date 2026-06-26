@@ -1,21 +1,26 @@
 /**
  * A-share market configuration.
  * Red up (涨红), green down (跌绿). Migrated from V2.
+ *
+ * v3.9（P1-1）：colors 字段从硬编码 hex 改为 CSS 变量名，
+ * 图表引擎通过 readCssVar(varName, 默认值) 解析实际颜色值。
+ * direction='red-up' → up=--market-up（红），down=--market-down（绿）。
  */
 import type { MarketConfig } from './types';
 
 export const AShareConfig: MarketConfig = {
   id: 'ashare',
   name: 'A股',
+  direction: 'red-up',
   colors: {
-    up: '#f85149',
-    down: '#3fb950',
-    volumeUp: 'rgba(248, 81, 73, 0.6)',
-    volumeDown: 'rgba(63, 185, 80, 0.6)',
-    textMain: '#e6edf3',
-    textSecondary: '#8b949e',
-    bgColor: '#0d1117',
-    gridColor: '#30363d',
+    up: '--market-up',
+    down: '--market-down',
+    volumeUp: '--market-up',
+    volumeDown: '--market-down',
+    textMain: '--chart-text',
+    textSecondary: '--text-secondary',
+    bgColor: '--chart-bg',
+    gridColor: '--chart-grid',
   },
   tradingHours: {
     morning: { start: '09:30', end: '11:30' },

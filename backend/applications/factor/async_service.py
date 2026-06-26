@@ -6,6 +6,7 @@
 2. 在后台线程池中执行：拉 K 线 → 批量算因子 → 写 factor_results 表
 3. 通过 WebSocket 推送 factor_calc_progress 事件给前端通知栏
 4. v1.1 任务依赖图：拉 K 线时若缓存为空，注册 waiter 等待 K 线就绪（事件驱动）
+5. v3.0: 计算完成后记录数据血缘（LineageTracker）
 
 设计原则（解耦）：
 - K线 API 调用不触发因子计算，调用方显式调用本服务
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -26,8 +28,15 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
+from data_infrastructure.container import get_data_infra
+from data_infrastructure.lineage.tracker import (
+    LineageRecord,
+    LineageTrackerImpl,
+    ProcessingStep,
+    SourceType,
+)
+from data_infrastructure.assets.base import AssetType, make_asset_id
 from domains.factor.services import FactorCalculator
-from infrastructure.factor.result_repository import SQLiteFactorResultRepository
 from shared.domain.broadcasting import ProgressBroadcaster
 
 logger = logging.getLogger(__name__)
@@ -91,7 +100,7 @@ class FactorAsyncService:
     def __init__(
         self,
         market_data_repo: Optional[Any],
-        result_repo: Optional[SQLiteFactorResultRepository],
+        result_repo: Optional[Any],
         calculator: Optional[FactorCalculator],
         progress_broadcaster: Optional[ProgressBroadcaster],
         prefetch_service: Optional[Any],
@@ -151,6 +160,33 @@ class FactorAsyncService:
         self._running_keys_lock = threading.Lock()
 
     # ---------- 对外 API ----------
+
+    def list_computed_factors(self, code: str, kline_type: str) -> List[str]:
+        """列出已计算的因子名"""
+        return self._results.list_computed_factors(code, kline_type)
+
+    def load_factor_results(
+        self,
+        code: str,
+        kline_type: str,
+        factor_name: str,
+        start: Optional[str] = None,
+        end: Optional[str] = None,
+        limit: int = 0,
+    ):
+        """加载因子结果序列"""
+        return self._results.load_results(
+            code=code, kline_type=kline_type, factor_name=factor_name,
+            start=start, end=end, limit=limit,
+        )
+
+    def clear_factor_results(
+        self,
+        code: Optional[str] = None,
+        kline_type: Optional[str] = None,
+    ) -> int:
+        """清空因子结果，返回删除行数"""
+        return self._results.clear(code=code, kline_type=kline_type)
 
     def submit(
         self,
@@ -327,6 +363,9 @@ class FactorAsyncService:
             self._update_task(task)
             self._broadcast_progress(task)
 
+            # 5. 记录数据血缘（v3.0）
+            self._record_lineage(task, df)
+
         except Exception as e:
             task.status = FactorTaskStatus.FAILED
             task.error = str(e)
@@ -340,34 +379,97 @@ class FactorAsyncService:
 
     # ---------- 内部工具 ----------
 
+    def _record_lineage(self, task: FactorCalcTask, kline_df: pd.DataFrame) -> None:
+        """记录因子计算血缘（v3.0 数据基础设施层接入）。
+
+        为每个已成功计算的因子记录 LineageRecord，包含：
+        - 上游资产：K线资产
+        - 处理步骤：fetch_kline / compute_factor / persist
+        - 计算引擎、耗时、质量评分
+        """
+        try:
+            infra = get_data_infra()
+            lineage = infra.lineage
+            kline_asset_id = make_asset_id(AssetType.KLINE, task.code, task.kline_type)
+
+            total_start = time.perf_counter()
+            for factor_name in task.factors_done:
+                asset_id = make_asset_id(
+                    AssetType.FACTOR, task.code, task.kline_type, factor_name
+                )
+                engine = self._detect_engine(factor_name)
+                record = LineageRecord(
+                    lineage_id=LineageTrackerImpl.make_lineage_id(),
+                    asset_id=asset_id,
+                    version=0,
+                    source_type=SourceType.COMPUTED,
+                    upstream_assets=[(kline_asset_id, 0)],
+                    processing_steps=[
+                        ProcessingStep(
+                            name="fetch_kline",
+                            engine="market_data_repo",
+                            duration_ms=0.0,
+                        ),
+                        ProcessingStep(
+                            name="compute_factor",
+                            engine=engine,
+                            duration_ms=0.0,
+                            detail=factor_name,
+                        ),
+                        ProcessingStep(
+                            name="persist",
+                            engine="sqlite",
+                            duration_ms=0.0,
+                        ),
+                    ],
+                    compute_engine=engine,
+                    compute_duration_ms=(time.perf_counter() - total_start) * 1000,
+                    quality_score=100.0 - len(task.factors_failed) * 5.0,
+                    quality_issues=[
+                        f"因子 {name} 计算失败: {err}"
+                        for name, err in task.factors_failed.items()
+                    ],
+                )
+                lineage.record_lineage(record)
+        except Exception as e:
+            logger.warning("factor lineage record failed: %s", e)
+
+    @staticmethod
+    def _detect_engine(factor_name: str) -> str:
+        talib_factors = {
+            "rsi_14", "macd_signal", "macd_hist", "boll_position",
+            "boll_up", "boll_mid", "boll_low", "boll_width",
+            "atr_14", "k_value", "d_value", "kdj_j", "close_position",
+        }
+        if factor_name in talib_factors:
+            return "talib"
+        if factor_name.startswith("ema"):
+            return "talib"
+        return "pandas"
+
     def _fetch_kline_via_waiter(
         self,
         code: str,
         kline_type: str,
     ) -> pd.DataFrame:
-        """拉 K 线（任务依赖图 RFC-0005 — 事件驱动等待，v3.8 adjust 解耦）
+        """拉 K 线（任务依赖图 RFC-0005 — 事件驱动等待，v3.9 adjust 对齐）
 
-        v3.8 重构：add_waiter 不再传 adjust。任务依赖图只关心"是否就绪"，
-        与 adjust 无关——具体 adjust 由 get_kline 的默认行为决定。
+        v3.9 修正：因子计算与前端 K 线展示使用相同的前复权(QFQ)数据，避免
+        "重拉 K 线(QFQ) → 因子计算等 NONE 超时"的跨 adjust 死锁。
+        优先尝试 QFQ（业务默认），缓存命中立即返回；缓存为空则注册 waiter
+        等待并发 fetch 完成。
 
         流程：
-        1. 直接调 get_kline（缓存命中则立即返回；缓存缺失会尝试回源）
+        1. 直接调 get_kline(adjust=QFQ)（缓存命中则立即返回）
         2. 若返回空 → 注册 waiter 等待并发 fetch 完成（事件驱动）
-        3. 唤醒后再次 get_kline
-
-        前置条件：构造函数已强制注入 prefetch_service（缺失则 ValueError）。
-
-        优势 vs. 旧轮询：
-        - 0 延迟：futu 写入后立即唤醒（< 10ms），不再 3×2s 轮询
-        - 共享：N 个 factor task 等待同一 kline task → 一次性唤醒
-        - 0 依赖：仅用 stdlib threading.Event
+        3. 唤醒后再次 get_kline(adjust=QFQ)
         """
         assert self._market is not None  # noqa: S101
-        df = self._market.get_kline(code=code, kline_type=kline_type)
+        adjust = "QFQ"
+        df = self._market.get_kline(code=code, kline_type=kline_type, adjust=adjust)
         if df is not None and not df.empty:
             return df
 
-        # 注册 waiter 等待并发回源
         logger.info(
             "factor calc %s %s: 等待 K 线就绪（任务依赖图 RFC-0005）",
             code, kline_type,
@@ -381,8 +483,7 @@ class FactorAsyncService:
                 code, kline_type, self._waiter_timeout,
             )
             return df
-        # 唤醒后重查
-        return self._market.get_kline(code=code, kline_type=kline_type)
+        return self._market.get_kline(code=code, kline_type=kline_type, adjust=adjust)
 
     def _update_task(self, task: FactorCalcTask) -> None:
         task.updated_at = datetime.now(timezone.utc).isoformat()

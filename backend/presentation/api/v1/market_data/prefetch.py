@@ -3,10 +3,11 @@
 """
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import APIRouter, BackgroundTasks, Body, Depends, Query
 
 from applications.market_data.prefetch import TieredPrefetchService
-from infrastructure.market_data.futu_repository import FutuMarketDataRepository
 from presentation.deps import get_market_data_repository, get_tiered_prefetch_service, to_json_safe
 
 from ..api_utils import ApiErrorCode, api_error, api_success, handle_api_exceptions
@@ -19,7 +20,7 @@ router = APIRouter(prefix="/market-data", tags=["market_data_prefetch"])
 async def fetch_tiered_kline(
     background_tasks: BackgroundTasks,
     payload: dict = Body(default_factory=dict),
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+    repo: Any = Depends(get_market_data_repository),
     svc: TieredPrefetchService = Depends(get_tiered_prefetch_service),
 ):
     """

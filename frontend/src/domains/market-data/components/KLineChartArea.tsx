@@ -17,8 +17,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getLoadConfig } from '../config/loadStrategy';
 import type { CrosshairDataPoint } from '../engine/types';
 import { useAdaptiveKLineCount, useKLinePrefetchQueue, useTieredKLineFetch } from '../hooks';
+import { useMarketDataSnapshot } from '../hooks/useMarketDataSnapshot';
 import { useKLineDataStore } from '../store/useKLineDataStore';
 import type { KLineDataPoint } from '../types';
+import { isTimeSharingPeriod } from '../types/KLinePeriod';
 import { KLineChartContainer } from './KLineChartContainer';
 import { KLineToolbar } from './KLineToolbar';
 import { OHLCVBar, type OHLCVSnapshot } from './OHLCVBar';
@@ -32,7 +34,8 @@ import { ResonanceBanner } from './ResonanceBanner';
  */
 
 export interface KLineChartAreaProps {
-  symbol?: string;
+  /** 当前股票代码（必填，由 CenterPanel 从 useGlobalStore.currentSymbol 传入） */
+  symbol: string;
   className?: string;
   /** 策略信号 MarkerProvider（由 CenterPanel 创建并注入） */
   strategyMarkerProvider?: MarkerProvider;
@@ -46,7 +49,8 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
   strategyMarkerProvider,
   strategyMarkerVersion,
 }) => {
-  const storeSymbol = useKLineDataStore((s) => s.currentSymbol);
+  // 注意：currentSymbol 已从 useKLineDataStore 移除（单一数据源 = useGlobalStore.currentSymbol）
+  // KLineChartArea 通过 symbol prop 接收，不再回退到 store
   const period = useKLineDataStore((s) => s.currentPeriod);
   const adjustment = useKLineDataStore((s) => s.adjustment);
   // const count = useKLineDataStore((s) => s.count);  // v3.6 弃用：count 由 loadStrategy.initialCount 决定
@@ -58,8 +62,18 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
   const mainPaneHeight = useKLineDataStore((s) => s.mainPaneHeight);
   const subPaneHeight = useKLineDataStore((s) => s.subPaneHeight);
 
-  const effectiveSymbol = symbol ?? storeSymbol;
+  // symbol prop 由 CenterPanel 传入（来自 useGlobalStore.currentSymbol，永远有值）
+  const effectiveSymbol = symbol;
   const chartContainerRef = useRef<HTMLDivElement>(null);
+
+  // 获取实时行情快照（含昨收价，用于分时图基准线）
+  const { getQuote } = useMarketDataSnapshot(effectiveSymbol ? [effectiveSymbol] : []);
+  const marketQuote = effectiveSymbol ? getQuote(effectiveSymbol) : null;
+  const prevClosePrice = marketQuote?.prevClose && marketQuote.prevClose > 0 ? marketQuote.prevClose : undefined;
+
+  // 分时模式：强制使用 timeshare 图表类型
+  const isTimeSharing = isTimeSharingPeriod(period);
+  const effectiveChartType = isTimeSharing ? 'timeshare' as const : chartType;
 
   // 动态高度计算：主图 + 副图数 × 副图高度 + 固定区域
   const subchartCount = useMemo(() => {
@@ -159,7 +173,7 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
   return (
     <div
       className={cn(
-        'flex w-full min-w-0 flex-col rounded-md border border-border bg-deep-space-2/40',
+        'flex h-full w-full min-w-0 flex-col bg-bg-base',
         className,
       )}
       data-feature="kline-chart-area"
@@ -181,11 +195,11 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
 
       <ResonanceBanner code={effectiveSymbol} />
 
-      <div ref={chartContainerRef} className="relative w-full">
+      <div ref={chartContainerRef} className="relative w-full min-h-0 flex-1">
         <KLineChartContainer
           code={effectiveSymbol}
           period={period}
-          chartType={chartType}
+          chartType={effectiveChartType}
           adjust={adjustment}
           // RFC-0003 + 窗口自适应：
           // - full 模式（周/月/季/年）：count=0 不截断
@@ -207,6 +221,9 @@ export const KLineChartArea: React.FC<KLineChartAreaProps> = ({
           showGrid={showGrid}
           crosshairMagnet={crosshairMagnet}
           enableFactorScore={true}
+          // V5 分时图：昨收基准线
+          isTimeSharing={isTimeSharing}
+          prevClosePrice={prevClosePrice}
         />
       </div>
 

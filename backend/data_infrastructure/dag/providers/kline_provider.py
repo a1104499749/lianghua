@@ -81,9 +81,12 @@ class KLineProvider:
         3. 质量校验
         4. 记录血缘
         5. 返回 DataFrame
+
+        支持 asset.metadata 中的 adjust 参数（默认 qfq）。
         """
         start_time = time.perf_counter()
         code, kline_type = self._parse_asset_id(asset.asset_id)
+        adjust = asset.metadata.get("adjust", "qfq") if asset.metadata else "qfq"
         self._progress[asset.asset_id] = 0.1
 
         # 上报进度
@@ -94,7 +97,7 @@ class KLineProvider:
         df = self._repo.get_kline(
             code=code,
             kline_type=kline_type,
-            adjust="qfq",
+            adjust=adjust,
         )
         fetch_duration = (time.perf_counter() - fetch_start) * 1000
         self._progress[asset.asset_id] = 0.6

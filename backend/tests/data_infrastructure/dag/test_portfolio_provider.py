@@ -108,7 +108,7 @@ class TestPortfolioProvider:
     def setup_provider(self) -> None:
         self.service = MockPortfolioService()
         self.quality = QualityEngineImpl()
-        self.lineage = LineageTrackerImpl()
+        self.lineage = LineageTrackerImpl(db_path=":memory:")
         self.versioning = VersionManagerImpl()
         self.provider = PortfolioProvider(
             portfolio_service=self.service,

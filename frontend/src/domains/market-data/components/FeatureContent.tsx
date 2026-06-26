@@ -5,15 +5,15 @@
  *
  * 内容：详细行情数据面板
  *   - 实时行情表（开盘/最高/最低/昨收/成交量/成交额/换手率/市盈率/市值）→ orval snapshot-fallback
- *   - 盘口数据 TOP5（买卖五档）→ orval realtime orderbook
  *   - 技术面信号（MA/MACD/RSI/KDJ/布林带）→ Mock（待 indicator.signals API）
  *   - 资金面（主力净流入/北向资金/融资余额）→ Mock（待 capital.flow API）
  *   - 板块/同行（所属板块/板块涨幅/排名/同行股票）→ Mock（待 sector.info API）
+ *
+ * 注意：盘口五档+分时成交已独立为 OrderBookPanel（V5 布局左侧固定200px面板）
  */
 
 import type { FeatureContentProps } from '@shared/config/featureContentRegistry';
 import { useGetSnapshotFallbackApiV1MarketDataSnapshotFallbackGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
-import { useRealtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
 import { Skeleton } from '@shared/components/ui/Skeleton';
 import { cn } from '@shared/utils/cn';
 
@@ -31,13 +31,6 @@ interface SnapshotRow {
   change_rate?: number;
   change_value?: number;
   update_time?: string;
-}
-
-/** 盘口数据（从 realtime orderbook API 返回） */
-interface OrderBookData {
-  code?: string;
-  bid?: { price: number; volume: number }[];
-  ask?: { price: number; volume: number }[];
 }
 
 /**
@@ -80,22 +73,16 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
     { codes: symbol },
     { query: { refetchInterval: 5000, retry: 1 } },
   );
-  // 五档盘口（需先订阅 ORDER_BOOK）
-  const orderbookQuery = useRealtimeOrderbookApiV1MarketDataRealtimeOrderbookCodeGet(
-    symbol,
-    { query: { refetchInterval: 5000, retry: 1 } },
-  );
 
   const snapshotRows = (snapshotQuery.data as { rows?: SnapshotRow[] } | undefined)?.rows ?? [];
   const quote: SnapshotRow = snapshotRows[0] ?? {};
-  const orderbook = (orderbookQuery.data as OrderBookData | undefined) ?? {};
   const isLoading = snapshotQuery.isLoading;
 
   return (
     <div className="flex h-auto w-full flex-col gap-2 p-2">
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
         {/* 实时行情表 */}
-        <section className="rounded-md border border-border bg-deep-space/40 p-2">
+        <section className="rounded-md border border-border bg-surface-1/60 p-2">
           <h3 className="mb-1.5 font-display text-[10px] font-semibold text-text-secondary">实时行情</h3>
           {isLoading ? (
             <div className="flex flex-col gap-1">
@@ -119,32 +106,8 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
           )}
         </section>
 
-        {/* 盘口数据 TOP5 */}
-        <section className="rounded-md border border-border bg-deep-space/40 p-2">
-          <h3 className="mb-1.5 font-display text-[10px] font-semibold text-text-secondary">盘口 TOP5</h3>
-          {orderbookQuery.isLoading ? (
-            <div className="flex flex-col gap-1">
-              <Skeleton className="h-3 w-full" />
-              <Skeleton className="h-3 w-full" />
-              <Skeleton className="h-3 w-full" />
-            </div>
-          ) : orderbook.ask?.length || orderbook.bid?.length ? (
-            <div className="flex flex-col gap-0.5 font-mono text-[10px]">
-              {(orderbook.ask ?? []).slice().reverse().map((item, i) => (
-                <OrderBookRow key={`ask-${i}`} label={`卖${(orderbook.ask?.length ?? 0) - i}`} price={item.price} volume={item.volume} bearish />
-              ))}
-              <div className="my-0.5 border-t border-border" />
-              {(orderbook.bid ?? []).map((item, i) => (
-                <OrderBookRow key={`bid-${i}`} label={`买${i + 1}`} price={item.price} volume={item.volume} bullish />
-              ))}
-            </div>
-          ) : (
-            <p className="text-[10px] text-text-secondary">暂无盘口数据（需订阅 ORDER_BOOK）</p>
-          )}
-        </section>
-
         {/* 技术面信号 */}
-        <section className="rounded-md border border-border bg-deep-space/40 p-2">
+        <section className="rounded-md border border-border bg-surface-1/60 p-2">
           <h3 className="mb-1.5 font-display text-[10px] font-semibold text-text-secondary">技术面信号</h3>
           <ul className="flex flex-col gap-0.5 text-[10px]">
             {TECH_SIGNALS.map((signal, i) => (
@@ -152,8 +115,8 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
                 <span
                   className={cn(
                     'h-1.5 w-1.5 rounded-full',
-                    signal.bullish === true && 'bg-quantum-growth',
-                    signal.bullish === false && 'bg-quantum-loss',
+                    signal.bullish === true && 'bg-up',
+                    signal.bullish === false && 'bg-down',
                     signal.bullish === null && 'bg-text-secondary',
                   )}
                 />
@@ -163,11 +126,9 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
             ))}
           </ul>
         </section>
-      </div>
 
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {/* 资金面 */}
-        <section className="rounded-md border border-border bg-deep-space/40 p-2">
+        <section className="rounded-md border border-border bg-surface-1/60 p-2">
           <h3 className="mb-1.5 font-display text-[10px] font-semibold text-text-secondary">资金面</h3>
           <dl className="grid grid-cols-1 gap-y-1 font-mono text-[10px]">
             {CAPITAL_FLOW.map((item) => (
@@ -178,9 +139,11 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({ symbol }) => {
             ))}
           </dl>
         </section>
+      </div>
 
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {/* 板块/同行 */}
-        <section className="rounded-md border border-border bg-deep-space/40 p-2">
+        <section className="rounded-md border border-border bg-surface-1/60 p-2">
           <h3 className="mb-1.5 font-display text-[10px] font-semibold text-text-secondary">板块/同行</h3>
           <dl className="flex flex-col gap-1 font-mono text-[10px]">
             <DataRow label="所属" value={SECTOR_INFO.name} />
@@ -249,24 +212,6 @@ const DataRow: React.FC<DataRowProps> = ({ label, value, bullish, bearish }) => 
     >
       {value}
     </dd>
-  </div>
-);
-
-interface OrderBookRowProps {
-  label: string;
-  price: number;
-  volume: number;
-  bullish?: boolean;
-  bearish?: boolean;
-}
-
-const OrderBookRow: React.FC<OrderBookRowProps> = ({ label, price, volume, bullish, bearish }) => (
-  <div className="flex items-center justify-between">
-    <span className="text-text-secondary">{label}</span>
-    <span className={cn('tabular-nums', bullish && 'color-up', bearish && 'color-down')}>{price.toFixed(2)}</span>
-    <span className="tabular-nums text-text-secondary">
-      {volume >= 1000 ? `${(volume / 1000).toFixed(1)}k` : volume}手
-    </span>
   </div>
 );
 

@@ -1,0 +1,63 @@
+/**
+ * tailwind-input.css — Tailwind CSS 输入文件
+ * 
+ * 用于构建 tailwind-output.css
+ * 包含所有 Tailwind 指令和自定义样式
+ */
+
+/* Tailwind CSS 指令 */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   自定义基础样式
+   ============================================================ */
+
+/* 确保主题 CSS 变量生效 */
+/* theme.css 会在 tailwind-output.css 之前加载 */
+
+/* 自定义组件样式（使用 @apply） */
+@layer components {
+  /* 顶部栏 */
+  .tb {
+    @apply flex h-11 items-center bg-bg-base border-b border-border-1 px-4;
+  }
+  
+  .tb-logo {
+    @apply font-display text-sm font-semibold tracking-wide text-text-primary;
+  }
+  
+  .tb-search {
+    @apply relative flex-1 max-w-md mx-4;
+  }
+  
+  .tb-btn {
+    @apply p-1.5 rounded hover:bg-bg-overlay text-text-secondary transition-colors;
+  }
+  
+  .tb-value {
+    @apply font-mono text-sm text-text-primary;
+  }
+}
+
+/* ============================================================
+   自定义工具类
+   ============================================================ */
+
+@layer utilities {
+  /* 文本截断 */
+  .text-ellipsis {
+    @apply truncate;
+  }
+  
+  /* 滚动条隐藏 */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}

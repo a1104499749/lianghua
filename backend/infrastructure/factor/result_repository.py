@@ -9,6 +9,7 @@
     time_key TEXT,
     value REAL,
     computed_at TEXT,
+    version INTEGER NOT NULL DEFAULT 1,
     PRIMARY KEY (code, kline_type, factor_name, time_key)
   )
 
@@ -19,6 +20,8 @@
 - 读连接独立于写连接，允许 WAL 并发读
 - 写入路径：applications/factor/async_service.py::FactorAsyncService
 - 读取路径：applications/signal/services.py::SignalApplicationService::get_factor_score
+
+v3.9: 增加 version 列，支持按版本查询/回滚因子数据（对齐 B5 设计文档要求）
 
 v2.9（2026-06-22）：ABC → Protocol 迁移，移除显式继承（Protocol 结构子类型）。
 """
@@ -125,6 +128,7 @@ class SQLiteFactorResultRepository:
                     time_key TEXT NOT NULL,
                     value REAL,
                     computed_at TEXT DEFAULT (datetime('now')),
+                    version INTEGER NOT NULL DEFAULT 1,
                     PRIMARY KEY (code, kline_type, factor_name, time_key)
                 );
                 CREATE INDEX IF NOT EXISTS idx_factor_code_type
@@ -132,6 +136,13 @@ class SQLiteFactorResultRepository:
                 CREATE INDEX IF NOT EXISTS idx_factor_time
                     ON factor_results(time_key);
             """)
+            # v3.9: 升级历史库 — 若 factor_results 表已存在但缺 version 列，则 ALTER TABLE ADD COLUMN
+            cols = {row[1] for row in conn.execute("PRAGMA table_info(factor_results)").fetchall()}
+            if "version" not in cols:
+                conn.execute(
+                    "ALTER TABLE factor_results ADD COLUMN version INTEGER NOT NULL DEFAULT 1"
+                )
+                logger.info("[result_repository] factor_results 表已升级：增加 version 列（默认 1）")
             conn.commit()
         finally:
             conn.close()
@@ -162,6 +173,7 @@ class SQLiteFactorResultRepository:
         kline_type: str,
         factor_name: str,
         series: pd.Series,
+        version: int = 1,
     ) -> int:
         """保存某因子的全部时间序列到结果表。
 
@@ -169,6 +181,7 @@ class SQLiteFactorResultRepository:
         - INSERT OR REPLACE 一次写，原子覆盖同 (code,kline_type,factor_name,time_key)
         - 单写连接 + _write_lock 串行化
         - 失败时重试 3 次（指数退避），容忍偶发锁争用
+        v3.9: 增加 version 参数，默认 1（按版本查询/回滚支持）
         """
         if series is None or series.empty:
             return 0
@@ -179,7 +192,7 @@ class SQLiteFactorResultRepository:
                 if pd.isna(val):
                     continue
                 time_key = str(idx)
-                rows.append((code, kline_type, factor_name, time_key, float(val)))
+                rows.append((code, kline_type, factor_name, time_key, float(val), version))
             except (ValueError, TypeError):
                 continue
 
@@ -209,8 +222,8 @@ class SQLiteFactorResultRepository:
                     conn = self._get_write_conn()
                     conn.executemany(
                         """INSERT OR REPLACE INTO factor_results
-                           (code, kline_type, factor_name, time_key, value)
-                           VALUES (?, ?, ?, ?, ?)""",
+                           (code, kline_type, factor_name, time_key, value, version)
+                           VALUES (?, ?, ?, ?, ?, ?)""",
                         rows,
                     )
                     conn.commit()

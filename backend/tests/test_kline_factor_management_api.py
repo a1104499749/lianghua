@@ -23,9 +23,30 @@ if _BACKEND_DIR not in sys.path:
 from fastapi.testclient import TestClient
 
 from applications.factor.async_service import FactorAsyncService
+from data_infrastructure.container import (
+    reset_data_infrastructure,
+)
 from infrastructure.market_data.repositories import InMemoryMarketDataRepository
-from presentation.deps import get_factor_async_service, get_market_data_repository
+from presentation.deps import get_data_infrastructure, get_factor_async_service, get_market_data_repository
 from presentation.main import app
+
+
+class _MockInfra:
+    """测试用最小 infra mock，支持 refetch_kline 所需的 get_kline 和 dag.invalidate。"""
+
+    def __init__(self, repo):
+        self._repo = repo
+        self.invalidated: list[str] = []
+
+    def get_kline(self, code, kline_type="K_DAY", priority=None, timeout=None, adjust="qfq", force_refresh=False):
+        return self._repo.get_kline(code=code, kline_type=kline_type, adjust=adjust)
+
+    @property
+    def dag(self):
+        return self
+
+    def invalidate(self, asset_id: str) -> None:
+        self.invalidated.append(asset_id)
 
 
 class _MockRepo(InMemoryMarketDataRepository):
@@ -47,6 +68,8 @@ class _MockRepo(InMemoryMarketDataRepository):
 
 @pytest.fixture
 def client():
+    reset_data_infrastructure()
+
     mock_repo = _MockRepo()
     mock_repo.save_kline(
         "SH.600000",
@@ -64,7 +87,6 @@ def client():
     )
     app.dependency_overrides[get_market_data_repository] = lambda: mock_repo
 
-    # Mock factor async service
     mock_results = MagicMock()
     mock_results.clear.return_value = 42
     mock_factor_svc = MagicMock(spec=FactorAsyncService)
@@ -79,10 +101,14 @@ def client():
     mock_factor_svc.submit.return_value = task
     app.dependency_overrides[get_factor_async_service] = lambda: mock_factor_svc
 
+    mock_infra = _MockInfra(mock_repo)
+    app.dependency_overrides[get_data_infrastructure] = lambda: mock_infra
+
     with TestClient(app) as tc:
         yield tc, mock_repo, mock_factor_svc
 
     app.dependency_overrides.clear()
+    reset_data_infrastructure()
 
 
 class TestKLineManagement:

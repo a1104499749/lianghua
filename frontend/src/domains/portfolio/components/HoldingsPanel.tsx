@@ -4,11 +4,11 @@
  * 依据 docs/ui/10_UI线框设计_SmartWorkspace_v3.md §4.2
  *
  * 数据源：usePositions（React Query → /api/v1/portfolio/positions）
- * 点击持仓行 → 同步 currentSymbol 到 useGlobalStore + useKLineDataStore，触发 K 线刷新
+ * 点击持仓行 → 仅更新 useGlobalStore.currentSymbol（单一数据源）
+ * 修复 Bug #1: 之前漏写 selectCode() 导致切回自选 Tab 高亮错误
  */
 
 import { useMarketDataSnapshot } from '@domains/market-data/hooks/useMarketDataSnapshot';
-import { useKLineDataStore } from '@domains/market-data/store/useKLineDataStore';
 import { usePositions } from '@domains/portfolio/hooks/usePortfolio';
 import { Button } from '@shared/components/ui';
 import { useGlobalStore } from '@shared/store/useGlobalStore';
@@ -25,8 +25,7 @@ export function HoldingsPanel({ className }: HoldingsPanelProps) {
   const qc = useQueryClient();
   const { data: positions, isLoading, error } = usePositions();
   const currentSymbol = useGlobalStore((s) => s.currentSymbol);
-  const setCurrentGlobalSymbol = useGlobalStore((s) => s.setCurrentSymbol);
-  const setCurrentKLineSymbol = useKLineDataStore((s) => s.setCurrentSymbol);
+  const setCurrentSymbol = useGlobalStore((s) => s.setCurrentSymbol);
 
   // 持仓股与自选股共用同一套实时快照逻辑
   const codes = useMemo(() => (positions ?? []).map((p) => p.code), [positions]);
@@ -50,9 +49,9 @@ export function HoldingsPanel({ className }: HoldingsPanelProps) {
     });
   }, [positions, snapshotMap]);
 
+  /** 点击持仓：仅更新单一数据源 useGlobalStore.currentSymbol */
   const handleClick = (code: string) => {
-    setCurrentGlobalSymbol(code);
-    setCurrentKLineSymbol(code);
+    setCurrentSymbol(code);
   };
 
   const handleRefresh = () => {

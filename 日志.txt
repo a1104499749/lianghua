@@ -1,130 +1,419 @@
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.000725 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.000725 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.000725 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.000725 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.000725 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300750 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300750 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300750 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300750 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SH.600905 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SH.600905 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300750 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300750 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.000725 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.000725 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.000725 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.000725 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300750 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300750 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300750 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300750 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.002050 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.002050 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.002594 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.002594 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.159755 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.159755 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300059 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300059 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300059 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300059 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300450 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300450 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300450 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300450 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300660 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300660 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SH.600905 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SH.600905 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.002594 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.002594 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.002050 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.002050 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SH.601138 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SH.601138 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SH.600905 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SH.600905 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.002050 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.002050 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.002594 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.002594 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.159755 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.159755 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300059 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300059 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300059 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300059 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300450 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300450 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300450 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300450 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300660 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300660 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300660 K_WEEK failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
-useKLinePrefetchQueue.ts:136 [KLinePrefetchQueue] SZ.300660 K_MON failed: 缺少必要参数: 'time_key'
-(匿名) @ useKLinePrefetchQueue.ts:136
+00:39:22 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.000725', 'QUOTE')} ret=0 data=None
+00:39:22 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.000725 period=K_DAY count=500 returned=1 truncated=False elapsed_ms=3.4 has_conflict=False
+00:39:22 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:39:22 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:39:22 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:39:23 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:39:23 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:39:23 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:39:24 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SH.600905 period=K_DAY count=200 returned=200 truncated=True elapsed_ms=23.7 has_conflict=False
+00:39:25 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SH.600905 period=K_DAY count=500 returned=500 truncated=True elapsed_ms=39.9 has_conflict=False
+00:39:25 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.000725', 'QUOTE')}
+00:39:25 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.300450 period=K_1M count=240 returned=240 truncated=True elapsed_ms=19.9 has_conflict=False
+00:39:25 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
+00:39:26 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SZ.300450/markers 1722.65ms (req_id=cbc6939c-1f6c-40c1-83c3-9a037086365a)
+00:39:27 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/signal/score/SZ.300450 1785.17ms (req_id=75921f5e-1002-46fd-80a8-066088b3035c)
+00:39:27 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/signal/score/SZ.300450 1789.61ms (req_id=d64a07a2-57c6-4c0e-ac6e-0804e6af7da6)
+00:39:27 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/signal/score/SZ.300450 1749.51ms (req_id=bfd31611-3e3e-44e4-b069-a0210b5700d7)
+00:39:27 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/signal/score/SZ.300450 1752.29ms (req_id=3b7d443f-aaaf-42d3-a430-291affc5e726)
+00:39:27 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SH.600905', 'QUOTE')}
+00:39:27 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.300450'] subtypes ['QUOTE']
+00:39:27 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.300450', 'QUOTE')} ret=0 data=None
+00:39:27 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.002594 period=K_1M count=240 returned=240 truncated=True elapsed_ms=20.2 has_conflict=False
+00:39:27 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
+00:39:28 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.300450', 'QUOTE')}
+00:39:28 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SZ.002594'] subtypes ['QUOTE']
+00:39:28 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SZ.002594', 'QUOTE')} ret=0 data=None
+00:39:28 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 2 K_DAY bars for SZ.002594 (1 pages)
+00:39:28 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:438 - 已缓存 SZ.002594 K_DAY 2 条
+00:39:28 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.002594 period=K_DAY count=500 returned=2 truncated=False elapsed_ms=58.4 has_conflict=False
+00:39:28 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.002050 period=K_DAY count=500 returned=285 truncated=False elapsed_ms=24.4 has_conflict=False
+00:39:28 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.002594', 'QUOTE')}
+00:39:28 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.002050', 'QUOTE')}
+00:39:28 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.159755', 'QUOTE')}
+00:39:29 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.300450', 'QUOTE')}
+00:39:29 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 1 K_DAY bars for SZ.000725 (1 pages)
+00:39:29 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:438 - 已缓存 SZ.000725 K_DAY 1 条
+00:39:29 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.000725 period=K_DAY count=500 returned=1 truncated=False elapsed_ms=55.6 has_conflict=False
+00:39:29 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.300450 period=K_DAY count=200 returned=200 truncated=True elapsed_ms=33.6 has_conflict=False
+00:39:29 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.300450 period=K_DAY count=500 returned=284 truncated=False elapsed_ms=16.6 has_conflict=False
+00:39:29 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.000725', 'QUOTE')}
+00:39:29 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.300059 period=K_DAY count=200 returned=200 truncated=True elapsed_ms=19.5 has_conflict=False
+00:39:29 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.300059 period=K_DAY count=500 returned=284 truncated=False elapsed_ms=38.6 has_conflict=False
+00:39:29 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.300450', 'QUOTE')}
+00:39:29 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.002594 period=K_DAY count=200 returned=200 truncated=True elapsed_ms=24.8 has_conflict=False
+00:39:31 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SZ.002594/markers 1994.47ms (req_id=889fae87-16c5-4630-8450-69db10aa3e94)
+00:39:31 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/data-health/lineage/kline:SZ.002594:K_DAY 1955.74ms (req_id=09b2cc98-6974-45f7-907c-577b59b81917)
+00:39:31 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/data-health/lineage/kline:SZ.002594:K_DAY/impact 1944.42ms (req_id=81de4f1f-2017-4f22-98f3-aaf842cad174)
+00:39:31 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline 1974.60ms (req_id=e3ed9800-5f35-4116-af48-c3c21397be8b)
+00:39:31 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.300059', 'QUOTE')}
+00:39:32 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.002594', 'QUOTE')}
+00:39:32 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.159755 period=K_DAY count=200 returned=200 truncated=True elapsed_ms=16.2 has_conflict=False
+00:39:32 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.002050', 'QUOTE')}
+00:39:32 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.159755 period=K_DAY count=500 returned=1 truncated=False elapsed_ms=15.3 has_conflict=False
+00:39:33 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.159755', 'QUOTE')}
+00:39:33 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:39:33 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:39:33 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:39:33 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 242 K_DAY bars for SZ.300450 (1 pages)
+00:39:33 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:438 - 已缓存 SZ.300450 K_DAY 242 条
+00:39:33 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.000725', 'QUOTE')}
+00:39:33 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:39:33 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:39:33 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:39:34 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SZ.002594/markers 1060.55ms (req_id=9fb3b1e9-9eb9-4170-82ce-8bc4b8391424)
+00:39:34 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/data-health/lineage/kline:SZ.002594:K_DAY 1056.49ms (req_id=00979a20-89d2-4857-a57c-710b3f969300)
+00:39:34 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/data-health/lineage/kline:SZ.002594:K_DAY/impact 1037.53ms (req_id=b817f537-9b8d-4439-89b4-99efc8175ab4)
+00:39:35 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.002594 period=K_DAY count=500 returned=286 truncated=False elapsed_ms=24.6 has_conflict=False
+00:39:35 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.300450', 'QUOTE')}
+00:39:35 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.002594', 'QUOTE')}
+00:39:36 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SZ.300660 period=K_DAY count=200 returned=200 truncated=True elapsed_ms=22.8 has_conflict=False
+00:39:37 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.159755', 'QUOTE')}
+00:39:38 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SH.601138 period=K_1M count=240 returned=240 truncated=True elapsed_ms=70.9 has_conflict=False
+00:39:38 | INFO     | infrastructure.market_data.futu_client:get_market_snapshot:437 - Got market snapshot for 1 stocks
+00:39:38 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SH.601138 period=K_DAY count=200 returned=200 truncated=True elapsed_ms=34.8 has_conflict=False
+00:39:39 | INFO     | infrastructure.market_data.realtime.subscriber:unsubscribe:179 - Delayed unsubscribe (cooldown 60s): {('SZ.300660', 'QUOTE')}
+00:39:39 | INFO     | infrastructure.market_data.realtime.futu_push_client:subscribe:51 - Subscribed ['SH.601138'] subtypes ['QUOTE']
+00:39:39 | INFO     | infrastructure.market_data.realtime.subscriber:subscribe:147 - Subscribed realtime: {('SH.601138', 'QUOTE')} ret=0 data=None
+00:39:40 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SH.601138/markers 1187.23ms (req_id=d5e199e9-718e-442e-9f9b-87d6832d1bf6)
+00:39:43 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:39:43 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:39:43 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:39:43 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:39:43 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:39:43 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:39:50 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SH.601138/markers 1022.41ms (req_id=e99990c9-edca-4fe3-8057-9d9b1d8fc2c0)
+00:39:53 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:39:53 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:39:53 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:39:53 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:39:53 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:39:53 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:39:57 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SH.601138/markers 1008.12ms (req_id=a36932de-3a53-4fb0-a127-d92fe32b4cff)
+00:40:03 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SH.601138/markers 1802.37ms (req_id=92d26ef4-aa3c-463b-9007-575131adfdc0)
+00:40:03 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:40:03 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:40:03 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:40:03 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:40:03 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:40:03 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:40:12 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SH.601138/markers 1593.22ms (req_id=809dd303-c8fe-4027-a7f9-9bb6df94ff04)
+00:40:13 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:40:13 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:40:13 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:40:13 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:40:13 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:40:13 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:40:15 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SZ.002050'] subtypes ['QUOTE']
+00:40:15 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SZ.002050', 'QUOTE')} ret=0 data=None
+00:40:16 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SZ.300660'] subtypes ['QUOTE']
+00:40:16 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SZ.300660', 'QUOTE')} ret=0 data=None
+00:40:18 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SH.601138 period=K_DAY count=200 returned=200 truncated=True elapsed_ms=18.6 has_conflict=False
+00:40:19 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SH.600905'] subtypes ['QUOTE']
+00:40:19 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SH.600905', 'QUOTE')} ret=0 data=None
+00:40:20 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SZ.300059'] subtypes ['QUOTE']
+00:40:20 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SZ.300059', 'QUOTE')} ret=0 data=None
+00:40:21 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SZ.159755'] subtypes ['QUOTE']
+00:40:21 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SZ.159755', 'QUOTE')} ret=0 data=None
+00:40:22 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SZ.000725'] subtypes ['QUOTE']
+00:40:22 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SZ.000725', 'QUOTE')} ret=0 data=None
+00:40:23 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:40:23 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:40:23 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:40:23 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:40:23 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:40:23 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:40:27 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SZ.300450'] subtypes ['QUOTE']
+00:40:27 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SZ.300450', 'QUOTE')} ret=0 data=None
+00:40:28 | INFO     | infrastructure.market_data.realtime.futu_push_client:unsubscribe:61 - Unsubscribed ['SZ.002594'] subtypes ['QUOTE']
+00:40:28 | INFO     | infrastructure.market_data.realtime.subscriber:_do_unsubscribe:204 - Unsubscribed realtime: {('SZ.002594', 'QUOTE')} ret=0 data=None
+00:40:31 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SH.601138/markers 1388.95ms (req_id=79a41137-7acd-4b95-8d55-f69bd6fc3e31)
+00:40:35 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SH.601138/markers 1710.29ms (req_id=1e87947e-20a6-4dcf-bed2-8bd9603450a5)
+00:40:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:40:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:40:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:40:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:40:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:40:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:40:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:40:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:40:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:40:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:40:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:40:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:40:47 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SH.601138/markers 1145.41ms (req_id=72d8329f-23d6-4727-9ec2-e9eb7d99f503)
+00:40:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:40:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:40:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:40:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:40:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:40:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:41:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:41:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:41:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:41:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:41:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:41:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:41:11 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SH.601138/markers 1123.77ms (req_id=ea88eaa3-994c-4aaf-a100-0d9760d2f515)
+00:41:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:41:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:41:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:41:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:41:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:41:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:41:17 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SH.601138/markers 1324.35ms (req_id=e9cac812-ce70-4c24-b774-93e6f0b12e47)
+00:41:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:41:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:41:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:41:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:41:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:41:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:41:30 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SH.601138/markers 2377.52ms (req_id=be2f4351-4763-42fb-8231-8120b70f6348)
+00:41:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:41:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:41:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:41:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:41:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:41:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:41:39 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SH.601138/markers 3556.16ms (req_id=83c27b18-a9e3-49ac-b038-b5ec58e8fd7b)
+00:41:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:41:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:41:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:41:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:41:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:41:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:41:51 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SH.601138/markers 1965.02ms (req_id=261c18d8-4507-4252-86a4-58b9db874ae5)
+00:41:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:41:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:41:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:41:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:41:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:41:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:41:59 | WARNING  | presentation.middleware.timing:send_wrapper:39 - slow request: GET /api/v1/market-data/kline/SH.601138/markers 2532.21ms (req_id=dbd18f12-caf7-4ea1-875a-340121530a02)
+00:42:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:42:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:42:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:42:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:42:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:42:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:42:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:42:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:42:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:42:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:42:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:42:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:42:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:42:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:42:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:42:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:42:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:42:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:42:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:42:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:42:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:42:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:42:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:42:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:42:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:42:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:42:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:42:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:42:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:42:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:42:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:42:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:42:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:42:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:42:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:42:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:43:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:43:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:43:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:43:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:43:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:43:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:43:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:43:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:43:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:43:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:43:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:43:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:43:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:43:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:43:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:43:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:43:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:43:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:43:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:43:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:43:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:43:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:43:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:43:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:43:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:43:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:43:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:43:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:43:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:43:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:43:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:43:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:43:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:43:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:43:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:43:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:44:00 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SH.601138 period=K_DAY count=200 returned=200 truncated=True elapsed_ms=10.0 has_conflict=False
+00:44:04 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SH.601138 period=K_1M count=500 returned=500 truncated=True elapsed_ms=45.2 has_conflict=False
+00:44:04 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SH.601138 period=K_DAY count=500 returned=500 truncated=True elapsed_ms=21.1 has_conflict=False
+00:44:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:44:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:44:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:44:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:44:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:44:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:44:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:44:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:44:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:44:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:44:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:44:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:44:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:44:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:44:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:44:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:44:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:44:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:44:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:44:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:44:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:44:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:44:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:44:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:44:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:44:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:44:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:44:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:44:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:44:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:44:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:44:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:44:55 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:45:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:45:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:45:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:45:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:45:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:45:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:45:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:45:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:45:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:45:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:45:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:45:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:45:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:45:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:45:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:45:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:45:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:45:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:45:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:45:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:45:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:45:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:45:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:45:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:45:56 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:45:56 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:45:56 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:46:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:46:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:46:05 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:46:06 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:46:06 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:46:06 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:46:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:46:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:46:15 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:46:16 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:46:16 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:46:16 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:46:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:46:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:46:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:46:26 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:46:26 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:46:26 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:46:29 | INFO     | infrastructure.market_data.futu_client:get_history_kl_quota:281 - History KL quota (tuple): used=14 remain=86
+00:46:29 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 242 K_TIMESHARING bars for SH.601138 (1 pages)
+00:46:29 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:438 - 已缓存 SH.601138 K_TIMESHARING 242 条
+00:46:33 | INFO     | applications.market_data.unified_service:fetch:208 - kline.fetch code=SH.601138 period=K_DAY count=200 returned=200 truncated=True elapsed_ms=18.2 has_conflict=False
+00:46:35 | INFO     | infrastructure.market_data.futu_client:get_history_kline:203 - Fetched 242 K_DAY bars for SH.601138 (1 pages)
+00:46:35 | INFO     | infrastructure.market_data.futu_repository:fetch_and_cache_kline:438 - 已缓存 SH.601138 K_DAY 242 条
+00:46:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:46:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:46:35 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:46:36 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:46:36 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:46:36 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:46:37 | INFO     | applications.factor.async_service:_fetch_kline_via_waiter:371 - factor calc SH.601138 K_DAY: 等待 K  线就绪（任务依赖图 RFC-0005）
+00:46:37 | ERROR    | logging:exception:1555 - factor calc task factor-SH.601138-K_DAY-ac65e82a failed: SH.601138 K_DAY 无 K 线数据
+Traceback (most recent call last):
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\threading.py", line 1015, in _bootstrap
+    self._bootstrap_inner()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\threading.py", line 1044, in _bootstrap_inner       
+    self.run()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\threading.py", line 995, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\concurrent\futures\thread.py", line 93, in _worker  
+    work_item.run()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\concurrent\futures\thread.py", line 59, in run      
+    result = self.fn(*self.args, **self.kwargs)
+> File "I:\Project\lianghua\backend\applications\factor\async_service.py", line 264, in _run_task
+RuntimeError: SH.601138 K_DAY 无 K 线数据
+00:46:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:46:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:46:45 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:46:46 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:46:46 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:46:46 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:46:50 [vite] (client) hmr update /src/domains/portfolio/components/SmartContextPanel.tsx, /src/shared/styles/theme.css (x17)
+00:46:56 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:46:56 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:46:56 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:47:06 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:47:06 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:47:06 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:47:10 [vite] (client) hmr update /src/domains/portfolio/components/SmartContextPanel.tsx, /src/shared/styles/theme.css (x18)
+00:47:16 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:47:16 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:47:16 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:47:20 [vite] (client) hmr update /src/domains/portfolio/components/SmartContextPanel.tsx, /src/shared/styles/theme.css (x19)
+00:47:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:47:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:47:25 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:47:26 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:47:26 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:47:26 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:47:27 [vite] (client) hmr update /src/domains/portfolio/components/SmartContextPanel.tsx, /src/shared/styles/theme.css (x20)
+00:47:30 | INFO     | applications.factor.async_service:_fetch_kline_via_waiter:371 - factor calc SH.601138 K_DAY: 等待 K  线就绪（任务依赖图 RFC-0005）
+00:47:34 [vite] (client) hmr update /src/domains/portfolio/components/SmartContextPanel.tsx, /src/shared/styles/theme.css (x21)
+00:47:36 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l1_hit_rate 命中率过低: 0.0% (source=)
+00:47:36 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] l2_hit_rate 命中率过低: 0.0% (source=)
+00:47:36 | WARNING  | data_infrastructure.observability.center:raise_alert:200 - [alert:p1] overall_hit_rate 命中率过低: 0.0% (source=)
+00:47:40 | WARNING  | applications.market_data.prefetch:add_waiter:141 - [prefetch.waiter] SH.601138 K_DAY waiter 超时 (10.0s)
+00:47:40 | WARNING  | applications.factor.async_service:_fetch_kline_via_waiter:379 - factor calc SH.601138 K_DAY: waiter  超时 (10.0s)，上游未触发 prefetch
+00:47:40 | ERROR    | logging:exception:1555 - factor calc task factor-SH.601138-K_DAY-c6b41aa8 failed: SH.601138 K_DAY 无 K 线数据
+Traceback (most recent call last):
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\threading.py", line 1015, in _bootstrap
+    self._bootstrap_inner()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\threading.py", line 1044, in _bootstrap_inner
+    self.run()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\threading.py", line 995, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\concurrent\futures\thread.py", line 93, in _worker  
+    work_item.run()
+  File "C:\Users\admin\.workbuddy\binaries\python\versions\3.13.12\Lib\concurrent\futures\thread.py", line 59, in run      
+    result = self.fn(*self.args, **self.kwargs)
+> File "I:\Project\lianghua\backend\applications\factor\async_service.py", line 264, in _run_task
+RuntimeError: SH.601138 K_DAY 无 K 线数据
+00:47:46 | WARNING  | data_infrastructure.observability.

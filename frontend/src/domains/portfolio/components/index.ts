@@ -1,4 +1,3 @@
-export { FeatureContent } from './FeatureContent';
 export { HoldingsPanel } from './HoldingsPanel';
 export { PortfolioGroupDialog } from './PortfolioGroupDialog';
 export { SmartContextPanel } from './SmartContextPanel';

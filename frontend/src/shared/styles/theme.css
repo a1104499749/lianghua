@@ -1,189 +1,596 @@
 /**
- * src/shared/styles/theme.css — shadcn/ui + Quant Terminal Pro 设计 Token
+ * QuantTerminal Pro — Design Tokens（三主题系统）
  *
- * 依据：docs/ui/06_UI设计方案_Quant_Terminal_Pro.md §3
+ * 三种主题：
+ *   - [data-theme="v3"] / .theme-v3: V3 蓝调深色（TradingView 风格，#0A0E27 深蓝底 + #0066FF 蓝）
+ *   - [data-theme="v5"] / .dark: V5 金黑专业终端（#050508 纯黑底 + #D4A017 琥珀）【默认】
+ *   - .light: 浅色主题变体
  *
- * 此文件输出 3 件事：
- *   1. shadcn/ui 兼容的 HSL CSS 变量（深色主题，对应 tailwind.config.ts）
- *   2. Quant Terminal Pro 专属渐变 / 光晕 / 玻璃态 / 动画
- *   3. Tailwind 指令入口（@tailwind base/components/utilities）
+ * V3 设计理念：
+ *   - 深蓝背景（#0A0E27），有蓝调
+ *   - 蓝色强调色（#0066FF），多色系统
+ *   - 玻璃态 + 发光效果
+ *   - 圆角 6-8px
  *
- * 字体加载：通过 index.html 用 <link> 引 Google Fonts（Inter / JetBrains Mono / Orbitron）。
+ * V5 设计理念：
+ *   - 纯黑背景（#050508），无蓝调
+ *   - 琥珀强调色（#D4A017），单色系统
+ *   - 扁平设计，无玻璃拟态，无彩色发光
+ *   - 锐利圆角（0-4px）
+ *
+ * 所有颜色以 HSL 三元组存储（如 "44 80% 46%"），
+ * 通过 hsl(var(--xxx)) 引用以支持 Tailwind 透明度修饰符。
  */
+
+/* Tailwind CSS 指令 — 必须在最顶部，否则所有 Tailwind 工具类失效 */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    /* shadcn/ui HSL 变量（深色 Quant Terminal Pro） */
-    --background: 230 56% 9%; /* #0A0E27 deep-space */
-    --foreground: 230 100% 93%; /* #E8EAFF text-primary */
+/* ============================================================
+   :root, .dark, [data-theme="v5"], .theme-v5 — V5 暗色主题（Professional Terminal 原版）
+   ============================================================ */
+:root,
+.dark,
+[data-theme="v5"],
+.theme-v5 {
+  /* ---- 背景层（纯黑，无蓝调） ---- */
+  --bg-base: 240 23% 3%;          /* #050508 纯近黑 */
+  --bg-surface: 240 17% 5%;       /* #0a0a0e 面板背景 */
+  --bg-elevated: 240 14% 7%;      /* #0f0f14 提升表面 */
+  --bg-overlay: 240 20% 4%;       /* #08080c 模态背景 */
+  --bg-muted: 240 14% 8%;         /* #121218 静音背景 */
 
-    --card: 232 30% 19%; /* #1E2340 surface-dark */
-    --card-foreground: 230 100% 93%;
+  /* ---- Surface 子层 ---- */
+  --surface-1: 240 14% 7%;        /* #0f0f14 */
+  --surface-2: 240 14% 9%;        /* #14141c */
+  --surface-3: 240 14% 12%;       /* #1a1a24 hover */
 
-    --popover: 232 30% 19%;
-    --popover-foreground: 230 100% 93%;
+  /* ---- 边框（中性灰，无蓝调） ---- */
+  --border-1: 240 14% 14%;       /* #1e1e28 */
+  --border-2: 240 14% 19%;        /* #2a2a38 */
+  --border-3: 240 14% 26%;        /* #3a3a4c focus/active */
+  --border-focus: 44 80% 46%;     /* 琥珀焦点环 */
 
-    --primary: 210 100% 50%; /* #0066FF quantum-blue */
-    --primary-foreground: 0 0% 100%;
+  /* ---- 文字层级 ---- */
+  --text-primary: 240 5% 84%;    /* #d4d4d8 近白 */
+  --text-secondary: 240 6% 57%;   /* #8a8a9a 次文字 */
+  --text-tertiary: 240 7% 39%;    /* #5a5a6a 占位 */
+  --text-disabled: 240 7% 32%;    /* #4a4a5a 禁用 */
+  --text-inverse: 240 23% 3%;     /* #050508 浅色背景上的文字 */
 
-    --secondary: 230 20% 25%;
-    --secondary-foreground: 230 100% 93%;
+  /* ---- 强调色：琥珀（V5 唯一强调色） ---- */
+  --accent: 44 80% 46%;           /* #D4A017 主琥珀 */
+  --accent-light: 40 78% 60%;     /* #E8B84B 浅琥珀 hover */
+  --accent-dim: 40 80% 28%;       /* #8B6D10 暗琥珀 */
+  --accent-bg: 44 80% 46%;        /* 用于 rgba 计算 */
+  --accent-bg-hover: 44 80% 46%;  /* 用于 rgba 计算 */
 
-    --muted: 230 20% 20%;
-    --muted-foreground: 230 30% 60%;
+  /* ---- 市场颜色（中国惯例：红涨绿跌） ---- */
+  --market-up: 0 100% 63%;        /* #ff4444 红=涨 */
+  --market-down: 150 100% 40%;    /* #00cc66 绿=跌 */
+  --market-flat: 240 6% 57%;     /* #8a8a9a 平 */
 
-    --accent: 266 100% 50%; /* #6B00FF quantum-purple */
-    --accent-foreground: 0 0% 100%;
+  /* ---- 语义色（扁平无发光） ---- */
+  --color-success: 150 100% 40%; /* #00cc66 */
+  --color-warning: 44 80% 46%;    /* #D4A017 */
+  --color-error: 0 100% 63%;      /* #ff4444 */
+  --color-info: 211 100% 60%;     /* #4a9eff */
 
-    --destructive: 0 100% 60%; /* #FF5252 loss */
-    --destructive-foreground: 0 0% 100%;
+  /* ---- 图表颜色 ---- */
+  --chart-bg: 240 23% 3%;         /* 同 --bg-base */
+  --chart-text: 240 6% 57%;       /* 同 --text-secondary */
+  --chart-grid: 240 14% 14%;      /* 同 --border-1 */
 
-    --success: 142 100% 40%; /* #00C853 growth */
-    --success-foreground: 0 0% 100%;
+  /* ---- V4 兼容别名（让旧组件继续工作） ---- */
+  --background: var(--bg-base);
+  --foreground: var(--text-primary);
+  --card: var(--surface-1);
+  --popover: var(--bg-elevated);
+  --muted: var(--bg-muted);
+  --secondary: var(--surface-2);
+  --border: var(--border-1);
+  --input: var(--border-2);
+  --primary: var(--accent);
+  --primary-foreground: var(--text-inverse);
+  --destructive: var(--color-error);
 
-    --border: 230 20% 25%;
-    --input: 230 20% 25%;
-    --ring: 210 100% 50%;
+  /* V4 品牌色 → V5 琥珀（统一为单色系统） */
+  --quantum-blue: var(--accent);
+  --quantum-blue-light: var(--accent-light);
+  --quantum-cyan: var(--accent-light);
+  --quantum-purple: var(--accent);
+  --quantum-purple-light: var(--accent-light);
+  --quantum-pink: var(--accent-light);
+  --quantum-orange: var(--accent);
+  --quantum-green: var(--color-success);
+  --quantum-growth: var(--color-success);
+  --quantum-loss: var(--color-error);
 
-    --radius: 8px;
+  /* V4 Deep Space → V5 中性灰 */
+  --deep-space: var(--bg-base);
+  --deep-space-2: var(--bg-surface);
+  --deep-surface: var(--surface-1);
+  --deep-border: var(--border-1);
+
+  /* V4 涨跌色 */
+  --up: var(--market-up);
+  --down: var(--market-down);
+
+  /* ---- 玻璃态（V5 移除，保留变量避免引用错误） ---- */
+  --glass-bg: var(--surface-1);
+  --glass-bg-strong: var(--surface-2);
+  --glass-border: var(--border-1);
+}
+
+/* ============================================================
+   [data-theme="v3"] — V3 纯蓝黑立体主题（TradingView Pro 风格）
+   
+   设计特点（参考截图2）：
+   - 纯深蓝黑背景 #080C18（更纯，无紫调）
+   - 亮蓝色强调色 #1D7AFC（Quantum Blue，比 #0066FF 更亮更纯）
+   - 多色发光系统（蓝/青/紫/粉/橙/绿 全部启用）
+   - 强玻璃态（backdrop-filter: blur 20px）
+   - 大圆角（8-12px）
+   - 内阴影+外阴影营造立体层次感
+   ============================================================ */
+[data-theme="v3"],
+.theme-v3 {
+  /* ---- 背景层（纯深蓝黑，无紫调） ---- */
+  --bg-base: 225 28% 5%;           /* #080C18 更纯的深蓝黑 */
+  --bg-surface: 224 25% 10%;       /* #0F1729 深蓝面板 */
+  --bg-elevated: 222 23% 14%;      /* #182240 提升表面 */
+  --bg-overlay: 225 28% 8%;        /* #0A0F1C 模态背景 */
+  --bg-muted: 222 20% 18%;         /* #1E2D48 静音背景 */
+
+  /* ---- Surface 子层（更明显的层次差） ---- */
+  --surface-1: 222 23% 14%;        /* #182240 */
+  --surface-2: 220 21% 18%;       /* #1E2D52 */
+  --surface-3: 218 19% 24%;       /* #293B66 hover */
+
+  /* ---- 边框（蓝调，半透明发光） ---- */
+  --border-1: 218 18% 24%;        /* #26365A */
+  --border-2: 216 17% 30%;        /* #334773 */
+  --border-3: 214 16% 40%;        /* #475A8F focus/active */
+  --border-focus: 217 91% 60%;    /* 蓝色焦点环 */
+
+  /* ---- 文字层级（更亮的对比度） ---- */
+  --text-primary: 220 15% 92%;    /* #EBEDFA 近白偏蓝 */
+  --text-secondary: 216 14% 65%;  /* #95A3D4 次文字偏蓝 */
+  --text-tertiary: 214 13% 48%;   /* #6B7BAF 占位 */
+  --text-disabled: 212 12% 38%;   /* #4B5A87 禁用 */
+  --text-inverse: 225 28% 5%;      /* 浅色背景上的深色文字 */
+
+  /* ---- 强调色：亮蓝（V3 主色调，更纯更亮） ---- */
+  --accent: 213 91% 56%;           /* #1D7AFC Quantum Blue（比 #0066FF 更亮） */
+  --accent-light: 211 94% 64%;    /* #4A94FF 浅蓝 hover */
+  --accent-dim: 215 82% 42%;      /* #156BD0 暗蓝 */
+  --accent-bg: 213 91% 56%;
+  --accent-bg-hover: 212 95% 52%;
+
+  /* ---- 市场颜色（中国惯例：红涨绿跌） ---- */
+  --market-up: 0 100% 60%;        /* #FF3333 红=涨 */
+  --market-down: 145 100% 38%;    /* #00DD66 绿=跌 */
+  --market-flat: 216 14% 65%;     /* #95A3D4 平 */
+
+  /* ---- 语义色（多色系统，全部鲜艳） ---- */
+  --color-success: 152 100% 42%;  /* #00EE88 鲜绿 */
+  --color-warning: 43 100% 52%;   /* #FFBB00 鲜黄 */
+  --color-error: 0 100% 60%;      /* #FF3333 鲜红 */
+  --color-info: 200 100% 58%;     /* #33AAFF 鲜青 */
+
+  /* ---- 图表颜色 ---- */
+  --chart-bg: 225 28% 5%;
+  --chart-text: 216 14% 65%;
+  --chart-grid: 218 18% 26%;
+
+  /* ---- V4/V3 品牌色（多色系统完整保留） ---- */
+  --background: var(--bg-base);
+  --foreground: var(--text-primary);
+  --card: var(--surface-1);
+  --popover: var(--bg-elevated);
+  --muted: var(--bg-muted);
+  --secondary: var(--surface-2);
+  --border: var(--border-1);
+  --input: var(--border-2);
+  --primary: var(--accent);
+  --primary-foreground: var(--text-inverse);
+  --destructive: var(--color-error);
+
+  /* 多色品牌系统（V3 特色 - 完整保留） */
+  --quantum-blue: 213 91% 56%;    /* #1D7AFC */
+  --quantum-blue-light: 211 94% 68%; /* #559AFF */
+  --quantum-cyan: 188 100% 46%;   /* #00DDEE */
+  --quantum-purple: 270 85% 65%;  /* #9966FF */
+  --quantum-purple-light: 256 85% 75%; /* #AA88FF */
+  --quantum-pink: 330 85% 65%;    /* #DD55AA */
+  --quantum-orange: 25 100% 55%;  /* #FF8800 */
+  --quantum-green: 152 100% 42%;  /* #00EE88 */
+  --quantum-growth: 152 100% 42%;
+  --quantum-loss: 0 100% 60%;
+
+  /* Deep Space */
+  --deep-space: var(--bg-base);
+  --deep-space-2: var(--bg-surface);
+  --deep-surface: var(--surface-1);
+  --deep-border: var(--border-1);
+
+  /* 涨跌色 */
+  --up: var(--market-up);
+  --down: var(--market-down);
+
+  /* 玻璃态（V3 强化版 - 更强模糊 + 半透明蓝底） */
+  --glass-bg: rgba(18, 32, 70, 0.55);
+  --glass-bg-strong: rgba(15, 23, 45, 0.78);
+  --glass-border: rgba(38, 54, 90, 0.55);
+}
+
+/* ============================================================
+   .light — 浅色主题变体（V5 布局 + 浅色色调）
+   ============================================================ */
+.light {
+  /* ---- 背景层（浅灰，非纯白以减少眼疲劳） ---- */
+  --bg-base: 240 10% 97%;         /* #f7f7f9 */
+  --bg-surface: 0 0% 100%;        /* #ffffff 面板背景 */
+  --bg-elevated: 240 10% 99%;     /* #fbfbfc 提升表面 */
+  --bg-overlay: 240 10% 95%;      /* #ededf0 模态遮罩 */
+  --bg-muted: 240 10% 94%;        /* #ebebf0 静音背景 */
+
+  /* ---- Surface 子层 ---- */
+  --surface-1: 0 0% 100%;        /* #ffffff */
+  --surface-2: 240 10% 98%;      /* #fafafb */
+  --surface-3: 240 10% 95%;      /* #f0f0f3 hover */
+
+  /* ---- 边框 ---- */
+  --border-1: 240 6% 88%;        /* #dedee3 */
+  --border-2: 240 6% 82%;        /* #cdcdd5 */
+  --border-3: 240 6% 70%;        /* #ababb5 focus */
+  --border-focus: 40 80% 40%;     /* 深琥珀焦点环 */
+
+  /* ---- 文字层级（反转，深色文字） ---- */
+  --text-primary: 240 10% 12%;   /* #1c1c22 */
+  --text-secondary: 240 5% 35%;  /* #56565f */
+  --text-tertiary: 240 4% 50%;   /* #7e7e87 */
+  --text-disabled: 240 4% 65%;   /* #a6a6af */
+  --text-inverse: 0 0% 100%;     /* 浅色背景上的深色文字 */
+
+  /* ---- 强调色：琥珀（浅色背景下加深以保对比度） ---- */
+  --accent: 40 80% 40%;           /* #B8860B 深琥珀 */
+  --accent-light: 44 80% 46%;    /* #D4A017 原琥珀 */
+  --accent-dim: 40 80% 28%;      /* #8B6D10 */
+  --accent-bg: 40 80% 40%;
+  --accent-bg-hover: 40 80% 40%;
+
+  /* ---- 市场颜色（保持鲜艳，浅色背景上也有对比度） ---- */
+  --market-up: 0 80% 50%;        /* #cc1f1f 深红 */
+  --market-down: 140 80% 35%;    /* #119933 深绿 */
+  --market-flat: 240 5% 45%;     /* #6b6b75 */
+
+  /* ---- 语义色 ---- */
+  --color-success: 140 80% 35%;
+  --color-warning: 40 80% 40%;
+  --color-error: 0 80% 50%;
+  --color-info: 211 80% 45%;
+
+  /* ---- 图表颜色 ---- */
+  --chart-bg: 0 0% 100%;          /* 白色图表背景 */
+  --chart-text: 240 5% 35%;      /* 深灰文字 */
+  --chart-grid: 240 6% 88%;      /* 浅灰网格 */
+
+  /* ---- V4 兼容别名 ---- */
+  --background: var(--bg-base);
+  --foreground: var(--text-primary);
+  --card: var(--surface-1);
+  --popover: var(--bg-elevated);
+  --muted: var(--bg-muted);
+  --secondary: var(--surface-2);
+  --border: var(--border-1);
+  --input: var(--border-2);
+  --primary: var(--accent);
+  --primary-foreground: var(--text-inverse);
+  --destructive: var(--color-error);
+
+  --quantum-blue: var(--accent);
+  --quantum-blue-light: var(--accent-light);
+  --quantum-cyan: var(--accent-light);
+  --quantum-purple: var(--accent);
+  --quantum-purple-light: var(--accent-light);
+  --quantum-pink: var(--accent-light);
+  --quantum-orange: var(--accent);
+  --quantum-green: var(--color-success);
+  --quantum-growth: var(--color-success);
+  --quantum-loss: var(--color-error);
+
+  --deep-space: var(--bg-base);
+  --deep-space-2: var(--bg-surface);
+  --deep-surface: var(--surface-1);
+  --deep-border: var(--border-1);
+
+  --up: var(--market-up);
+  --down: var(--market-down);
+
+  --glass-bg: var(--surface-1);
+  --glass-bg-strong: var(--surface-2);
+  --glass-border: var(--border-1);
+}
+
+/* ============================================================
+   全局样式 — Terminal Reset
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: hsl(var(--text-primary));
+  background: hsl(var(--bg-base));
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---- 等宽字体（数据展示） ---- */
+.font-mono,
+.data-text {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* ---- 滚动条（扁平窄条） ---- */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border-2));
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--border-3));
+}
+
+/* ---- 选区（琥珀色） ---- */
+::selection {
+  background: hsl(var(--accent) / 0.25);
+  color: hsl(var(--text-primary));
+}
+
+/* ---- Focus 焦点环（琥珀，无发光） ---- */
+:focus-visible {
+  outline: 1px solid hsl(var(--accent));
+  outline-offset: 1px;
+}
+
+/* ============================================================
+   工具类 — 颜色
+   ============================================================ */
+.color-up {
+  color: hsl(var(--market-up));
+}
+.color-down {
+  color: hsl(var(--market-down));
+}
+.color-flat {
+  color: hsl(var(--market-flat));
+}
+
+.text-primary {
+  color: hsl(var(--text-primary));
+}
+.text-secondary {
+  color: hsl(var(--text-secondary));
+}
+.text-tertiary {
+  color: hsl(var(--text-tertiary));
+}
+.text-accent {
+  color: hsl(var(--accent));
+}
+
+.bg-accent {
+  background: hsl(var(--accent));
+  color: hsl(var(--text-inverse));
+}
+
+/* ============================================================
+   工具类 — 布局
+   ============================================================ */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================================
+   动画 — 微妙（无发光脉冲）
+   ============================================================ */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
-
-  * {
-    @apply border-border;
-  }
-
-  html,
-  body,
-  #root {
-    height: 100%;
-    margin: 0;
-    padding: 0;
-  }
-
-  body {
-    @apply bg-background text-foreground;
-    font-family: "Inter Variable", Inter, system-ui, sans-serif;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  /* 量化数据字体（数字、K线、指标统一 JetBrains Mono 等宽） */
-  .text-data,
-  .font-mono {
-    font-family: "JetBrains Mono", ui-monospace, monospace;
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* A 股习惯：红涨绿跌 */
-  .color-up {
-    color: #f85149;
-  }
-  .color-down {
-    color: #3fb950;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-@layer components {
-  /* ===== Quantum Gradient Text 量子渐变文字 ===== */
-  .text-quantum-gradient {
-    background: linear-gradient(135deg, #0066ff 0%, #6b00ff 50%, #d400ff 100%);
-    background-size: 200% 200%;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: gradient-shift 6s ease infinite;
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
   }
-
-  /* ===== Quantum Glow 量子光晕 ===== */
-  .glow-blue {
-    box-shadow:
-      0 0 20px rgba(0, 102, 255, 0.3),
-      0 0 40px rgba(0, 102, 255, 0.1);
-  }
-  .glow-purple {
-    box-shadow:
-      0 0 20px rgba(107, 0, 255, 0.3),
-      0 0 40px rgba(107, 0, 255, 0.1);
-  }
-  .glow-green {
-    box-shadow:
-      0 0 20px rgba(0, 200, 83, 0.3),
-      0 0 40px rgba(0, 200, 83, 0.1);
-  }
-  .glow-red {
-    box-shadow:
-      0 0 20px rgba(255, 82, 82, 0.3),
-      0 0 40px rgba(255, 82, 82, 0.1);
-  }
-
-  /* ===== Glass Morphism 玻璃态 ===== */
-  .glass {
-    background: rgba(30, 35, 64, 0.7);
-    backdrop-filter: blur(10px) saturate(150%);
-    -webkit-backdrop-filter: blur(10px) saturate(150%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-  }
-  .glass-strong {
-    background: rgba(30, 35, 64, 0.85);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-  }
-
-  /* ===== Quantum Panel 量子面板 ===== */
-  .quantum-panel {
-    @apply glass rounded-lg;
-    box-shadow:
-      0 4px 24px rgba(0, 102, 255, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  }
-  .quantum-panel-hover {
-    @apply quantum-panel transition-all duration-200;
-  }
-  .quantum-panel-hover:hover {
-    box-shadow:
-      0 8px 32px rgba(0, 102, 255, 0.15),
-      0 0 20px rgba(0, 102, 255, 0.1),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  }
-
-  /* ===== 闪光动画（价格变动） ===== */
-  .flash-up {
-    animation: price-flash-up 0.5s ease-out;
-  }
-  .flash-down {
-    animation: price-flash-down 0.5s ease-out;
-  }
-
-  /* ===== 状态指示灯脉冲 ===== */
-  .pulse-green {
-    @apply glow-green;
-    animation: glow-pulse 2s ease-in-out infinite;
-  }
-  .pulse-red {
-    @apply glow-red;
-    animation: alert-pulse 1s ease-in-out 3;
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
-@layer utilities {
-  .scrollbar-thin {
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--muted)) transparent;
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
   }
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+  50% {
+    opacity: 0.3;
   }
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--muted));
-    border-radius: 3px;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
   }
-  .scrollbar-thin::-webkit-scrollbar-track {
-    background: transparent;
+  50% {
+    opacity: 0.2;
   }
+}
+
+.anim-fade-in {
+  animation: fade-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================
+   组件类 — V5 扁平风格
+   ============================================================ */
+
+/* ---- V5 面板（扁平，无玻璃态） ---- */
+.quantum-panel {
+  background: hsl(var(--surface-1));
+  border: 1px solid hsl(var(--border-1));
+  border-radius: 4px;
+}
+
+/* ---- 玻璃态兼容（V5 强制扁平，移除 backdrop-filter） ---- */
+.glass,
+.glass-strong {
+  background: hsl(var(--surface-1));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid hsl(var(--border-1));
+}
+
+/* ---- 发光兼容（V5 移除彩色发光，改为 1px 边框） ---- */
+.glow-blue,
+.glow-purple,
+.glow-green,
+.glow-red {
+  box-shadow: none;
+}
+
+/* ============================================================
+   V3 特效 — 强化玻璃态 + 彩色发光 + 立体层次
+   仅 [data-theme="v3"] 生效，V5 保持扁平
+   ============================================================ */
+
+/* ---- V3 玻璃态面板（强模糊 + 内阴影立体） ---- */
+[data-theme="v3"] .glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(200%) brightness(1.05);
+  -webkit-backdrop-filter: blur(20px) saturate(200%) brightness(1.05);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.06),
+    0 4px 24px rgba(0,0,0,0.35),
+    0 0 0 1px rgba(255,255,255,0.03) inset;
+}
+
+[data-theme="v3"] .glass-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(28px) saturate(220%) brightness(1.03);
+  -webkit-backdrop-filter: blur(28px) saturate(220%) brightness(1.03);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    0 8px 32px rgba(0,0,0,0.45),
+    0 0 0 1px rgba(255,255,255,0.04) inset;
+}
+
+/* ---- V3 彩色发光效果（强化版） ---- */
+[data-theme="v3"] .glow-blue {
+  box-shadow:
+    0 0 15px rgba(29, 122, 252, 0.35),
+    0 0 45px rgba(29, 122, 252, 0.15),
+    inset 0 0 12px rgba(29, 122, 252, 0.08);
+}
+[data-theme="v3"] .glow-purple {
+  box-shadow:
+    0 0 15px rgba(153, 102, 255, 0.35),
+    0 0 45px rgba(153, 102, 255, 0.15),
+    inset 0 0 12px rgba(153, 102, 255, 0.08);
+}
+[data-theme="v3"] .glow-green {
+  box-shadow:
+    0 0 15px rgba(0, 238, 136, 0.35),
+    0 0 45px rgba(0, 238, 136, 0.15),
+    inset 0 0 12px rgba(0, 238, 136, 0.08);
+}
+[data-theme="v3"] .glow-red {
+  box-shadow:
+    0 0 15px rgba(255, 51, 51, 0.35),
+    0 0 45px rgba(255, 51, 51, 0.15),
+    inset 0 0 12px rgba(255, 51, 51, 0.08);
+}
+[data-theme="v3"] .glow-cyan {
+  box-shadow:
+    0 0 15px rgba(0, 221, 238, 0.35),
+    0 0 45px rgba(0, 221, 238, 0.15),
+    inset 0 0 12px rgba(0, 221, 238, 0.08);
+}
+[data-theme="v3"] .glow-orange {
+  box-shadow:
+    0 0 15px rgba(255, 136, 0, 0.35),
+    0 0 45px rgba(255, 136, 0, 0.15),
+    inset 0 0 12px rgba(255, 136, 0, 0.08);
+}
+
+/* ---- V3 圆角覆盖（更大更圆润） ---- */
+[data-theme="v3"] .quantum-panel {
+  border-radius: 10px;
+  box-shadow:
+    0 2px 12px rgba(0,0,0,0.25),
+    inset 0 1px 0 rgba(255,255,255,0.04);
+}
+
+/* ---- V3 全局面板增强（所有带 border 的面板自动获得立体感） ---- */
+[data-theme="v3"] aside,
+[data-theme="v3"] section,
+[data-theme="v3"] .rounded,
+[data-theme="v3"] .rounded-md,
+[data-theme="v3"] .rounded-lg {
+  box-shadow:
+    0 2px 8px rgba(0,0,0,0.2),
+    inset 0 1px 0 rgba(255,255,255,0.03);
+}
+
+/* ---- V3 按钮发光 hover ---- */
+[data-theme="v3"] button:hover:not(:disabled) {
+  transition: all 0.2s ease;
+}
+[data-theme="v3"] button:hover[class*="bg-accent"] {
+  box-shadow: 0 0 16px rgba(29, 122, 252, 0.25);
 }

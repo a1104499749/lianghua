@@ -100,7 +100,7 @@ class TestBacktestProvider:
         self.service = MockBacktestService()
         self.market = MockMarketDataRepo()
         self.quality = QualityEngineImpl()
-        self.lineage = LineageTrackerImpl()
+        self.lineage = LineageTrackerImpl(db_path=":memory:")
         self.versioning = VersionManagerImpl()
 
         # Mock BacktestRequest to avoid importing the real one

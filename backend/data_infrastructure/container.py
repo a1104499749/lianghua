@@ -52,6 +52,15 @@ from data_infrastructure.versioning.manager import (
 
 logger = logging.getLogger(__name__)
 
+_BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+_PROJECT_ROOT = os.path.dirname(_BACKEND_DIR)
+
+
+def _get_data_dir() -> str:
+    d = os.path.join(_PROJECT_ROOT, "data")
+    os.makedirs(d, exist_ok=True)
+    return d
+
 
 class DataInfrastructureContainer:
     """数据基础设施层容器。
@@ -118,7 +127,8 @@ class DataInfrastructureContainer:
             # 创建六大引擎
             self._quality = QualityEngineImpl()
             self._cache = CacheManagerImpl(l2_cache=l2_cache)
-            self._lineage = LineageTrackerImpl()
+            lineage_db = os.path.join(_get_data_dir(), "quant_cache.db")
+            self._lineage = LineageTrackerImpl(db_path=lineage_db)
             self._versioning = VersionManagerImpl()
             self._observability = ObservabilityCenterImpl()
             self._dag = DAGEngineImpl(num_workers=num_workers)
@@ -306,18 +316,31 @@ class DataInfrastructureContainer:
         kline_type: str = "K_DAY",
         priority: Priority = Priority.P1,
         timeout: Optional[float] = 30.0,
+        adjust: str = "qfq",
+        force_refresh: bool = False,
     ) -> pd.DataFrame:
         """获取 K 线数据（便捷方法）。
 
         自动注册资产、提交加载、阻塞等待结果。
+
+        Args:
+            code: 股票代码
+            kline_type: K线周期
+            priority: 加载优先级
+            timeout: 超时时间（秒）
+            adjust: 复权类型（qfq/hfq/none）
+            force_refresh: 是否强制刷新（invalidate 后重新加载）
         """
         asset_id = make_asset_id(AssetType.KLINE, code, kline_type)
+        if force_refresh:
+            self.dag.invalidate(asset_id)
         asset = DataAsset(
             asset_id=asset_id,
             asset_type=AssetType.KLINE,
             symbol=code,
             period=kline_type,
             priority=priority,
+            metadata={"adjust": adjust},
         )
         self.dag.register_asset(asset)
         self.dag.submit(asset_id, priority)
@@ -330,6 +353,7 @@ class DataInfrastructureContainer:
         factor_name: Optional[str] = None,
         priority: Priority = Priority.P2,
         timeout: Optional[float] = 60.0,
+        force_refresh: bool = False,
     ) -> Any:
         """获取因子数据（便捷方法，Phase 2）。
 
@@ -342,26 +366,30 @@ class DataInfrastructureContainer:
             factor_name: 因子名（None 表示全部因子）
             priority: 加载优先级
             timeout: 超时时间（秒）
+            force_refresh: 是否强制刷新（invalidate K线+因子后重新计算）
 
         Returns:
             pd.Series（单因子）或 pd.DataFrame（全部因子）
         """
-        # 先注册 K 线资产（确保 DAG 能管理 K 线→因子依赖链）
         kline_asset_id = make_asset_id(AssetType.KLINE, code, kline_type)
-        if self.dag.get_asset_status(kline_asset_id) is None:
+        if force_refresh:
+            self.dag.invalidate(kline_asset_id)
+        if self.dag.get_asset_status(kline_asset_id) is None or force_refresh:
             kline_asset = DataAsset(
                 asset_id=kline_asset_id,
                 asset_type=AssetType.KLINE,
                 symbol=code,
                 period=kline_type,
                 priority=priority,
+                metadata={"adjust": "qfq"},
             )
             self.dag.register_asset(kline_asset)
 
-        # 注册因子资产（DAG 自动推导对 K 线的依赖）
         asset_id = make_asset_id(
             AssetType.FACTOR, code, kline_type, factor_name
         )
+        if force_refresh:
+            self.dag.invalidate(asset_id)
         asset = DataAsset(
             asset_id=asset_id,
             asset_type=AssetType.FACTOR,

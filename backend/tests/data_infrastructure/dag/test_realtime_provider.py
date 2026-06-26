@@ -55,7 +55,7 @@ class TestRealtimeProvider:
     def setup_provider(self) -> None:
         self.repo = MockRealtimeQuoteRepo()
         self.quality = QualityEngineImpl()
-        self.lineage = LineageTrackerImpl()
+        self.lineage = LineageTrackerImpl(db_path=":memory:")
         self.versioning = VersionManagerImpl()
         self.provider = RealtimeProvider(
             realtime_quote_repo=self.repo,

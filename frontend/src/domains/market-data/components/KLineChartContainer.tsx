@@ -89,6 +89,10 @@ export interface KLineChartContainerProps {
    * - viewport 模式：监听 chart 视口，触边时按 expandSize 自动加载更早/更新的数据
    */
   loadConfig?: LoadConfig;
+  /** V5 分时图模式 */
+  isTimeSharing?: boolean;
+  /** 昨收价（分时图基准线） */
+  prevClosePrice?: number;
 }
 
 export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
@@ -114,6 +118,8 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   strategyMarkerVersion,
   onDataLoaded,
   loadConfig,
+  isTimeSharing = false,
+  prevClosePrice,
 }) => {
   // Resolve market config from stock code prefix (e.g. "SH." → ashare)
   const marketId = useMemo(() => {
@@ -126,10 +132,12 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
     return MarketRegistry.getDefault().id as 'ashare' | 'hkstock' | 'usstock';
   }, [code]);
 
-  const query = useKLineQuery({ code, kline_type: period, start, end, adjust, count });
+  // 分时模式暂时用1分钟K线数据模拟（后端3秒快照API待开发）
+  const effectivePeriod = isTimeSharing ? 'K_1M' as KLinePeriod : period;
+  const query = useKLineQuery({ code, kline_type: effectivePeriod, start, end, adjust, count });
 
   // 因子评分数据流（v3.0 §7）：useFactorScore → FactorMarkerProvider
-  const factorScoreQuery = useFactorScore(enableFactorScore ? code : null, period);
+  const factorScoreQuery = useFactorScore(enableFactorScore ? code : null, effectivePeriod);
   const factorProviderRef = useRef<FactorMarkerProvider>(new FactorMarkerProvider());
 
   // 评分历史变化时更新 Provider
@@ -361,7 +369,7 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
   return (
     <div className="relative h-full w-full">
       <KLineChartEngine
-        key={`${code}_${currentTimeScaleKey}_${adjust}`}
+        key={`${code}_${currentTimeScaleKey}_${adjust}_${isTimeSharing ? 'ts' : 'kline'}`}
         data={data}
         chartType={chartType}
         marketId={marketId}
@@ -374,13 +382,16 @@ export const KLineChartContainer: React.FC<KLineChartContainerProps> = ({
         indicators={indicators}
         onCrosshairUpdate={onCrosshairUpdate}
         onChartReady={handleChartReady}
-        showVolume={showVolume}
+        // V5参考：分时模式不显示成交量副图（成交量在盘口的分时成交列表中展示）
+        showVolume={showVolume && !isTimeSharing}
         showGrid={showGrid}
         crosshairMagnet={crosshairMagnet}
         realtimeBar={realtimeBar}
-        indicatorCacheKey={`${code}_${period}_${adjust}`}
+        indicatorCacheKey={`${code}_${effectivePeriod}_${adjust}`}
         symbolKey={`${code}_${period}_${adjust}`}
         timeScaleKey={currentTimeScaleKey}
+        isTimeSharing={isTimeSharing}
+        prevClosePrice={prevClosePrice}
       />
       {isSwitchingSymbol && (
         <div className="pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1.5 rounded-md bg-deep-space-2/80 px-2 py-1 text-[10px] text-text-secondary backdrop-blur-sm">

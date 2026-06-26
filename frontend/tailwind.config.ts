@@ -2,10 +2,7 @@
  * tailwind.config.ts — Quant Terminal Pro 设计 Token
  *
  * 依据：docs/ui/06_UI设计方案_Quant_Terminal_Pro.md §3
- *   - 主色 Quantum Blue (#0066FF → #00D4FF)
- *   - 辅色 Quantum Purple (#6B00FF → #D400FF)
- *   - 中性深空背景 (#0A0E27 → #1A1F3A)
- *   - 渐变、光晕、动画
+ * V5: 纯黑背景 + 琥珀单色系统，无蓝调，无彩色发光
  *
  * 集成 shadcn/ui 所需的 HSL 变量（在 src/shared/styles/theme.css 定义）。
  */
@@ -25,65 +22,95 @@ const config: Config = {
     },
     extend: {
       colors: {
-        border: 'hsl(var(--border))',
-        input: 'hsl(var(--input))',
-        ring: 'hsl(var(--ring))',
-        background: 'hsl(var(--background))',
-        foreground: 'hsl(var(--foreground))',
-        primary: {
-          DEFAULT: 'hsl(var(--primary))',
-          foreground: 'hsl(var(--primary-foreground))',
+        // ============================================================
+        // V5 Design Tokens (source: theme.css CSS variables)
+        // ============================================================
+
+        // ---- 背景层 ----
+        background: 'hsl(var(--bg-base))',
+        'bg-base': 'hsl(var(--bg-base))',
+        'bg-surface': 'hsl(var(--bg-surface))',
+        'bg-elevated': 'hsl(var(--bg-elevated))',
+        'bg-overlay': 'hsl(var(--bg-overlay))',
+        'bg-muted': 'hsl(var(--bg-muted))',
+
+        // ---- Surface 子层 ----
+        foreground: 'hsl(var(--text-primary))',
+        card: { DEFAULT: 'hsl(var(--surface-1))', foreground: 'hsl(var(--text-primary))' },
+        popover: { DEFAULT: 'hsl(var(--bg-elevated))', foreground: 'hsl(var(--text-primary))' },
+        surface: {
+          DEFAULT: 'hsl(var(--surface-1))',
+          1: 'hsl(var(--surface-1))',
+          2: 'hsl(var(--surface-2))',
+          3: 'hsl(var(--surface-3))',
         },
-        secondary: {
-          DEFAULT: 'hsl(var(--secondary))',
-          foreground: 'hsl(var(--secondary-foreground))',
+
+        // ---- 边框 ----
+        border: {
+          DEFAULT: 'hsl(var(--border-1))',
+          1: 'hsl(var(--border-1))',
+          2: 'hsl(var(--border-2))',
+          3: 'hsl(var(--border-3))',
         },
-        destructive: {
-          DEFAULT: 'hsl(var(--destructive))',
-          foreground: 'hsl(var(--destructive-foreground))',
+        input: 'hsl(var(--border-2))',
+        ring: 'hsl(var(--accent))',
+
+        // ---- 文字层级 ----
+        text: {
+          primary: 'hsl(var(--text-primary))',
+          secondary: 'hsl(var(--text-secondary))',
+          tertiary: 'hsl(var(--text-tertiary))',
+          disabled: 'hsl(var(--text-disabled))',
+          inverse: 'hsl(var(--text-inverse))',
         },
-        muted: {
-          DEFAULT: 'hsl(var(--muted))',
-          foreground: 'hsl(var(--muted-foreground))',
-        },
+
+        // ---- 强调色（琥珀单色系统）----
+        primary: { DEFAULT: 'hsl(var(--accent))', foreground: 'hsl(var(--text-inverse))' },
         accent: {
           DEFAULT: 'hsl(var(--accent))',
-          foreground: 'hsl(var(--accent-foreground))',
+          foreground: 'hsl(var(--text-inverse))',
+          light: 'hsl(var(--accent-light))',
+          dim: 'hsl(var(--accent-dim))',
         },
-        popover: {
-          DEFAULT: 'hsl(var(--popover))',
-          foreground: 'hsl(var(--popover-foreground))',
-        },
-        card: {
-          DEFAULT: 'hsl(var(--card))',
-          foreground: 'hsl(var(--card-foreground))',
-        },
-        // Quant Terminal Pro 专属扩展
+
+        // ---- 语义色 ----
+        secondary: { DEFAULT: 'hsl(var(--surface-2))', foreground: 'hsl(var(--text-primary))' },
+        muted: { DEFAULT: 'hsl(var(--bg-muted))', foreground: 'hsl(var(--text-secondary))' },
+        destructive: { DEFAULT: 'hsl(var(--color-error))', foreground: 'hsl(var(--text-inverse))' },
+        success: 'hsl(var(--color-success))',
+        warning: 'hsl(var(--color-warning))',
+        error: 'hsl(var(--color-error))',
+        info: 'hsl(var(--color-info))',
+
+        // ---- 市场涨跌色（中国惯例：红涨绿跌）----
+        up: 'hsl(var(--market-up))',
+        down: 'hsl(var(--market-down))',
+        flat: 'hsl(var(--market-flat))',
+
+        // ---- 图表色 ----
+        'chart-bg': 'hsl(var(--chart-bg))',
+        'chart-text': 'hsl(var(--chart-text))',
+        'chart-grid': 'hsl(var(--chart-grid))',
+
+        // ---- V4 兼容别名（quantum-* → 各主题独立色系）----
+        // V3 主题下为完整多色系；V5 主题下回退到琥珀单色（在 theme.css 中定义）
         quantum: {
-          blue: '#0066FF',
-          'blue-light': '#00D4FF',
-          cyan: '#00D4FF', // = blue-light，strategy 领域主题色
-          purple: '#6B00FF',
-          'purple-light': '#D400FF',
-          pink: '#D400FF', // = purple-light，report 领域主题色
-          orange: '#FF8C00', // monitor 领域主题色、告警
-          green: '#00C853', // = growth，portfolio 领域主题色
-          growth: '#00C853',
-          loss: '#FF5252',
+          blue: 'hsl(var(--quantum-blue))',
+          'blue-light': 'hsl(var(--quantum-blue-light))',
+          cyan: 'hsl(var(--quantum-cyan))',
+          purple: 'hsl(var(--quantum-purple))',
+          'purple-light': 'hsl(var(--quantum-purple-light))',
+          pink: 'hsl(var(--quantum-pink))',
+          orange: 'hsl(var(--quantum-orange))',
+          green: 'hsl(var(--quantum-green))',
+          growth: 'hsl(var(--quantum-growth))',
+          loss: 'hsl(var(--quantum-loss))',
         },
-        // A股涨跌色（红涨绿跌，HK/US 由 MarketRegistry 配置反转）
-        up: '#f85149',
-        down: '#3fb950',
         deep: {
-          space: '#0A0E27',
-          'space-2': '#1A1F3A',
-          surface: '#1E2340',
-          border: '#2A2F4A',
-        },
-        text: {
-          primary: '#E8EAFF',
-          secondary: '#8B92B0',
-          tertiary: '#6B7299', // 占位/禁用文字
+          space: 'hsl(var(--bg-base))',
+          'space-2': 'hsl(var(--bg-surface))',
+          surface: 'hsl(var(--surface-1))',
+          border: 'hsl(var(--border-1))',
         },
       },
       borderRadius: {
@@ -98,19 +125,21 @@ const config: Config = {
         display: ['Orbitron', 'monospace'],
       },
       backgroundImage: {
-        'gradient-primary': 'linear-gradient(135deg, #0066FF 0%, #00D4FF 100%)',
-        'gradient-secondary': 'linear-gradient(135deg, #6B00FF 0%, #D400FF 100%)',
-        'gradient-quantum': 'linear-gradient(135deg, #0066FF 0%, #6B00FF 50%, #D400FF 100%)',
-        'gradient-dark': 'linear-gradient(180deg, #1E2340 0%, #0A0E27 100%)',
+        // V5: 琥珀单色渐变
+        'gradient-primary': 'linear-gradient(135deg, hsl(var(--accent)) 0%, hsl(var(--accent-light)) 100%)',
+        'gradient-accent': 'linear-gradient(135deg, hsl(var(--accent-dim)) 0%, hsl(var(--accent)) 100%)',
+        'gradient-dark': 'linear-gradient(180deg, hsl(var(--surface-1)) 0%, hsl(var(--bg-base)) 100%)',
       },
       boxShadow: {
-        'glow-blue': '0 0 20px rgba(0, 102, 255, 0.3), 0 0 40px rgba(0, 102, 255, 0.1)',
-        'glow-purple': '0 0 20px rgba(107, 0, 255, 0.3), 0 0 40px rgba(107, 0, 255, 0.1)',
-        'glow-green': '0 0 20px rgba(0, 200, 83, 0.3), 0 0 40px rgba(0, 200, 83, 0.1)',
-        'glow-red': '0 0 20px rgba(255, 82, 82, 0.3), 0 0 40px rgba(255, 82, 82, 0.1)',
-        card: '0 4px 24px rgba(0, 102, 255, 0.08)',
-        hover: '0 8px 32px rgba(0, 102, 255, 0.15), 0 0 20px rgba(0, 102, 255, 0.1)',
-        modal: '0 16px 48px rgba(0, 102, 255, 0.2), 0 0 40px rgba(0, 102, 255, 0.15)',
+        // V5: 扁平无发光，仅微妙阴影
+        'subtle': '0 1px 3px rgba(0,0,0,0.3)',
+        'elevated': '0 4px 12px rgba(0,0,0,0.4)',
+        card: '0 2px 8px rgba(0,0,0,0.2)',
+        // V3 多色发光系统（V5 主题下 theme.css 中 .glow-* 类会重置为 box-shadow:none）
+        'glow-blue': '0 0 15px rgba(29, 122, 252, 0.35), 0 0 45px rgba(29, 122, 252, 0.15)',
+        'glow-purple': '0 0 15px rgba(153, 102, 255, 0.35), 0 0 45px rgba(153, 102, 255, 0.15)',
+        'glow-green': '0 0 15px rgba(0, 238, 136, 0.35), 0 0 45px rgba(0, 238, 136, 0.15)',
+        'glow-red': '0 0 15px rgba(255, 51, 51, 0.35), 0 0 45px rgba(255, 51, 51, 0.15)',
       },
       keyframes: {
         'gradient-shift': {
@@ -118,20 +147,28 @@ const config: Config = {
           '50%': { backgroundPosition: '100% 50%' },
         },
         'alert-pulse': {
-          '0%, 100%': { boxShadow: '0 0 0 0 rgba(255, 82, 82, 0.4)' },
-          '50%': { boxShadow: '0 0 0 10px rgba(255, 82, 82, 0)' },
+          '0%, 100%': { boxShadow: '0 0 0 0 rgba(255, 68, 68, 0.4)' },
+          '50%': { boxShadow: '0 0 0 10px rgba(255, 68, 68, 0)' },
         },
         'price-flash-up': {
-          '0%': { backgroundColor: 'rgba(0, 200, 83, 0.3)' },
+          '0%': { backgroundColor: 'rgba(255, 68, 68, 0.3)' },
           '100%': { backgroundColor: 'transparent' },
         },
         'price-flash-down': {
-          '0%': { backgroundColor: 'rgba(255, 82, 82, 0.3)' },
+          '0%': { backgroundColor: 'rgba(0, 204, 102, 0.3)' },
           '100%': { backgroundColor: 'transparent' },
         },
-        'glow-pulse': {
-          '0%, 100%': { opacity: '0.6' },
-          '50%': { opacity: '1' },
+        'pulse-dot': {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.4' },
+        },
+        shimmer: {
+          '0%': { transform: 'translateX(-100%)' },
+          '100%': { transform: 'translateX(100%)' },
+        },
+        marquee: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' },
         },
       },
       animation: {
@@ -139,14 +176,19 @@ const config: Config = {
         'alert-pulse': 'alert-pulse 1s ease-in-out 3',
         'price-flash-up': 'price-flash-up 0.5s ease-out',
         'price-flash-down': 'price-flash-down 0.5s ease-out',
-        'glow-pulse': 'glow-pulse 2s ease-in-out infinite',
+        'pulse-dot': 'pulse-dot 2s ease-in-out infinite',
+        shimmer: 'shimmer 1.5s ease-in-out infinite',
+        marquee: 'marquee 30s linear infinite',
       },
       spacing: {
-        topbar: '56px',
+        // V5 布局尺寸（5 列 grid: 220px + 48px + 300px + 1fr + 280px）
+        topbar: '44px',
         statusbar: '32px',
-        sidebar: '64px',
-        'sidebar-expanded': '240px',
-        rightpanel: '320px',
+        'left-sidebar': '220px',
+        'domain-nav': '48px',
+        'domain-panel': '300px',
+        'right-panel': '280px',
+        'orderbook': '200px',
       },
     },
   },

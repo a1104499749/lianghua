@@ -83,7 +83,7 @@ class TestSignalProvider:
     def setup_provider(self) -> None:
         self.service = MockSignalService()
         self.quality = QualityEngineImpl()
-        self.lineage = LineageTrackerImpl()
+        self.lineage = LineageTrackerImpl(db_path=":memory:")
         self.versioning = VersionManagerImpl()
         self.provider = SignalProvider(
             signal_service=self.service,

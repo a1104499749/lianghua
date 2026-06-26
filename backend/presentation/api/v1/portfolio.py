@@ -5,6 +5,8 @@ portfolio API 路由（v2.7 DDD presentation/api/v1/portfolio.py）
 """
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import APIRouter, Body, Depends
 
 from presentation.deps import (
@@ -15,7 +17,6 @@ from presentation.deps import (
 )
 from applications.portfolio.services import PortfolioApplicationService
 from applications.portfolio.statement_import import StatementImportService
-from infrastructure.market_data.futu_repository import FutuMarketDataRepository
 from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
 
 router = APIRouter(prefix="/portfolio", tags=["portfolio"])
@@ -188,7 +189,7 @@ async def list_positions(
 @handle_api_exceptions
 async def holdings_snapshot(
     svc: PortfolioApplicationService = Depends(get_portfolio_app_service),
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+    repo: Any = Depends(get_market_data_repository),
 ):
     """持仓列表 + 实时价（futu 不可用时使用 statement 中的最新价兜底）"""
     current_prices: dict[str, float] = {}

@@ -29,7 +29,9 @@ import type { CrosshairLabelsHandle } from '../components/CrosshairLabels';
 import { CrosshairTimeLabel } from '../components/CrosshairTimeLabel';
 import type { CrosshairTimeLabelHandle } from '../components/CrosshairTimeLabel';
 import { ChartTypeRegistry } from '../adapters';
+import type { MarketConfig } from '../markets/types';
 import { MarketRegistry } from '../markets/MarketRegistry';
+import { readCssVar } from '@shared/components/quantum/ThemeProvider';
 import {
   ChartCore,
   CrosshairManager,
@@ -43,6 +45,56 @@ import {
 } from './core';
 import { IndicatorCalcCache, IndicatorRegistry } from './indicators';
 import type { CrosshairDataPoint, CrosshairLabelItem, KLineChartEngineProps } from './types';
+
+/**
+ * 解析当前主题下的图表颜色（从 CSS 变量读取，主题切换时自动跟随）。
+ *
+ * v3.9（P1-1）：config.colors 字段存储 CSS 变量名（如 '--market-up'），
+ * 本函数通过 readCssVar(varName, 默认值) 解析为实际颜色值。
+ * 方向映射由 config 完成（red-up → up='--market-up'，green-up → up='--market-down'），
+ * 本函数不再需要 direction 判断。
+ *
+ * Lightweight Charts 不支持 CSS 变量引用，必须在 JS 中读取解析后的颜色值。
+ * 主题切换时由 Effect #5 重新调用此函数并 applyOptions。
+ */
+function resolveChartColors(market: MarketConfig): {
+  bgColor: string;
+  textColor: string;
+  gridColor: string;
+  up: string;
+  down: string;
+  volumeUp: string;
+  volumeDown: string;
+} {
+  // 从 config 声明的 CSS 变量名解析实际颜色值（第二参数为 V5 暗色主题默认值）
+  const bgColor = readCssVar(market.colors.bgColor, '#090b10');
+  const textColor = readCssVar(market.colors.textMain, '#8a99ab');
+  const gridColor = readCssVar(market.colors.gridColor, '#364152');
+  const up = readCssVar(market.colors.up, '#ff3333');
+  const down = readCssVar(market.colors.down, '#00c262');
+
+  // 成交量颜色：基于涨跌色 + 0.6 透明度
+  const toRgba = (hslOrHex: string, alpha: number): string => {
+    // 处理 hsl(...) 格式
+    const hslMatch = hslOrHex.match(/^hsl\(([^)]+)\)$/);
+    if (hslMatch) {
+      return `hsla(${hslMatch[1]}, ${alpha})`;
+    }
+    // 处理 #rrggbb 格式
+    const hexMatch = hslOrHex.match(/^#([0-9a-f]{6})$/i);
+    if (hexMatch) {
+      const r = parseInt(hexMatch[1].slice(0, 2), 16);
+      const g = parseInt(hexMatch[1].slice(2, 4), 16);
+      const b = parseInt(hexMatch[1].slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+    return hslOrHex;
+  };
+  const volumeUp = toRgba(up, 0.6);
+  const volumeDown = toRgba(down, 0.6);
+
+  return { bgColor, textColor, gridColor, up, down, volumeUp, volumeDown };
+}
 
 /**
  * 锁定可见范围，防止向左滑动时右侧出现空白（超过最新一根 K 线）。
@@ -86,6 +138,8 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   realtimeBar,
   indicatorCacheKey,
   timeScaleKey,
+  prevClosePrice,
+  isTimeSharing = false,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const labelsRef = useRef<CrosshairLabelsHandle>(null);
@@ -130,6 +184,8 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
   // onCrosshairUpdate 回调 ref（避免因引用变化导致 chart 重建）
   const onCrosshairUpdateRef = useRef<typeof onCrosshairUpdate>(onCrosshairUpdate);
   const onChartReadyRef = useRef<typeof onChartReady>(onChartReady);
+  // 昨收基准线（分时图用）
+  const prevCloseLineRef = useRef<import('lightweight-charts').IPriceLine | null>(null);
 
   // 始终保持 ref 与最新 props 同步
   onCrosshairUpdateRef.current = onCrosshairUpdate;
@@ -142,12 +198,13 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
     setError(null);
     try {
       const market = MarketRegistry.getAll().find((m) => m.id === marketId) ?? MarketRegistry.getDefault();
+      const themeColors = resolveChartColors(market);
       const chart = chartCoreRef.current.attach(containerRef.current, {
         width: width ?? containerRef.current.clientWidth,
         height,
-        bgColor: market.colors.bgColor,
-        textColor: market.colors.textMain,
-        gridColor: market.colors.gridColor,
+        bgColor: themeColors.bgColor,
+        textColor: themeColors.textColor,
+        gridColor: themeColors.gridColor,
         crosshairMode: crosshairMagnet ? CrosshairMode.Magnet : CrosshairMode.Normal,
       });
 
@@ -302,6 +359,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
     if (!chart) return;
     try {
       const market = MarketRegistry.getAll().find((m) => m.id === marketId) ?? MarketRegistry.getDefault();
+      const themeColors = resolveChartColors(market);
       const adapter = ChartTypeRegistry.get(chartType);
 
       // 主图 series（传空数组，数据由 Effect #3 统一设置）
@@ -318,27 +376,76 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
         registeredProviderIdsRef.current.clear();
       }
 
-      // 修复 B9：按市场配置应用涨跌色
+      // 修复 B9：按市场配置应用涨跌色（v3.2：使用主题感知的 CSS 变量解析色）
       if (chartType === 'candlestick' || chartType === 'heikin_ashi' || chartType === 'hollow_candle') {
         (
           series as unknown as {
             applyOptions: (opts: Record<string, unknown>) => void;
           }
         ).applyOptions({
-          upColor: market.colors.up,
-          downColor: market.colors.down,
-          borderUpColor: market.colors.up,
-          borderDownColor: market.colors.down,
-          wickUpColor: market.colors.up,
-          wickDownColor: market.colors.down,
+          upColor: themeColors.up,
+          downColor: themeColors.down,
+          borderUpColor: themeColors.up,
+          borderDownColor: themeColors.down,
+          wickUpColor: themeColors.up,
+          wickDownColor: themeColors.down,
         });
+      }
+
+      // 分时图/面积图/折线图：使用主题 accent 色
+      if (chartType === 'timeshare' || chartType === 'area' || chartType === 'line') {
+        const accentColor = readCssVar('--accent', 'hsl(38 92% 50%)');
+        const textTertiary = readCssVar('--text-tertiary', 'hsl(220 10% 50%)');
+        (
+          series as unknown as {
+            applyOptions: (opts: Record<string, unknown>) => void;
+          }
+        ).applyOptions({
+          lineColor: accentColor,
+          topColor: chartType === 'timeshare'
+            ? `hsla(38, 92%, 50%, 0.15)`
+            : `${accentColor}26`,
+          bottomColor: 'transparent',
+          priceLineVisible: !isTimeSharing,
+        });
+
+        // 分时图：创建昨收基准线
+        if (isTimeSharing && prevClosePrice != null) {
+          // 先移除旧的基准线
+          if (prevCloseLineRef.current) {
+            try {
+              (series as unknown as { removePriceLine: (line: unknown) => void })
+                .removePriceLine(prevCloseLineRef.current);
+            } catch { /* ignore */ }
+          }
+          // 创建新的昨收基准线（虚线）
+          prevCloseLineRef.current = (series as unknown as {
+            createPriceLine: (opts: Record<string, unknown>) => import('lightweight-charts').IPriceLine;
+          }).createPriceLine({
+            price: prevClosePrice,
+            color: textTertiary,
+            lineWidth: 1,
+            lineStyle: 2, // LineStyle.Dashed = 2
+            axisLabelVisible: true,
+            title: '昨收',
+          });
+        }
+      } else {
+        // 非分时图：移除昨收基准线
+        if (prevCloseLineRef.current) {
+          try {
+            (series as unknown as { removePriceLine: (line: unknown) => void })
+              .removePriceLine(prevCloseLineRef.current);
+          } catch { /* ignore */ }
+          prevCloseLineRef.current = null;
+        }
       }
 
       // 成交量副图（传空数组，数据由 Effect #3 统一设置）
       if (adapter.showVolume && showVolume) {
         volumeMgrRef.current.attach(chart, [], {
-          volumeUp: market.colors.volumeUp,
-          volumeDown: market.colors.volumeDown,
+          volumeUp: themeColors.volumeUp,
+          volumeDown: themeColors.volumeDown,
         });
       } else {
         volumeMgrRef.current.detach();
@@ -349,7 +456,7 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [chartType, marketId, showVolume, chartGeneration]);
+  }, [chartType, marketId, showVolume, chartGeneration, isTimeSharing, prevClosePrice]);
 
   // Effect #3：数据更新（data/overlayLines/markers/markerProviders/chartType 变化时）
   //   统一负责所有数据更新：主图/成交量/叠加线/指标/markers/crosshair 注册/视口调整
@@ -374,9 +481,10 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
 
       // 更新成交量副图数据（VolumeManager 内部复用 series）
       if (adapter.showVolume && showVolume) {
+        const themeColors = resolveChartColors(market);
         volumeMgrRef.current.setData(data, {
-          volumeUp: market.colors.volumeUp,
-          volumeDown: market.colors.volumeDown,
+          volumeUp: themeColors.volumeUp,
+          volumeDown: themeColors.volumeDown,
         });
       }
 
@@ -525,19 +633,96 @@ export const KLineChartEngine: React.FC<KLineChartEngineProps> = ({
     if (!chart) return;
     try {
       const market = MarketRegistry.getAll().find((m) => m.id === marketId) ?? MarketRegistry.getDefault();
+      const themeColors = resolveChartColors(market);
       chart.applyOptions({
         crosshair: {
           mode: crosshairMagnet ? CrosshairMode.Magnet : CrosshairMode.Normal,
         },
         grid: {
-          vertLines: { color: market.colors.gridColor, visible: showGrid },
-          horzLines: { color: market.colors.gridColor, visible: showGrid },
+          vertLines: { color: themeColors.gridColor, visible: showGrid },
+          horzLines: { color: themeColors.gridColor, visible: showGrid },
         },
       });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
   }, [showGrid, crosshairMagnet, marketId]);
+
+  // Effect #5：主题变更监听（不重建 chart，通过 applyOptions 增量更新颜色）
+  // 由 ThemeProvider 派发的 'lianghua:theme-change' CustomEvent 触发
+  // 重新读取 CSS 变量并 applyOptions 到 chart / mainSeries / volume
+  useEffect(() => {
+    const chart = chartCoreRef.current.get();
+    if (!chart) return;
+    const handleThemeChange = () => {
+      try {
+        const market =
+          MarketRegistry.getAll().find((m) => m.id === marketId) ?? MarketRegistry.getDefault();
+        const themeColors = resolveChartColors(market);
+        // 更新 chart 背景色 + 文字色 + 网格色
+        chart.applyOptions({
+          layout: {
+            background: { color: themeColors.bgColor },
+            textColor: themeColors.textColor,
+          },
+          grid: {
+            vertLines: { color: themeColors.gridColor },
+            horzLines: { color: themeColors.gridColor },
+          },
+        });
+        // 更新主图 series 涨跌色
+        const series = seriesRef.current;
+        if (series && (chartType === 'candlestick' || chartType === 'heikin_ashi' || chartType === 'hollow_candle')) {
+          (
+            series as unknown as {
+              applyOptions: (opts: Record<string, unknown>) => void;
+            }
+          ).applyOptions({
+            upColor: themeColors.up,
+            downColor: themeColors.down,
+            borderUpColor: themeColors.up,
+            borderDownColor: themeColors.down,
+            wickUpColor: themeColors.up,
+            wickDownColor: themeColors.down,
+          });
+        }
+        // 更新分时图/面积图颜色
+        if (series && (chartType === 'timeshare' || chartType === 'area' || chartType === 'line')) {
+          const accentColor = readCssVar('--accent', 'hsl(38 92% 50%)');
+          (
+            series as unknown as {
+              applyOptions: (opts: Record<string, unknown>) => void;
+            }
+          ).applyOptions({
+            lineColor: accentColor,
+            topColor: chartType === 'timeshare'
+              ? `hsla(38, 92%, 50%, 0.15)`
+              : `${accentColor}26`,
+          });
+          // 更新昨收基准线颜色
+          if (prevCloseLineRef.current && isTimeSharing) {
+            const textTertiary = readCssVar('--text-tertiary', 'hsl(220 10% 50%)');
+            (prevCloseLineRef.current as unknown as {
+              applyOptions: (opts: Record<string, unknown>) => void;
+            }).applyOptions({ color: textTertiary });
+          }
+        }
+        // 更新成交量颜色（VolumeManager 内部会重新着色已存在的 series）
+        if (volumeMgrRef.current) {
+          volumeMgrRef.current.setColors({
+            volumeUp: themeColors.volumeUp,
+            volumeDown: themeColors.volumeDown,
+          });
+        }
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+      }
+    };
+    window.addEventListener('lianghua:theme-change', handleThemeChange as EventListener);
+    return () => {
+      window.removeEventListener('lianghua:theme-change', handleThemeChange as EventListener);
+    };
+  }, [marketId, chartType, chartGeneration, isTimeSharing]);
 
   // ResizeObserver：监听容器宽度变化（左右拖拽分隔条时自动 resize）
   // 依据 docs/ui/UI 布局重构0624.md — KLineChartEngine 添加 ResizeObserver

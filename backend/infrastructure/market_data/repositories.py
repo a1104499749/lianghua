@@ -307,6 +307,7 @@ class SQLiteMarketDataRepository:
                     open REAL, high REAL, low REAL, close REAL,
                     volume REAL, turnover REAL,
                     adjust_type TEXT DEFAULT 'NONE',
+                    version INTEGER NOT NULL DEFAULT 1,
                     PRIMARY KEY (code, kline_type, time_key, adjust_type)
                 );
                 CREATE TABLE IF NOT EXISTS stocks (
@@ -317,6 +318,14 @@ class SQLiteMarketDataRepository:
                 CREATE INDEX IF NOT EXISTS idx_kline_lookup
                     ON kline(code, kline_type, adjust_type, time_key);
             """)
+            # v3.9: 升级历史库 — 若 kline 表已存在但缺 version 列，则 ALTER TABLE ADD COLUMN
+            # CREATE TABLE IF NOT EXISTS 不会修改已存在的表，必须显式 ALTER
+            cols = {row[1] for row in conn.execute("PRAGMA table_info(kline)").fetchall()}
+            if "version" not in cols:
+                conn.execute(
+                    "ALTER TABLE kline ADD COLUMN version INTEGER NOT NULL DEFAULT 1"
+                )
+                logger.info("[repositories] kline 表已升级：增加 version 列（默认 1）")
             conn.commit()
 
     def _connect(self) -> sqlite3.Connection:
@@ -337,7 +346,7 @@ class SQLiteMarketDataRepository:
         - 配合 idx_kline_lookup(code, kline_type, adjust_type, time_key) 索引，
           K_1M 1000 行查询 < 10ms
         """
-        # v3.3: SQL 层 LIMIT 提前拦截，避免 9W 行拉到 Python
+        adjust = (adjust or "NONE").upper()
         limit_clause = ""
         params: list = [code, kline_type, adjust]
         if start:
@@ -414,10 +423,11 @@ class SQLiteMarketDataRepository:
                 r.get("open"), r.get("high"), r.get("low"), r.get("close"),
                 r.get("volume"), r.get("turnover", 0),
                 r.get("adjust_type", "NONE"),
+                int(r.get("version", 1)),
             ))
         with self._connect() as conn:
             conn.executemany(
-                "INSERT OR REPLACE INTO kline (code, kline_type, time_key, open, high, low, close, volume, turnover, adjust_type) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                "INSERT OR REPLACE INTO kline (code, kline_type, time_key, open, high, low, close, volume, turnover, adjust_type, version) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                 rows,
             )
             conn.commit()

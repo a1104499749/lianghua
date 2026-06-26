@@ -28,6 +28,9 @@ export interface LoadConfig {
 }
 
 export const KLINE_LOAD_STRATEGY: Record<KLinePeriod, LoadConfig> = {
+  // 分时图：当日数据，初始加载当日全部（约4800根3秒线 = 4小时），暂用viewport模式
+  K_TIMESHARING: { mode: 'viewport', initialCount: 5000, expandSize: 0, expandThreshold: 0 },
+
   // 高级周期：一次性全量
   K_YEAR: { mode: 'full', initialCount: 0, expandSize: 0, expandThreshold: 0 },
   K_QUARTER: { mode: 'full', initialCount: 0, expandSize: 0, expandThreshold: 0 },

@@ -101,7 +101,7 @@ class TestFactorProvider:
         self.calculator = MockFactorCalculator()
         self.result_repo = MockResultRepo()
         self.quality = QualityEngineImpl()
-        self.lineage = LineageTrackerImpl()
+        self.lineage = LineageTrackerImpl(db_path=":memory:")
         self.versioning = VersionManagerImpl()
 
         self.provider = FactorProvider(

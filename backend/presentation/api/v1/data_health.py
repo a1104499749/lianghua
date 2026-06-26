@@ -3,6 +3,10 @@
 
 路径: /api/v1/data-health
 功能: 暴露数据基础设施层的可观测指标、血缘查询、版本管理能力
+
+v3.9: 路由从 `async def` 改为 `def`。所有路由均调用同步 IO（SQLite 血缘查询、
+缓存统计、DAG 引擎状态、因子计算），无 `await`，伪 async 只会阻塞事件循环。
+FastAPI 自动将 `def` 路由放到线程池执行（P0-3）。
 """
 from __future__ import annotations
 
@@ -22,7 +26,7 @@ def get_data_infra():
 
 
 @router.get("/metrics")
-async def get_metrics(
+def get_metrics(
     infra=Depends(get_data_infra),
 ):
     """获取所有数据健康度指标"""
@@ -43,7 +47,7 @@ async def get_metrics(
 
 
 @router.get("/alerts")
-async def get_alerts(
+def get_alerts(
     limit: int = Query(50, ge=1, le=200),
     infra=Depends(get_data_infra),
 ):
@@ -53,7 +57,7 @@ async def get_alerts(
 
 
 @router.get("/lineage/{asset_id:path}")
-async def get_lineage(
+def get_lineage(
     asset_id: str,
     infra=Depends(get_data_infra),
 ):
@@ -71,7 +75,19 @@ async def get_lineage(
                 "lineage_id": r.lineage_id,
                 "version": r.version,
                 "source_type": r.source_type.value,
-                "upstream_assets": r.upstream_assets,
+                "upstream_assets": [
+                    {"asset_id": uid, "version": uv}
+                    for uid, uv in r.upstream_assets
+                ],
+                "processing_steps": [
+                    {
+                        "name": s.name,
+                        "engine": s.engine,
+                        "duration_ms": s.duration_ms,
+                        "detail": s.detail,
+                    }
+                    for s in r.processing_steps
+                ],
                 "compute_engine": r.compute_engine,
                 "computed_at": r.computed_at.isoformat(),
                 "compute_duration_ms": r.compute_duration_ms,
@@ -84,7 +100,7 @@ async def get_lineage(
 
 
 @router.get("/lineage/{asset_id:path}/impact")
-async def get_impact(
+def get_impact(
     asset_id: str,
     infra=Depends(get_data_infra),
 ):
@@ -98,7 +114,7 @@ async def get_impact(
 
 
 @router.get("/versions/{asset_id:path}")
-async def list_versions(
+def list_versions(
     asset_id: str,
     infra=Depends(get_data_infra),
 ):
@@ -119,7 +135,7 @@ async def list_versions(
 
 
 @router.post("/versions/{asset_id:path}/rollback")
-async def rollback_version(
+def rollback_version(
     asset_id: str,
     target_version: int = Query(..., ge=0),
     infra=Depends(get_data_infra),
@@ -138,7 +154,7 @@ async def rollback_version(
 
 
 @router.get("/cache/stats")
-async def get_cache_stats(
+def get_cache_stats(
     infra=Depends(get_data_infra),
 ):
     """获取缓存命中率统计"""
@@ -151,7 +167,7 @@ async def get_cache_stats(
 
 
 @router.get("/health")
-async def get_health_snapshot(
+def get_health_snapshot(
     infra=Depends(get_data_infra),
 ):
     """获取综合健康度快照（Phase 3b.2）。
@@ -163,7 +179,7 @@ async def get_health_snapshot(
 
 
 @router.get("/quality/coverage")
-async def get_quality_coverage(
+def get_quality_coverage(
     infra=Depends(get_data_infra),
 ):
     """获取质量校验覆盖率详情（Phase 3b.2）。"""
@@ -179,7 +195,7 @@ async def get_quality_coverage(
 
 
 @router.get("/quality/events")
-async def get_quality_events(
+def get_quality_events(
     limit: int = Query(50, ge=1, le=200),
     infra=Depends(get_data_infra),
 ):
@@ -189,7 +205,7 @@ async def get_quality_events(
 
 
 @router.get("/alert-rules")
-async def list_alert_rules(
+def list_alert_rules(
     infra=Depends(get_data_infra),
 ):
     """列出所有告警规则（Phase 3b.2）。"""
@@ -213,7 +229,7 @@ async def list_alert_rules(
 
 
 @router.post("/alert-rules/{rule_name}/enable")
-async def enable_alert_rule(
+def enable_alert_rule(
     rule_name: str,
     infra=Depends(get_data_infra),
 ):
@@ -228,7 +244,7 @@ async def enable_alert_rule(
 
 
 @router.post("/alert-rules/{rule_name}/disable")
-async def disable_alert_rule(
+def disable_alert_rule(
     rule_name: str,
     infra=Depends(get_data_infra),
 ):
@@ -243,7 +259,7 @@ async def disable_alert_rule(
 
 
 @router.post("/metrics/collect")
-async def collect_metrics(
+def collect_metrics(
     infra=Depends(get_data_infra),
 ):
     """手动触发指标收集（Phase 3b.2）。
@@ -261,7 +277,7 @@ async def collect_metrics(
 
 
 @router.get("/dag/status")
-async def get_dag_status(
+def get_dag_status(
     infra=Depends(get_data_infra),
 ):
     """获取 DAG 引擎状态"""
@@ -277,7 +293,7 @@ async def get_dag_status(
 
 
 @router.post("/factor/compute")
-async def compute_factor(
+def compute_factor(
     code: str = Query(..., description="股票代码，如 SH.600519"),
     kline_type: str = Query("K_DAY", description="K 线周期"),
     factor_name: Optional[str] = Query(None, description="因子名（None=全部因子）"),

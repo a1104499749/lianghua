@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuantTerminal Pro V5.3 — Tailwind CSS Working Prototype</title>
+  
+  <!-- Tailwind CSS 3.4 CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <style>
+    :root, [data-theme="v5"] {
+      --bg-base: 220 20% 4%;
+      --bg-surface: 220 15% 8%;
+      --bg-elevated: 220 15% 12%;
+      --border-1: 220 10% 20%;
+      --border-2: 220 10% 28%;
+      --text-primary: 0 0% 95%;
+      --text-secondary: 220 5% 65%;
+      --text-tertiary: 220 5% 45%;
+      --accent: 45 100% 50%;
+      --up: 120 80% 50%;
+      --down: 0 80% 60%;
+    }
+    
+    [data-theme="v3"] {
+      --bg-base: 220 15% 10%;
+      --bg-surface: 220 12% 15%;
+      --accent: 200 100% 60%;
+    }
+    
+    html { font-size: 13px; }
+    body { 
+      font-family: 'Inter', system-ui, sans-serif;
+      background: hsl(var(--bg-base));
+      color: hsl(var(--text-primary));
+    }
+    
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: hsl(var(--border-2)); border-radius: 3px; }
+  </style>
+</head>
+<body data-theme="v5">
+
+<div class="flex flex-col h-screen w-screen overflow-hidden bg-[hsl(var(--bg-base))]">
+
+  <!-- TOP BAR -->
+  <header class="flex items-center h-11 px-4 bg-[hsl(var(--bg-surface))] border-b border-[hsl(var(--border-1))] shrink-0">
+    <div class="flex items-center gap-2 shrink-0 mr-6">
+      <div class="text-lg font-bold text-[hsl(var(--accent))]">λ</div>
+      <span class="text-sm font-semibold text-[hsl(var(--text-primary))]">lianghua</span>
+      <span class="text-[10px] px-1.5 py-0.5 rounded bg-[hsl(var(--accent)_/_0.2)] text-[hsl(var(--accent))]">v5.3</span>
+    </div>
+
+    <div class="flex items-center gap-4 flex-1 mx-4">
+      <div class="flex items-center gap-2">
+        <div class="w-1.5 h-1.5 rounded-full bg-[hsl(var(--up))] animate-pulse"></div>
+        <span class="text-xs text-[hsl(var(--text-secondary))]">行情</span>
+        <span class="text-xs font-mono text-[hsl(var(--up))]" id="clock">14:21:22</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button class="px-3 py-1 text-xs font-medium rounded bg-[hsl(var(--accent)_/_0.2)] text-[hsl(var(--accent))] hover:bg-[hsl(var(--accent)_/_0.3)] transition" onclick="toggleTheme()">
+        🎨 切换主题
+      </button>
+      <button class="relative px-3 py-1 text-xs font-medium rounded bg-[hsl(var(--bg-elevated))] border border-[hsl(var(--border-1))] hover:border-[hsl(var(--border-2))] transition" onclick="toggleNotif()">
+        <span>🔔 通知</span>
+        <span class="absolute -top-1 -right-1 w-4 h-4 text-[10px] flex items-center justify-center rounded-full bg-red-500 text-white">3</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <div class="flex flex-1 overflow-hidden">
+    
+    <!-- LEFT SIDEBAR -->
+    <aside class="w-52 bg-[hsl(var(--bg-surface))] border-r border-[hsl(var(--border-1))] overflow-y-auto shrink-0">
+      <div class="p-3">
+        <div class="text-[10px] font-semibold text-[hsl(var(--text-tertiary))] uppercase tracking-wider mb-2">投资组合</div>
+        <div class="space-y-1">
+          <div class="px-2 py-1.5 rounded bg-[hsl(var(--bg-elevated))] border border-[hsl(var(--border-1))]">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold text-[hsl(var(--text-primary))]">SZ.300150</span>
+              <span class="text-[10px] px-1 py-0.5 rounded bg-[hsl(var(--up)_/_0.2)] text-[hsl(var(--up))]">+4.43%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- NAV ICONS -->
+    <nav class="w-12 bg-[hsl(var(--bg-base))] border-r border-[hsl(var(--border-1))] flex flex-col items-center py-2 gap-1 shrink-0">
+      <button class="w-9 h-9 flex items-center justify-center rounded bg-[hsl(var(--accent)_/_0.2)] text-[hsl(var(--accent))]">📊</button>
+      <button class="w-9 h-9 flex items-center justify-center rounded hover:bg-[hsl(var(--bg-elevated))] text-[hsl(var(--text-secondary))]">🔬</button>
+    </nav>
+
+    <!-- DOMAIN PANEL -->
+    <div class="w-64 bg-[hsl(var(--bg-surface))] border-r border-[hsl(var(--border-1))] overflow-y-auto shrink-0">
+      <div class="p-3">
+        <div class="text-[10px] font-semibold text-[hsl(var(--text-tertiary))] uppercase tracking-wider mb-2">因子信号</div>
+        <div class="space-y-1.5">
+          <div class="px-2.5 py-2 rounded bg-[hsl(var(--bg-elevated))] border border-[hsl(var(--border-1))]">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-medium text-[hsl(var(--text-primary))]">价格动量</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-[hsl(var(--up)_/_0.2)] text-[hsl(var(--up))]">8 信号</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- K-LINE CHART -->
+    <main class="flex-1 bg-[hsl(var(--bg-base))] flex items-center justify-center">
+      <div class="text-center">
+        <div class="text-6xl mb-4">📈</div>
+        <div class="text-base font-semibold text-[hsl(var(--text-primary))] mb-2">V5.3 Tailwind CSS 版本</div>
+        <div class="text-sm text-[hsl(var(--text-secondary))]">功能完整 · 主题切换 · 响应式设计</div>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL -->
+    <aside class="w-72 bg-[hsl(var(--bg-surface))] border-l border-[hsl(var(--border-1))] overflow-y-auto shrink-0">
+      <div class="p-3">
+        <div class="text-[10px] font-semibold text-[hsl(var(--text-tertiary))] uppercase tracking-wider mb-2">交易面板</div>
+        <div class="flex gap-2 mb-3">
+          <button class="flex-1 py-2 text-xs font-bold rounded bg-[hsl(var(--up)_/_0.2)] text-[hsl(var(--up))] border border-[hsl(var(--up)_/_0.3)]">买入</button>
+          <button class="flex-1 py-2 text-xs font-bold rounded bg-[hsl(var(--down)_/_0.2)] text-[hsl(var(--down))] border border-[hsl(var(--down)_/_0.3)]">卖出</button>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- STATUS BAR -->
+  <footer class="flex items-center h-6 px-4 bg-[hsl(var(--bg-surface))] border-t border-[hsl(var(--border-1))] shrink-0">
+    <span class="text-[10px] text-[hsl(var(--text-tertiary))]">V5.3 Tailwind CSS 3.4 — 主题切换功能已启用</span>
+  </footer>
+
+</div>
+
+<script>
+(function() {
+  // Theme Toggle
+  let theme = 'v5';
+  window.toggleTheme = function() {
+    theme = theme === 'v5' ? 'v3' : 'v5';
+    document.documentElement.setAttribute('data-theme', theme);
+  };
+
+  // Clock
+  const clock = document.getElementById('clock');
+  setInterval(() => {
+    if (clock) clock.textContent = new Date().toTimeString().slice(0, 8);
+  }, 1000);
+
+  // Notification
+  window.toggleNotif = function() {
+    alert('通知系统（示例）');
+  };
+
+  console.log('✅ V5.3 Tailwind CSS Version Loaded');
+})();
+</script>
+
+</body>
+</html>

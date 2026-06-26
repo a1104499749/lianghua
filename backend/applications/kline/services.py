@@ -91,7 +91,7 @@ class KLineMarkerApplicationService:
                 source_markers = self._fetch_source_markers(source, req, start_date)
                 markers.extend(source_markers)
             except Exception as e:
-                logger.warning(f"fetch markers from {source} failed: {e}", exc_info=True)
+                logger.warning("fetch markers from %s failed: %s", source, e, exc_info=True)
 
         # 按时间排序
         markers.sort(key=lambda m: str(m.get("time", "")))
@@ -202,7 +202,7 @@ class KLineMarkerApplicationService:
 
             return self._filter_by_date(markers, start_date)
         except Exception as e:
-            logger.warning(f"factor markers failed: {e}")
+            logger.warning("factor markers failed: %s", e)
             return []
 
     def _fetch_strategy_markers(
@@ -251,7 +251,7 @@ class KLineMarkerApplicationService:
                     ))
             return self._filter_by_date(markers, start_date)
         except Exception as e:
-            logger.warning(f"strategy markers failed: {e}")
+            logger.warning("strategy markers failed: %s", e)
             return []
 
     def _fetch_portfolio_markers(
@@ -272,7 +272,7 @@ class KLineMarkerApplicationService:
                 m["color"] = style["color"]
             return markers
         except Exception as e:
-            logger.warning(f"portfolio markers failed: {e}")
+            logger.warning("portfolio markers failed: %s", e)
             return []
 
     def _fetch_risk_markers(
@@ -320,7 +320,7 @@ class KLineMarkerApplicationService:
                     ))
             return self._filter_by_date(markers, start_date)
         except Exception as e:
-            logger.warning(f"backtest markers failed: {e}")
+            logger.warning("backtest markers failed: %s", e)
             return []
 
     def _fetch_monitor_markers(
@@ -342,7 +342,7 @@ class KLineMarkerApplicationService:
                 ))
             return self._filter_by_date(markers, start_date)
         except Exception as e:
-            logger.warning(f"monitor markers failed: {e}")
+            logger.warning("monitor markers failed: %s", e)
             return []
 
     # ===== 工具方法 =====

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<!-- QuantTerminal Pro V5.3 — Tailwind CSS 3.4 Complete Version -->
+<html lang="zh-CN" data-theme="v5">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuantTerminal Pro V5.3 — Tailwind CSS</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'bg-base': 'hsl(var(--bg-base))',
+            'bg-surface': 'hsl(var(--bg-surface))',
+            'bg-elevated': 'hsl(var(--bg-elevated))',
+            'bg-overlay': 'hsl(var(--bg-overlay))',
+            'bg-muted': 'hsl(var(--bg-muted))',
+            'surface-1': 'hsl(var(--surface-1))',
+            'surface-2': 'hsl(var(--surface-2))',
+            'border-1': 'hsl(var(--border-1))',
+            'border-2': 'hsl(var(--border-2))',
+            'border-3': 'hsl(var(--border-3))',
+            'text-primary': 'hsl(var(--text-primary))',
+            'text-secondary': 'hsl(var(--text-secondary))',
+            'text-tertiary': 'hsl(var(--text-tertiary))',
+            'text-disabled': 'hsl(var(--text-disabled))',
+            accent: 'hsl(var(--accent))',
+            up: 'hsl(var(--market-up))',
+            down: 'hsl(var(--market-down))',
+            flat: 'hsl(var(--market-flat))',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            display: ['Orbitron', 'monospace'],
+          },
+          spacing: {
+            'topbar': '44px',
+            'statusbar': '32px',
+            'left-sidebar': '220px',
+            'domain-nav': '48px',
+            'domain-panel': '300px',
+            'right-panel': '280px',
+          }
+        },
+      },
+    }
+  </script>
+
+  <!-- Theme CSS (V3/V5 themes) -->
+  <link rel="stylesheet" href="./V5.3_files/theme.css">
+
+  <style>
+    /* Base styles */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: hsl(var(--bg-base));
+      color: hsl(var(--text-primary));
+      overflow: hidden;
+    }
+
+    /* App Shell Grid Layout */
+    .app-shell {
+      display: grid;
+      grid-template-rows: 44px 1fr 32px;
+      grid-template-columns: 220px 48px 300px 1fr 280px;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: hsl(var(--bg-base)); }
+    ::-webkit-scrollbar-thumb { 
+      background: hsl(var(--border-2)); 
+      border-radius: 3px; 
+    }
+    ::-webkit-scrollbar-thumb:hover { 
+      background: hsl(var(--border-3)); 
+    }
+
+    /* Smooth transitions */
+    * {
+      transition-property: background-color, border-color, color;
+      transition-duration: 150ms;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ==============================================================
+       ROW 1: TOP BAR
+       ============================================================== -->
+  <header class="flex items-center bg-bg-base border-b border-border-1 px-4" style="grid-column: 1 / -1;">
+    <!-- Left: Logo -->
+    <div class="flex items-center gap-3">
+      <div class="text-lg font-bold text-amber-500">λ</div>
+      <span class="font-display text-sm font-semibold tracking-wide text-text-primary">lianghua</span>
+      <span class="text-xs px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400">v2.0</span>
+    </div>
+
+    <!-- Center: Status -->
+    <div class="flex-1 flex items-center justify-center gap-6 mx-4">
+      <div class="flex items-center gap-2 text-xs text-text-secondary">
+        <div class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
+        <span>行情</span>
+        <span class="font-mono text-green-500">运行中</span>
+      </div>
+      <div class="w-px h-4 bg-border-2"></div>
+      <span class="font-mono text-sm text-text-primary" id="clock">--:--:--</span>
+    </div>
+
+    <!-- Right: Actions -->
+    <div class="flex items-center gap-2">
+      <button class="p-1.5 rounded hover:bg-bg-overlay text-text-secondary transition-colors" title="设置">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+        </svg>
+      </button>
+      <button class="p-1.5 rounded hover:bg-bg-overlay text-text-secondary transition-colors" title="切换主题" id="themeToggle">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==============================================================
+       ROW 2 COL 1: LEFT SIDEBAR (Portfolio)
+       ============================================================== -->
+  <aside class="bg-bg-surface border-r border-border-1 overflow-y-auto">
+    <div class="p-3 border-b border-border-1">
+      <div class="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-2">Portfolio</div>
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded bg-amber-500/20 flex items-center justify-center text-amber-500 text-sm font-bold">7</div>
+        <div>
+          <div class="text-sm font-medium text-text-primary">7 只持仓</div>
+          <div class="text-xs text-text-tertiary">市值 ¥1.2M</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 space-y-1">
+      <div class="flex items-center justify-between p-2 rounded hover:bg-bg-overlay cursor-pointer transition-colors">
+        <span class="text-sm text-text-primary">贵州茅台</span>
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-sm text-up">1850.00</span>
+          <span class="text-xs text-up">+4.43%</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between p-2 rounded hover:bg-bg-overlay cursor-pointer transition-colors">
+        <span class="text-sm text-text-primary">腾讯控股</span>
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-sm text-up">420.50</span>
+          <span class="text-xs text-up">+2.17%</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between p-2 rounded hover:bg-bg-overlay cursor-pointer transition-colors">
+        <span class="text-sm text-text-primary">比亚迪</span>
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-sm text-down">245.30</span>
+          <span class="text-xs text-down">-1.23%</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==============================================================
+       ROW 2 COL 2: DOMAIN NAV (Icon Bar)
+       ============================================================== -->
+  <nav class="flex flex-col bg-bg-surface border-r border-border-1 py-2">
+    <button class="w-10 h-10 mx-auto mb-1 rounded flex items-center justify-center hover:bg-bg-overlay text-text-secondary transition-colors" title="行情">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+      </svg>
+    </button>
+    <button class="w-10 h-10 mx-auto mb-1 rounded flex items-center justify-center bg-bg-overlay text-amber-500 transition-colors" title="因子">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+      </svg>
+    </button>
+    <button class="w-10 h-10 mx-auto mb-1 rounded flex items-center justify-center hover:bg-bg-overlay text-text-secondary transition-colors" title="预警">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- ==============================================================
+       ROW 2 COL 3: DOMAIN PANEL (Factor Signals)
+       ============================================================== -->
+  <section class="bg-bg-surface border-r border-border-1 overflow-y-auto">
+    <div class="p-3 border-b border-border-1">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded bg-amber-500/20 flex items-center justify-center text-amber-500">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+          </svg>
+        </div>
+        <span class="font-medium text-sm text-text-primary">因子信号</span>
+      </div>
+    </div>
+
+    <div class="p-3">
+      <div class="text-xs text-text-tertiary uppercase tracking-wider mb-2">信号概览</div>
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <div class="p-2 rounded bg-bg-overlay hover:bg-bg-muted cursor-pointer transition-colors">
+          <div class="text-xs text-text-secondary">因子信号</div>
+          <div class="font-mono text-lg font-bold text-text-primary mt-1">56</div>
+        </div>
+        <div class="p-2 rounded bg-bg-overlay hover:bg-bg-muted cursor-pointer transition-colors">
+          <div class="text-xs text-text-secondary">操盘信号</div>
+          <div class="font-mono text-lg font-bold text-text-primary mt-1">1</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 border-t border-border-1">
+      <div class="text-xs text-text-tertiary uppercase tracking-wider mb-2">最新信号</div>
+      <div class="space-y-2">
+        <div class="p-2 rounded bg-bg-overlay">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-xs px-1.5 py-0.5 rounded bg-green-500/20 text-green-500">买入</span>
+            <span class="text-xs text-text-tertiary">2分钟前</span>
+          </div>
+          <div class="text-sm text-text-primary">贵州茅台 · 价格动量因子触发</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==============================================================
+       ROW 2 COL 4: MAIN CONTENT (Kline Chart)
+       ============================================================== -->
+  <main class="flex flex-col bg-bg-base overflow-hidden">
+    <div class="flex items-center gap-2 p-2 border-b border-border-1">
+      <span class="text-sm font-medium text-text-primary">贵州茅台 (600519.SH)</span>
+      <span class="font-mono text-sm text-up">1850.00</span>
+      <span class="text-xs px-1.5 py-0.5 rounded bg-up/20 text-up">+4.43%</span>
+    </div>
+
+    <div class="flex-1 relative" id="chartContainer">
+      <div class="absolute inset-0 flex items-center justify-center text-text-tertiary">
+        <div class="text-center">
+          <div class="text-6xl mb-4">📈</div>
+          <div class="text-lg mb-2">K线表区域</div>
+          <div class="text-sm">Lightweight Charts 5.0 将在此渲染</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==============================================================
+       ROW 2 COL 5: RIGHT PANEL (Trade Form)
+       ============================================================== -->
+  <aside class="bg-bg-surface border-l border-border-1 overflow-y-auto">
+    <div class="p-3 border-b border-border-1">
+      <div class="text-xs font-semibold text-text-tertiary uppercase tracking-wider">交易面板</div>
+    </div>
+
+    <div class="p-3 space-y-3">
+      <div>
+        <label class="text-xs text-text-secondary block mb-1">股票代码</label>
+        <input class="w-full bg-bg-base border border-border-1 rounded px-2 py-1.5 text-sm text-text-primary focus:border-accent focus:outline-none transition-colors" value="600519.SH">
+      </div>
+      <div>
+        <label class="text-xs text-text-secondary block mb-1">价格</label>
+        <input class="w-full bg-bg-base border border-border-1 rounded px-2 py-1.5 text-sm font-mono text-text-primary focus:border-accent focus:outline-none transition-colors" value="1850.00">
+      </div>
+      <div>
+        <label class="text-xs text-text-secondary block mb-1">数量</label>
+        <input class="w-full bg-bg-base border border-border-1 rounded px-2 py-1.5 text-sm font-mono text-text-primary focus:border-accent focus:outline-none transition-colors" value="100">
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button class="flex-1 bg-up hover:bg-up/80 text-white rounded py-2 text-sm font-medium transition-colors">买入</button>
+        <button class="flex-1 bg-down hover:bg-down/80 text-white rounded py-2 text-sm font-medium transition-colors">卖出</button>
+      </div>
+    </div>
+
+    <div class="p-3 border-t border-border-1">
+      <div class="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-2">订单簿</div>
+      <div class="space-y-1">
+        <div class="flex justify-between text-xs">
+          <span class="text-text-tertiary">卖五</span>
+          <span class="font-mono text-down">1850.50</span>
+          <span class="font-mono text-text-secondary">200</span>
+        </div>
+        <div class="flex justify-between text-xs">
+          <span class="text-text-tertiary">卖一</span>
+          <span class="font-mono text-down">1850.10</span>
+          <span class="font-mono text-text-secondary">500</span>
+        </div>
+        <div class="flex justify-between text-xs">
+          <span class="text-text-tertiary">买一</span>
+          <span class="font-mono text-up">1849.90</span>
+          <span class="font-mono text-text-secondary">300</span>
+        </div>
+        <div class="flex justify-between text-xs">
+          <span class="text-text-tertiary">买五</span>
+          <span class="font-mono text-up">1849.50</span>
+          <span class="font-mono text-text-secondary">150</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==============================================================
+       ROW 3: STATUS BAR
+       ============================================================== -->
+  <footer class="flex items-center px-4 bg-bg-base border-t border-border-1 text-xs text-text-secondary" style="grid-column: 1 / -1;">
+    <div class="flex items-center gap-4">
+      <span>✓ 就绪</span>
+      <span>因子: 29/29</span>
+      <span>延迟: 12ms</span>
+      <span id="themeIndicator">主题: V5</span>
+    </div>
+  </footer>
+
+</div>
+
+<!-- JavaScript -->
+<script>
+  // Theme toggle
+  const themeToggle = document.getElementById('themeToggle');
+  themeToggle.addEventListener('click', () => {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'v3' ? 'v5' : 'v3';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    updateThemeIndicator();
+  });
+
+  // Update theme indicator
+  function updateThemeIndicator() {
+    const theme = document.documentElement.getAttribute('data-theme');
+    document.getElementById('themeIndicator').textContent = `主题: ${theme.toUpperCase()}`;
+  }
+
+  // Load saved theme
+  document.addEventListener('DOMContentLoaded', () => {
+    const savedTheme = localStorage.getItem('theme') || 'v5';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    updateThemeIndicator();
+  });
+
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    const time = now.toLocaleTimeString('zh-CN', { hour12: false });
+    const clockEl = document.getElementById('clock');
+    if (clockEl) clockEl.textContent = time;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+</script>
+
+</body>
+</html>

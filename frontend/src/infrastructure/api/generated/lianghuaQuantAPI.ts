@@ -624,7 +624,7 @@ export function useGetKlineMarkersApiV1MarketDataKlineCodeMarkersGet<TData = Awa
 
 
 /**
- * 清空后端 SQLite K 线缓存。
+ * 清空后端 SQLite K 线缓存，并 invalidate DAG 资产使其重新加载时记录血缘。
 
 Body:
     code: 股票代码（可选，空字符串视为 None）
@@ -697,17 +697,19 @@ export const useClearKlineCacheApiV1MarketDataKlineClearPost = <TError = HTTPVal
     }
     
 /**
- * 清理本地缓存后强制回源拉取 K 线。
+ * 清理本地缓存后，通过 DAG 引擎强制回源拉取 K 线。
+
+DAG 层 KLineProvider 会自动执行质量校验 + 血缘记录 + 版本管理。
 
 Body:
     code: 股票代码（必填）
     kline_type: K 线周期（默认 K_DAY）
-    adjust: 复权类型（默认 QFQ）
-    count: 返回条数（默认 1000）
+    adjust: 复权类型（默认 qfq）
+    count: 返回条数（默认 0 表示不截断）
 
 Returns:
-    {code, kline_type, rows, adjust}
- * @summary 清空并重新从 futu-api 拉取 K 线
+    {code, kline_type, rows, adjust, count, lineage_id}
+ * @summary 清空并重新从 futu-api 拉取 K 线（走 DAG 层，自动记录血缘）
  */
 export const refetchKlineApiV1MarketDataKlineRefetchPost = (
     refetchKlineApiV1MarketDataKlineRefetchPostBody: RefetchKlineApiV1MarketDataKlineRefetchPostBody,
@@ -755,7 +757,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RefetchKlineApiV1MarketDataKlineRefetchPostMutationError = HTTPValidationError
 
     /**
- * @summary 清空并重新从 futu-api 拉取 K 线
+ * @summary 清空并重新从 futu-api 拉取 K 线（走 DAG 层，自动记录血缘）
  */
 export const useRefetchKlineApiV1MarketDataKlineRefetchPost = <TError = HTTPValidationError,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refetchKlineApiV1MarketDataKlineRefetchPost>>, TError,{data: RefetchKlineApiV1MarketDataKlineRefetchPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}
@@ -2798,7 +2800,7 @@ export function useGetFactorResultsApiV1FactorResultsGet<TData = Awaited<ReturnT
 
 
 /**
- * 清空后端 factor_results 表中的因子计算结果。
+ * 清空后端 factor_results 表中的因子计算结果，并 invalidate DAG 资产。
 
 Body:
     code: 股票代码（可选，空字符串视为 None）
@@ -2873,7 +2875,8 @@ export const useClearFactorResultsApiV1FactorClearPost = <TError = HTTPValidatio
 /**
  * 清理因子结果后提交异步因子计算任务。
 
-任务内部会通过任务依赖图等待 K 线就绪，因此调用方无需先手动拉 K 线。
+任务完成后自动记录数据血缘（LineageTracker），可通过
+GET /api/v1/data-health/lineage/{asset_id} 查询血缘链。
 
 Body:
     code: 股票代码（必填）
@@ -2882,7 +2885,7 @@ Body:
 
 Returns:
     task.to_dict()
- * @summary 清空并重新计算某 (code, kline_type) 的因子
+ * @summary 清空并重新计算某 (code, kline_type) 的因子（计算完成后自动记录血缘）
  */
 export const recalcFactorsApiV1FactorRecalcPost = (
     recalcFactorsApiV1FactorRecalcPostBody: RecalcFactorsApiV1FactorRecalcPostBody,
@@ -2930,7 +2933,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RecalcFactorsApiV1FactorRecalcPostMutationError = HTTPValidationError
 
     /**
- * @summary 清空并重新计算某 (code, kline_type) 的因子
+ * @summary 清空并重新计算某 (code, kline_type) 的因子（计算完成后自动记录血缘）
  */
 export const useRecalcFactorsApiV1FactorRecalcPost = <TError = HTTPValidationError,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recalcFactorsApiV1FactorRecalcPost>>, TError,{data: RecalcFactorsApiV1FactorRecalcPostBody}, TContext>, request?: SecondParameter<typeof customInstance>}

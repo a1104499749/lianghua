@@ -5,11 +5,12 @@ alerts API 路由（v2.7 DDD presentation/api/v1/alerts.py）
 """
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import APIRouter, Body, Depends, Query
 
-from presentation.deps import get_alert_app_service, get_market_data_repository, to_json_safe
+from presentation.deps import get_alert_app_service, get_market_data_repository
 from applications.alert.services import AlertApplicationService
-from infrastructure.market_data.futu_repository import FutuMarketDataRepository
 from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
 
 router = APIRouter(prefix="/alert", tags=["alerts"])
@@ -58,7 +59,7 @@ async def stats(
 @handle_api_exceptions
 async def detect_anomaly(
     payload: dict = Body(default_factory=dict),
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+    repo: Any = Depends(get_market_data_repository),
 ):
     code = payload.get("code", "")
     kline_type = payload.get("kline_type", "K_DAY")

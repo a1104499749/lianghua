@@ -147,6 +147,9 @@ class UnifiedKLineService:
             count=req.count,
         )
 
+        if not df.empty and df.index.name == "time_key":
+            df = df.reset_index()
+
         # 3. time_key 标准化
         if not df.empty and "time_key" in df.columns:
             df = df.copy()

@@ -120,3 +120,12 @@ export interface FactorNameResponse {
   /** 名称来源："llm" | "fallback" */
   source: 'llm' | 'fallback';
 }
+
+/** 因子相关性矩阵（POST /signals/correlation） */
+export interface FactorCorrelationResult {
+  factors: string[];
+  /** 相关性矩阵（二维数组，取值范围[-1, 1]） */
+  correlation_matrix: number[][];
+  code?: string;
+  kline_type?: string;
+}

@@ -73,7 +73,7 @@ class TestRiskProvider:
         self.risk_service = MockRiskService()
         self.portfolio_service = MockPortfolioService()
         self.quality = QualityEngineImpl()
-        self.lineage = LineageTrackerImpl()
+        self.lineage = LineageTrackerImpl(db_path=":memory:")
         self.versioning = VersionManagerImpl()
         self.provider = RiskProvider(
             risk_service=self.risk_service,

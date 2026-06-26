@@ -42,7 +42,9 @@ const FEATURE_CONTENT_REGISTRY: Record<DomainType, ComponentType<FeatureContentP
   factor: lazy(() => import('@domains/factor/components/FeatureContent')),
   strategy: lazy(() => import('@domains/strategy/components/FeatureContent')),
   backtest: lazy(() => import('@domains/backtest/components/FeatureContent')),
-  portfolio: lazy(() => import('@domains/portfolio/components/FeatureContent')),
+  // v3.9（P1-2）：portfolio FeatureContent 已删除（与 SmartContextPanel 重复实现 HoldingsTab/TradesTab），
+  // 重定向到 SmartContextPanel（实际使用的组件）
+  portfolio: lazy(() => import('@domains/portfolio/components/SmartContextPanel')) as unknown as ComponentType<FeatureContentProps>,
   monitor: lazy(() => import('@domains/monitor/components/FeatureContent')),
   report: lazy(() => import('@domains/report/components/FeatureContent')),
   risk: lazy(() => import('@domains/risk/components/FeatureContent')),

@@ -11,14 +11,19 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 
 export interface SystemProgressDetail {
-  code: string;
-  kline_type: string;
-  factors_total: number;
-  factors_done: string[];
-  factors_pending: string[];
+  // 因子计算进度
+  factors_total?: number;
+  factors_done?: number;
+  factors_pending?: string[];
   current_factor?: string;
-  task_id?: string;
   rows_computed?: number;
+  // K线拉取进度
+  code?: string;
+  kline_type?: string;
+  segments_done?: number;
+  segments_total?: number;
+  // 通用
+  task_id?: string;
 }
 
 export interface SystemProgressItem {

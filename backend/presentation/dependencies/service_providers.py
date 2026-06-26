@@ -8,9 +8,40 @@ from __future__ import annotations
 import logging
 import os
 from functools import lru_cache
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 logger = logging.getLogger(__name__)
+
+
+class _LazyKLineReadyCallback:
+    """延迟绑定的 K 线就绪回调容器（解决 svc ↔ repo 循环依赖）
+
+    背景：repo 需要 svc.notify_kline_ready 作为 on_kline_ready callback，
+    但 svc 又需要 repo 作为构造参数。直接注入会形成循环依赖。
+
+    方案：repo 构造时注入此容器（callable），实际 callback 在 svc 创建后
+    通过 bind() 绑定。容器自身仅是 DI 装配的内部细节，不是业务对象状态，
+    因此不违反 "禁止 setter 反模式" 约束（约束针对业务对象暴露内部状态）。
+
+    生命周期：模块级单例，与进程一致；通过 bind() 仅绑定一次。
+    线程安全：bind 在 DI 装配时单线程执行，调用 __call__ 时已固定。
+    """
+
+    def __init__(self) -> None:
+        self._cb: Optional[Callable[[str, str], None]] = None
+
+    def bind(self, cb: Callable[[str, str], None]) -> None:
+        """绑定实际 callback（仅 DI 装配时调用一次）"""
+        self._cb = cb
+
+    def __call__(self, code: str, kline_type: str) -> None:
+        cb = self._cb
+        if cb is not None:
+            cb(code, kline_type)
+
+
+# 模块级单例（DI 容器内部细节）
+_lazy_kline_ready_callback = _LazyKLineReadyCallback()
 
 
 # ---------- 基础设施依赖 ----------
@@ -34,6 +65,7 @@ def get_market_data_repository():
         futu_client=get_futu_client(),
         cache_repo=cache_repo,
         auto_fetch_on_cache_miss=True,
+        on_kline_ready=_lazy_kline_ready_callback,
     )
 
 
@@ -264,11 +296,15 @@ def get_kline_marker_app_service():
 def get_tiered_prefetch_service():
     """K 线分层异步预取服务（v3.7 — 任务依赖图 RFC-0005）。"""
     from applications.market_data.prefetch import TieredPrefetchService
-    svc = TieredPrefetchService()
+    from applications.realtime.broadcasters import ProgressBroadcasterImpl
     repo = get_market_data_repository()
-    svc.set_repository(repo)
-    svc.set_task_repository(get_prefetch_task_repository())
-    repo.set_on_kline_ready(svc.notify_kline_ready)
+    svc = TieredPrefetchService(
+        repository=repo,
+        task_repository=get_prefetch_task_repository(),
+        progress_broadcaster=ProgressBroadcasterImpl(),
+    )
+    # 延迟绑定 K 线就绪回调（解决 svc ↔ repo 循环依赖 — 见 _LazyKLineReadyCallback）
+    _lazy_kline_ready_callback.bind(svc.notify_kline_ready)
     svc.recover_running_tasks()
     return svc
 

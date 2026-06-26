@@ -3,12 +3,19 @@ factors API 路由（v2.7 DDD presentation/api/v1/factors.py）
 
 因子计算 / IC 分析 / 分层回测 / 衰减分析 / 异步任务调度。
 调用 applications/factor/ 应用服务。
+
+v3.9: 路由从 `async def` 改为 `def`。所有路由均调用同步 IO（SQLite 读取）+
+CPU 密集计算（因子评价/分层回测），无 `await`，伪 async 只会阻塞事件循环。
+FastAPI 自动将 `def` 路由放到线程池执行（P0-3）。
 """
 from __future__ import annotations
 
 from fastapi import APIRouter, Body, Depends, Query
+from typing import Any
 
+from data_infrastructure.assets.base import AssetType, make_asset_id
 from presentation.deps import (
+    get_data_infrastructure,
     get_factor_app_service,
     get_factor_async_service,
     get_market_data_repository,
@@ -16,7 +23,6 @@ from presentation.deps import (
 )
 from applications.factor.services import FactorApplicationService
 from applications.factor.async_service import FactorAsyncService
-from infrastructure.market_data.futu_repository import FutuMarketDataRepository
 from .api_utils import api_success, api_error, ApiErrorCode, handle_api_exceptions
 
 router = APIRouter(prefix="/factor", tags=["factors"])
@@ -24,7 +30,7 @@ router = APIRouter(prefix="/factor", tags=["factors"])
 
 @router.get("/list", summary="列出全部因子（DDD）")
 @handle_api_exceptions
-async def list_factors(
+def list_factors(
     svc: FactorApplicationService = Depends(get_factor_app_service),
 ):
     factors = svc.calculator.list_factors()
@@ -37,10 +43,10 @@ async def list_factors(
 
 @router.post("/evaluate", summary="因子综合评价：IC/IR/分层/衰减（DDD）")
 @handle_api_exceptions
-async def evaluate_factor(
+def evaluate_factor(
     payload: dict = Body(default_factory=dict),
     svc: FactorApplicationService = Depends(get_factor_app_service),
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+    repo: Any = Depends(get_market_data_repository),
 ):
     """
     输入: {code, kline_type, factor, forward_days, include_decay}
@@ -86,10 +92,10 @@ async def evaluate_factor(
 
 @router.post("/full_evaluation", summary="批量因子全量评价（DDD）")
 @handle_api_exceptions
-async def full_evaluation(
+def full_evaluation(
     payload: dict = Body(default_factory=dict),
     svc: FactorApplicationService = Depends(get_factor_app_service),
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+    repo: Any = Depends(get_market_data_repository),
 ):
     """对 K 线批量评价多个因子"""
     code = payload.get("code", "")
@@ -115,10 +121,10 @@ async def full_evaluation(
 
 @router.post("/best", summary="选出 IR 最高的 top_n 因子（DDD）")
 @handle_api_exceptions
-async def best_factors(
+def best_factors(
     payload: dict = Body(default_factory=dict),
     svc: FactorApplicationService = Depends(get_factor_app_service),
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+    repo: Any = Depends(get_market_data_repository),
 ):
     code = payload.get("code", "")
     kline_type = payload.get("kline_type", "K_DAY")
@@ -138,10 +144,10 @@ async def best_factors(
 
 @router.post("/name", summary="LLM 因子命名（Phase 7：因子公式 → 可读名称）")
 @handle_api_exceptions
-async def name_factor(
+def name_factor(
     payload: dict = Body(default_factory=dict),
     svc: FactorApplicationService = Depends(get_factor_app_service),
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+    repo: Any = Depends(get_market_data_repository),
 ):
     """
     输入: {factor, code?, kline_type?}
@@ -173,7 +179,7 @@ async def name_factor(
 
 @router.post("/calc-async", summary="提交异步因子计算任务（解耦 K 线展示）")
 @handle_api_exceptions
-async def submit_factor_calc(
+def submit_factor_calc(
     payload: dict = Body(default_factory=dict),
     svc: FactorAsyncService = Depends(get_factor_async_service),
 ):
@@ -210,7 +216,7 @@ async def submit_factor_calc(
 
 @router.get("/progress/{task_id}", summary="查询因子计算任务进度")
 @handle_api_exceptions
-async def get_factor_progress(
+def get_factor_progress(
     task_id: str,
     svc: FactorAsyncService = Depends(get_factor_async_service),
 ):
@@ -222,7 +228,7 @@ async def get_factor_progress(
 
 @router.get("/active-tasks", summary="列出当前所有运行中的因子计算任务（供通知栏拉取）")
 @handle_api_exceptions
-async def list_active_factor_tasks(
+def list_active_factor_tasks(
     svc: FactorAsyncService = Depends(get_factor_async_service),
 ):
     """返回所有正在跑的任务 + 涉及的 (code, kline_type) 列表 + 各任务的进度"""
@@ -237,7 +243,7 @@ async def list_active_factor_tasks(
 
 @router.get("/results", summary="读取已计算因子的结果表")
 @handle_api_exceptions
-async def get_factor_results(
+def get_factor_results(
     code: str = Query(..., description="股票代码"),
     kline_type: str = Query("K_DAY", description="K线周期"),
     factor: str = Query("", description="因子名（空=已计算的因子名列表）"),
@@ -255,13 +261,13 @@ async def get_factor_results(
     """
     if not factor:
         # 列出已计算因子
-        names = svc._results.list_computed_factors(code, kline_type)
+        names = svc.list_computed_factors(code, kline_type)
         return api_success({
             "code": code, "kline_type": kline_type,
             "factors": names, "count": len(names),
         })
 
-    series = svc._results.load_results(
+    series = svc.load_factor_results(
         code=code, kline_type=kline_type, factor_name=factor,
         start=start or None, end=end or None, limit=limit,
     )
@@ -277,11 +283,12 @@ async def get_factor_results(
 
 @router.post("/clear", summary="清空因子计算结果（支持按 code / kline_type 过滤或全部清空）")
 @handle_api_exceptions
-async def clear_factor_results(
+def clear_factor_results(
     payload: dict = Body(default_factory=dict),
     svc: FactorAsyncService = Depends(get_factor_async_service),
+    infra=Depends(get_data_infrastructure),
 ):
-    """清空后端 factor_results 表中的因子计算结果。
+    """清空后端 factor_results 表中的因子计算结果，并 invalidate DAG 资产。
 
     Body:
         code: 股票代码（可选，空字符串视为 None）
@@ -292,19 +299,26 @@ async def clear_factor_results(
     """
     code = payload.get("code") or None
     kline_type = payload.get("kline_type") or None
-    deleted = svc._results.clear(code=code, kline_type=kline_type)
+    deleted = svc.clear_factor_results(code=code, kline_type=kline_type)
+
+    if code and kline_type:
+        factor_asset_id = make_asset_id(AssetType.FACTOR, code, kline_type)
+        infra.dag.invalidate(factor_asset_id)
+
     return api_success({"deleted_rows": deleted})
 
 
-@router.post("/recalc", summary="清空并重新计算某 (code, kline_type) 的因子")
+@router.post("/recalc", summary="清空并重新计算某 (code, kline_type) 的因子（计算完成后自动记录血缘）")
 @handle_api_exceptions
-async def recalc_factors(
+def recalc_factors(
     payload: dict = Body(default_factory=dict),
     svc: FactorAsyncService = Depends(get_factor_async_service),
+    infra=Depends(get_data_infrastructure),
 ):
     """清理因子结果后提交异步因子计算任务。
 
-    任务内部会通过任务依赖图等待 K 线就绪，因此调用方无需先手动拉 K 线。
+    任务完成后自动记录数据血缘（LineageTracker），可通过
+    GET /api/v1/data-health/lineage/{asset_id} 查询血缘链。
 
     Body:
         code: 股票代码（必填）
@@ -321,6 +335,10 @@ async def recalc_factors(
     if not code:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code")
 
-    svc._results.clear(code=code, kline_type=kline_type)
+    svc.clear_factor_results(code=code, kline_type=kline_type)
+
+    factor_asset_id = make_asset_id(AssetType.FACTOR, code, kline_type)
+    infra.dag.invalidate(factor_asset_id)
+
     task = svc.submit(code=code, kline_type=kline_type, factor_names=factor_names, force=True)
     return api_success(task.to_dict())

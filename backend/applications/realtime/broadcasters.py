@@ -36,7 +36,12 @@ from shared.domain.broadcasting import (
 # ========== 因子计算进度 ==========
 
 class ProgressBroadcasterImpl:
-    """因子计算进度广播器实现（包装 ws_hub.broadcast）"""
+    """因子计算 / K线拉取进度广播器实现（包装 ws_hub.broadcast）
+
+    v3.8 修复：转发 data['type'] 字段作为 WS 事件 type，而非硬编码 'progress'。
+    这样调用方可以指定事件类型（如 'factor_calc_progress' / 'kline_fetch_progress'）。
+    向后兼容：data 中无 type 字段时默认 'progress'。
+    """
 
     def __call__(self, data: Dict[str, Any]) -> None:
         if not isinstance(data, dict):
@@ -46,7 +51,7 @@ class ProgressBroadcasterImpl:
             )
             data = {"task_id": str(data), "progress": 0, "status": "unknown", "detail": ""}
         ws_hub.broadcast({
-            "type": "progress",
+            "type": data.get("type", "progress"),
             "task_id": data.get("task_id", ""),
             "progress": data.get("progress", 0),
             "current": data.get("current", 0),

@@ -16,6 +16,7 @@
 import { cn } from '@shared/utils/cn';
 import * as Comlink from 'comlink';
 import { useEffect, useRef, useState } from 'react';
+import { useTheme } from './ThemeProvider';
 import type { ParticleApi } from './particleWorker';
 
 interface QuantumBackgroundProps {
@@ -52,6 +53,22 @@ export function QuantumBackground({ enabled = true, particleCount, opacity = 0.3
   const apiRef = useRef<Comlink.Remote<ParticleApi> | null>(null);
   const rafRef = useRef<number>(0);
   const [count] = useState(() => particleCount ?? detectPerformance());
+  const { theme } = useTheme();
+
+  // 粒子颜色 ref：主题切换时只更新 ref，不重新创建 Worker（避免页面闪烁）
+  // V3 蓝：#1D7AFC（Quantum Blue）；V5 琥珀：#D4A017
+  const particleColorRef = useRef<(opacity: number) => string>(
+    () => `rgba(212, 160, 23, 0.3)`,
+  );
+  useEffect(() => {
+    if (theme === 'v3-dark') {
+      // V3 蓝调深色主题：使用 Quantum Blue #1D7AFC
+      particleColorRef.current = (o: number) => `rgba(29, 122, 252, ${o})`;
+    } else {
+      // V5 金黑主题（含 light 浅色变体）：使用琥珀 #D4A017
+      particleColorRef.current = (o: number) => `rgba(212, 160, 23, ${o})`;
+    }
+  }, [theme]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -84,10 +101,12 @@ export function QuantumBackground({ enabled = true, particleCount, opacity = 0.3
     const render = async () => {
       const state = await api.update();
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      // 读取 ref 中的最新颜色，主题切换时立即生效
+      const colorFn = particleColorRef.current;
       for (const p of state.particles) {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(0, 102, 255, ${p.opacity})`;
+        ctx.fillStyle = colorFn(p.opacity);
         ctx.fill();
       }
       rafRef.current = requestAnimationFrame(() => void render());

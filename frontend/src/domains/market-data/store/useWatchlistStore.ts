@@ -19,11 +19,11 @@ export interface WatchlistItem {
 
 interface WatchlistState {
   items: WatchlistItem[];
-  selectedCode: string | null;
+  // 注意：selectedCode 已删除（股票代码统一由 useGlobalStore.currentSymbol 管理，单一数据源）
+  // 高亮逻辑改为读取 useGlobalStore.currentSymbol（修复 Bug #1: HoldingsPanel 点击持仓后切回自选 Tab 高亮错误）
 
   addItem: (item: Omit<WatchlistItem, 'addedAt'>) => void;
   removeItem: (code: string) => void;
-  selectCode: (code: string | null) => void;
   clear: () => void;
   hasItem: (code: string) => boolean;
 }
@@ -41,34 +41,24 @@ export const useWatchlistStore = create<WatchlistState>()(
   persist(
     (set, get) => ({
       items: DEFAULT_ITEMS,
-      selectedCode: DEFAULT_ITEMS[0]?.code ?? null,
 
       addItem: (item) =>
         set((s) => {
           if (s.items.some((i) => i.code === item.code)) return s;
-          return {
-            items: [...s.items, { ...item, addedAt: Date.now() }],
-            selectedCode: s.selectedCode ?? item.code,
-          };
+          return { items: [...s.items, { ...item, addedAt: Date.now() }] };
         }),
 
       removeItem: (code) =>
-        set((s) => {
-          const items = s.items.filter((i) => i.code !== code);
-          const selectedCode = s.selectedCode === code ? (items[0]?.code ?? null) : s.selectedCode;
-          return { items, selectedCode };
-        }),
+        set((s) => ({ items: s.items.filter((i) => i.code !== code) })),
 
-      selectCode: (code) => set({ selectedCode: code }),
-
-      clear: () => set({ items: [], selectedCode: null }),
+      clear: () => set({ items: [] }),
 
       hasItem: (code) => get().items.some((i) => i.code === code),
     }),
     {
       name: 'watchlist.v1',
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ items: s.items, selectedCode: s.selectedCode }),
+      partialize: (s) => ({ items: s.items }),
     },
   ),
 );

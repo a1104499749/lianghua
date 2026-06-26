@@ -16,7 +16,7 @@ class TestLineageTracker:
 
     @pytest.fixture
     def tracker(self) -> LineageTrackerImpl:
-        return LineageTrackerImpl()
+        return LineageTrackerImpl(db_path=":memory:")
 
     def test_record_and_get(self, tracker: LineageTrackerImpl) -> None:
         """记录与查询。"""

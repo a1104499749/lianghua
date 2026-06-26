@@ -62,7 +62,7 @@ class TestAlertProvider:
     def setup_provider(self) -> None:
         self.service = MockAlertService()
         self.quality = QualityEngineImpl()
-        self.lineage = LineageTrackerImpl()
+        self.lineage = LineageTrackerImpl(db_path=":memory:")
         self.versioning = VersionManagerImpl()
         self.provider = AlertProvider(
             alert_service=self.service,

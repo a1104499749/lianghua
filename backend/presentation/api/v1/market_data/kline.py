@@ -1,15 +1,22 @@
 """
 K 线相关路由：查询 / 统一拉线 / 保存 / 摘要 / 因子 / markers
+
+v3.9: 路由从 `async def` 改为 `def`。所有路由均调用同步 IO（SQLite 读取/写入、
+DAG 引擎回源拉取），无 `await`，伪 async 只会阻塞事件循环。
+FastAPI 自动将 `def` 路由放到线程池执行（P0-3）。
 """
 from __future__ import annotations
 
+import pandas as pd
 from fastapi import APIRouter, Body, Depends, Query
+from typing import Any
 
 from applications.kline.services import KLineMarkerApplicationService
 from applications.market_data.services import MarketDataApplicationService, KlineRequest
 from applications.market_data.unified_service import UnifiedKLineRequest, UnifiedKLineService
-from infrastructure.market_data.futu_repository import FutuMarketDataRepository
+from data_infrastructure.assets.base import AssetType, make_asset_id
 from presentation.deps import (
+    get_data_infrastructure,
     get_kline_marker_app_service,
     get_market_data_app_service,
     get_market_data_repository,
@@ -24,7 +31,7 @@ router = APIRouter(prefix="/market-data", tags=["market_data_kline"])
 
 @router.get("/kline", summary="获取 K 线（DDD，缓存优先 + futu-api 回源）")
 @handle_api_exceptions
-async def get_kline(
+def get_kline(
     code: str = Query(..., description="股票代码（如 SZ.000725）"),
     kline_type: str = Query("K_DAY", description="K线类型 K_DAY/K_WEEK/K_MON/K_QUARTER/K_YEAR/K_1M/K_3M/K_5M/K_10M/K_15M/K_30M/K_60M/K_120M"),
     start: str = Query("", description="开始日期 YYYY-MM-DD"),
@@ -67,7 +74,7 @@ async def get_kline(
 
 @router.get("/kline/unified", summary="统一拉线（v3.4：13 周期 + 校验 + 冲突检测 + 因子-周期映射）")
 @handle_api_exceptions
-async def get_kline_unified(
+def get_kline_unified(
     code: str = Query(..., description="股票代码（如 SZ.000725）"),
     kline_type: str = Query("K_DAY", description="K线周期 K_DAY/K_WEEK/K_MON/K_QUARTER/K_YEAR/K_1M/K_3M/K_5M/K_10M/K_15M/K_30M/K_60M/K_120M"),
     count: int = Query(1000, ge=1, le=10000, description="返回最近 N 条"),
@@ -104,7 +111,7 @@ async def get_kline_unified(
 
 @router.post("/kline/save", summary="保存 K 线（DDD）")
 @handle_api_exceptions
-async def save_kline(
+def save_kline(
     payload: dict = Body(default_factory=dict),
     svc: MarketDataApplicationService = Depends(get_market_data_app_service),
 ):
@@ -113,17 +120,17 @@ async def save_kline(
     rows = payload.get("rows", [])
     if not code or not rows:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code/rows")
-    import pandas as pd
     df = pd.DataFrame(rows)
-    if svc.repository is None:
-        return api_error(ApiErrorCode.SERVICE_UNAVAILABLE, "market_data repository not configured")
-    n = svc.repository.save_kline(code, kline_type, df)
+    try:
+        n = svc.save_kline(code, kline_type, df)
+    except RuntimeError as e:
+        return api_error(ApiErrorCode.SERVICE_UNAVAILABLE, str(e))
     return api_success({"saved_rows": n})
 
 
 @router.get("/summary", summary="K 线摘要（DDD）")
 @handle_api_exceptions
-async def kline_summary(
+def kline_summary(
     code: str = Query(...),
     kline_type: str = Query("K_DAY"),
     svc: MarketDataApplicationService = Depends(get_market_data_app_service),
@@ -134,7 +141,7 @@ async def kline_summary(
 
 @router.get("/kline/with_factors", summary="K 线 + 同步计算因子（DDD）")
 @handle_api_exceptions
-async def kline_with_factors(
+def kline_with_factors(
     code: str = Query(...),
     kline_type: str = Query("K_DAY"),
     factors: str = Query("", description="逗号分隔的因子名列表"),
@@ -160,7 +167,7 @@ async def kline_with_factors(
 
 @router.get("/kline/{code}/markers", summary="K 线 markers BFF 聚合查询")
 @handle_api_exceptions
-async def get_kline_markers(
+def get_kline_markers(
     code: str,
     sources: str = Query("", description="来源列表，逗号分隔（factor,strategy,portfolio,risk,backtest,monitor）"),
     time_range: str = Query("1Y", description="时间范围 1M/3M/6M/1Y/3Y/ALL"),
@@ -184,11 +191,12 @@ async def get_kline_markers(
 
 @router.post("/kline/clear", summary="清理本地 K 线缓存（支持按 code / kline_type 过滤或全部清空）")
 @handle_api_exceptions
-async def clear_kline_cache(
+def clear_kline_cache(
     payload: dict = Body(default_factory=dict),
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+    repo: Any = Depends(get_market_data_repository),
+    infra=Depends(get_data_infrastructure),
 ):
-    """清空后端 SQLite K 线缓存。
+    """清空后端 SQLite K 线缓存，并 invalidate DAG 资产使其重新加载时记录血缘。
 
     Body:
         code: 股票代码（可选，空字符串视为 None）
@@ -200,43 +208,56 @@ async def clear_kline_cache(
     code = payload.get("code") or None
     kline_type = payload.get("kline_type") or None
     deleted = repo.clear_kline(code=code, kline_type=kline_type)
+
+    if code and kline_type:
+        asset_id = make_asset_id(AssetType.KLINE, code, kline_type)
+        infra.dag.invalidate(asset_id)
+
     return api_success({"deleted_rows": deleted})
 
 
-@router.post("/kline/refetch", summary="清空并重新从 futu-api 拉取 K 线")
+@router.post("/kline/refetch", summary="清空并重新从 futu-api 拉取 K 线（走 DAG 层，自动记录血缘）")
 @handle_api_exceptions
-async def refetch_kline(
+def refetch_kline(
     payload: dict = Body(default_factory=dict),
-    repo: FutuMarketDataRepository = Depends(get_market_data_repository),
+    repo: Any = Depends(get_market_data_repository),
+    infra=Depends(get_data_infrastructure),
 ):
-    """清理本地缓存后强制回源拉取 K 线。
+    """清理本地缓存后，通过 DAG 引擎强制回源拉取 K 线。
+
+    DAG 层 KLineProvider 会自动执行质量校验 + 血缘记录 + 版本管理。
 
     Body:
         code: 股票代码（必填）
         kline_type: K 线周期（默认 K_DAY）
-        adjust: 复权类型（默认 QFQ）
-        count: 返回条数（默认 1000）
+        adjust: 复权类型（默认 qfq）
+        count: 返回条数（默认 0 表示不截断）
 
     Returns:
-        {code, kline_type, rows, adjust}
+        {code, kline_type, rows, adjust, count, lineage_id}
     """
     code = payload.get("code", "")
     kline_type = payload.get("kline_type", "K_DAY")
-    adjust = payload.get("adjust", "QFQ")
-    count = int(payload.get("count", 1000))
+    adjust = payload.get("adjust", "qfq")
 
     if not code:
         return api_error(ApiErrorCode.INVALID_PARAMS, "缺少必要参数: code")
 
     repo.clear_kline(code=code, kline_type=kline_type)
-    df = repo.get_kline(
-        code=code, kline_type=kline_type, adjust=adjust, count=count,
+
+    df = infra.get_kline(
+        code=code,
+        kline_type=kline_type,
+        adjust=adjust,
+        force_refresh=True,
     )
     if df.empty:
         return api_error(
             ApiErrorCode.DATA_NOT_FOUND,
             f"回源失败，未获取到 {code} {kline_type} 数据",
         )
+    if df.index.name == "time_key":
+        df = df.reset_index()
     return api_success({
         "code": code,
         "kline_type": kline_type,

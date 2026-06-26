@@ -45,6 +45,19 @@ def _make_prefetch_stub(repository: Optional[InMemoryKLineRepo] = None) -> Tiere
     return TieredPrefetchService(repository=repository or _make_repo())
 
 
+def _make_repo_with_callback_bound() -> tuple:
+    """生成 K 线仓储 + TieredPrefetchService 对，已绑定 callback（解决循环依赖）
+
+    用法：repo, svc = _make_repo_with_callback_bound()
+
+    实现：先创建 svc（用临时 repo），再用 svc.notify_kline_ready 创建新 repo 并替换 svc 内部 repo。
+    """
+    svc = TieredPrefetchService(repository=_make_repo())
+    repo = InMemoryKLineRepo(on_kline_ready=svc.notify_kline_ready)
+    svc._repo = repo  # 替换为新 repo（已绑定 callback）
+    return repo, svc
+
+
 def _make_factor_service(
     repo: InMemoryKLineRepo,
     prefetch: TieredPrefetchService,
@@ -90,10 +103,10 @@ def _make_factor_service(
 class InMemoryKLineRepo:
     """模拟 MarketDataRepository 协议：支持 get_kline / fetch_and_cache_kline / peek_kline_any_adjust"""
 
-    def __init__(self):
+    def __init__(self, on_kline_ready: Optional[callable] = None):
         self._cache: dict = {}  # (code, kline_type) -> pd.DataFrame
         self._fetch_calls: list = []
-        self._on_kline_ready: Optional[callable] = None
+        self._on_kline_ready: Optional[callable] = on_kline_ready
 
     # MarketDataRepository protocol methods
     def get_kline(self, code, kline_type="K_DAY", **kwargs) -> pd.DataFrame:
@@ -123,9 +136,6 @@ class InMemoryKLineRepo:
             self._on_kline_ready(code, kline_type)
         return df
 
-    def set_on_kline_ready(self, callback) -> None:
-        self._on_kline_ready = callback
-
     # 测试辅助
     def has(self, code, kline_type) -> bool:
         return self.peek_kline_any_adjust(code, kline_type)
@@ -152,10 +162,7 @@ class TestAddWaiter:
 
     def test_slow_path_blocks_and_resumes_on_notify(self):
         """场景 2：缓存缺失 + 并发 fetch → 阻塞 + notify 唤醒"""
-        repo = InMemoryKLineRepo()
-        svc = TieredPrefetchService(repository=repo)
-        # 绑定 callback（模拟 futu_repo）
-        repo.set_on_kline_ready(svc.notify_kline_ready)
+        repo, svc = _make_repo_with_callback_bound()
 
         result_holder = {}
 
@@ -190,9 +197,7 @@ class TestAddWaiter:
 
     def test_multiple_waiters_for_same_key_all_fired(self):
         """场景 4：同一 key 多 waiter → notify 一次性唤醒全部"""
-        repo = InMemoryKLineRepo()
-        svc = TieredPrefetchService(repository=repo)
-        repo.set_on_kline_ready(svc.notify_kline_ready)
+        repo, svc = _make_repo_with_callback_bound()
 
         results = [None, None, None]
         threads = []
@@ -223,9 +228,7 @@ class TestAddWaiter:
 
     def test_isolated_keys_fire_independently(self):
         """场景 5：不同 (code, kline_type) 互不影响"""
-        repo = InMemoryKLineRepo()
-        svc = TieredPrefetchService(repository=repo)
-        repo.set_on_kline_ready(svc.notify_kline_ready)
+        repo, svc = _make_repo_with_callback_bound()
 
         results = {}
 
@@ -282,9 +285,11 @@ class TestCallbackExceptionIsolation:
         from infrastructure.market_data.repositories import InMemoryMarketDataRepository
 
         repo = InMemoryMarketDataRepository()
-        # InMemoryMarketDataRepository 是低层缓存仓储，没有 set_on_kline_ready
-        # （callback 由高层 FutuMarketDataRepository 在 fetch_and_cache_kline 中触发）
-        assert not hasattr(repo, "set_on_kline_ready")
+        # InMemoryMarketDataRepository 是低层缓存仓储，没有 on_kline_ready 构造参数
+        # （callback 由高层 FutuMarketDataRepository 在构造时注入并在 fetch_and_cache_kline 中触发）
+        import inspect
+        sig = inspect.signature(repo.__init__)
+        assert "on_kline_ready" not in sig.parameters
         # 低层仓储的 fetch_and_cache_kline 不抛错（内存版返回空 df）
         result = repo.fetch_and_cache_kline("SH.600000", "K_DAY")
         assert result.empty
@@ -345,9 +350,7 @@ class TestFactorAsyncServiceIntegration:
 
     def test_fetch_kline_via_waiter_waits_for_notify(self):
         """场景 12：缓存缺失 → waiter 阻塞 + 并发写入后唤醒"""
-        repo = InMemoryKLineRepo()
-        svc = TieredPrefetchService(repository=repo)
-        repo.set_on_kline_ready(svc.notify_kline_ready)
+        repo, svc = _make_repo_with_callback_bound()
         factor_svc = _make_factor_service(repo, svc)
 
         result = {}
@@ -418,9 +421,7 @@ class TestConstructorRequired:
 class TestThreadSafety:
     def test_concurrent_add_waiter_and_notify(self):
         """场景 15：高并发 add_waiter + notify 不会泄漏 waiter 或死锁"""
-        repo = InMemoryKLineRepo()
-        svc = TieredPrefetchService(repository=repo)
-        repo.set_on_kline_ready(svc.notify_kline_ready)
+        repo, svc = _make_repo_with_callback_bound()
 
         fired = []
         lock = threading.Lock()

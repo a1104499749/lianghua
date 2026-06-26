@@ -89,6 +89,20 @@ class MarketDataApplicationService:
             kline=df, factors=factors_df, ic=ic,
         )
 
+    def save_kline(self, code: str, kline_type: str, df: pd.DataFrame) -> int:
+        """保存 K 线数据到仓储
+
+        Args:
+            code: 股票代码
+            kline_type: K 线周期
+            df: K 线 DataFrame
+        Returns:
+            写入行数
+        """
+        if self.repository is None:
+            raise RuntimeError("repository is not configured for MarketDataApplicationService")
+        return self.repository.save_kline(code, kline_type, df)
+
     def get_kline_summary(
         self,
         code: str,

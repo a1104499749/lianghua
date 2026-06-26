@@ -9,15 +9,15 @@
  *   - 激活行: 今日 K_1M 分时 sparkline（按需懒加载，不引入新接口）
  *   - 涨跌额 (change)
  *
- * 点击切换当前股票 → 同步 currentSymbol 到 useGlobalStore + useKLineDataStore
+ * 点击切换当前股票 → 仅更新 useGlobalStore.currentSymbol（单一数据源）
  * 涨跌幅排序、股票搜索并添加到当前组合
  *
  * 数据源：
  *   - useWatchlistStore（自选股列表，持久化到 localStorage）
  *   - useSnapshot（futu-api 实时行情快照，React Query）
+ *   - useGlobalStore.currentSymbol（高亮单一数据源）
  */
 
-import { useKLineDataStore } from '@domains/market-data/store/useKLineDataStore';
 import { usePositions } from '@domains/portfolio/hooks/usePortfolio';
 import { usePortfolioGroupStore } from '@domains/portfolio/store/usePortfolioGroupStore';
 import { searchStockApiV1MarketDataSearchGet } from '@infrastructure/api/generated/lianghuaQuantAPI';
@@ -28,7 +28,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Loader2, Plus, Search, Star, TrendingDown, TrendingUp, X } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { type QuoteSnapshot, useMarketDataSnapshot } from '../hooks/useMarketDataSnapshot';
-import { useWatchlistStore, type WatchlistItem } from '../store/useWatchlistStore';
+import { type WatchlistItem } from '../store/useWatchlistStore';
 import { TimeShareSparkline } from './TimeShareSparkline';
 
 interface SearchResult {
@@ -66,12 +66,10 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
     return Array.from(map.values());
   }, [activeGroup, positions]);
 
-  const selectedCode = useWatchlistStore((s) => s.selectedCode);
-  const selectCode = useWatchlistStore((s) => s.selectCode);
-
-  // K 线加载触发链：点击股票时同步到 useGlobalStore + useKLineDataStore
-  const setCurrentGlobalSymbol = useGlobalStore((s) => s.setCurrentSymbol);
-  const setCurrentKLineSymbol = useKLineDataStore((s) => s.setCurrentSymbol);
+  // 高亮单一数据源：useGlobalStore.currentSymbol
+  // 修复 Bug #1: HoldingsPanel 点击持仓后切回自选 Tab 高亮错误
+  const currentSymbol = useGlobalStore((s) => s.currentSymbol);
+  const setCurrentSymbol = useGlobalStore((s) => s.setCurrentSymbol);
 
   const [keyword, setKeyword] = useState('');
   const [sortBy, setSortBy] = useState<'default' | 'changePct'>('default');
@@ -123,11 +121,9 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, keyword, sortBy, snapshotMap]);
 
-  /** 点击股票：同步三个 store，触发 K 线刷新 + 因子异步计算 */
+  /** 点击股票：仅更新单一数据源 useGlobalStore.currentSymbol */
   const handleSelect = (code: string) => {
-    selectCode(code);
-    setCurrentGlobalSymbol(code);
-    setCurrentKLineSymbol(code);
+    setCurrentSymbol(code);
   };
 
   /** 从当前激活组合移除 */
@@ -259,7 +255,7 @@ export function WatchlistPanel({ className }: WatchlistPanelProps) {
                 item={item}
                 displayName={getDisplayName(item)}
                 quote={getQuote(item.code)}
-                active={selectedCode === item.code}
+                active={currentSymbol === item.code}
                 onClick={() => handleSelect(item.code)}
                 onRemove={(e) => {
                   e.stopPropagation();

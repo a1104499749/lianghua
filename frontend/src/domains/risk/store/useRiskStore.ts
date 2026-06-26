@@ -11,8 +11,6 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 interface RiskUiState {
-  /** 当前查看的股票代码（用于开仓/出场检查） */
-  selectedCode: string | null;
   /** 当前价格 */
   currentPrice: number;
   /** 拟交易股数 */
@@ -20,18 +18,17 @@ interface RiskUiState {
   /** 最近一次风控检查结果（用于 UI 展示） */
   lastCheckResult: unknown | null;
 
-  setSelectedCode: (code: string | null) => void;
   setCurrentPrice: (price: number) => void;
   setPendingShares: (shares: number) => void;
   setLastCheckResult: (result: unknown | null) => void;
   reset: () => void;
 }
 
+// 注意：selectedCode 已删除（股票代码统一由 useGlobalStore.currentSymbol 管理，单一数据源）
 const DEFAULTS: Omit<
   RiskUiState,
-  'setSelectedCode' | 'setCurrentPrice' | 'setPendingShares' | 'setLastCheckResult' | 'reset'
+  'setCurrentPrice' | 'setPendingShares' | 'setLastCheckResult' | 'reset'
 > = {
-  selectedCode: null,
   currentPrice: 0,
   pendingShares: 0,
   lastCheckResult: null,
@@ -41,7 +38,6 @@ export const useRiskStore = create<RiskUiState>()(
   persist(
     (set) => ({
       ...DEFAULTS,
-      setSelectedCode: (selectedCode) => set({ selectedCode }),
       setCurrentPrice: (currentPrice) => set({ currentPrice }),
       setPendingShares: (pendingShares) => set({ pendingShares }),
       setLastCheckResult: (lastCheckResult) => set({ lastCheckResult }),
@@ -52,7 +48,6 @@ export const useRiskStore = create<RiskUiState>()(
       storage: createJSONStorage(() => localStorage),
       // lastCheckResult 不持久化
       partialize: (s) => ({
-        selectedCode: s.selectedCode,
         currentPrice: s.currentPrice,
         pendingShares: s.pendingShares,
       }),

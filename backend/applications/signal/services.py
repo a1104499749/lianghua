@@ -332,8 +332,21 @@ class SignalApplicationService:
             return {"code": code, "error": f"无K线数据: {code}"}
 
         result = self.correlation.analyze(df, factor_names, threshold)
+        # 构建矩阵二维数组（前端热力图需要）
+        import numpy as np
+        matrix_list = []
+        if len(result.factors) > 0 and not result.correlation_matrix.empty:
+            matrix = result.correlation_matrix
+            for i in range(len(result.factors)):
+                row = []
+                for j in range(len(result.factors)):
+                    val = float(matrix.iloc[i, j]) if i < len(matrix.index) and j < len(matrix.columns) and not np.isnan(matrix.iloc[i, j]) else 0.0
+                    row.append(val)
+                matrix_list.append(row)
         return {
             "code": code,
+            "factors": result.factors,
+            "correlation_matrix": matrix_list,
             "high_correlation_pairs": result.high_correlation_pairs[:20],
             "groups": result.groups,
             "total_pairs": len(result.factor_pairs),

@@ -12,6 +12,41 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap"
     />
+    <script>
+      // FOUC 防护：在 React hydrate 之前从 localStorage 读取主题并应用 class
+      // 避免"先显示 dark 再切到 light"的闪烁。默认 v5-dark。
+      // useLocalStorage 存储格式：JSON 字符串，如 '"v5-dark"' / '"v3-dark"' / '"light"'
+      (function () {
+        try {
+          var raw = localStorage.getItem('lianghua:theme');
+          // JSON.parse 把 '"v5-dark"' 还原为 'v5-dark'；兼容旧值 'dark'
+          var theme = raw ? JSON.parse(raw) : 'v5-dark';
+          var root = document.documentElement;
+          root.classList.remove('dark', 'light', 'theme-v3', 'theme-v5');
+          root.removeAttribute('data-theme');
+          if (theme === 'light') {
+            // 浅色主题：data-theme 保持 v5（layout/sizing 一致），仅切换色调
+            root.classList.add('light');
+            root.setAttribute('data-theme', 'v5');
+          } else if (theme === 'v3-dark') {
+            // V3 蓝调深色主题
+            root.classList.add('dark', 'theme-v3');
+            root.setAttribute('data-theme', 'v3');
+          } else {
+            // V5 金黑深色主题（默认，未知值也走此分支）
+            root.classList.add('dark', 'theme-v5');
+            root.setAttribute('data-theme', 'v5');
+          }
+        } catch (_a) {
+          // 任何异常（隐私模式 / JSON 解析失败）保留默认 v5-dark class
+          var root = document.documentElement;
+          root.classList.remove('dark', 'light', 'theme-v3', 'theme-v5');
+          root.removeAttribute('data-theme');
+          root.classList.add('dark', 'theme-v5');
+          root.setAttribute('data-theme', 'v5');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

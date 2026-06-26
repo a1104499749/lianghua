@@ -20,6 +20,8 @@ export interface VolumeColors {
 export class VolumeManager {
   private series: ISeriesApi<'Histogram'> | null = null;
   private chart: IChartApi | null = null;
+  /** 最近一次 setData 的数据缓存，用于 setColors 重新着色（主题切换时复用） */
+  private lastData: KLineDataPoint[] = [];
 
   attach(chart: IChartApi, data: KLineDataPoint[], colors: VolumeColors): ISeriesApi<'Histogram'> {
     if (this.series && this.chart === chart) {
@@ -40,8 +42,24 @@ export class VolumeManager {
 
   setData(data: KLineDataPoint[], colors: VolumeColors): void {
     if (!this.series) return;
+    this.lastData = data;
     this.series.setData(
       data.map((d) => ({
+        time: toLwcTime(d.time_key) as Time,
+        value: d.volume,
+        color: d.close >= d.open ? colors.volumeUp : colors.volumeDown,
+      })),
+    );
+  }
+
+  /**
+   * 仅更新颜色（不重新设置数据），用于主题切换时复用 lastData 重新着色。
+   * 避免触发完整的 setData 重排，性能优于 setData。
+   */
+  setColors(colors: VolumeColors): void {
+    if (!this.series || this.lastData.length === 0) return;
+    this.series.setData(
+      this.lastData.map((d) => ({
         time: toLwcTime(d.time_key) as Time,
         value: d.volume,
         color: d.close >= d.open ? colors.volumeUp : colors.volumeDown,
@@ -59,5 +77,6 @@ export class VolumeManager {
     }
     this.series = null;
     this.chart = null;
+    this.lastData = [];
   }
 }

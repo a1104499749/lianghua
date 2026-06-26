@@ -31,7 +31,6 @@ import { Database, DatabaseBackup, Eraser, GitBranch, RefreshCw } from 'lucide-r
 import type React from 'react';
 import { useMemo, useState } from 'react';
 
-import { useWatchlistStore } from '../store/useWatchlistStore';
 import type { KLinePeriod } from '../types/KLinePeriod';
 
 interface KLineDataActionsProps {
@@ -58,7 +57,8 @@ export function KLineDataActions({ symbol, period, className }: KLineDataActions
 
   const activeGroup = usePortfolioGroupStore((s) => s.getActiveGroup());
   const { data: positions } = usePositions();
-  const selectedCode = useWatchlistStore((s) => s.selectedCode);
+  // 注意：useWatchlistStore.selectedCode 已删除（单一数据源 = useGlobalStore.currentSymbol）
+  // symbol prop 已覆盖此场景（来自 useGlobalStore.currentSymbol）
 
   const { mutateAsync: clearKline, isPending: isClearingKline } = useClearKlineCacheApiV1MarketDataKlineClearPost();
   const { mutateAsync: refetchKline, isPending: isRefetchingKline } = useRefetchKlineApiV1MarketDataKlineRefetchPost();
@@ -73,13 +73,20 @@ export function KLineDataActions({ symbol, period, className }: KLineDataActions
     const set = new Set<string>();
     (activeGroup?.stocks ?? []).forEach((s) => void set.add(s.code));
     (positions ?? []).forEach((p) => void set.add(p.code));
-    if (selectedCode) set.add(selectedCode);
     if (symbol) set.add(symbol);
     return Array.from(set).filter(Boolean);
-  }, [activeGroup, positions, selectedCode, symbol]);
+  }, [activeGroup, positions, symbol]);
 
   const notify = (title: string, message: string, type: 'info' | 'success' | 'warning' = 'success') => {
     addNotification({ type, title, message });
+  };
+
+  const invalidateLineage = () => {
+    qc.invalidateQueries({
+      predicate: (query) =>
+        typeof query.queryKey[0] === 'string' &&
+        query.queryKey[0].startsWith('/api/v1/data-health/lineage'),
+    });
   };
 
   const handleError = (title: string, error: unknown) => {
@@ -92,6 +99,7 @@ export function KLineDataActions({ symbol, period, className }: KLineDataActions
     qc.removeQueries({ queryKey: ['kline'] });
     try {
       const resp = (await clearKline({ data: {} })) as ClearResponse;
+      invalidateLineage();
       notify('已清理全部 K 线', `后端删除 ${resp?.deleted_rows ?? 0} 行，前端缓存已释放`);
     } catch (e) {
       handleError('清理全部 K 线失败', e);
@@ -102,6 +110,7 @@ export function KLineDataActions({ symbol, period, className }: KLineDataActions
     qc.removeQueries({ queryKey: ['factor'] });
     try {
       const resp = (await clearFactor({ data: {} })) as ClearResponse;
+      invalidateLineage();
       notify('已清理全部因子', `后端删除 ${resp?.deleted_rows ?? 0} 行，前端缓存已释放`);
     } catch (e) {
       handleError('清理全部因子失败', e);
@@ -115,13 +124,14 @@ export function KLineDataActions({ symbol, period, className }: KLineDataActions
     for (const code of codes) {
       try {
         const resp = (await refetchKline({
-          data: { code, kline_type: 'K_DAY', adjust: 'QFQ' },
+          data: { code, kline_type: 'K_DAY', adjust: 'qfq' },
         })) as RefetchResponse;
         total += resp?.count ?? 0;
       } catch (e) {
         handleError(`重拉 ${code} 日线失败`, e);
       }
     }
+    invalidateLineage();
     notify('已重拉全部 K 线', `涉及 ${codes.length} 只股票，共 ${total} 根日线`);
   };
 
@@ -139,6 +149,8 @@ export function KLineDataActions({ symbol, period, className }: KLineDataActions
         handleError(`因子重算 ${code} 失败`, e);
       }
     }
+    invalidateLineage();
+    setTimeout(invalidateLineage, 5000);
     notify('已发起全部因子重算', `${ok}/${codes.length} 只股票任务提交成功`);
   };
 
@@ -149,6 +161,7 @@ export function KLineDataActions({ symbol, period, className }: KLineDataActions
       const resp = (await clearKline({
         data: { code: symbol, kline_type: period },
       })) as ClearResponse;
+      invalidateLineage();
       notify('已清理当前股 K 线', `${symbol} 后端删除 ${resp?.deleted_rows ?? 0} 行`);
     } catch (e) {
       handleError('清理当前股 K 线失败', e);
@@ -161,6 +174,7 @@ export function KLineDataActions({ symbol, period, className }: KLineDataActions
       const resp = (await clearFactor({
         data: { code: symbol, kline_type: period },
       })) as ClearResponse;
+      invalidateLineage();
       notify('已清理当前股因子', `${symbol} 后端删除 ${resp?.deleted_rows ?? 0} 行`);
     } catch (e) {
       handleError('清理当前股因子失败', e);
@@ -171,8 +185,9 @@ export function KLineDataActions({ symbol, period, className }: KLineDataActions
     qc.removeQueries({ queryKey: ['kline', symbol] });
     try {
       const resp = (await refetchKline({
-        data: { code: symbol, kline_type: period, adjust: 'QFQ' },
+        data: { code: symbol, kline_type: period, adjust: 'qfq' },
       })) as RefetchResponse;
+      invalidateLineage();
       notify('已重拉当前股 K 线', `${symbol} ${period} 共 ${resp.count} 根`);
     } catch (e) {
       handleError('重拉当前股 K 线失败', e);
@@ -185,6 +200,8 @@ export function KLineDataActions({ symbol, period, className }: KLineDataActions
       const resp = (await recalcFactor({
         data: { code: symbol, kline_type: period },
       })) as RecalcResponse;
+      invalidateLineage();
+      setTimeout(invalidateLineage, 5000);
       notify('已重新计算当前股因子', `${symbol} ${period} 任务 ${resp.task_id}`);
     } catch (e) {
       handleError('当前股因子重算失败', e);

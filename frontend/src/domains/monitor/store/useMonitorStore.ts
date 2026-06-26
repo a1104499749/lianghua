@@ -11,8 +11,6 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 interface MonitorUiState {
-  /** 当前过滤的股票代码（空 = 全部） */
-  filterCode: string;
   /** 日志返回条数 */
   logLimit: number;
   /** 仅显示未读告警 */
@@ -20,7 +18,6 @@ interface MonitorUiState {
   /** 已读告警 ID 集合 */
   readLogIds: string[];
 
-  setFilterCode: (code: string) => void;
   setLogLimit: (limit: number) => void;
   setOnlyUnread: (only: boolean) => void;
   markAsRead: (logId: string) => void;
@@ -29,11 +26,11 @@ interface MonitorUiState {
   reset: () => void;
 }
 
+// 注意：filterCode 已删除（股票代码统一由 useGlobalStore.currentSymbol 管理，单一数据源）
 const DEFAULTS: Omit<
   MonitorUiState,
-  'setFilterCode' | 'setLogLimit' | 'setOnlyUnread' | 'markAsRead' | 'markAllAsRead' | 'clearRead' | 'reset'
+  'setLogLimit' | 'setOnlyUnread' | 'markAsRead' | 'markAllAsRead' | 'clearRead' | 'reset'
 > = {
-  filterCode: '',
   logLimit: 100,
   onlyUnread: false,
   readLogIds: [],
@@ -43,7 +40,6 @@ export const useMonitorStore = create<MonitorUiState>()(
   persist(
     (set) => ({
       ...DEFAULTS,
-      setFilterCode: (filterCode) => set({ filterCode }),
       setLogLimit: (logLimit) => set({ logLimit }),
       setOnlyUnread: (onlyUnread) => set({ onlyUnread }),
       markAsRead: (logId) => set((s) => (s.readLogIds.includes(logId) ? s : { readLogIds: [...s.readLogIds, logId] })),

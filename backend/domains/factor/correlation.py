@@ -27,6 +27,10 @@ class CorrelationResult:
     # |ρ| > threshold 的对
     groups: List[List[str]] = field(default_factory=list)
     # 弱相关因子分组
+    factors: List[str] = field(default_factory=list)
+    # 因子列表（矩阵行/列名）
+    correlation_matrix: pd.DataFrame = field(default_factory=pd.DataFrame)
+    # 相关系数矩阵
 
 
 class FactorCorrelationAnalyzer:
@@ -106,6 +110,8 @@ class FactorCorrelationAnalyzer:
             factor_pairs=pairs,
             high_correlation_pairs=high_pairs,
             groups=groups,
+            factors=factor_names,
+            correlation_matrix=corr,
         )
 
     def _filter_weak_correlation(

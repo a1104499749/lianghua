@@ -13,8 +13,6 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 interface StrategyUiState {
   /** 当前选中的策略名 */
   selectedStrategy: string | null;
-  /** 当前股票代码 */
-  selectedCode: string | null;
   /** K 线周期 */
   klineType: string;
   /** 策略参数 */
@@ -25,7 +23,6 @@ interface StrategyUiState {
   overlaidStrategies: string[];
 
   setSelectedStrategy: (strategy: string | null) => void;
-  setSelectedCode: (code: string | null) => void;
   setKlineType: (klineType: string) => void;
   setParams: (params: Record<string, number | string | boolean>) => void;
   updateParam: (name: string, value: number | string | boolean) => void;
@@ -35,10 +32,10 @@ interface StrategyUiState {
   reset: () => void;
 }
 
+// 注意：selectedCode 已删除（股票代码统一由 useGlobalStore.currentSymbol 管理，单一数据源）
 const DEFAULTS: Omit<
   StrategyUiState,
   | 'setSelectedStrategy'
-  | 'setSelectedCode'
   | 'setKlineType'
   | 'setParams'
   | 'updateParam'
@@ -48,7 +45,6 @@ const DEFAULTS: Omit<
   | 'reset'
 > = {
   selectedStrategy: null,
-  selectedCode: null,
   klineType: 'K_DAY',
   params: {},
   initialCapital: 1_000_000,
@@ -60,7 +56,6 @@ export const useStrategyStore = create<StrategyUiState>()(
     (set, get) => ({
       ...DEFAULTS,
       setSelectedStrategy: (selectedStrategy) => set({ selectedStrategy }),
-      setSelectedCode: (selectedCode) => set({ selectedCode }),
       setKlineType: (klineType) => set({ klineType }),
       setParams: (params) => set({ params }),
       updateParam: (name, value) => set((s) => ({ params: { ...s.params, [name]: value } })),

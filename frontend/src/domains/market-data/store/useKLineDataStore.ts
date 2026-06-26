@@ -59,9 +59,9 @@ export interface IndicatorConfig {
 }
 
 interface KLineDataState {
-  /** 当前股票代码（与 useGlobalStore.currentSymbol 同步） */
-  currentSymbol: string;
-  setCurrentSymbol: (symbol: string) => void;
+  // 注意：currentSymbol 已删除（write-only ghost 字段）
+  // 股票代码统一由 useGlobalStore.currentSymbol 管理（单一数据源）
+  // KLineChartArea 通过 symbol prop 接收，不再读取 store
 
   /** 当前周期 */
   currentPeriod: KLinePeriod;
@@ -142,9 +142,6 @@ export const INDICATOR_TYPES: IndicatorType[] = DEFAULT_INDICATORS.map((i) => i.
 export const useKLineDataStore = create<KLineDataState>()(
   devtools(
     (set, get) => ({
-      currentSymbol: 'SZ.000725',
-      setCurrentSymbol: (currentSymbol) => set({ currentSymbol }),
-
       currentPeriod: 'K_DAY',
       setCurrentPeriod: (currentPeriod) => set({ currentPeriod }),
 
