@@ -1,7 +1,7 @@
 import React from 'react'
 import { factorDataMock } from '../../mock/data'
 
-const FactorPanel: React.FC = () => {
+export const FactorPanel: React.FC = () => {
   const { summary, factorGroups, topFactors, correlationMatrix } = factorDataMock
 
   const getRatingStars = (rating: number) => {

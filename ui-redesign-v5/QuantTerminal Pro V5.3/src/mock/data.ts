@@ -50,6 +50,11 @@ export const stockListMock = {
     { code: 'SH.600519', name: '五粮液', price: 155.20, changePercent: -0.85, direction: 'down' },
     { code: 'SH.601318', name: '中国平安', price: 48.50, changePercent: 0.62, direction: 'up' },
     { code: 'SZ.000858', name: '五粮液', price: 128.30, changePercent: -1.20, direction: 'down' }
+  ],
+  news: [
+    { text: '央行宣布降准0.5个百分点，释放长期资金约1万亿', time: '10:30' },
+    { text: '半导体板块集体大涨，科创50涨超4%', time: '09:45' },
+    { text: '北向资金净流入超80亿，大幅加仓新能源', time: '09:15' }
   ]
 };
 

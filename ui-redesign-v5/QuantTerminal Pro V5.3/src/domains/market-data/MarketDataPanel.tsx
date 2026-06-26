@@ -1,7 +1,7 @@
 import React from 'react'
 import { marketDataMock } from '../../mock/data'
 
-const MarketDataPanel: React.FC = () => {
+export const MarketDataPanel: React.FC = () => {
   const { indices, stockSnapshot, sectorHeatmap, marketSummary } = marketDataMock
 
   return (

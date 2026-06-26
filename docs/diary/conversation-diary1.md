@@ -4823,3 +4823,68 @@ K线中枢v3更新 + Markers点击跳转设计文档
 3. strategy 迁移特殊处理：services/index.ts 保留 FactorMarkerProvider/StrategyMarkerProvider 导出（非 API 服务，是图表 marker provider），仅删除 API service 部分
 4. useMultiTFFactorScore 特殊处理：使用 useQueries 并发，queryFn 直接调用 orval fetcher 函数（不能在循环中调用 use hook）
 5. P3-2~P3-6 新功能用户决定跳过：个股关联资料面板/新闻数据源/移动止盈分批止盈/PnL月度热力图/索提诺卡玛比率
+
+---
+
+### 第86条,2026-06-26-14:27:48: portfolio 页面白屏 TDZ 致命 Bug 修复
+
+### portfolio 页面白屏 TDZ 致命 Bug 修复
+
+**用户原始需求**:
+1. 验证 Bug #1 是否真实存在：SmartContextPanel.tsx 中 fmtMoney/fmtPct 定义在第 233-242 行，但 notifQueue useMemo 在第 100-196 行就已使用它们（第 121/133/134 行），是 TDZ 错误
+2. 修复该 Bug：把 fmtMoney/fmtPct 移到 notifQueue 之前
+3. 阻塞测试流程的致命 bug，需要立即修复
+
+**AI修改的函数**:
+1. [移动: SmartContextPanel 主组件的 fmtMoney/fmtPct 声明] 从原位置（原第 232-242 行，位于 `// ---- 格式化 ----` 注释下、handleOrder 之前）整体上移到第 99-109 行（health API 之后、notifQueue useMemo 之前）。声明逻辑与 useCallback 依赖数组保持不变。
+2. [删除: 原位置的 `// ---- 格式化 ----` 注释块] 与上方 handleOrder 注释直接相接，结构干净
+
+**修改后的结果总结**:
+1. 修复了首次渲染时 notifQueue useMemo 工厂函数同步执行访问 fmtMoney 触发 TDZ 的致命 Bug，portfolio 页面不再白屏
+2. 调整后函数体结构：health API → 格式化辅助 → notifQueue → 通知样式 → 状态/排序 → 业务回调，逻辑分层更清晰
+3. 验证通过：tsc --noEmit 退出码 0；vitest 31 个测试全过；biome 仅 2 个与本次无关的预存 warning（行 342 `!` 非空断言、行 26 imports 排序）
+
+**修改了哪些文件**:
+1. frontend/src/domains/portfolio/components/SmartContextPanel.tsx（净 0 行变更，12 行加 12 行删）
+
+**备注**:
+1. diff 为纯移动（+12/-12），未引入新的兼容性代码，遵循项目"不写兼容层"约束
+2. notifQueue useMemo 的依赖数组未包含 fmtMoney/fmtPct 是合理的——fmtMoney 是 useCallback([]) 引用稳定，fmtPct 是无闭包的纯函数，无 correctness 影响
+3. HoldingsTab 子组件对 fmtMoney/fmtPct 的引用（行 643-731）通过 props 传递，不存在 TDZ 问题
+4. 本次仅修复 Bug #1，未涉及用户提及的其他 Bug；biome 报告的 2 个预存 warning 不在本次任务范围，未触碰
+
+---
+
+### 第87条,2026-06-26-15:39:50: 编写四个 V1.2 架构文档（后端/前端/功能需求/未来功能）
+
+**用户原始需求**:
+1. 阅读项目代码深入盘查（后端 + 前端 + 数据基础设施层）
+2. 查阅 docs/架构 目录下的现有架构文档
+3. 基于代码盘查结果编写四个 V1.2 版本的文档（后端架构/前端架构/功能需求/未来还需开发的功能）
+
+**AI修改的函数**:
+1. [新增: 后端架构-V1.2.md] 描述后端 5 层架构、八大领域、六大引擎、八类 Provider、API 设计、数据存储；订正 applications 领域数(11非12)、API 端点数实测(103)、version 列已落地、表名订正(kline 非 kline_cache)、测试缺口清单
+2. [新增: 前端架构-V1.2.md] 描述前端 5 层目录、八大领域、K 线渲染引擎、状态管理、orval 单一真相源；新增 DagVisualization 组件章节(306 行纯 SVG)、RightPanel 4 段式、uiStore 命名订正、WsMessageType 类型订正、手写 fetch 违规标注、测试覆盖现状
+3. [新增: 功能需求-V1.2.md] 描述产品定位、功能全景、9 大领域功能矩阵、用户场景、验收基线；订正 DAG 可视化已上线、version 列已落地、orval 迁移完成、103 端点实测、48 hooks 实测、新增场景六(DAG 状态观察)
+4. [新增: 未来还需开发的功能-V1.2.md] 描述 Phase 3b/4 路线图、P0-P3 优先级分级、技术债务清理；新增 V1.2 已完成项清单、新增技术债务(手写 fetch/uiStore 命名/WsMessageType)、测试覆盖补全章节、DAG 可视化拆分策略(侧栏版已完成 + 完整版 React Flow 待实施)
+
+**修改后的结果总结**:
+1. 完成全项目深度代码盘查：后端 103 个 API 端点实测、538 测试/43 文件、arch-audit 14/14 PASS、六大引擎 + 八类 Provider 完整、11 个 applications 服务
+2. 完成前端深度盘查：DagVisualization 组件(306 行纯 SVG)、8 领域、K 线引擎(9 Manager + 19 指标)、48 orval hooks、手写 fetch 2 处违规、6 个测试文件(5 个在 market-data)
+3. 四个 V1.2 文档均基于代码盘查 + V1.2 深度审计基线编写，关键修订点包括：version 列落地、orval 迁移完成、DAG 侧栏可视化上线、103 端点实测、48 hooks 实测
+4. 文档统一规范：每个 V1.2 文档均含与 V1.1 差异章节明确修订点，配套文档间相互引用
+5. 新增技术债务记录：手写 fetch(useFactorCalcWs.ts:98,128)、uiStore 命名不规范、WsMessageType 类型不完整
+6. 新增测试覆盖缺口清单：kline_provider / 3 个校验器 / 6 个前端领域
+
+**修改了哪些文件**:
+1. i:/Project/lianghua/docs/架构/后端架构-V1.2.md
+2. i:/Project/lianghua/docs/架构/前端架构-V1.2.md
+3. i:/Project/lianghua/docs/架构/功能需求-V1.2.md
+4. i:/Project/lianghua/docs/架构/未来还需开发的功能-V1.2.md
+
+**备注**:
+1. 四个 V1.2 文档基线统一基于 docs/bug报告/项目全量深度审计-V1.2.md 独立审计报告
+2. 所有文档使用中文编写，符合用户语言偏好
+3. 文档间相互引用，构成完整的 V1.2 架构文档体系
+4. 盘查方法：arch-audit 自动化扫描 + 全量 grep 搜索 + 逐文件深度审查 + 功能对比路线图
+5. 后续可考虑的下一步：P0 修复 K 线加载失败 Bug / P0 修复手写 fetch / P1 测试覆盖补全
